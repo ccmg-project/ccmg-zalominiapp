@@ -1,0 +1,54 @@
+{
+    "app": {
+        "name": "CCMG Zalo Mini App",
+        "description": "CCMG Learning Application"
+    },
+    "common": {
+        "loading": "Loading...",
+        "error": "An error occurred",
+        "success": "Success",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "save": "Save",
+        "delete": "Delete",
+        "edit": "Edit",
+        "viewMore": "View more",
+        "back": "Back"
+    },
+    "auth": {
+        "login": "Login",
+        "logout": "Logout",
+        "register": "Register",
+        "welcome": "Welcome",
+        "guest": "Guest"
+    },
+    "navigation": {
+        "home": "Home",
+        "courses": "Courses",
+        "exam": "Exam",
+        "essay": "Essay",
+        "account": "Account",
+        "profile": "Profile",
+        "settings": "Settings"
+    },
+    "home": {
+        "greeting": "Hello",
+        "announcements": "Announcements",
+        "topics": "Topics",
+        "basicCourse": "Basic",
+        "advancedCourse": "Advanced"
+    },
+    "topics": {
+        "title": "Topics",
+        "learning": "Learning",
+        "completed": "Completed",
+        "notStarted": "Not Started"
+    },
+    "errors": {
+        "generic": "An error occurred. Please try again.",
+        "network": "Network error",
+        "notFound": "Not found",
+        "unauthorized": "You don't have permission",
+        "serverError": "Server error"
+    }
+}

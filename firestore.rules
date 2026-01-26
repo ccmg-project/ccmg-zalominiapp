@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ==========================================
+    // USERS COLLECTION
+    // ==========================================
+    match /users/{userId} {
+      // Cho phép đọc tất cả users (cần thiết để query by zaloId)
+      allow read: if true;
+      
+      // Cho phép tạo user mới nếu có zaloId
+      allow create: if request.resource.data.zaloId != null
+                    && request.resource.data.userName != null;
+      
+      // Cho phép user update chính mình (dựa vào zaloId)
+      // Note: Vì chưa có Firebase Auth, ta dùng client-side validation
+      allow update: if request.resource.data.zaloId == resource.data.zaloId;
+      
+      // Không cho phép delete users
+      allow delete: if false;
+    }
+    
+    // ==========================================
+    // COURSES COLLECTION (Read-only cho users)
+    // ==========================================
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if false; // Chỉ admin mới được write
+    }
+    
+    // ==========================================
+    // TOPICS COLLECTION (Read-only cho users)
+    // ==========================================
+    match /topics/{topicId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    
+    // ==========================================
+    // EXAMS COLLECTION (Read-only cho users)
+    // ==========================================
+    match /exams/{examId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    
+    // ==========================================
+    // EXAM_HISTORY COLLECTION
+    // ==========================================
+    match /exam_history/{historyId} {
+      allow read: if true;
+      // Cho phép user tạo exam history của mình
+      allow create: if request.resource.data.userId != null;
+      allow update, delete: if false;
+    }
+    
+    // ==========================================
+    // FLASHCARD_SETS COLLECTION
+    // ==========================================
+    match /flashcard_sets/{setId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    
+    // ==========================================
+    // FLASHCARDS COLLECTION
+    // ==========================================
+    match /flashcards/{cardId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    
+    // ==========================================
+    // DICTIONARY COLLECTION
+    // ==========================================
+    match /dictionary/{termId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    
+    // ==========================================
+    // DEFAULT: Deny all other collections
+    // ==========================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
