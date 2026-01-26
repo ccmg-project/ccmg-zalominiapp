@@ -19,5 +19,10 @@ if (!window.APP_CONFIG) {
   window.APP_CONFIG = appConfig as any;
 }
 
+// Import Firebase app to verify connection
+import { app } from "./firebase-config";
+
+console.log("Firebase initialized:", app);
+
 const root = createRoot(document.getElementById("app")!);
 root.render(React.createElement(Layout));

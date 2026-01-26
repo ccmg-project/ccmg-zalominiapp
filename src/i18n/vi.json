@@ -1,0 +1,54 @@
+{
+    "app": {
+        "name": "CCMG Zalo Mini App",
+        "description": "Ứng dụng học tập CCMG"
+    },
+    "common": {
+        "loading": "Đang tải...",
+        "error": "Có lỗi xảy ra",
+        "success": "Thành công",
+        "cancel": "Hủy",
+        "confirm": "Xác nhận",
+        "save": "Lưu",
+        "delete": "Xóa",
+        "edit": "Sửa",
+        "viewMore": "Xem thêm",
+        "back": "Quay lại"
+    },
+    "auth": {
+        "login": "Đăng nhập",
+        "logout": "Đăng xuất",
+        "register": "Đăng ký",
+        "welcome": "Chào mừng",
+        "guest": "Khách"
+    },
+    "navigation": {
+        "home": "Trang chủ",
+        "courses": "Bài học",
+        "exam": "Kiểm tra",
+        "essay": "Tự luận",
+        "account": "Tài khoản",
+        "profile": "Hồ sơ",
+        "settings": "Cài đặt"
+    },
+    "home": {
+        "greeting": "Xin chào",
+        "announcements": "Thông báo",
+        "topics": "Chủ đề",
+        "basicCourse": "Cơ sở",
+        "advancedCourse": "Chuyên Môn"
+    },
+    "topics": {
+        "title": "Chủ Đề Của Tôi",
+        "learning": "Đang Học",
+        "completed": "Đã Học",
+        "notStarted": "Chưa Học"
+    },
+    "errors": {
+        "generic": "Có lỗi xảy ra. Vui lòng thử lại.",
+        "network": "Lỗi kết nối mạng",
+        "notFound": "Không tìm thấy",
+        "unauthorized": "Bạn không có quyền truy cập",
+        "serverError": "Lỗi máy chủ"
+    }
+}
