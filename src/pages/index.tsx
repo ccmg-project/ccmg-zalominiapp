@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { Page, Box } from "zmp-ui";
 import { useZaloUser } from "@/hooks/useZaloUser";
-import NavigationDrawer from "@/components/NavigationDrawer";
-import HomeHeader from "@/components/HomeHeader";
-import BannerSection from "@/components/BannerSection";
-import TopicSection from "@/components/TopicSection";
-import AnnouncementBar from "@/components/AnnouncementBar";
+import { NavigationDrawer } from "@/components/drawer";
+import { HomeHeader, AnnouncementBar } from "@/components/home";
+import { BannerSection, TopicSection } from "@/components/sections";
 import { BottomNav } from "@/components/navigation";
 import { MOCK_ANNOUNCEMENTS, MOCK_BANNERS } from "@/constants/mockData";
 

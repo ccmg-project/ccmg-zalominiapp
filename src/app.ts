@@ -9,8 +9,11 @@ import "@/css/app.scss";
 import React from "react";
 import { createRoot } from "react-dom/client";
 
+// Error Boundary
+import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
+
 // Mount the app
-import Layout from "@/components/layout";
+import { Layout } from "@/components/layout";
 
 // Expose app configuration
 import appConfig from "../app-config.json";
@@ -25,4 +28,6 @@ import { app } from "./firebase-config";
 console.log("Firebase initialized:", app);
 
 const root = createRoot(document.getElementById("app")!);
-root.render(React.createElement(Layout));
+root.render(
+  React.createElement(ErrorBoundary, null, React.createElement(Layout))
+);

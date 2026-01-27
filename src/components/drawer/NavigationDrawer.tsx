@@ -4,9 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { NAVIGATION_MENU_ITEMS } from '@/constants/navigationMenuItems';
 import { MenuItem } from '@/types/MenuItem';
 import { serviceContainer } from '@/services/ServiceContainer';
-import DrawerHeader from './drawer/DrawerHeader';
-import DrawerMenuItem from './drawer/DrawerMenuItem';
-import LogoutButton from './drawer/LogoutButton';
+import DrawerHeader from './DrawerHeader';
+import DrawerMenuItem from './DrawerMenuItem';
+import LogoutButton from './LogoutButton';
 
 interface NavigationDrawerProps {
     visible: boolean;

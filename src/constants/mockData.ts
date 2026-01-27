@@ -1,5 +1,5 @@
 import { BannerImage } from '@/types/BannerImage';
-import { AnnouncementData } from '@/components/AnnouncementBar';
+import { AnnouncementData } from '@/components/home';
 
 /**
  * Mock Announcements cho development

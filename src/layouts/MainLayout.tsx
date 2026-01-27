@@ -9,7 +9,7 @@ import { AppProps } from "zmp-ui/app";
 
 import HomePage from "@/pages/index";
 import SnackbarProvider from "zmp-ui/snackbar-provider";
-import ErrorBoundary from "@/components/ErrorBoundary";
+import { ErrorBoundary } from "@/components/layout";
 import { AuthProvider } from "@/contexts";
 
 /**

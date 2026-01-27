@@ -1,4 +1,5 @@
 import { IStorageService } from './storage/IStorageService';
+import { StoredUser } from '@/types/StoredUser';
 
 /**
  * Authentication Service
@@ -36,12 +37,18 @@ export class AuthService {
      * Lấy current user từ storage
      * @returns User data hoặc null
      */
-    getCurrentUser(): any | null {
+    getCurrentUser(): StoredUser | null {
         const userStr = this.storage.getItem('user');
         if (!userStr) return null;
 
         try {
-            return JSON.parse(userStr);
+            const parsed = JSON.parse(userStr);
+            // Type guard: verify the parsed object has required fields
+            if (this.isValidStoredUser(parsed)) {
+                return parsed;
+            }
+            console.error('Invalid user data structure in storage');
+            return null;
         } catch (error) {
             console.error('Error parsing user data:', error);
             return null;
@@ -49,10 +56,23 @@ export class AuthService {
     }
 
     /**
+     * Type guard để validate StoredUser structure
+     */
+    private isValidStoredUser(obj: any): obj is StoredUser {
+        return (
+            obj &&
+            typeof obj === 'object' &&
+            typeof obj.uid === 'string' &&
+            typeof obj.zaloId === 'string' &&
+            typeof obj.userName === 'string'
+        );
+    }
+
+    /**
      * Lưu user data vào storage
      * @param user - User data để lưu
      */
-    saveUser(user: any): void {
+    saveUser(user: StoredUser): void {
         try {
             this.storage.setItem('user', JSON.stringify(user));
         } catch (error) {

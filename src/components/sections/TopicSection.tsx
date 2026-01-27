@@ -3,7 +3,7 @@ import { Box } from 'zmp-ui';
 import { TopicItem } from '@/types/TopicItem';
 import { DEFAULT_TOPICS } from '@/constants/topicData';
 import { SectionHeader, TabSwitch, Tab } from '@/components/common';
-import { TopicCard } from './topic';
+import { TopicCard } from '../topic';
 
 interface TopicSectionProps {
     topics?: TopicItem[];
