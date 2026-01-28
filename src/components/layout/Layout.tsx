@@ -1,15 +1,39 @@
+import { useState } from "react";
 import { getSystemInfo } from "zmp-sdk";
-import {
-  AnimationRoutes,
-  App,
-  Route,
-  ZMPRouter,
-} from "zmp-ui";
+import { AnimationRoutes, App, Route, ZMPRouter } from "zmp-ui";
 import { AppProps } from "zmp-ui/app";
-
-import HomePage from "@/pages/index";
 import SnackbarProvider from "zmp-ui/snackbar-provider";
+
+import { BottomNav } from "@/components/navigation";
 import ErrorBoundary from "./ErrorBoundary";
+import HomePage from "@/pages/home/Home";
+import {
+  Account,
+  CustomerSupport,
+  Settings,
+  TermOfUse,
+  InviteFriend,
+  Languages,
+} from "@/pages/account";
+
+const AppContent = () => {
+  const [activeTab, setActiveTab] = useState("home");
+  return (
+    <>
+      <AnimationRoutes>
+        <Route path="/" element={<HomePage />}></Route>
+        <Route path="/account" element={<Account />}></Route>
+        <Route path="/account/settings" element={<Settings />}></Route>
+        <Route path="/account/term-of-use" element={<TermOfUse />}></Route>
+        <Route path="/account/support" element={<CustomerSupport />}></Route>
+        <Route path="/account/invite" element={<InviteFriend />}></Route>
+        <Route path="/account/languages" element={<Languages />}></Route>
+      </AnimationRoutes>
+
+      <BottomNav activeTab={activeTab} onChange={setActiveTab} visible={true} />
+    </>
+  );
+};
 
 const Layout = () => {
   return (
@@ -17,9 +41,7 @@ const Layout = () => {
       <App theme={getSystemInfo().zaloTheme as AppProps["theme"]}>
         <SnackbarProvider>
           <ZMPRouter>
-            <AnimationRoutes>
-              <Route path="/" element={<HomePage />}></Route>
-            </AnimationRoutes>
+            <AppContent />
           </ZMPRouter>
         </SnackbarProvider>
       </App>

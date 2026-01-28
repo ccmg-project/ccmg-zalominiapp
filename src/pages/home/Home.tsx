@@ -4,11 +4,9 @@ import { useZaloUser } from "@/hooks/useZaloUser";
 import { NavigationDrawer } from "@/components/drawer";
 import { HomeHeader, AnnouncementBar } from "@/components/home";
 import { BannerSection, TopicSection } from "@/components/sections";
-import { BottomNav } from "@/components/navigation";
 import { MOCK_ANNOUNCEMENTS, MOCK_BANNERS } from "@/constants/mockData";
 
 const HomePage = () => {
-  const [activeTab, setActiveTab] = useState("home");
   const [drawerVisible, setDrawerVisible] = useState(false);
   const { user } = useZaloUser();
 
@@ -27,13 +25,6 @@ const HomePage = () => {
         <BannerSection data={MOCK_BANNERS} />
         <TopicSection />
       </Box>
-
-      {/* Bottom Navigation */}
-      <BottomNav
-        activeTab={activeTab}
-        onChange={setActiveTab}
-        visible={!drawerVisible}
-      />
 
       {/* Navigation Drawer */}
       <NavigationDrawer

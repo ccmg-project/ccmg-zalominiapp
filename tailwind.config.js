@@ -8,6 +8,7 @@ module.exports = {
     extend: {
       fontFamily: {
         mono: ["Roboto Mono", "monospace"],
+        secondary: ["'Lexend'", "sans-serif"],
       },
     },
   },
