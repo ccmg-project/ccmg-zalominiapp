@@ -22,7 +22,7 @@ export const useZaloAuth = (authProvider: IZaloAuthProvider) => {
                 console.log('🔵 useZaloAuth: Fetching Zalo user info...');
 
                 const userInfo = await authProvider.getUserInfo();
-
+                
                 if (isMounted) {
                     console.log('✅ useZaloAuth: Got Zalo user:', userInfo.name);
                     setZaloUser(userInfo);

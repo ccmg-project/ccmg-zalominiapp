@@ -1,54 +1,113 @@
 {
-    "app": {
-        "name": "CCMG Zalo Mini App",
-        "description": "CCMG Learning Application"
-    },
-    "common": {
-        "loading": "Loading...",
-        "error": "An error occurred",
-        "success": "Success",
-        "cancel": "Cancel",
-        "confirm": "Confirm",
-        "save": "Save",
-        "delete": "Delete",
-        "edit": "Edit",
-        "viewMore": "View more",
-        "back": "Back"
-    },
-    "auth": {
-        "login": "Login",
-        "logout": "Logout",
-        "register": "Register",
-        "welcome": "Welcome",
-        "guest": "Guest"
-    },
-    "navigation": {
-        "home": "Home",
-        "courses": "Courses",
-        "exam": "Exam",
-        "essay": "Essay",
-        "account": "Account",
-        "profile": "Profile",
-        "settings": "Settings"
-    },
-    "home": {
-        "greeting": "Hello",
-        "announcements": "Announcements",
-        "topics": "Topics",
-        "basicCourse": "Basic",
-        "advancedCourse": "Advanced"
-    },
-    "topics": {
-        "title": "Topics",
-        "learning": "Learning",
-        "completed": "Completed",
-        "notStarted": "Not Started"
-    },
-    "errors": {
-        "generic": "An error occurred. Please try again.",
-        "network": "Network error",
-        "notFound": "Not found",
-        "unauthorized": "You don't have permission",
-        "serverError": "Server error"
-    }
+  "app": {
+    "name": "CCMG Zalo Mini App",
+    "description": "CCMG Learning Application"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "success": "Success",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "viewMore": "View more",
+    "back": "Back"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "register": "Register",
+    "welcome": "Welcome",
+    "guest": "Guest"
+  },
+  "navigation": {
+    "home": "Home",
+    "courses": "Courses",
+    "exam": "Exam",
+    "essay": "Essay",
+    "account": "Account",
+    "profile": "Profile",
+    "settings": "Settings"
+  },
+  "home": {
+    "greeting": "Hello",
+    "announcements": "Announcements",
+    "topics": "Topics",
+    "basicCourse": "Basic",
+    "advancedCourse": "Advanced"
+  },
+  "topics": {
+    "title": "Topics",
+    "learning": "Learning",
+    "completed": "Completed",
+    "notStarted": "Not Started"
+  },
+  "errors": {
+    "generic": "An error occurred. Please try again.",
+    "network": "Network error",
+    "notFound": "Not found",
+    "unauthorized": "You don't have permission",
+    "serverError": "Server error"
+  },
+  "languages": {
+    "title": "Languages",
+    "vi": "Vietnamese",
+    "en": "English (US)",
+    "change_success": "Language changed successfully"
+  },
+  "account": {
+    "title": "Account",
+    "language": "Languages",
+    "terms": "Terms of Use",
+    "support": "Customer Support",
+    "invite": "Invite Friends",
+    "loading_info": "Loading information...",
+    "default_user": "Zalo User",
+    "unknown_id": "Unknown",
+    "id_label": "ID:",
+    "copy_id_success": "Copied ID"
+  },
+  "term_of_use": {
+    "title": "Terms of Use",
+    "last_updated": "Last updated:",
+    "main_title": "Terms and Conditions",
+    "section_1_title": "Acceptance of Terms",
+    "section_1_content": "Welcome to our educational application. By downloading, installing, or using the application, you agree to comply with and be bound by these terms of use. If you do not agree to any part of these terms, please do not use our services.",
+    "section_2_title": "Intellectual Property Rights",
+    "section_2_content_1": "All content included in this application, such as text, graphics, logos, icons, images, audio clips, and software, is the property of us or our content suppliers and protected by international copyright laws.",
+    "section_2_content_2": "You may not copy, distribute, modify, or create derivative works from any content without our prior written permission.",
+    "section_3_title": "User Account",
+    "section_3_content": "When you create an account, you are responsible for maintaining the confidentiality of your account and password. You agree to accept responsibility for all activities that occur under your account. We reserve the right to refuse service or terminate accounts at our sole discretion."
+  },
+  "support": {
+    "title": "Customer Support",
+    "popular_topics": "Popular Topics",
+    "account": "Account",
+    "payment": "Payment",
+    "tech_issue": "Technical Issue",
+    "guide": "Guide",
+    "contact_directly": "Contact Directly",
+    "send_message": "Send Message",
+    "call_support": "Call Support",
+    "faq": "FAQ",
+    "faq_1_question": "How to change password?",
+    "faq_1_answer": "You can change your password by going to Settings > Account > Change Password. Enter your current password and new password to complete.",
+    "faq_2_question": "What is refund policy?",
+    "faq_2_answer": "We support refund within 3 days from payment if technical error occurs from system side and cannot be resolved."
+  },
+  "invite_friend": {
+    "title": "Invite Friends",
+    "hero_title": "Invite friends, get gifts",
+    "hero_desc": "Share the app with friends to receive attractive gifts from the learning community together.",
+    "referral_code_label": "Your referral code",
+    "copy": "Copy",
+    "benefits_title": "Your Benefits",
+    "benefit_1_title": "Free Premium",
+    "benefit_1_desc": "Get 7 days of Premium immediately for each successful referral.",
+    "benefit_2_title": "Exclusive Materials",
+    "benefit_2_desc": "Unlock advanced exam questions and lectures when inviting 5 friends.",
+    "share_now": "Share Now"
+  }
 }

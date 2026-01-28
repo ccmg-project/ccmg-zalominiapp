@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Lexend&display=swap");
+
 .page {
   padding: 16px 16px 96px 16px;
 }
@@ -12,6 +14,36 @@
 .zaui-list-item {
   cursor: pointer;
 }
+/* Tùy chỉnh màu nền khi Switch ở trạng thái bật */
+.custom-switch-active {
+  background-color: #2f5d8a !important;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 99px;
+  transition: all 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.custom-share-btn .zaui-btn-container span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -19,7 +51,7 @@
 
 .no-scrollbar {
   -ms-overflow-style: none;
-  scrollbar-width: none; 
+  scrollbar-width: none;
 }
 
 @keyframes marquee {
@@ -27,13 +59,13 @@
     transform: translateX(0);
   }
   100% {
-    transform: translateX(-50%); 
+    transform: translateX(-50%);
   }
 }
 
 .animate-marquee {
-  display: flex; 
-  width: max-content; 
+  display: flex;
+  width: max-content;
   animation: marquee 30s linear infinite;
 }
 

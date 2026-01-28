@@ -39,3 +39,4 @@ export const MOCK_BANNERS: BannerImage[] = [
         title: 'React Native'
     }
 ];
+

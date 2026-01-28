@@ -1,5 +1,4 @@
 import { Page, Box, Header } from "zmp-ui";
-import { BottomNav } from "@/components/navigation";
 
 const ExamPage = () => {
     return (
@@ -11,7 +10,6 @@ const ExamPage = () => {
                 <p className="text-gray-600">Nội dung bài kiểm tra sẽ được hiển thị ở đây.</p>
             </Box>
 
-            <BottomNav />
         </Page>
     );
 };

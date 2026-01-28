@@ -3,7 +3,6 @@ import { Page, Box } from "zmp-ui";
 import { NavigationDrawer } from "@/components/drawer";
 import { HomeHeader, AnnouncementBar } from "@/components/home";
 import { BannerSection, TopicSection } from "@/components/sections";
-import { BottomNav } from "@/components/navigation";
 import { MOCK_BANNERS } from "@/constants/mockData";
 import { useAnnouncements } from "@/hooks/useAnnouncements";
 
@@ -26,9 +25,6 @@ const HomePage = () => {
         <BannerSection data={MOCK_BANNERS} />
         <TopicSection />
       </Box>
-
-      {/* Bottom Navigation */}
-      <BottomNav visible={!drawerVisible} />
 
       {/* Navigation Drawer */}
       <NavigationDrawer

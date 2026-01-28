@@ -1,54 +1,113 @@
 {
-    "app": {
-        "name": "CCMG Zalo Mini App",
-        "description": "Ứng dụng học tập CCMG"
-    },
-    "common": {
-        "loading": "Đang tải...",
-        "error": "Có lỗi xảy ra",
-        "success": "Thành công",
-        "cancel": "Hủy",
-        "confirm": "Xác nhận",
-        "save": "Lưu",
-        "delete": "Xóa",
-        "edit": "Sửa",
-        "viewMore": "Xem thêm",
-        "back": "Quay lại"
-    },
-    "auth": {
-        "login": "Đăng nhập",
-        "logout": "Đăng xuất",
-        "register": "Đăng ký",
-        "welcome": "Chào mừng",
-        "guest": "Khách"
-    },
-    "navigation": {
-        "home": "Trang chủ",
-        "courses": "Bài học",
-        "exam": "Kiểm tra",
-        "essay": "Tự luận",
-        "account": "Tài khoản",
-        "profile": "Hồ sơ",
-        "settings": "Cài đặt"
-    },
-    "home": {
-        "greeting": "Xin chào",
-        "announcements": "Thông báo",
-        "topics": "Chủ đề",
-        "basicCourse": "Cơ sở",
-        "advancedCourse": "Chuyên Môn"
-    },
-    "topics": {
-        "title": "Chủ Đề Của Tôi",
-        "learning": "Đang Học",
-        "completed": "Đã Học",
-        "notStarted": "Chưa Học"
-    },
-    "errors": {
-        "generic": "Có lỗi xảy ra. Vui lòng thử lại.",
-        "network": "Lỗi kết nối mạng",
-        "notFound": "Không tìm thấy",
-        "unauthorized": "Bạn không có quyền truy cập",
-        "serverError": "Lỗi máy chủ"
-    }
+  "app": {
+    "name": "CCMG Zalo Mini App",
+    "description": "Ứng dụng học tập CCMG"
+  },
+  "common": {
+    "loading": "Đang tải...",
+    "error": "Có lỗi xảy ra",
+    "success": "Thành công",
+    "cancel": "Hủy",
+    "confirm": "Xác nhận",
+    "save": "Lưu",
+    "delete": "Xóa",
+    "edit": "Sửa",
+    "viewMore": "Xem thêm",
+    "back": "Quay lại"
+  },
+  "auth": {
+    "login": "Đăng nhập",
+    "logout": "Đăng xuất",
+    "register": "Đăng ký",
+    "welcome": "Chào mừng",
+    "guest": "Khách"
+  },
+  "navigation": {
+    "home": "Trang chủ",
+    "courses": "Bài học",
+    "exam": "Kiểm tra",
+    "essay": "Tự luận",
+    "account": "Tài khoản",
+    "profile": "Hồ sơ",
+    "settings": "Cài đặt"
+  },
+  "home": {
+    "greeting": "Xin chào",
+    "announcements": "Thông báo",
+    "topics": "Chủ đề",
+    "basicCourse": "Cơ sở",
+    "advancedCourse": "Chuyên Môn"
+  },
+  "topics": {
+    "title": "Chủ Đề Của Tôi",
+    "learning": "Đang Học",
+    "completed": "Đã Học",
+    "notStarted": "Chưa Học"
+  },
+  "errors": {
+    "generic": "Có lỗi xảy ra. Vui lòng thử lại.",
+    "network": "Lỗi kết nối mạng",
+    "notFound": "Không tìm thấy",
+    "unauthorized": "Bạn không có quyền truy cập",
+    "serverError": "Lỗi máy chủ"
+  },
+  "languages": {
+    "title": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "Tiếng Anh (US)",
+    "change_success": "Đã thay đổi ngôn ngữ thành công"
+  },
+  "account": {
+    "title": "Tài khoản",
+    "language": "Ngôn ngữ",
+    "terms": "Điều khoản sử dụng",
+    "support": "Chăm sóc khách hàng",
+    "invite": "Mời bạn bè",
+    "loading_info": "Đang tải thông tin...",
+    "default_user": "Người dùng Zalo",
+    "unknown_id": "Không xác định",
+    "id_label": "ID:",
+    "copy_id_success": "Đã sao chép ID"
+  },
+  "term_of_use": {
+    "title": "Điều khoản sử dụng",
+    "last_updated": "Cập nhật lần cuối:",
+    "main_title": "Điều khoản và Điều kiện",
+    "section_1_title": "Chấp nhận điều khoản",
+    "section_1_content": "Chào mừng bạn đến với ứng dụng giáo dục của chúng tôi. Bằng cách tải xuống, cài đặt hoặc sử dụng ứng dụng, bạn đồng ý tuân thủ và chịu sự ràng buộc bởi các điều khoản sử dụng này. Nếu bạn không đồng ý với bất kỳ phần nào của các điều khoản này, vui lòng không sử dụng dịch vụ của chúng tôi.",
+    "section_2_title": "Quyền sở hữu trí tuệ",
+    "section_2_content_1": "Tất cả nội dung có trong ứng dụng này, bao gồm nhưng không giới hạn ở văn bản, đồ họa, logo, biểu tượng, hình ảnh, clip âm thanh và phần mềm, là tài sản của chúng tôi hoặc các nhà cung cấp nội dung của chúng tôi và được bảo vệ bởi luật sở hữu trí tuệ quốc tế.",
+    "section_2_content_2": "Bạn không được sao chép, phân phối, sửa đổi hoặc tạo các tác phẩm phái sinh từ bất kỳ nội dung nào mà không có sự cho phép trước bằng văn bản của chúng tôi.",
+    "section_3_title": "Tài khoản người dùng",
+    "section_3_content": "Khi tạo tài khoản, bạn có trách nhiệm duy trì tính bảo mật của tài khoản và mật khẩu của mình. Bạn đồng ý chịu trách nhiệm cho tất cả các hoạt động xảy ra dưới tài khoản của mình. Chúng tôi có quyền từ chối dịch vụ hoặc chấm dứt tài khoản theo quyết định riêng của mình."
+  },
+  "support": {
+    "title": "Chăm sóc khách hàng",
+    "popular_topics": "Chủ đề phổ biến",
+    "account": "Tài khoản",
+    "payment": "Thanh toán",
+    "tech_issue": "Lỗi kỹ thuật",
+    "guide": "Hướng dẫn",
+    "contact_directly": "Liên hệ trực tiếp",
+    "send_message": "Gửi tin nhắn",
+    "call_support": "Gọi hỗ trợ",
+    "faq": "Câu hỏi thường gặp",
+    "faq_1_question": "Làm thế nào để đổi mật khẩu?",
+    "faq_1_answer": "Bạn có thể thay đổi mật khẩu bằng cách truy cập vào Cài đặt > Tài khoản > Đổi mật khẩu. Nhập mật khẩu hiện tại và mật khẩu mới để hoàn tất.",
+    "faq_2_question": "Chính sách hoàn tiền là gì?",
+    "faq_2_answer": "Chúng tôi hỗ trợ hoàn tiền trong vòng 3 ngày kể từ khi thanh toán nếu phát sinh lỗi kỹ thuật từ phía hệ thống mà không thể khắc phục được."
+  },
+  "invite_friend": {
+    "title": "Mời bạn bè",
+    "hero_title": "Mời bạn bè, nhận quà hay",
+    "hero_desc": "Chia sẻ ứng dụng với bạn bè để cùng nhau nhận những phần quà hấp dẫn từ cộng đồng học tập.",
+    "referral_code_label": "Mã giới thiệu của bạn",
+    "copy": "Sao chép",
+    "benefits_title": "Quyền lợi của bạn",
+    "benefit_1_title": "Premium Miễn Phí",
+    "benefit_1_desc": "Nhận ngay 7 ngày sử dụng gói Premium cho mỗi lượt giới thiệu thành công.",
+    "benefit_2_title": "Bộ Tài Liệu Độc Quyền",
+    "benefit_2_desc": "Mở khóa kho đề thi và bài giảng nâng cao khi mời đủ 5 bạn.",
+    "share_now": "Chia sẻ ngay"
+  }
 }

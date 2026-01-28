@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Page, Box } from "zmp-ui";
-import { BottomNav } from "@/components/navigation";
 import { TabSwitch, Tab, EmptyState } from "@/components/common";
 import { TopicCard } from "@/components/topic";
 import { CourseHeader } from "@/components/sections";
@@ -64,9 +63,6 @@ const CoursesPage = () => {
                     )}
                 </Box>
             </Box>
-
-            {/* Bottom Navigation */}
-            <BottomNav />
         </Page>
     );
 };

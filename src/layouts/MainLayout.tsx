@@ -1,45 +1,58 @@
+import { useState } from "react";
 import { getSystemInfo } from "zmp-sdk";
-import {
-    AnimationRoutes,
-    App,
-    Route,
-    ZMPRouter,
-} from "zmp-ui";
+import { AnimationRoutes, App, Route, ZMPRouter } from "zmp-ui";
 import { AppProps } from "zmp-ui/app";
+import SnackbarProvider from "zmp-ui/snackbar-provider";
 
-import HomePage from "@/pages/index";
+import { BottomNav } from "@/components/navigation";
+import ErrorBoundary from "@/components/layout/ErrorBoundary";
+import HomePage from "@/pages/home/Home";
+import {
+  Account,
+  CustomerSupport,
+  Settings,
+  TermOfUse,
+  InviteFriend,
+  Languages,
+} from "@/pages/account";
 import CoursesPage from "@/pages/CoursesPage";
 import ExamPage from "@/pages/ExamPage";
 import HistoryPage from "@/pages/HistoryPage";
-import AccountPage from "@/pages/AccountPage";
-import SnackbarProvider from "zmp-ui/snackbar-provider";
-import { ErrorBoundary } from "@/components/layout";
-import { AuthProvider } from "@/contexts";
 
-/**
- * Main Layout Component
- * Wraps the entire app with providers and routing
- */
-const MainLayout = () => {
-    return (
-        <ErrorBoundary>
-            <AuthProvider>
-                <App theme={getSystemInfo().zaloTheme as AppProps["theme"]}>
-                    <SnackbarProvider>
-                        <ZMPRouter>
-                            <AnimationRoutes>
-                                <Route path="/" element={<HomePage />}></Route>
-                                <Route path="/courses" element={<CoursesPage />}></Route>
-                                <Route path="/exam" element={<ExamPage />}></Route>
-                                <Route path="/history" element={<HistoryPage />}></Route>
-                                <Route path="/account" element={<AccountPage />}></Route>
-                            </AnimationRoutes>
-                        </ZMPRouter>
-                    </SnackbarProvider>
-                </App>
-            </AuthProvider>
-        </ErrorBoundary>
-    );
+const AppContent = () => {
+  const [activeTab, setActiveTab] = useState("home");
+  return (
+    <>
+      <AnimationRoutes>
+        <Route path="/" element={<HomePage />}></Route>
+        <Route path="/courses" element={<CoursesPage />}></Route>
+        <Route path="/exam" element={<ExamPage />}></Route>
+        <Route path="/history" element={<HistoryPage />}></Route>
+        <Route path="/account" element={<Account />}></Route>
+        
+        <Route path="/account/settings" element={<Settings />}></Route>
+        <Route path="/account/term-of-use" element={<TermOfUse />}></Route>
+        <Route path="/account/support" element={<CustomerSupport />}></Route>
+        <Route path="/account/invite" element={<InviteFriend />}></Route>
+        <Route path="/account/languages" element={<Languages />}></Route>
+      </AnimationRoutes>
+
+      <BottomNav activeTab={activeTab} onChange={setActiveTab} visible={true} />
+    </>
+  );
 };
 
+const MainLayout = () => {
+  return (
+    <ErrorBoundary>
+      <App theme={getSystemInfo().zaloTheme as AppProps["theme"]}>
+        <SnackbarProvider>
+          <ZMPRouter>
+            <AppContent />
+          </ZMPRouter>
+        </SnackbarProvider>
+      </App>
+    </ErrorBoundary>
+  );
+};
 export default MainLayout;

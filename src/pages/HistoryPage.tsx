@@ -1,5 +1,4 @@
 import { Page, Box, Header } from "zmp-ui";
-import { BottomNav } from "@/components/navigation";
 
 const HistoryPage = () => {
     return (
@@ -11,7 +10,6 @@ const HistoryPage = () => {
                 <p className="text-gray-600">Nội dung lịch sử tự luận sẽ được hiển thị ở đây.</p>
             </Box>
 
-            <BottomNav />
         </Page>
     );
 };

@@ -3,19 +3,19 @@
  * Simple internationalization setup
  */
 
-import viTranslations from './vi.json';
-import enTranslations from './en.json';
+import viTranslations from "./vi.json";
+import enTranslations from "./en.json";
 
 type Translations = typeof viTranslations;
 
-type Language = 'vi' | 'en';
+type Language = "vi" | "en";
 
 const translations: Record<Language, Translations> = {
-    vi: viTranslations,
-    en: enTranslations,
+  vi: viTranslations,
+  en: enTranslations,
 };
 
-let currentLanguage: Language = 'vi';
+let currentLanguage: Language = "vi";
 
 /**
  * Get current language
@@ -26,9 +26,8 @@ export const getCurrentLanguage = (): Language => currentLanguage;
  * Set language
  */
 export const setLanguage = (lang: Language): void => {
-    currentLanguage = lang;
-    // TODO: Save to localStorage
-    localStorage.setItem('language', lang);
+  currentLanguage = lang;
+  localStorage.setItem("language", lang);
 };
 
 /**
@@ -36,19 +35,19 @@ export const setLanguage = (lang: Language): void => {
  * Supports nested keys with dot notation: "common.loading"
  */
 export const t = (key: string): string => {
-    const keys = key.split('.');
-    let value: any = translations[currentLanguage];
+  const keys = key.split(".");
+  let value: any = translations[currentLanguage];
 
-    for (const k of keys) {
-        if (value && typeof value === 'object' && k in value) {
-            value = value[k];
-        } else {
-            console.warn(`Translation key not found: ${key}`);
-            return key;
-        }
+  for (const k of keys) {
+    if (value && typeof value === "object" && k in value) {
+      value = value[k];
+    } else {
+      console.warn(`Translation key not found: ${key}`);
+      return key;
     }
+  }
 
-    return typeof value === 'string' ? value : key;
+  return typeof value === "string" ? value : key;
 };
 
 /**
@@ -56,18 +55,18 @@ export const t = (key: string): string => {
  * Load saved language from localStorage
  */
 export const initI18n = (): void => {
-    const savedLang = localStorage.getItem('language') as Language;
-    if (savedLang && (savedLang === 'vi' || savedLang === 'en')) {
-        currentLanguage = savedLang;
-    }
+  const savedLang = localStorage.getItem("language") as Language;
+  if (savedLang && (savedLang === "vi" || savedLang === "en")) {
+    currentLanguage = savedLang;
+  }
 };
 
 // Auto-initialize
 initI18n();
 
 export default {
-    t,
-    getCurrentLanguage,
-    setLanguage,
-    initI18n,
+  t,
+  getCurrentLanguage,
+  setLanguage,
+  initI18n,
 };
