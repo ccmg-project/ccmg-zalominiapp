@@ -71,13 +71,14 @@ const FAQItem = ({
   );
 };
 
+import { t } from "@/i18n";
+
 const CustomerSupport = () => {
   const navigate = useNavigate();
-
   return (
     <Page className="bg-transparent relative flex flex-col h-screen">
       <PageHeader
-        title="Chăm sóc khách hàng"
+        title={t("support.title")}
         showBackIcon
         onBackClick={() => navigate(-1)}
       />
@@ -86,20 +87,20 @@ const CustomerSupport = () => {
         {/* Popular Topics */}
         <Box className="mt-2">
           <Text.Title className="text-[#202244] font-bold text-base mb-4">
-            Chủ đề phổ biến
+            {t("support.popular_topics")}
           </Text.Title>
           <Box className="grid grid-cols-2 gap-2">
-            <TopicItem icon={<IoPerson />} label="Tài khoản" />
-            <TopicItem icon={<IoWallet />} label="Thanh toán" />
-            <TopicItem icon={<IoHammer />} label="Lỗi kỹ thuật" />
-            <TopicItem icon={<IoDocumentText />} label="Hướng dẫn" />
+            <TopicItem icon={<IoPerson />} label={t("support.account")} />
+            <TopicItem icon={<IoWallet />} label={t("support.payment")} />
+            <TopicItem icon={<IoHammer />} label={t("support.tech_issue")} />
+            <TopicItem icon={<IoDocumentText />} label={t("support.guide")} />
           </Box>
         </Box>
 
         {/* Direct Contact */}
         <Box className="mt-8">
           <Text.Title className="text-[#202244] font-bold text-base mb-4">
-            Liên hệ trực tiếp
+            {t("support.contact_directly")}
           </Text.Title>
           <Box className="space-y-3">
             <Box
@@ -107,7 +108,9 @@ const CustomerSupport = () => {
               onClick={() => {}}
             >
               <IoChatbubble className="mr-3 text-xl" />
-              <Text className="font-semibold text-base">Gửi tin nhắn</Text>
+              <Text className="font-semibold text-base">
+                {t("support.send_message")}
+              </Text>
             </Box>
 
             <Box
@@ -115,7 +118,9 @@ const CustomerSupport = () => {
               onClick={() => {}}
             >
               <IoCall className="mr-3 text-xl" />
-              <Text className="font-semibold text-base">Gọi hỗ trợ</Text>
+              <Text className="font-semibold text-base">
+                {t("support.call_support")}
+              </Text>
             </Box>
           </Box>
         </Box>
@@ -123,16 +128,16 @@ const CustomerSupport = () => {
         {/* FAQ */}
         <Box className="mt-8">
           <Text.Title className="text-[#202244] font-bold text-base mb-4">
-            Câu hỏi thường gặp
+            {t("support.faq")}
           </Text.Title>
           <Box className="space-y-3">
             <FAQItem
-              question="Làm thế nào để đổi mật khẩu?"
-              answer="Bạn có thể thay đổi mật khẩu bằng cách truy cập vào Cài đặt > Tài khoản > Đổi mật khẩu. Nhập mật khẩu hiện tại và mật khẩu mới để hoàn tất."
+              question={t("support.faq_1_question")}
+              answer={t("support.faq_1_answer")}
             />
             <FAQItem
-              question="Chính sách hoàn tiền là gì?"
-              answer="Chúng tôi hỗ trợ hoàn tiền trong vòng 3 ngày kể từ khi thanh toán nếu phát sinh lỗi kỹ thuật từ phía hệ thống mà không thể khắc phục được."
+              question={t("support.faq_2_question")}
+              answer={t("support.faq_2_answer")}
             />
           </Box>
         </Box>

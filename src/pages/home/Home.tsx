@@ -1,24 +1,24 @@
 import { useState } from "react";
 import { Page, Box } from "zmp-ui";
-import { useZaloUser } from "@/hooks/useZaloUser";
 import { NavigationDrawer } from "@/components/drawer";
 import { HomeHeader, AnnouncementBar } from "@/components/home";
 import { BannerSection, TopicSection } from "@/components/sections";
-import { MOCK_ANNOUNCEMENTS, MOCK_BANNERS } from "@/constants/mockData";
+import { MOCK_BANNERS } from "@/constants/mockData";
+import { useAnnouncements } from "@/hooks/useAnnouncements";
 
 const HomePage = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const { user } = useZaloUser();
+
+  const {announcements} = useAnnouncements();
 
   return (
     <Page className="bg-white relative flex flex-col h-screen">
       {/* Header */}
       <HomeHeader
-        userName={user?.name}
         onMenuClick={() => setDrawerVisible(true)}
       />
 
-      <AnnouncementBar data={MOCK_ANNOUNCEMENTS} />
+      <AnnouncementBar data={announcements}/>
 
       {/* Scrollable Content Area */}
       <Box className="flex-1 overflow-y-auto pb-32 no-scrollbar">
@@ -30,7 +30,6 @@ const HomePage = () => {
       <NavigationDrawer
         visible={drawerVisible}
         onClose={() => setDrawerVisible(false)}
-        userName={user?.name}
       />
     </Page>
   );

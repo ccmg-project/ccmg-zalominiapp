@@ -6,6 +6,8 @@ import { FaCheck } from "react-icons/fa6";
 import VietnamFlag from "@/assets/images/vietnam-flag.jpg";
 import USAFlag from "@/assets/images/usa-flag.jpg";
 
+import { t, setLanguage, getCurrentLanguage } from "@/i18n";
+
 interface LanguageItemProps {
   flag: string;
   name: string;
@@ -38,17 +40,26 @@ const LanguageItem: React.FC<LanguageItemProps> = ({
 
 const Languages = () => {
   const navigate = useNavigate();
-  const [selectedLang, setSelectedLang] = useState("vi");
+  const [selectedLang, setSelectedLang] = useState(getCurrentLanguage());
+
+  const handleChangeLanguage = (lang: "vi" | "en") => {
+    setLanguage(lang);
+    setSelectedLang(lang);
+
+    setTimeout(() => {
+      navigate(-1);
+    }, 200);
+  };
 
   const languages = [
-    { code: "vi", name: "Tiếng Việt", flag: VietnamFlag },
-    { code: "en", name: "English (US)", flag: USAFlag },
-  ];
+    { code: "vi", name: t("languages.vi"), flag: VietnamFlag },
+    { code: "en", name: t("languages.en"), flag: USAFlag },
+  ] as const;
 
   return (
     <Page className="bg-transparent relative flex flex-col h-screen">
       <PageHeader
-        title="Ngôn ngữ"
+        title={t("languages.title")}
         showBackIcon
         onBackClick={() => navigate(-1)}
       />
@@ -61,7 +72,7 @@ const Languages = () => {
               flag={lang.flag}
               name={lang.name}
               isSelected={selectedLang === lang.code}
-              onClick={() => setSelectedLang(lang.code)}
+              onClick={() => handleChangeLanguage(lang.code)}
             />
           ))}
         </Box>

@@ -5,7 +5,7 @@ import { AppProps } from "zmp-ui/app";
 import SnackbarProvider from "zmp-ui/snackbar-provider";
 
 import { BottomNav } from "@/components/navigation";
-import ErrorBoundary from "./ErrorBoundary";
+import ErrorBoundary from "@/components/layout/ErrorBoundary";
 import HomePage from "@/pages/home/Home";
 import {
   Account,
@@ -15,6 +15,9 @@ import {
   InviteFriend,
   Languages,
 } from "@/pages/account";
+import CoursesPage from "@/pages/CoursesPage";
+import ExamPage from "@/pages/ExamPage";
+import HistoryPage from "@/pages/HistoryPage";
 
 const AppContent = () => {
   const [activeTab, setActiveTab] = useState("home");
@@ -22,6 +25,10 @@ const AppContent = () => {
     <>
       <AnimationRoutes>
         <Route path="/" element={<HomePage />}></Route>
+        <Route path="/courses" element={<CoursesPage />}></Route>
+        <Route path="/exam" element={<ExamPage />}></Route>
+        <Route path="/history" element={<HistoryPage />}></Route>
+        
         <Route path="/account" element={<Account />}></Route>
         <Route path="/account/settings" element={<Settings />}></Route>
         <Route path="/account/term-of-use" element={<TermOfUse />}></Route>
@@ -35,7 +42,7 @@ const AppContent = () => {
   );
 };
 
-const Layout = () => {
+const MainLayout = () => {
   return (
     <ErrorBoundary>
       <App theme={getSystemInfo().zaloTheme as AppProps["theme"]}>
@@ -48,4 +55,4 @@ const Layout = () => {
     </ErrorBoundary>
   );
 };
-export default Layout;
+export default MainLayout;

@@ -1,15 +1,17 @@
 import { Page, Box, Text, Avatar, Icon } from "zmp-ui";
 import {
-  IoSettingsSharp,
   IoLanguageSharp,
   IoDocumentTextSharp,
   IoHeadsetSharp,
   IoPeopleSharp,
 } from "react-icons/io5";
 import { IconType } from "react-icons";
+import { useNavigate } from "zmp-ui";
+import { t } from "@/i18n";
 
 import avatarPlaceholder from "@/assets/images/avatar-placeholder.jpg";
 import { designSystem } from "@/constants/designSystem";
+import { useZaloUser } from "@/hooks/useZaloUser";
 
 interface MenuItem {
   label: string;
@@ -17,33 +19,38 @@ interface MenuItem {
   path?: string;
 }
 
-const menuItems: MenuItem[] = [
-  { label: "Ngôn ngữ", icon: IoLanguageSharp, path: "/account/languages" },
-  {
-    label: "Điều khoản sử dụng",
-    icon: IoDocumentTextSharp,
-    path: "/account/term-of-use",
-  },
-  {
-    label: "Chăm sóc khách hàng",
-    icon: IoHeadsetSharp,
-    path: "/account/support",
-  },
-  { label: "Mời bạn bè", icon: IoPeopleSharp, path: "/account/invite" },
-];
-
-import { useNavigate } from "zmp-ui";
-
-import { useZaloUser } from "@/hooks/useZaloUser";
 
 const Account = () => {
   const navigate = useNavigate();
   const { zaloUser, loading, error } = useZaloUser();
 
+  const menuItems: MenuItem[] = [
+    {
+      label: t("account.language"),
+      icon: IoLanguageSharp,
+      path: "/account/languages",
+    },
+    {
+      label: t("account.terms"),
+      icon: IoDocumentTextSharp,
+      path: "/account/term-of-use",
+    },
+    {
+      label: t("account.support"),
+      icon: IoHeadsetSharp,
+      path: "/account/support",
+    },
+    {
+      label: t("account.invite"),
+      icon: IoPeopleSharp,
+      path: "/account/invite",
+    },
+  ];
+
   if (loading) {
     return (
       <Page className="flex items-center justify-center bg-[#EEF5FA]">
-        <Text>Đang tải thông tin...</Text>
+        <Text>{t("account.loading_info")}</Text>
       </Page>
     );
   }
@@ -52,10 +59,11 @@ const Account = () => {
   if (error) {
     console.error("Lỗi lấy thông tin:", error);
   }
+
   const displayUser = {
-    name: zaloUser?.name || "Người dùng Zalo",
+    name: zaloUser?.name || t("account.default_user"),
     avatar: zaloUser?.avatar || "",
-    id: zaloUser?.id || "Unknown",
+    id: zaloUser?.id || t("account.unknown_id"),
   };
 
   return (
@@ -64,7 +72,7 @@ const Account = () => {
         {/* Header Title */}
         <Box className="py-6 text-center">
           <Text.Title size="xLarge" className="font-bold">
-            Tài khoản
+            {t("account.title")}
           </Text.Title>
         </Box>
 

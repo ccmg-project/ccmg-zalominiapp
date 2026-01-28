@@ -1,75 +1,68 @@
 import React from 'react';
 import { Box, Text } from 'zmp-ui';
 import { AiFillNotification } from "react-icons/ai";
+import api from "zmp-sdk"; 
+import { Announcement } from '@/types/Announcement';
 
-export interface AnnouncementData {
-  id: string | number;
-  message: string;
-  actionText?: string;
-  onActionClick?: () => void;
-}
+
 
 interface AnnouncementBarProps {
-  data: AnnouncementData[];
+  data: Announcement[];
 }
 
 const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
   if (data.length === 0) return null;
 
-  // Hàm render item để tránh viết lặp lại code
-  const renderItems = () => (
-    <>
-      {data.map((item, index) => (
-        <span key={`${item.id}-${index}`} className="inline-flex items-center mx-6">
-          <Text className="text-[13px] text-gray-800 inline whitespace-nowrap">
-            {item.message}
-            {item.actionText && (
-              <span 
-                className="text-blue-600 font-bold underline cursor-pointer active:opacity-70 ml-1"
-                onClick={(e) => {
-                  e.stopPropagation(); 
-                  item.onActionClick?.();
-                }}
-              >
-                 {item.actionText}
-              </span>
-            )}
-          </Text>
+ const handleAction = (item: Announcement) => {
+  if (item.onActionClick) {
+    item.onActionClick();
+  } else if (item.targetUrl) {
+    api.openWebview({
+      url: item.targetUrl,
+      config: { style: "bottomSheet" },
+      fail: (err: unknown) => { console.error("Lỗi:", err); }
+    });
+  }
+};
 
-          {/* Dấu gạch đứng ngăn cách */}
-          <span className="text-gray-400 ml-6">|</span>
-        </span>
-      ))}
-    </>
-  );
-
+const renderItems = () => (
+  <div className="flex items-center">
+    {data.map((item, index) => (
+      <span key={`${item.id}-${index}`} className="inline-flex items-center px-6">
+        <Text className="text-[13px] text-gray-800 whitespace-nowrap">
+          {item.title} 
+          {(item.actionText || item.targetUrl) && (
+            <span 
+              className="text-blue-600 font-bold underline cursor-pointer ml-2"
+              onClick={(e) => {
+                e.stopPropagation(); 
+                handleAction(item);
+              }}
+            >
+               {item.actionText || "Xem ngay"}
+            </span>
+          )}
+        </Text>
+        <span className="text-gray-400 ml-12">|</span>
+      </span>
+    ))}
+  </div>
+);
   return (
-    <Box className="bg-[#FFF0D6] py-2 px-4 flex items-center shadow-sm h-[40px] mx-4 my-2">
-      
-      {/* 1. Phần Icon (Cố định) */}
-      <div className="shrink-0 mr-3 flex items-center border-r border-orange-300 pr-3 z-10 relative bg-[#FFF0D6]">
+    <Box className="bg-[#FFF0D6] flex items-center shadow-sm h-[40px] mx-4 my-2 rounded-lg overflow-hidden border border-orange-100">
+      <div className="shrink-0 h-full px-3 flex items-center border-r border-orange-200 z-10 bg-[#FFF0D6]">
         <AiFillNotification 
-          size={20} 
+          size={18} 
           className="text-orange-600 animate-pulse" 
         />
       </div>
 
-      {/* 2. Container BỌC ngoài */}
-      <div className="flex-1 overflow-hidden whitespace-nowrap relative h-full flex items-center">
-        
-        {/* 3. Phần chữ chạy: Render 2 lần nội dung */}
-        <div className="animate-marquee">
-          
-          {/* Lần 1: Danh sách gốc */}
+      <div className="flex-1 overflow-hidden relative">
+        <div className="animate-marquee flex items-center">
           {renderItems()}
-          
-          {/* Lần 2: Bản sao (Clone) để nối đuôi tạo vòng lặp */}
           {renderItems()}
-
         </div>
-        
       </div>
-
     </Box>
   );
 };
