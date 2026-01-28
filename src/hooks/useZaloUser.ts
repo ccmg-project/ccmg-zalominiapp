@@ -1,5 +1,4 @@
 import { useZaloAuth } from './useZaloAuth';
-import { useUserSync } from './useUserSync';
 import { serviceContainer } from '@/services/ServiceContainer';
 
 /**
@@ -16,14 +15,14 @@ export const useZaloUser = () => {
     );
 
     // Step 2: Sync with Firestore
-    const { user, loading: syncLoading, error: syncError } = useUserSync(
-        serviceContainer.userService,
-        zaloUser
-    );
+    // const { user, loading: syncLoading, error: syncError } = useUserSync(
+    //     serviceContainer.userService,
+    //     zaloUser
+    // );
 
     return {
-        user,
-        loading: zaloLoading || syncLoading,
-        error: zaloError || syncError
+        zaloUser,
+        loading: zaloLoading,
+        error: zaloError
     };
 };

@@ -3,3 +3,5 @@ export { default as TabSwitch } from './TabSwitch';
 export type { Tab } from './TabSwitch';
 export { default as StatusBadge } from './StatusBadge';
 export type { StatusType } from './StatusBadge';
+export { default as SearchBar } from './SearchBar';
+export { default as EmptyState } from './EmptyState';
