@@ -6,33 +6,39 @@ export interface NavItem {
     key: string;
     label: string;
     icon: React.ComponentProps<typeof Icon>['icon'];
+    path: string;
 }
 
 export const BOTTOM_NAV_ITEMS: NavItem[] = [
     {
         key: 'home',
         label: 'Trang chủ',
-        icon: 'zi-home'
+        icon: 'zi-home',
+        path: '/'
     },
     {
         key: 'courses',
         label: 'Bài học',
-        icon: 'zi-more-grid'
+        icon: 'zi-more-grid',
+        path: '/courses'
     },
     {
         key: 'exam',
         label: 'Kiểm tra',
-        icon: 'zi-check-circle'
+        icon: 'zi-check-circle',
+        path: '/exam'
     },
     {
         key: 'history',
         label: 'Tự luận',
-        icon: 'zi-clock-1'
+        icon: 'zi-clock-1',
+        path: '/history'
     },
     {
         key: 'account',
         label: 'Tài khoản',
-        icon: 'zi-user'
+        icon: 'zi-user',
+        path: '/account'
     }
 ];
 

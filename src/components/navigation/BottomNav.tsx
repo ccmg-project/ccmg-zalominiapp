@@ -1,22 +1,34 @@
-import React from 'react';
-import { BottomNavigation, Icon } from 'zmp-ui';
+import React, { useMemo } from 'react';
+import { BottomNavigation, Icon, useNavigate, useLocation } from 'zmp-ui';
 import { designSystem } from '@/constants/designSystem';
 import { BOTTOM_NAV_ITEMS, BOTTOM_NAV_STYLES, NavItem } from '@/constants/navConfig';
 
 interface BottomNavProps {
-    activeTab: string;
-    onChange: (key: string) => void;
     visible?: boolean;
     items?: NavItem[];
 }
 
 const BottomNav: React.FC<BottomNavProps> = ({
-    activeTab,
-    onChange,
     visible = true,
     items = BOTTOM_NAV_ITEMS
 }) => {
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    // Determine active tab based on current path
+    const activeTab = useMemo(() => {
+        const currentItem = items.find(item => item.path === location.pathname);
+        return currentItem?.key || 'home';
+    }, [location.pathname, items]);
+
     if (!visible) return null;
+
+    const handleNavChange = (key: string) => {
+        const selectedItem = items.find(item => item.key === key);
+        if (selectedItem) {
+            navigate(selectedItem.path);
+        }
+    };
 
     const getItemStyle = (itemKey: string) => ({
         ...BOTTOM_NAV_STYLES.item,
@@ -32,7 +44,7 @@ const BottomNav: React.FC<BottomNavProps> = ({
         <BottomNavigation
             fixed
             activeKey={activeTab}
-            onChange={(key) => onChange(key)}
+            onChange={handleNavChange}
             style={BOTTOM_NAV_STYLES.container}
         >
             {items.map((item) => (
