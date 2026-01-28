@@ -28,8 +28,8 @@ const AppContent = () => {
         <Route path="/courses" element={<CoursesPage />}></Route>
         <Route path="/exam" element={<ExamPage />}></Route>
         <Route path="/history" element={<HistoryPage />}></Route>
-        
         <Route path="/account" element={<Account />}></Route>
+        
         <Route path="/account/settings" element={<Settings />}></Route>
         <Route path="/account/term-of-use" element={<TermOfUse />}></Route>
         <Route path="/account/support" element={<CustomerSupport />}></Route>

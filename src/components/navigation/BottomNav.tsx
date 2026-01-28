@@ -42,6 +42,9 @@ const BottomNav: React.FC<BottomNavProps> = ({
     // Navigate to the corresponding route
     const routeMap: Record<string, string> = {
       home: "/",
+      courses: "/courses",
+      exam: "/exam",
+      history: "/history",
       account: "/account",
     };
 
