@@ -1,5 +1,6 @@
 export interface Course {
     id: string;
-    name: string;
+    courseName: string;
     createdAt?: Date;
 }
+
