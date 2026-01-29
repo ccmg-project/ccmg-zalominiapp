@@ -1,66 +1,37 @@
-import { useState } from "react";
-import { Page, Box } from "zmp-ui";
-import { TabSwitch, Tab, EmptyState } from "@/components/common";
-import { TopicCard } from "@/components/topic";
+import  { useState } from "react";
+import { Page, Box, Text } from "zmp-ui";
 import { CourseHeader } from "@/components/sections";
-import { MOCK_COURSES } from "@/constants/courseData";
-import { useCourseFilter } from "@/hooks/useCourseFilter";
 
-const COURSE_TABS: Tab[] = [
-    { key: 'basic', label: 'Cơ sở' },
-    { key: 'advanced', label: 'Chuyên Môn' }
-];
-
-/**
- * CoursesPage Component
- * Refactored to follow SOLID principles:
- * - SRP: Delegates responsibilities to specialized components
- * - OCP: Uses composable components that can be extended
- * - DIP: Depends on abstractions (hooks, interfaces)
- */
 const CoursesPage = () => {
-    const [activeTab, setActiveTab] = useState<'basic' | 'advanced'>('basic');
     const [searchQuery, setSearchQuery] = useState('');
-
-    // Use custom hook for filtering (SRP - separate concern)
-    const filteredCourses = useCourseFilter(MOCK_COURSES, activeTab, searchQuery);
-
-    const handleCourseClick = (id: string) => {
-        console.log('Course clicked:', id);
-        // TODO: Navigate to course detail page
-    };
 
     return (
         <Page className="bg-white relative flex flex-col h-screen">
-            {/* Header with animated search */}
             <CourseHeader
-                title="Chủ Đề Của Tôi"
+                title="Bài Học"
                 searchValue={searchQuery}
                 onSearchChange={setSearchQuery}
             />
 
-            {/* Scrollable Content Area */}
-            <Box className="flex-1 overflow-y-auto pb-32 no-scrollbar px-4 pt-4">
-                {/* Tabs Interface */}
-                <TabSwitch
-                    tabs={COURSE_TABS}
-                    activeTab={activeTab}
-                    onChange={(key) => setActiveTab(key as 'basic' | 'advanced')}
-                />
+            <Box className="flex-1 flex flex-col items-center justify-center px-10 text-center"> 
+                <Text className="font-bold text-[24px] mb-3" style={{ color: '#141415' }}>
+                    Sắp Ra Mắt
+                </Text>
+                
+                <Text className="text-[15px] text-gray-500 leading-relaxed">
+                    Chúng tôi đang nỗ lực cập nhật những bài giảng chất lượng nhất để đồng hành cùng lộ trình phát triển của bạn.
+                </Text>
 
-                {/* Course List */}
-                <Box className="space-y-3">
-                    {filteredCourses.length > 0 ? (
-                        filteredCourses.map((course) => (
-                            <TopicCard
-                                key={course.id}
-                                topic={course}
-                                onClick={handleCourseClick}
-                            />
-                        ))
-                    ) : (
-                        <EmptyState message="Không tìm thấy khóa học nào" />
-                    )}
+                <Box className="mt-4">
+                     <Text className="text-[14px] text-blue-500 font-medium">
+                        Tính năng sẽ khả dụng trong bản cập nhật tới
+                    </Text>
+                </Box>
+
+                <Box 
+                    className="mt-12 px-8 py-2.5 rounded-full bg-blue-50 text-blue-600 font-bold text-[12px] tracking-widest border border-blue-100"
+                >
+                    COMING SOON
                 </Box>
             </Box>
         </Page>
