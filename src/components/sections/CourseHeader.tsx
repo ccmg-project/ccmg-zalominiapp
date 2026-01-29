@@ -52,7 +52,7 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
                         />
                         <input
                             type="text"
-                            placeholder="Tìm kiếm khóa học..."
+                            placeholder="Tìm kiếm bài học..."
                             value={searchValue}
                             onChange={(e) => onSearchChange?.(e.target.value)}
                             className="flex-1 outline-none text-[18px] font-semibold text-[#2D3E50]"

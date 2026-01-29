@@ -5,11 +5,15 @@ import { HomeHeader, AnnouncementBar } from "@/components/home";
 import { BannerSection, TopicSection } from "@/components/sections";
 import { MOCK_BANNERS } from "@/constants/mockData";
 import { useAnnouncements } from "@/hooks/useAnnouncements";
+// Import cả Hook và Component để đảm bảo tính năng hoạt động
+import { useDevModal, DevModalComponent } from "@/components/common/useDevModal"; 
 
 const HomePage = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const { announcements } = useAnnouncements();
 
-  const {announcements} = useAnnouncements();
+  // SỬA TẠI ĐÂY: Lấy đúng các thuộc tính mà Hook trả về
+  const { visible, showDevModal, hideDevModal } = useDevModal();
 
   return (
     <Page className="bg-white relative flex flex-col h-screen">
@@ -23,13 +27,20 @@ const HomePage = () => {
       {/* Scrollable Content Area */}
       <Box className="flex-1 overflow-y-auto pb-32 no-scrollbar">
         <BannerSection data={MOCK_BANNERS} />
-        <TopicSection />
+        {/* SỬA TẠI ĐÂY: Dùng showDevModal thay cho showComingSoon */}
+        <TopicSection onTopicClick={showDevModal} />
       </Box>
 
       {/* Navigation Drawer */}
       <NavigationDrawer
         visible={drawerVisible}
         onClose={() => setDrawerVisible(false)}
+      />
+
+      {/* QUAN TRỌNG: Phải thêm Component này để Modal có thể hiển thị trên màn hình */}
+      <DevModalComponent 
+        visible={visible} 
+        onClose={hideDevModal} 
       />
     </Page>
   );

@@ -70,7 +70,6 @@ const TopicSection: React.FC<TopicSectionProps> = ({
         <Box className="mt-6 px-4 pb-10">
             <SectionHeader
                 title="Chủ Đề Của Tôi"
-                actionText="Xem Thêm"
                 onActionClick={onViewAll}
             />
 
