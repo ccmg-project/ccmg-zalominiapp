@@ -2,12 +2,8 @@ import React from 'react';
 import { Box, Text } from 'zmp-ui';
 import { designSystem } from '@/constants/designSystem';
 
+// Đảm bảo Type khớp với logic mapping bên dưới
 export type StatusType = 'learning' | 'completed' | 'not-started';
-
-interface StatusBadgeProps {
-    status: StatusType;
-    label?: string;
-}
 
 const STATUS_CONFIG: Record<StatusType, { bg: string; text: string; defaultLabel: string }> = {
     'learning': {
@@ -27,8 +23,14 @@ const STATUS_CONFIG: Record<StatusType, { bg: string; text: string; defaultLabel
     }
 };
 
-const StatusBadge: React.FC<StatusBadgeProps> = ({ status, label }) => {
-    const config = STATUS_CONFIG[status];
+const StatusBadge: React.FC<{ status?: any; label?: string }> = ({ status, label }) => {
+    // CHUẨN NHẤT: Kiểm tra dữ liệu và mapping an toàn
+    // Nếu Firestore trả về 'not_started' (gạch dưới) thì chuyển về 'not-started' (gạch ngang)
+    const normalizedStatus = status === 'not_started' ? 'not-started' : status;
+
+    // Lấy config, nếu không tồn tại (undefined) thì mặc định lấy 'not-started' để không bị crash
+    const config = STATUS_CONFIG[normalizedStatus as StatusType] || STATUS_CONFIG['not-started'];
+    
     const displayLabel = label || config.defaultLabel;
 
     return (

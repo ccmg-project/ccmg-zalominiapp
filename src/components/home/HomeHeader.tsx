@@ -30,7 +30,6 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick }) => {
             Bạn muốn học gì vào hôm nay? <br /> Hãy xem ở phía dưới
           </Text>
         </Box>
-
       </Box>
     </Box>
   );

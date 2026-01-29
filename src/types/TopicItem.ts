@@ -3,8 +3,9 @@
  */
 export interface TopicItem {
     id: string;
-    number: string; // "01", "02", etc.
-    title: string;
-    status: 'learning' | 'completed' | 'not-started'; // Đang Học, Đã Học, Chưa Học
-    courseType: 'basic' | 'advanced'; // Cơ sở hoặc Chuyên môn
+    topicName: string;   // Khớp với field trong ảnh Firestore
+    description: string; // Khớp với field trong ảnh Firestore
+    createdAt?: any;
+    // Bạn có thể thêm các trường bổ sung cho UI
+    status?: 'completed' | 'in_progress' | 'not_started'; 
 }
