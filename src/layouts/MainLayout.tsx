@@ -17,7 +17,8 @@ import {
 } from "@/pages/account";
 import CoursesPage from "@/pages/CoursesPage";
 import ExamPage from "@/pages/ExamPage";
-import HistoryPage from "@/pages/HistoryPage";
+import EssayPage from "@/pages/essay/EssayPage";
+import EssayDetailPage from "@/pages/essay/EssayDetailPage";
 
 const AppContent = () => {
   const [activeTab, setActiveTab] = useState("home");
@@ -27,9 +28,11 @@ const AppContent = () => {
         <Route path="/" element={<HomePage />}></Route>
         <Route path="/courses" element={<CoursesPage />}></Route>
         <Route path="/exam" element={<ExamPage />}></Route>
-        <Route path="/history" element={<HistoryPage />}></Route>
+        <Route path="/history" element={<EssayPage />}></Route>
+        <Route path="/essay" element={<EssayPage />}></Route>
+        <Route path="/essay/:id" element={<EssayDetailPage />}></Route>
         <Route path="/account" element={<Account />}></Route>
-        
+
         <Route path="/account/settings" element={<Settings />}></Route>
         <Route path="/account/term-of-use" element={<TermOfUse />}></Route>
         <Route path="/account/support" element={<CustomerSupport />}></Route>
