@@ -103,7 +103,11 @@
     "oa_benefit_1": "🔔 Get latest exam schedule notifications",
     "oa_benefit_2": "💬 Direct support from Admin team",
     "oa_benefit_3": "📚 Receive exclusive study materials",
-    "oa_benefit_4": "🎁 Chance to receive special gifts"
+    "oa_benefit_4": "🎁 Chance to receive special gifts",
+    "oa_id_not_configured": "OA ID not configured",
+    "default_chat_message": "Hello, I need support!",
+    "error_open_chat": "Failed to open chat",
+    "follow_success": "Followed OA successfully"
   },
   "invite_friend": {
     "title": "Invite Friends",

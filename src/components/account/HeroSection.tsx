@@ -10,7 +10,7 @@ const HeroSection = () => {
           src={HeroBackground}
           className="w-full h-full object-cover"
           alt="Hero Background"
-        ></img>
+        />
       </Box>
 
       <Text.Title

@@ -60,11 +60,13 @@ const SupportAction: React.FC<SupportActionProps> = ({
 interface SupportChannelListProps {
   onChatOA: () => void;
   onFollowOA: () => void;
+  isFollowOA?: boolean;
 }
 
 const SupportChannelList: React.FC<SupportChannelListProps> = ({
   onChatOA,
   onFollowOA,
+  isFollowOA,
 }) => {
   return (
     <Box className="mt-4">
@@ -78,12 +80,14 @@ const SupportChannelList: React.FC<SupportChannelListProps> = ({
         onClick={onChatOA}
         primary
       />
-      <SupportAction
-        icon={<IoNotifications />}
-        label={t("support.follow_oa")}
-        subLabel={t("support.follow_oa_desc")}
-        onClick={onFollowOA}
-      />
+      {!isFollowOA && (
+        <SupportAction
+          icon={<IoNotifications />}
+          label={t("support.follow_oa")}
+          subLabel={t("support.follow_oa_desc")}
+          onClick={onFollowOA}
+        />
+      )}
     </Box>
   );
 };

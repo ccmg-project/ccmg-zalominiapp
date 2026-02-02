@@ -17,31 +17,31 @@ interface MenuItem {
   path?: string;
 }
 
-const menuItems: MenuItem[] = [
-  {
-    label: t("account.language"),
-    icon: IoLanguageSharp,
-    path: "/account/languages",
-  },
-  {
-    label: t("account.terms"),
-    icon: IoDocumentTextSharp,
-    path: "/account/term-of-use",
-  },
-  {
-    label: t("account.support"),
-    icon: IoHeadsetSharp,
-    path: "/account/support",
-  },
-  {
-    label: t("account.invite"),
-    icon: IoPeopleSharp,
-    path: "/account/invite",
-  },
-];
-
 const Account = () => {
   const { zaloUser, loading } = useZaloUser();
+
+  const menuItems: MenuItem[] = [
+    {
+      label: t("account.language"),
+      icon: IoLanguageSharp,
+      path: "/account/languages",
+    },
+    {
+      label: t("account.terms"),
+      icon: IoDocumentTextSharp,
+      path: "/account/term-of-use",
+    },
+    {
+      label: t("account.support"),
+      icon: IoHeadsetSharp,
+      path: "/account/support",
+    },
+    {
+      label: t("account.invite"),
+      icon: IoPeopleSharp,
+      path: "/account/invite",
+    },
+  ];
 
   const displayUser = {
     name: zaloUser?.name || t("account.default_user"),
