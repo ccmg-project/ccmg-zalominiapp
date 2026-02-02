@@ -28,8 +28,7 @@
     "exam": "Kiểm tra",
     "essay": "Tự luận",
     "account": "Tài khoản",
-    "profile": "Hồ sơ",
-    "settings": "Cài đặt"
+    "profile": "Hồ sơ"
   },
   "home": {
     "greeting": "Xin chào",
@@ -117,6 +116,9 @@
     "benefit_1_desc": "Nhận ngay 7 ngày sử dụng gói Premium cho mỗi lượt giới thiệu thành công.",
     "benefit_2_title": "Bộ Tài Liệu Độc Quyền",
     "benefit_2_desc": "Mở khóa kho đề thi và bài giảng nâng cao khi mời đủ 5 bạn.",
-    "share_now": "Chia sẻ ngay"
+    "share_now": "Chia sẻ ngay",
+    "copy_success": "Đã sao chép mã giới thiệu",
+    "copy_error": "Không thể sao chép",
+    "share_error": "Không thể mở chia sẻ"
   }
 }

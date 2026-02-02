@@ -28,8 +28,7 @@
     "exam": "Exam",
     "essay": "Essay",
     "account": "Account",
-    "profile": "Profile",
-    "settings": "Settings"
+    "profile": "Profile"
   },
   "home": {
     "greeting": "Hello",
@@ -117,6 +116,9 @@
     "benefit_1_desc": "Get 7 days of Premium immediately for each successful referral.",
     "benefit_2_title": "Exclusive Materials",
     "benefit_2_desc": "Unlock advanced exam questions and lectures when inviting 5 friends.",
-    "share_now": "Share Now"
+    "share_now": "Share Now",
+    "copy_success": "Copied referral code",
+    "copy_error": "Unable to copy",
+    "share_error": "Unable to share"
   }
 }
