@@ -1,6 +1,7 @@
 import { Page, Box, Text, useNavigate } from "zmp-ui";
-import { PageHeader } from "@/components/common";
+
 import { t } from "@/i18n";
+import { PageHeader } from "@/components/common";
 
 const TermOfUse = () => {
   const navigate = useNavigate();

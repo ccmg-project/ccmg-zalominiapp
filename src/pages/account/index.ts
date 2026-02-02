@@ -1,5 +1,4 @@
 export { default as Account } from "./Account";
-export { default as Settings } from "./Settings";
 export { default as TermOfUse } from "./TermOfUse";
 export { default as CustomerSupport } from "./CustomerSupport";
 export { default as InviteFriend } from "./InviteFriend";

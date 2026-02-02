@@ -10,7 +10,6 @@ import HomePage from "@/pages/home/Home";
 import {
   Account,
   CustomerSupport,
-  Settings,
   TermOfUse,
   InviteFriend,
   Languages,
@@ -33,7 +32,6 @@ const AppContent = () => {
         <Route path="/essay/:id" element={<EssayDetailPage />}></Route>
         <Route path="/account" element={<Account />}></Route>
 
-        <Route path="/account/settings" element={<Settings />}></Route>
         <Route path="/account/term-of-use" element={<TermOfUse />}></Route>
         <Route path="/account/support" element={<CustomerSupport />}></Route>
         <Route path="/account/invite" element={<InviteFriend />}></Route>
