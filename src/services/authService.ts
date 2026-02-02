@@ -17,6 +17,7 @@ export class AuthService {
         try {
             this.storage.removeItem('user');
             this.storage.removeItem('zaloToken');
+            this.storage.removeItem('phoneToken');
             console.log('✅ User logged out successfully');
         } catch (error) {
             console.error('❌ Error during logout:', error);
@@ -100,5 +101,61 @@ export class AuthService {
      */
     getZaloToken(): string | null {
         return this.storage.getItem('zaloToken');
+    }
+
+    /**
+     * Lưu phone token vào storage
+     * @param token - Phone number token
+     */
+    savePhoneToken(token: string): void {
+        try {
+            this.storage.setItem('phoneToken', token);
+            console.log('✅ Phone token saved successfully');
+        } catch (error) {
+            console.error('❌ Error saving phone token:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Lấy phone token từ storage
+     * @returns Phone token hoặc null
+     */
+    getPhoneToken(): string | null {
+        return this.storage.getItem('phoneToken');
+    }
+
+    /**
+     * Lưu tất cả dữ liệu xác thực vào storage
+     * @param data - Object chứa accessToken, phoneToken (optional), và user
+     */
+    saveAuthData(data: {
+        accessToken: string;
+        phoneToken?: string;
+        user: StoredUser;
+    }): void {
+        try {
+            this.saveZaloToken(data.accessToken);
+            if (data.phoneToken) {
+                this.savePhoneToken(data.phoneToken);
+            }
+            this.saveUser(data.user);
+            console.log('✅ All auth data saved successfully');
+        } catch (error) {
+            console.error('❌ Error saving auth data:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Lấy tất cả dữ liệu xác thực từ storage
+     * @returns Object chứa accessToken, phoneToken, và user
+     */
+    getAuthData() {
+        return {
+            accessToken: this.getZaloToken(),
+            phoneToken: this.getPhoneToken(),
+            user: this.getCurrentUser()
+        };
     }
 }

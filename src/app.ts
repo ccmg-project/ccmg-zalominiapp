@@ -27,6 +27,9 @@ import { app } from "./firebase-config";
 
 console.log("Firebase initialized:", app);
 
+// Import debug utilities (development only)
+import "@/utils/debugAuth";
+
 const root = createRoot(document.getElementById("app")!);
 root.render(
   React.createElement(ErrorBoundary, null, React.createElement(Layout))

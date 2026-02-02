@@ -10,6 +10,16 @@ export interface ZaloUserInfo {
 }
 
 /**
+ * Zalo Authentication Data
+ * Tổng hợp tất cả dữ liệu xác thực từ Zalo
+ */
+export interface ZaloAuthData {
+    accessToken: string;
+    userInfo: ZaloUserInfo;
+    phoneToken?: string; // Optional vì user có thể từ chối quyền
+}
+
+/**
  * Interface cho Zalo Authentication Provider
  * Abstraction layer cho Zalo SDK để dễ testing và không phụ thuộc trực tiếp vào zmp-sdk
  */
@@ -25,4 +35,17 @@ export interface IZaloAuthProvider {
      * @returns Promise chứa access token string
      */
     getAccessToken(): Promise<string>;
+
+    /**
+     * Lấy phone number token từ Zalo
+     * @returns Promise chứa phone token hoặc null nếu user từ chối
+     */
+    getPhoneNumberToken(): Promise<string | null>;
+
+    /**
+     * Lấy tất cả dữ liệu xác thực một lần
+     * Gọi song song các APIs để tối ưu performance
+     * @returns Promise chứa ZaloAuthData
+     */
+    getAllAuthData(): Promise<ZaloAuthData>;
 }
