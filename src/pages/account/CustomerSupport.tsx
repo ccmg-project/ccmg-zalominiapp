@@ -3,7 +3,6 @@ import { Page, Box, useNavigate, useSnackbar } from "zmp-ui";
 
 import { PageHeader } from "@/components/common";
 import { t } from "@/i18n";
-import { openChat, followOA } from "zmp-sdk";
 import {
   OABenefitsModal,
   SupportChannelList,
@@ -11,63 +10,24 @@ import {
   FAQList,
 } from "@/components/account";
 import { useZaloUser } from "@/hooks/useZaloUser";
+import { useZaloOA } from "@/hooks/useZaloOA";
 
 const CustomerSupport = () => {
   const navigate = useNavigate();
   const { zaloUser } = useZaloUser();
-  const { openSnackbar } = useSnackbar();
+  const { handleChatOA, handleFollowOA } = useZaloOA();
   const [showOABenefits, setShowOABenefits] = useState(false);
 
   // check follow
   const isFollowOA = zaloUser?.followedOA;
-
-  // Constants
-  const OA_ID = import.meta.env.VITE_ZALO_OA_ID; // Replace with ZALO OA ID
-
-  const handleChatOA = async (message?: string) => {
-    console.log("Open Chat with OA", message);
-    if (!OA_ID || OA_ID === "YOUR_OA_ID_HERE") {
-      openSnackbar({ text: t("support.oa_id_not_configured"), type: "error" });
-      return;
-    }
-    try {
-      await openChat({
-        type: "oa",
-        id: OA_ID,
-        message: message || t("support.default_chat_message"),
-      });
-    } catch (error) {
-      console.error("Failed to open chat:", error);
-      openSnackbar({ text: t("support.error_open_chat"), type: "error" });
-    }
-  };
-
-  const handleFollowOA = async () => {
-    console.log("Follow OA");
-    if (!OA_ID || OA_ID === "YOUR_OA_ID_HERE") {
-      openSnackbar({ text: t("support.oa_id_not_configured"), type: "error" });
-      return;
-    }
-    try {
-      await followOA({
-        id: OA_ID,
-      });
-      openSnackbar({ text: t("support.follow_success"), type: "success" });
-      setShowOABenefits(false);
-    } catch (error) {
-      console.error("Failed to follow OA:", error);
-    }
-  };
 
   const handleAccountSupport = () => {
     handleChatOA("Tôi cần hỗ trợ về tài khoản");
   };
 
   const handleExamGuide = () => {
-    // TODO: Open PDF or Navigate to Guide Page
-    console.log("Open Exam Guide");
-    // navigate("/account/exam-guide");
-    handleChatOA("Tôi cần hướng dẫn thi");
+    // Navigate to Guide Page
+    navigate("/account/exam-guide");
   };
 
   const handleTechIssue = () => {

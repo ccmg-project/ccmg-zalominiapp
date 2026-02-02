@@ -18,6 +18,7 @@ import CoursesPage from "@/pages/CoursesPage";
 import ExamPage from "@/pages/ExamPage";
 import EssayPage from "@/pages/essay/EssayPage";
 import EssayDetailPage from "@/pages/essay/EssayDetailPage";
+import ExamGuide from "@/pages/ExamGuide";
 
 const AppContent = () => {
   const [activeTab, setActiveTab] = useState("home");
@@ -36,6 +37,7 @@ const AppContent = () => {
         <Route path="/account/support" element={<CustomerSupport />}></Route>
         <Route path="/account/invite" element={<InviteFriend />}></Route>
         <Route path="/account/languages" element={<Languages />}></Route>
+        <Route path="/account/exam-guide" element={<ExamGuide />}></Route>
       </AnimationRoutes>
 
       <BottomNav activeTab={activeTab} onChange={setActiveTab} visible={true} />
