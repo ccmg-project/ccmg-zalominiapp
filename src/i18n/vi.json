@@ -103,7 +103,11 @@
     "oa_benefit_1": "🔔 Nhận thông báo lịch thi mới nhất",
     "oa_benefit_2": "💬 Hỗ trợ trực tiếp từ đội ngũ Admin",
     "oa_benefit_3": "📚 Nhận tài liệu ôn thi độc quyền",
-    "oa_benefit_4": "🎁 Cơ hội nhận quà tặng đặc biệt"
+    "oa_benefit_4": "🎁 Cơ hội nhận quà tặng đặc biệt",
+    "oa_id_not_configured": "Chưa cấu hình OA ID",
+    "default_chat_message": "Xin chào, tôi cần hỗ trợ!",
+    "error_open_chat": "Không thể mở chat",
+    "follow_success": "Đã quan tâm OA thành công"
   },
   "invite_friend": {
     "title": "Mời bạn bè",

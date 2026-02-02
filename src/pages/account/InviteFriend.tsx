@@ -14,6 +14,7 @@ const InviteFriend = () => {
   const { zaloUser } = useZaloUser();
 
   const referralCode = zaloUser?.id || "CCMG2026";
+  const appId = import.meta.env.APP_ID;
 
   const handleCopy = () => {
     const textArea = document.createElement("textarea");
@@ -26,12 +27,7 @@ const InviteFriend = () => {
     try {
       const successful = document.execCommand("copy");
       if (successful) {
-        openSnackbar({
-          icon: true,
-          text: t("invite_friend.copy_success") || "Đã sao chép mã giới thiệu",
-          type: "success",
-          duration: 3000,
-        });
+        return;
       } else {
         throw new Error("Copy command failed");
       }
@@ -50,10 +46,12 @@ const InviteFriend = () => {
   const handleShare = async () => {
     try {
       await openShareSheet({
-        type: "link",
+        type: "zmp_deep_link",
         data: {
-          link: `https://zalo.me/s/YOUR_MINI_APP_ID/?ref=${referralCode}`, // thay bằng zalo mini app id
-          chatOnly: false,
+          title: "My Zalo Mini App - HomePage",
+          description: "Home page",
+          thumbnail: "https://automationland.vn/pictures/logo.png",
+          path: `https://zalo.me/s/${appId}`,
         },
       });
     } catch (error) {

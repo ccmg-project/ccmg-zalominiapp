@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Page, Box, useNavigate } from "zmp-ui";
+import { Page, Box, useNavigate, useSnackbar } from "zmp-ui";
 
 import { PageHeader } from "@/components/common";
 import { t } from "@/i18n";
@@ -10,33 +10,50 @@ import {
   TopicList,
   FAQList,
 } from "@/components/account";
+import { useZaloUser } from "@/hooks/useZaloUser";
 
 const CustomerSupport = () => {
   const navigate = useNavigate();
+  const { zaloUser } = useZaloUser();
+  const { openSnackbar } = useSnackbar();
   const [showOABenefits, setShowOABenefits] = useState(false);
 
+  // check follow
+  const isFollowOA = zaloUser?.followedOA;
+
   // Constants
-  const OA_ID = "YOUR_OA_ID_HERE"; // Replace with ZALO OA ID
+  const OA_ID = import.meta.env.VITE_ZALO_OA_ID; // Replace with ZALO OA ID
 
   const handleChatOA = async (message?: string) => {
     console.log("Open Chat with OA", message);
+    if (!OA_ID || OA_ID === "YOUR_OA_ID_HERE") {
+      openSnackbar({ text: t("support.oa_id_not_configured"), type: "error" });
+      return;
+    }
     try {
       await openChat({
         type: "oa",
         id: OA_ID,
-        message: message,
+        message: message || t("support.default_chat_message"),
       });
     } catch (error) {
       console.error("Failed to open chat:", error);
+      openSnackbar({ text: t("support.error_open_chat"), type: "error" });
     }
   };
 
   const handleFollowOA = async () => {
     console.log("Follow OA");
+    if (!OA_ID || OA_ID === "YOUR_OA_ID_HERE") {
+      openSnackbar({ text: t("support.oa_id_not_configured"), type: "error" });
+      return;
+    }
     try {
       await followOA({
         id: OA_ID,
       });
+      openSnackbar({ text: t("support.follow_success"), type: "success" });
+      setShowOABenefits(false);
     } catch (error) {
       console.error("Failed to follow OA:", error);
     }
@@ -50,15 +67,10 @@ const CustomerSupport = () => {
     // TODO: Open PDF or Navigate to Guide Page
     console.log("Open Exam Guide");
     // navigate("/account/exam-guide");
-    openChat({
-      type: "oa",
-      id: OA_ID,
-      message: "Tôi cần hướng dẫn thi",
-    });
+    handleChatOA("Tôi cần hướng dẫn thi");
   };
 
   const handleTechIssue = () => {
-    // Open chat with pre-filled message
     handleChatOA("Tôi cần hỗ trợ về lỗi kỹ thuật");
   };
 
@@ -79,6 +91,7 @@ const CustomerSupport = () => {
         <SupportChannelList
           onChatOA={() => handleChatOA()}
           onFollowOA={handleFollowOA}
+          isFollowOA={isFollowOA}
         />
 
         {/* Popular Topics Grid */}
