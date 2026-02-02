@@ -44,7 +44,7 @@ const BottomNav: React.FC<BottomNavProps> = ({
       home: "/",
       courses: "/courses",
       exam: "/exam",
-      history: "/history",
+      history: "/essay",
       account: "/account",
     };
 
