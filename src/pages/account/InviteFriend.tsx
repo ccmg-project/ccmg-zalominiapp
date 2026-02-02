@@ -1,21 +1,22 @@
 import { Page, Box, useNavigate, useSnackbar } from "zmp-ui";
 import { IoMdShare } from "react-icons/io";
-import { openShareSheet } from "zmp-sdk";
 
 import { t } from "@/i18n";
 import { PageHeader } from "@/components/common";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { CustomButton } from "@/components/drawer";
 import { HeroSection, ReferralBox, BenefitList } from "@/components/account";
+import { useZaloOA } from "@/hooks/useZaloOA";
 
 const InviteFriend = () => {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
   const { zaloUser } = useZaloUser();
+  const { handleShare } = useZaloOA();
 
   const referralCode = zaloUser?.id || "CCMG2026";
-  const appId = import.meta.env.APP_ID;
 
+  // copy user id
   const handleCopy = () => {
     const textArea = document.createElement("textarea");
     textArea.value = referralCode;
@@ -41,28 +42,6 @@ const InviteFriend = () => {
       });
     }
     document.body.removeChild(textArea);
-  };
-
-  const handleShare = async () => {
-    try {
-      await openShareSheet({
-        type: "zmp_deep_link",
-        data: {
-          title: "My Zalo Mini App - HomePage",
-          description: "Home page",
-          thumbnail: "https://automationland.vn/pictures/logo.png",
-          path: `https://zalo.me/s/${appId}`,
-        },
-      });
-    } catch (error) {
-      console.error("Lỗi chia sẻ:", error);
-      openSnackbar({
-        icon: true,
-        text: t("invite_friend.share_error"),
-        type: "error",
-        duration: 3000,
-      });
-    }
   };
 
   return (
