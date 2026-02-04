@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { getSystemInfo } from "zmp-sdk";
 import { AnimationRoutes, App, Route, ZMPRouter } from "zmp-ui";
 import { AppProps } from "zmp-ui/app";
@@ -15,6 +15,7 @@ import {
   InviteFriend,
   Languages,
 } from "@/pages/account";
+import { useZaloUser } from "@/hooks/useZaloUser";
 import CoursesPage from "@/pages/CoursesPage";
 import ExamPage from "@/pages/exams/ExamPage";
 import QuizPage from "@/pages/exams/QuizPage";
@@ -22,9 +23,26 @@ import ResultPage from "@/pages/exams/ResultPage";
 import EssayPage from "@/pages/essay/EssayPage";
 import EssayDetailPage from "@/pages/essay/EssayDetailPage";
 import ExamGuide from "@/pages/ExamGuide";
+// import { initSocket } from "@/services/socket";
+// import { SocketListener } from "@/components/layout";
 
 const AppContent = () => {
+  // const { zaloUser } = useZaloUser();
   const [activeTab, setActiveTab] = useState("home");
+
+  // Khởi tạo socket connection - DISABLED
+  // useEffect(() => {
+  //   if (zaloUser && zaloUser.id) {
+  //     console.log("📡 Initializing socket for user:", zaloUser.id);
+  //     const socket = initSocket(zaloUser.id);
+
+  //     return () => {
+  //       console.log("🔌 Disconnecting socket");
+  //       socket.disconnect();
+  //     };
+  //   }
+  // }, [zaloUser]);
+
   return (
     <>
       <AnimationRoutes>
@@ -46,6 +64,9 @@ const AppContent = () => {
       </AnimationRoutes>
 
       <BottomNav activeTab={activeTab} onChange={setActiveTab} visible={true} />
+
+      {/* Socket notification listener - DISABLED */}
+      {/* {zaloUser && <SocketListener userId={zaloUser.id} />} */}
     </>
   );
 };
