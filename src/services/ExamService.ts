@@ -8,6 +8,7 @@ import {
     serverTimestamp
 } from "firebase/firestore";
 import { IExam, IExamListItem, IExamSubmission, IExamResult } from "@/types/Exam";
+import { QuestionService } from "./QuestionService";
 
 /**
  * ExamService
@@ -15,6 +16,7 @@ import { IExam, IExamListItem, IExamSubmission, IExamResult } from "@/types/Exam
  * Cấu trúc: courses/{courseId}/exams/{examId}
  */
 export class ExamService {
+    constructor(private questionService: QuestionService) { }
     /**
      * Lấy danh sách tất cả các bài thi
      * Nếu không truyền courseId, sẽ lấy tất cả exams từ tất cả courses
@@ -99,11 +101,13 @@ export class ExamService {
 
     /**
      * Lấy chi tiết nội dung của một bài thi cụ thể
+     * Fetch exam data và chi tiết câu hỏi từ listquestion collection
      */
     async getExamDetails(courseId: string, examId: string): Promise<IExam | null> {
         try {
             console.log('📖 Fetching exam details:', { courseId, examId });
 
+            // 1. Fetch exam document
             const examDocRef = doc(db, "courses", courseId, "exams", examId);
             const examDoc = await getDoc(examDocRef);
 
@@ -114,28 +118,18 @@ export class ExamService {
 
             const data = examDoc.data();
 
-            // Xử lý questions: chuyển Array thành Map nếu cần
+            // 2. Get question IDs from exam
+            // Support both 'questions' and 'listquestion' field names
+            const questionIds: string[] = data.questions || data.listquestion || [];
+
+            console.log('   - Found', questionIds.length, 'question IDs');
+
+            // 3. Fetch question details from courses/{courseId}/listquestion subcollection
             let questionsMap: Record<string, any> = {};
 
-            // Support cả listquestion và questions
-            const questionsList = data.listquestion || data.questions;
-
-            if (questionsList) {
-                if (Array.isArray(questionsList)) {
-                    // Nếu là Array, chuyển thành Map
-                    questionsList.forEach((q: any, index: number) => {
-                        const questionId = q.id || `q${index + 1}`;
-                        questionsMap[questionId] = {
-                            id: questionId,
-                            content: q.content || q.question || '',
-                            options: q.options || [],
-                            correctOption: q.correctOption || q.correctAnswer
-                        };
-                    });
-                } else {
-                    // Nếu đã là Object/Map, dùng trực tiếp
-                    questionsMap = questionsList;
-                }
+            if (questionIds.length > 0 && Array.isArray(questionIds)) {
+                // Fetch questions using QuestionService (giống Flutter)
+                questionsMap = await this.questionService.getQuestionsByIds(courseId, questionIds);
             }
 
             const exam: IExam = {
@@ -147,7 +141,7 @@ export class ExamService {
             };
 
             console.log('✅ Exam details loaded:', exam.name);
-            console.log('   - Questions:', Object.keys(exam.questions).length);
+            console.log('   - Questions loaded:', Object.keys(exam.questions).length);
 
             return exam;
         } catch (error) {
@@ -179,13 +173,13 @@ export class ExamService {
             const questions = Object.values(exam.questions);
             const answers = questions.map(q => {
                 const userAnswer = submission.answers[q.id] || '';
-                const isCorrect = userAnswer === q.correctOption;
+                const isCorrect = userAnswer === q.correctIndex;
 
                 return {
                     questionId: q.id,
                     questionContent: q.content,
                     userAnswer,
-                    correctAnswer: q.correctOption || '',
+                    correctAnswer: q.correctIndex || '',
                     isCorrect
                 };
             });

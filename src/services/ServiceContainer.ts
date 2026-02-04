@@ -8,6 +8,7 @@ import { IStorageService } from './storage/IStorageService';
 import { LocalStorageService } from './storage/LocalStorageService';
 import { EssayService } from './EssayService';
 import { ExamService } from './ExamService';
+import { QuestionService } from './QuestionService';
 import { AuthApiService } from '@/api/authApiService';
 
 /**
@@ -24,6 +25,7 @@ class ServiceContainer {
     public readonly storageService: IStorageService;
     public readonly essayService: EssayService;
     public readonly authApiService: AuthApiService;
+    public readonly questionService: QuestionService;
     public readonly examService: ExamService;
 
     private constructor() {
@@ -43,7 +45,8 @@ class ServiceContainer {
         this.userService = new UserService(userRepository);
         this.authService = new AuthService(this.storageService);
         this.essayService = new EssayService();
-        this.examService = new ExamService();
+        this.questionService = new QuestionService();
+        this.examService = new ExamService(this.questionService);
         this.authApiService = new AuthApiService();
 
         console.log('✅ ServiceContainer initialized successfully');
