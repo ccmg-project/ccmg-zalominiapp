@@ -5,129 +5,165 @@ import { serviceContainer } from "@/services/ServiceContainer";
 import { Essay } from "@/types/Essay";
 
 const EssayDetailPage = () => {
-    const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
-    const [essay, setEssay] = useState<Essay | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [allEssays, setAllEssays] = useState<Essay[]>([]);
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [essay, setEssay] = useState<Essay | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [allEssays, setAllEssays] = useState<Essay[]>([]);
 
-    useEffect(() => {
-        const fetchEssay = async () => {
-            if (!id) return;
+  useEffect(() => {
+    const fetchEssay = async () => {
+      if (!id) return;
 
-            try {
-                setLoading(true);
-                // Fetch current essay
-                const essayData = await serviceContainer.essayService.getById(id);
-                setEssay(essayData);
+      try {
+        setLoading(true);
+        // Fetch current essay
+        const essayData = await serviceContainer.essayService.getById(id);
+        setEssay(essayData);
 
-                // Fetch all essays in the same group for navigation
-                if (essayData) {
-                    const groupEssays = await serviceContainer.essayService.getByGroup(essayData.group);
-                    setAllEssays(groupEssays);
-                }
-            } catch (error) {
-                console.error("Error fetching essay:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchEssay();
-    }, [id]);
-
-    const handleNextQuestion = () => {
-        if (!essay || allEssays.length === 0) return;
-
-        // Find current essay index
-        const currentIndex = allEssays.findIndex(e => e.id === essay.id);
-
-        // Navigate to next essay or back to list if last
-        if (currentIndex < allEssays.length - 1) {
-            const nextEssay = allEssays[currentIndex + 1];
-            navigate(`/essay/${nextEssay.id}`);
-        } else {
-            // Last question, go back to list
-            navigate('/essay');
+        // Fetch all essays in the same group for navigation
+        if (essayData) {
+          const groupEssays = await serviceContainer.essayService.getByGroup(
+            essayData.group,
+          );
+          setAllEssays(groupEssays);
         }
+      } catch (error) {
+        console.error("Error fetching essay:", error);
+      } finally {
+        setLoading(false);
+      }
     };
 
-    if (loading) {
-        return (
-            <Page className="bg-gray-50">
-                <Header title="Chi tiết câu hỏi" showBackIcon={true} />
-                <Box className="flex justify-center items-center h-screen">
-                    <p className="text-gray-500">Đang tải...</p>
-                </Box>
-            </Page>
-        );
-    }
+    fetchEssay();
+  }, [id]);
 
-    if (!essay) {
-        return (
-            <Page className="bg-gray-50">
-                <Header title="Chi tiết câu hỏi" showBackIcon={true} />
-                <Box className="flex justify-center items-center h-screen">
-                    <p className="text-red-500">Không tìm thấy câu hỏi</p>
-                </Box>
-            </Page>
-        );
-    }
+  const handleNextQuestion = () => {
+    if (!essay || allEssays.length === 0) return;
 
+    // Find current essay index
+    const currentIndex = allEssays.findIndex((e) => e.id === essay.id);
+
+    // Navigate to next essay or back to list if last
+    if (currentIndex < allEssays.length - 1) {
+      const nextEssay = allEssays[currentIndex + 1];
+      navigate(`/essay/${nextEssay.id}`);
+    } else {
+      // Last question, go back to list
+      navigate("/essay");
+    }
+  };
+
+  if (loading) {
     return (
-        <Page className="bg-gray-50">
-            <Header
-                title="Chi tiết câu hỏi"
-                showBackIcon={true}
-                className="essay-detail-header"
-            />
-
-            <Box className="p-4 pb-24 pt-24">
-                {/* Category Header */}
-                <Box className="bg-blue-100 rounded-lg p-4 mb-4">
-                    <h2 className="text-blue-800 font-bold text-sm uppercase mb-3">
-                        {essay.category}
-                    </h2>
-                    <p className="text-gray-800 text-base leading-relaxed">
-                        {essay.content}
-                    </p>
-                </Box>
-
-                {/* Key Points Section */}
-                {essay.keywords && essay.keywords.length > 0 && (
-                    <Box className="bg-white rounded-lg p-4 mb-4">
-                        <h3 className="text-gray-700 font-semibold mb-3">
-                            Danh sách ý chính
-                        </h3>
-                        <ul className="space-y-2">
-                            {essay.keywords.map((keyword, index) => (
-                                <li key={index} className="text-gray-600 flex items-start">
-                                    <span className="mr-2">•</span>
-                                    <span>{keyword}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </Box>
-                )}
-
-                {/* Next Question Button */}
-                <Box 
-                    className="fixed left-0 right-0 p-4 bg-white border-t border-gray-200 z-50"
-                    style={{ bottom: '64px' }} // 64px là chiều cao trung bình của BottomNav + đệm
-                >
-                    <Button
-                        fullWidth
-                        onClick={handleNextQuestion}
-                        className="bg-blue-600 text-white font-semibold py-3 rounded-lg"
-                    >
-                        {allEssays.findIndex(e => e.id === essay.id) < allEssays.length - 1
-                            ? "Qua câu tiếp theo"
-                            : "Hoàn thành"}
-                    </Button>
-                </Box>
-            </Box>
-        </Page>
+      <Page style={{ backgroundColor: "#EEF5FA" }}>
+        <Header title="Chi tiết câu hỏi" showBackIcon={true} />
+        <Box className="flex justify-center items-center h-screen">
+          <p className="text-gray-500">Đang tải...</p>
+        </Box>
+      </Page>
     );
+  }
+
+  if (!essay) {
+    return (
+      <Page style={{ backgroundColor: "#EEF5FA" }}>
+        <Header title="Chi tiết câu hỏi" showBackIcon={true} />
+        <Box className="flex justify-center items-center h-screen">
+          <p className="text-red-500">Không tìm thấy câu hỏi</p>
+        </Box>
+      </Page>
+    );
+  }
+
+  return (
+    <Page
+      className="flex flex-col h-screen"
+      style={{ backgroundColor: "#EEF5FA" }}
+    >
+      <Header
+        title="Chi tiết câu hỏi"
+        showBackIcon={true}
+        className="essay-detail-header"
+        style={{
+          backgroundColor: "#FFFFFF",
+          borderBottom: "1px solid #E5E7EB",
+        }}
+      />
+
+      <Box className="flex-1 overflow-y-auto pt-16 pb-24 px-4">
+        {/* Category Header */}
+        <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
+          <Box className="flex items-center gap-2 mb-3">
+            <span
+              className="text-xs font-bold px-3 py-1.5 rounded-lg uppercase tracking-wide"
+              style={{
+                backgroundColor: "#EEF5FA",
+                color: "#7A9AB5",
+              }}
+            >
+              {essay.category}
+            </span>
+          </Box>
+          <p className="text-gray-900 text-base font-medium leading-relaxed">
+            {essay.content}
+          </p>
+        </Box>
+
+        {/* Key Points Section */}
+        {essay.keywords && essay.keywords.length > 0 && (
+          <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
+            <h3 className="text-gray-800 font-bold mb-4 flex items-center gap-2">
+              <span className="text-xl">💡</span> Ý chính cần nhớ
+            </h3>
+            <ul className="space-y-3">
+              {essay.keywords.map((keyword, index) => (
+                <li
+                  key={index}
+                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-[#F9FAFB] transition-colors"
+                >
+                  <span
+                    className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold mt-0.5"
+                    style={{
+                      backgroundColor: "#C8D9E6",
+                      color: "#1F2937",
+                    }}
+                  >
+                    {index + 1}
+                  </span>
+                  <span className="text-gray-700 leading-relaxed pt-0.5">
+                    {keyword}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Box>
+        )}
+      </Box>
+
+      {/* Next Question Button */}
+      <Box
+        className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 z-50"
+        style={{ height: "min-content" }}
+      >
+        <Button
+          fullWidth
+          onClick={handleNextQuestion}
+          style={{
+            backgroundColor: "#7A9AB5",
+            borderRadius: "12px",
+            padding: "14px",
+            fontSize: "16px",
+            fontWeight: 600,
+          }}
+        >
+          {allEssays.findIndex((e) => e.id === essay.id) < allEssays.length - 1
+            ? "Qua câu tiếp theo"
+            : "Hoàn thành"}
+        </Button>
+      </Box>
+    </Page>
+  );
 };
 
 export default EssayDetailPage;
