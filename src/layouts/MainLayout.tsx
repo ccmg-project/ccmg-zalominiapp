@@ -6,6 +6,7 @@ import SnackbarProvider from "zmp-ui/snackbar-provider";
 
 import { BottomNav } from "@/components/navigation";
 import ErrorBoundary from "@/components/layout/ErrorBoundary";
+import { AuthProvider } from "@/contexts";
 import HomePage from "@/pages/home/Home";
 import {
   Account,
@@ -16,7 +17,9 @@ import {
   Languages,
 } from "@/pages/account";
 import CoursesPage from "@/pages/CoursesPage";
-import ExamPage from "@/pages/ExamPage";
+import ExamPage from "@/pages/exams/ExamPage";
+import QuizPage from "@/pages/exams/QuizPage";
+import ResultPage from "@/pages/exams/ResultPage";
 import EssayPage from "@/pages/essay/EssayPage";
 import EssayDetailPage from "@/pages/essay/EssayDetailPage";
 
@@ -28,6 +31,8 @@ const AppContent = () => {
         <Route path="/" element={<HomePage />}></Route>
         <Route path="/courses" element={<CoursesPage />}></Route>
         <Route path="/exam" element={<ExamPage />}></Route>
+        <Route path="/exams/:examId/quiz" element={<QuizPage />}></Route>
+        <Route path="/exams/:examId/result" element={<ResultPage />}></Route>
         <Route path="/history" element={<EssayPage />}></Route>
         <Route path="/essay" element={<EssayPage />}></Route>
         <Route path="/essay/:id" element={<EssayDetailPage />}></Route>
@@ -49,11 +54,13 @@ const MainLayout = () => {
   return (
     <ErrorBoundary>
       <App theme={getSystemInfo().zaloTheme as AppProps["theme"]}>
-        <SnackbarProvider>
-          <ZMPRouter>
-            <AppContent />
-          </ZMPRouter>
-        </SnackbarProvider>
+        <AuthProvider>
+          <SnackbarProvider>
+            <ZMPRouter>
+              <AppContent />
+            </ZMPRouter>
+          </SnackbarProvider>
+        </AuthProvider>
       </App>
     </ErrorBoundary>
   );
