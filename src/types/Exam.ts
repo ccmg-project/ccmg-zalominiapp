@@ -9,8 +9,15 @@ export interface IExam {
 export interface IQuestion {
     id: string;
     content: string;
-    options: string[];
-    correctOption?: string;
+    answers: {
+        A: string;
+        B: string;
+        C: string;
+        D: string;
+    };
+    correctIndex: string; // "A", "B", "C", or "D"
+    explanation?: string;
+    youtubeLink?: string;
 }
 
 /**
@@ -22,31 +29,32 @@ export interface IExamListItem {
     courseId: string;
     questionCount: number;
     durationMinutes: number;
-    isCompleted?: boolean;
+    isCompleted: boolean;
 }
 
 /**
- * Exam submission payload
- */
-export interface IExamSubmission {
-    examId: string;
-    answers: Record<string, string>; // questionId -> selectedOption
-    timeTaken: number; // in seconds
-}
-
-/**
- * Exam result response from backend
+ * Exam result after submission
  */
 export interface IExamResult {
     examId: string;
     score: number;
     totalQuestions: number;
-    percentage: number;
-    answers: Array<{
-        questionId: string;
-        questionContent: string;
-        userAnswer: string;
-        correctAnswer: string;
-        isCorrect: boolean;
-    }>;
+    correctAnswers: number;
+    incorrectAnswers: number;
+    timeTaken: number; // in seconds
+    answers: Record<string, string>; // questionId -> selected answer
+    submittedAt: Date;
+}
+
+/**
+ * Exam history item
+ */
+export interface IExamHistory {
+    id: string;
+    examId: string;
+    examName: string;
+    courseId: string;
+    userId: string;
+    result: IExamResult;
+    createdAt: Date;
 }

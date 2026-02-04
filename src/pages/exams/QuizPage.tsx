@@ -81,16 +81,24 @@ const QuizPage: React.FC = () => {
 
             {/* Questions */}
             <Box className="flex-1 overflow-y-auto pb-24 px-4 pt-4">
-                {questions.map((question, index) => (
-                    <QuizQuestion
-                        key={question.id}
-                        question={question}
-                        questionNumber={index + 1}
-                        selectedAnswer={answers[question.id]}
-                        onSelectAnswer={selectAnswer}
-                        isFinished={isFinished}
-                    />
-                ))}
+                {questions.length === 0 ? (
+                    <Box className="text-center py-8">
+                        <Text className="text-gray-500">
+                            Không có câu hỏi nào. Vui lòng kiểm tra quyền truy cập Firestore.
+                        </Text>
+                    </Box>
+                ) : (
+                    questions.map((question, index) => (
+                        <QuizQuestion
+                            key={question.id}
+                            question={question}
+                            questionNumber={index + 1}
+                            selectedAnswer={answers[question.id]}
+                            onSelectAnswer={selectAnswer}
+                            isFinished={isFinished}
+                        />
+                    ))
+                )}
             </Box>
 
             <QuizActions
