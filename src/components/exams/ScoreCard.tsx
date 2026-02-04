@@ -8,10 +8,6 @@ interface ScoreCardProps {
     isPassed: boolean;
 }
 
-/**
- * ScoreCard Component
- * Displays exam score with visual feedback
- */
 export const ScoreCard: React.FC<ScoreCardProps> = ({
     percentage,
     score,
