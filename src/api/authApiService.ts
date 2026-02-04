@@ -95,6 +95,72 @@ export class AuthApiService {
         }
     }
 
+    /**
+     * Generic GET request with authentication
+     * @param endpoint - API endpoint (without base URL)
+     * @returns Promise with response data
+     */
+    async get(endpoint: string): Promise<any> {
+        try {
+            const url = `${this.baseUrl}${endpoint.startsWith('/') ? endpoint.slice(1) : endpoint}`;
+            console.log('🔵 GET request to:', url);
+
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                console.error('❌ GET request failed:', response.status, errorData);
+                throw new Error(errorData.message || `Request failed: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            console.log('✅ GET request successful');
+            return data;
+        } catch (error: any) {
+            console.error('❌ Error during GET request:', error.message);
+            throw error;
+        }
+    }
+
+    /**
+     * Generic POST request with authentication
+     * @param endpoint - API endpoint (without base URL)
+     * @param body - Request payload
+     * @returns Promise with response data
+     */
+    async post(endpoint: string, body: any): Promise<any> {
+        try {
+            const url = `${this.baseUrl}${endpoint.startsWith('/') ? endpoint.slice(1) : endpoint}`;
+            console.log('🔵 POST request to:', url);
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(body)
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                console.error('❌ POST request failed:', response.status, errorData);
+                throw new Error(errorData.message || `Request failed: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            console.log('✅ POST request successful');
+            return data;
+        } catch (error: any) {
+            console.error('❌ Error during POST request:', error.message);
+            throw error;
+        }
+    }
+
     async healthCheck(): Promise<boolean> {
         try {
             const response = await fetch(`${this.baseUrl}health`, {
