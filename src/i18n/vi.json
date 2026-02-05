@@ -13,7 +13,21 @@
     "delete": "Xóa",
     "edit": "Sửa",
     "viewMore": "Xem thêm",
-    "back": "Quay lại"
+    "back": "Quay lại",
+    "viewNow": "Xem ngay",
+    "loadingTopics": "Đang tải chủ đề...",
+    "noTopicsFound": "Không tìm thấy bài học phù hợp"
+  },
+  "home": {
+    "greeting": "Chào",
+    "user": "Bạn",
+    "question": "Bạn muốn học gì vào hôm nay?",
+    "subQuestion": "Hãy xem ở phía dưới",
+    "myTopics": "Chủ Đề Của Tôi",
+    "announcements": "Thông báo",
+    "topics": "Chủ đề",
+    "basicCourse": "Cơ sở",
+    "advancedCourse": "Chuyên Môn"
   },
   "auth": {
     "login": "Đăng nhập",
@@ -29,13 +43,6 @@
     "essay": "Tự luận",
     "account": "Tài khoản",
     "profile": "Hồ sơ"
-  },
-  "home": {
-    "greeting": "Xin chào",
-    "announcements": "Thông báo",
-    "topics": "Chủ đề",
-    "basicCourse": "Cơ sở",
-    "advancedCourse": "Chuyên Môn"
   },
   "topics": {
     "title": "Chủ Đề Của Tôi",

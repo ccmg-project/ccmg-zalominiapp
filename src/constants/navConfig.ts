@@ -10,8 +10,9 @@ import {
   IoPersonSharp,
 } from "react-icons/io5";
 import { PiPencilSimpleLine, PiPencilSimpleLineFill } from "react-icons/pi";
-
 import { IconType } from "react-icons";
+
+import { t } from "@/i18n/index";
 
 export interface NavItem {
   key: string;
@@ -19,34 +20,36 @@ export interface NavItem {
   icon: IconType;
   activeIcon?: IconType;
 }
-export const BOTTOM_NAV_ITEMS = [
+
+// Function to get nav items with current language
+export const getBottomNavItems = (): NavItem[] => [
   {
     key: "home",
-    label: "Trang chủ",
+    label: t("navigation.home"),
     icon: IoHomeOutline,
     activeIcon: IoHomeSharp,
   },
   {
     key: "courses",
-    label: "Bài học",
+    label: t("navigation.courses"),
     icon: IoReaderOutline,
-    activeIcon: IoReader, 
+    activeIcon: IoReader,
   },
   {
     key: "exam",
-    label: "Kiểm tra",
+    label: t("navigation.exam"),
     icon: PiPencilSimpleLine,
-    activeIcon: PiPencilSimpleLineFill, 
+    activeIcon: PiPencilSimpleLineFill,
   },
   {
-    key: "history",
-    label: "Tự luận",
+    key: "essay",
+    label: t("navigation.essay"),
     icon: IoDocumentTextOutline,
-    activeIcon: IoDocumentText, // Giống icon thứ 4 trong ảnh
+    activeIcon: IoDocumentText,
   },
   {
     key: "account",
-    label: "Tài khoản",
+    label: t("navigation.account"),
     icon: IoPersonOutline,
     activeIcon: IoPersonSharp,
   },
@@ -55,10 +58,6 @@ export const BOTTOM_NAV_ITEMS = [
 export const BOTTOM_NAV_STYLES = {
   container: {
     backgroundColor: designSystem.colors.bottomNav.background,
-    borderTop: `1px solid ${designSystem.colors.bottomNav.border}`,
-    boxShadow: designSystem.elevation.bottomNav,
-    paddingBottom: "16px",
-    paddingTop: "16px",
     zIndex: 50,
   },
   item: {
