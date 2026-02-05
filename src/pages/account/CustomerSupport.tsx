@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Page, Box, useNavigate, useSnackbar } from "zmp-ui";
 
-import { PageHeader } from "@/components/common";
+import { PageHeader, PhoneRequestModal } from "@/components/common";
 import { t } from "@/i18n";
 import {
   OABenefitsModal,
@@ -14,9 +14,12 @@ import { useZaloOA } from "@/hooks/useZaloOA";
 
 const CustomerSupport = () => {
   const navigate = useNavigate();
-  const { zaloUser } = useZaloUser();
+  const { openSnackbar } = useSnackbar();
+  const { zaloUser, requestPhoneNumber, hasPhone } = useZaloUser();
   const { handleChatOA, handleFollowOA } = useZaloOA();
   const [showOABenefits, setShowOABenefits] = useState(false);
+  const [showPhoneModal, setShowPhoneModal] = useState(false);
+  const [isRequesting, setIsRequesting] = useState(false);
 
   // check follow
   const isFollowOA = zaloUser?.followedOA;
@@ -38,6 +41,39 @@ const CustomerSupport = () => {
     setShowOABenefits(true);
   };
 
+  const handleLinkPhone = () => {
+    setShowPhoneModal(true);
+  };
+
+  const handlePhoneRequest = async () => {
+    setIsRequesting(true);
+    try {
+      const success = await requestPhoneNumber();
+      if (success) {
+        setShowPhoneModal(false);
+        openSnackbar({
+          text: "✅ Đã liên kết số điện thoại thành công!",
+          type: "success",
+          duration: 3000,
+        });
+      } else {
+        openSnackbar({
+          text: "⚠️ Không thể lấy số điện thoại. Vui lòng thử lại.",
+          type: "warning",
+          duration: 3000,
+        });
+      }
+    } catch (error) {
+      openSnackbar({
+        text: "❌ Có lỗi xảy ra. Vui lòng thử lại sau.",
+        type: "error",
+        duration: 3000,
+      });
+    } finally {
+      setIsRequesting(false);
+    }
+  };
+
   return (
     <Page className="bg-transparent relative flex flex-col h-screen">
       <PageHeader
@@ -52,6 +88,7 @@ const CustomerSupport = () => {
           onChatOA={() => handleChatOA()}
           onFollowOA={handleFollowOA}
           isFollowOA={isFollowOA}
+          onLinkPhone={hasPhone ? undefined : handleLinkPhone}
         />
 
         {/* Popular Topics Grid */}
@@ -71,6 +108,14 @@ const CustomerSupport = () => {
         visible={showOABenefits}
         onClose={() => setShowOABenefits(false)}
         onFollow={handleFollowOA}
+      />
+
+      {/* Phone Request Modal */}
+      <PhoneRequestModal
+        visible={showPhoneModal}
+        onClose={() => setShowPhoneModal(false)}
+        onRequest={handlePhoneRequest}
+        loading={isRequesting}
       />
     </Page>
   );
