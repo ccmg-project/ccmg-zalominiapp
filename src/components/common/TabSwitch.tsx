@@ -1,34 +1,66 @@
-import React from 'react';
-import { Box } from 'zmp-ui';
+import React, { useRef, useEffect } from "react";
+import { Box } from "zmp-ui";
 
 export interface Tab {
-    key: string;
-    label: string;
+  key: string;
+  label: string;
 }
 
 interface TabSwitchProps {
-    tabs: Tab[];
-    activeTab: string;
-    onChange: (key: string) => void;
+  tabs: Tab[];
+  activeTab: string;
+  onChange: (key: string) => void;
 }
 
 const TabSwitch: React.FC<TabSwitchProps> = ({ tabs, activeTab, onChange }) => {
-    return (
-        <Box className="bg-[#E9EBED] p-1 rounded-full flex relative mb-6">
-            {tabs.map((tab) => (
-                <div
-                    key={tab.key}
-                    onClick={() => onChange(tab.key)}
-                    className={`flex-1 text-center py-2 rounded-full text-[15px] font-medium transition-all duration-200 cursor-pointer select-none ${activeTab === tab.key
-                            ? 'bg-white text-black shadow-sm font-bold'
-                            : 'text-gray-500 bg-transparent'
-                        }`}
-                >
-                    {tab.label}
-                </div>
-            ))}
-        </Box>
-    );
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Auto scroll to active tab
+  useEffect(() => {
+    if (containerRef.current) {
+      const activeEl = containerRef.current.querySelector(
+        '[data-active="true"]',
+      ) as HTMLElement;
+      if (activeEl) {
+        activeEl.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+          inline: "center",
+        });
+      }
+    }
+  }, [activeTab]);
+
+  return (
+    <Box className="w-full overflow-hidden">
+      <div
+        ref={containerRef}
+        className="flex gap-3 overflow-x-auto no-scrollbar pb-2 px-1 snap-x"
+        style={{ scrollBehavior: "smooth" }}
+      >
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <div
+              key={tab.key}
+              data-active={isActive}
+              onClick={() => onChange(tab.key)}
+              className={`
+                shrink-0 px-4 py-2 rounded-xl text-[14px] font-medium transition-all duration-300 cursor-pointer border snap-center
+                ${
+                  isActive
+                    ? "bg-[#C8D9E6] text-[#202244] border-[#C8D9E6] shadow-md shadow-blue-100 translate-y-[-1px]"
+                    : "bg-white text-gray-500 border-gray-200 hover:border-[#C8D9E6] hover:text-[#202244]"
+                }
+              `}
+            >
+              {tab.label}
+            </div>
+          );
+        })}
+      </div>
+    </Box>
+  );
 };
 
 export default TabSwitch;

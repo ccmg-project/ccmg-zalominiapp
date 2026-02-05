@@ -1,60 +1,173 @@
-import React, { useState } from 'react';
-import { Box, Text } from 'zmp-ui';
+import React, { useState, useMemo, useEffect } from "react";
+import { Box, Text } from "zmp-ui";
+import { TabSwitch, Tab, SectionHeader } from "@/components/common";
+import CourseCard from "@/components/course/CourseCard";
+import { mockCourses } from "@/mock/data";
+import { IoFilterOutline } from "react-icons/io5";
+import CourseFilter, { FilterState } from "@/components/course/CourseFilter";
 
 interface CourseSectionProps {
   onViewAll?: () => void;
-  onTabChange?: (key: 'basis' | 'major') => void; // Callback khi đổi tab
+  onCourseClick?: (courseTitle: string) => void;
 }
 
-const CourseSection: React.FC<CourseSectionProps> = ({onTabChange }) => {
-  // State để quản lý tab đang active
-  const [activeTab, setActiveTab] = useState<'basis' | 'major'>('basis');
+const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
+  // Filter visibility state
+  const [filterVisible, setFilterVisible] = useState(false);
 
-  const handleTabClick = (tab: 'basis' | 'major') => {
-    setActiveTab(tab);
-    if (onTabChange) {
-      onTabChange(tab);
+  // Advanced Filter State
+  const [filters, setFilters] = useState<FilterState>({
+    source: "All",
+    price: [],
+    level: [],
+    mode: [],
+    language: [],
+  });
+
+  // Get unique sources for Tabs
+  const sources = useMemo(() => {
+    const uniqueSources = Array.from(
+      new Set(mockCourses.map((c) => c.source).filter(Boolean)),
+    ) as string[];
+    return uniqueSources.length > 0 ? uniqueSources : ["All"];
+  }, []);
+
+  // Sync active source tab with filter state
+  const [activeTab, setActiveTab] = useState<string>(sources[0] || "All");
+
+  // If filter source changes, update tab
+  useEffect(() => {
+    if (filters.source !== "All" && sources.includes(filters.source)) {
+      setActiveTab(filters.source);
     }
+  }, [filters.source, sources]);
+
+  // If Tab changes, update filter source
+  const handleTabChange = (key: string) => {
+    setActiveTab(key);
+    setFilters((prev) => ({ ...prev, source: key }));
   };
 
+  // Create tabs
+  const tabs: Tab[] = sources.map((src) => ({
+    key: src,
+    label: src,
+  }));
+
+  // MAIN FILTERING LOGIC
+  const activeCourses = useMemo(() => {
+    return mockCourses.filter((c) => {
+      // 1. Source
+      if (filters.source !== "All" && c.source !== filters.source) return false;
+
+      // 2. Price
+      if (filters.price.length > 0) {
+        const isFree = c.price === "Miễn phí";
+        const wantsFree = filters.price.includes("Free");
+        const wantsPaid = filters.price.includes("Paid");
+
+        if (wantsFree && !wantsPaid && !isFree) return false;
+        if (wantsPaid && !wantsFree && isFree) return false;
+      }
+
+      // 3. Level
+      if (filters.level.length > 0 && !filters.level.includes(c.level || ""))
+        return false;
+
+      // 4. Learning Mode
+      if (
+        filters.mode.length > 0 &&
+        !filters.mode.includes(c.learningMode || "")
+      )
+        return false;
+
+      // 5. Language
+      if (
+        filters.language.length > 0 &&
+        !filters.language.includes(c.language || "")
+      )
+        return false;
+
+      return true;
+    });
+  }, [filters]);
+
   return (
-    <Box className="mt-6 px-4">
-      {/* 1. Phần Header: Title và Xem thêm */}
-      <Box className="flex justify-between items-end mb-4">
-        <Text.Title className="font-bold text-[19px] leading-none">
-          Chủ Đề Của Tôi
-        </Text.Title>
+    <Box className="mt-6 px-4 pb-10">
+      {/* Header with Filter Icon */}
+      <SectionHeader
+        title="Khóa Học Của Tôi"
+        rightElement={
+          <div
+            onClick={() => setFilterVisible(true)}
+            className="p-2 rounded-full bg-[#C8D9E6] text-[#202244] active:bg-[#B8C9D6] transition-colors cursor-pointer"
+          >
+            <IoFilterOutline size={20} />
+          </div>
+        }
+      />
+
+      <Box className="mt-2">
+        <TabSwitch
+          tabs={tabs}
+          activeTab={activeTab}
+          onChange={handleTabChange}
+        />
       </Box>
 
-      {/* 2. Phần Tabs: Dạng Toggle Switch (Viên thuốc) */}
-      <Box className="bg-[#E9EBED] p-1 rounded-full flex relative">
-        {/* Tab Cơ sở */}
-        <div
-          onClick={() => handleTabClick('basis')}
-          className={`flex-1 text-center py-2 rounded-full text-[15px] font-medium transition-all duration-200 cursor-pointer ${
-            activeTab === 'basis'
-              ? 'bg-white text-black shadow-sm font-bold'
-              : 'text-gray-500 bg-transparent'
-          }`}
-        >
-          Cơ sở
-        </div>
-
-        {/* Tab Chuyên Môn */}
-        <div
-          onClick={() => handleTabClick('major')}
-          className={`flex-1 text-center py-2 rounded-full text-[15px] font-medium transition-all duration-200 cursor-pointer ${
-            activeTab === 'major'
-              ? 'bg-white text-black shadow-sm font-bold'
-              : 'text-gray-500 bg-transparent'
-          }`}
-        >
-          Chuyên Môn
-        </div>
+      {/* Course Grid */}
+      <Box className="mt-5 grid grid-cols-1 gap-3">
+        {activeCourses.length > 0 ? (
+          activeCourses.map((course, index) => (
+            <CourseCard
+              key={`${course.title}-${index}`}
+              course={course}
+              onClick={() => onCourseClick?.(course.title)}
+            />
+          ))
+        ) : (
+          <Box className="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+            <Text className="text-gray-400 mb-2">
+              Không tìm thấy khóa học phù hợp
+            </Text>
+            <Text
+              className="text-blue-500 text-sm font-medium cursor-pointer"
+              onClick={() => {
+                setFilters({
+                  source: "All",
+                  price: [],
+                  level: [],
+                  mode: [],
+                  language: [],
+                });
+                if (sources.length > 0) setActiveTab(sources[0]);
+              }}
+            >
+              Xóa bộ lọc
+            </Text>
+          </Box>
+        )}
       </Box>
 
-      {/* Khoảng cách dưới (nếu cần) */}
-      <Box className="h-4"></Box>
+      {/* Filter Sidebar */}
+      <CourseFilter
+        visible={filterVisible}
+        onClose={() => setFilterVisible(false)}
+        initialFilters={filters}
+        onApply={(newFilters) => {
+          setFilters(newFilters);
+        }}
+        onReset={() => {
+          setFilters({
+            source: "All",
+            price: [],
+            level: [],
+            mode: [],
+            language: [],
+          });
+          if (sources.length > 0) setActiveTab(sources[0]);
+        }}
+      />
     </Box>
   );
 };
