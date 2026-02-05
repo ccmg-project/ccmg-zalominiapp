@@ -1,11 +1,12 @@
-import React from "react";
+import React, { useMemo, useEffect, useState } from "react";
 import { BottomNavigation, useNavigate } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import {
-  BOTTOM_NAV_ITEMS,
+  getBottomNavItems,
   BOTTOM_NAV_STYLES,
   NavItem,
 } from "@/constants/navConfig";
+import { getCurrentLanguage } from "@/i18n";
 
 interface BottomNavProps {
   activeTab: string;
@@ -18,9 +19,28 @@ const BottomNav: React.FC<BottomNavProps> = ({
   activeTab,
   onChange,
   visible = true,
-  items = BOTTOM_NAV_ITEMS,
+  items: customItems,
 }) => {
   const navigate = useNavigate();
+  const [currentLang, setCurrentLang] = useState(getCurrentLanguage());
+
+  // Re-render when language changes
+  useEffect(() => {
+    const checkLanguage = setInterval(() => {
+      const newLang = getCurrentLanguage();
+      if (newLang !== currentLang) {
+        setCurrentLang(newLang);
+      }
+    }, 100);
+
+    return () => clearInterval(checkLanguage);
+  }, [currentLang]);
+
+  // Get fresh items with current language
+  const items = useMemo(
+    () => customItems || getBottomNavItems(),
+    [customItems, currentLang],
+  );
 
   if (!visible) return null;
 
@@ -37,6 +57,10 @@ const BottomNav: React.FC<BottomNavProps> = ({
   });
 
   const handleNavChange = (key: string) => {
+    const currentIndex = items.findIndex((item) => item.key === activeTab);
+    const newIndex = items.findIndex((item) => item.key === key);
+    const direction = newIndex > currentIndex ? "forward" : "backward";
+
     onChange(key);
 
     // Navigate to the corresponding route
@@ -44,13 +68,13 @@ const BottomNav: React.FC<BottomNavProps> = ({
       home: "/",
       courses: "/courses",
       exam: "/exam",
-      history: "/essay",
+      essay: "/essay",
       account: "/account",
     };
 
     const route = routeMap[key];
     if (route) {
-      navigate(route);
+      navigate(route, { direction });
     }
   };
 

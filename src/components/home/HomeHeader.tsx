@@ -1,33 +1,36 @@
-import React from 'react';
-import { Box, Text } from 'zmp-ui';
+import React from "react";
+import { Box, Text } from "zmp-ui";
 import { AiOutlineMenu } from "react-icons/ai";
-import { useZaloUser } from '@/hooks/useZaloUser';
+import { useZaloUser } from "@/hooks/useZaloUser";
 
+import { t } from "@/i18n";
 
 interface HomeHeaderProps {
   onMenuClick: () => void;
 }
 
 const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick }) => {
-  const {zaloUser, loading} = useZaloUser();
+  const { zaloUser, loading } = useZaloUser();
 
-  const displayUserName = loading? "..." : (zaloUser?.name || "Bạn")
+  const displayUserName = loading ? "..." : zaloUser?.name || t("home.user");
 
   return (
     <Box className="bg-[#D4EAFA] px-4 pt-14 pb-6 sticky top-0 z-50 h-32">
       {/* Container chính dùng flex-row để xếp Icon và Text ngang hàng */}
       <Box className="flex items-start gap-7">
-
         <Box className="mt-4" onClick={onMenuClick}>
           <AiOutlineMenu className="text-black cursor-pointer" size={25} />
         </Box>
 
         <Box className="flex-1">
-          <Text.Title size="large" className="font-bold text-xl leading-none mb-1">
-            Chào, {displayUserName}
+          <Text.Title
+            size="large"
+            className="font-bold text-xl leading-none mb-1"
+          >
+            {t("home.greeting")}, {displayUserName}
           </Text.Title>
           <Text className="font-bold text-[#6B7C8A] text-[13px] leading-snug">
-            Bạn muốn học gì vào hôm nay? <br /> Hãy xem ở phía dưới
+            {t("home.question")} <br /> {t("home.subQuestion")}
           </Text>
         </Box>
       </Box>
