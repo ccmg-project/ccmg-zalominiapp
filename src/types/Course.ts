@@ -1,6 +1,11 @@
 export interface Course {
-    id: string;
-    courseName: string;
-    createdAt?: Date;
+  source: "GRESA" | "TREBS";
+  category: string;
+  title: string;
+  price: string;
+  level: string;
+  lessons: number | null;
+  learningMode: "Online" | "Offline" | "Hybrid";
+  language?: "Vietnamese" | "English" | "Thai";
+  thumbnail: string;
 }
-

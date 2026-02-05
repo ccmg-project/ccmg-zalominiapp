@@ -2,11 +2,14 @@ import { useState } from "react";
 import { Page, Box } from "zmp-ui";
 import { NavigationDrawer } from "@/components/drawer";
 import { HomeHeader, AnnouncementBar } from "@/components/home";
-import { BannerSection, TopicSection } from "@/components/sections";
+import { BannerSection, CourseSection, TopicSection } from "@/components/sections";
 import { MOCK_BANNERS } from "@/constants/mockData";
 import { useAnnouncements } from "@/hooks/useAnnouncements";
 // Import cả Hook và Component để đảm bảo tính năng hoạt động
-import { useDevModal, DevModalComponent } from "@/components/common/useDevModal"; 
+import {
+  useDevModal,
+  DevModalComponent,
+} from "@/components/common/useDevModal";
 
 const HomePage = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -18,17 +21,16 @@ const HomePage = () => {
   return (
     <Page className="bg-white relative flex flex-col h-screen">
       {/* Header */}
-      <HomeHeader
-        onMenuClick={() => setDrawerVisible(true)}
-      />
+      <HomeHeader onMenuClick={() => setDrawerVisible(true)} />
 
-      <AnnouncementBar data={announcements}/>
+      <AnnouncementBar data={announcements} />
 
       {/* Scrollable Content Area */}
       <Box className="flex-1 overflow-y-auto pb-32 no-scrollbar">
         <BannerSection data={MOCK_BANNERS} />
         {/* SỬA TẠI ĐÂY: Dùng showDevModal thay cho showComingSoon */}
-        <TopicSection onTopicClick={showDevModal} />
+        {/* <TopicSection onTopicClick={showDevModal} /> */}
+        <CourseSection onCourseClick={showDevModal} />
       </Box>
 
       {/* Navigation Drawer */}
@@ -38,10 +40,7 @@ const HomePage = () => {
       />
 
       {/* QUAN TRỌNG: Phải thêm Component này để Modal có thể hiển thị trên màn hình */}
-      <DevModalComponent 
-        visible={visible} 
-        onClose={hideDevModal} 
-      />
+      <DevModalComponent visible={visible} onClose={hideDevModal} />
     </Page>
   );
 };
