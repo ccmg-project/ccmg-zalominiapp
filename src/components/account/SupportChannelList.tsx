@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Text, Icon } from "zmp-ui";
-import { IoChatbubbles, IoNotifications } from "react-icons/io5";
+import { IoChatbubbles, IoNotifications, IoCallOutline } from "react-icons/io5";
 import { t } from "@/i18n";
 
 interface SupportActionProps {
@@ -61,12 +61,14 @@ interface SupportChannelListProps {
   onChatOA: () => void;
   onFollowOA: () => void;
   isFollowOA?: boolean;
+  onLinkPhone?: () => void;
 }
 
 const SupportChannelList: React.FC<SupportChannelListProps> = ({
   onChatOA,
   onFollowOA,
   isFollowOA,
+  onLinkPhone,
 }) => {
   return (
     <Box className="mt-4">
@@ -86,6 +88,14 @@ const SupportChannelList: React.FC<SupportChannelListProps> = ({
           label={t("support.follow_oa")}
           subLabel={t("support.follow_oa_desc")}
           onClick={onFollowOA}
+        />
+      )}
+      {onLinkPhone && (
+        <SupportAction
+          icon={<IoCallOutline />}
+          label="Liên kết số điện thoại"
+          subLabel="Để nhận thông báo lịch thi quan trọng"
+          onClick={onLinkPhone}
         />
       )}
     </Box>

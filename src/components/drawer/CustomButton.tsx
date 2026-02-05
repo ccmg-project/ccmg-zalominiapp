@@ -3,7 +3,7 @@ import { Button } from "zmp-ui";
 
 interface CustomButtonProps {
   onClick: () => void;
-  className: string;
+  className?: string;
   label: string;
   icon?: React.ReactNode;
   loading?: boolean;
@@ -13,7 +13,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
   label,
   icon,
   onClick,
-  className = "",
+  className,
   loading = false,
   ...props
 }) => {
