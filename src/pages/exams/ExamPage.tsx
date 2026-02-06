@@ -60,8 +60,8 @@ const ExamsPage = () => {
 
     // Handle exam click
     const handleExamClick = (examId: string, courseId: string) => {
-        console.log("Starting exam:", examId, "from course:", courseId);
-        navigate(`/exams/${examId}/quiz`, {
+        console.log("Opening exam info:", examId);
+        navigate(`/exams/${examId}/info`, {
             state: { courseId }
         });
     };
