@@ -33,17 +33,29 @@ export interface IExamListItem {
 }
 
 /**
+ * Exam submission data from user
+ */
+export interface IExamSubmission {
+    examId: string; // Added to support submission context
+    answers: Record<string, string>; // questionId -> selected answer (A, B, C, or D)
+    timeTaken: number; // in seconds
+}
+
+/**
  * Exam result after submission
  */
 export interface IExamResult {
     examId: string;
     score: number;
     totalQuestions: number;
-    correctAnswers: number;
-    incorrectAnswers: number;
-    timeTaken: number; // in seconds
-    answers: Record<string, string>; // questionId -> selected answer
-    submittedAt: Date;
+    percentage: number;
+    answers: Array<{
+        questionId: string;
+        questionContent: string;
+        userAnswer: string;
+        correctAnswer: string;
+        isCorrect: boolean;
+    }>;
 }
 
 /**

@@ -4,6 +4,7 @@ export { ExamStatistics } from './ExamStatistics';
 export { ExamFilter } from './ExamFilter';
 export { ExamCard } from './ExamCard';
 export { ExamList } from './ExamList';
+export { ExamMetadata } from './ExamMetadata';
 
 // Quiz Page Components
 export { QuizHeader } from './QuizHeader';
