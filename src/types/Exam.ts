@@ -1,103 +1,104 @@
 export interface IExam {
-    id: string;
-    name: string;
-    courseId: string;
-    questions: Record<string, IQuestion>;
-    durationMinutes: number;
+  id: string;
+  name: string;
+  courseId: string;
+  questions: Record<string, IQuestion>;
+  durationMinutes: number;
 }
 
 export interface IQuestion {
-    id: string;
-    content: string;
-    answers: {
-        A: string;
-        B: string;
-        C: string;
-        D: string;
-    };
-    correctIndex: string; // "A", "B", "C", or "D"
-    explanation?: string;
-    youtubeLink?: string;
+  id: string;
+  content: string;
+  answers: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+  };
+  correctIndex: string; // "A", "B", "C", or "D"
+  explanation?: string;
+  youtubeLink?: string;
 }
 
 /**
  * Exam list item for displaying in exam list page
  */
 export interface IExamListItem {
-    id: string;
-    name: string;
-    courseId: string;
-    questionCount: number;
-    durationMinutes: number;
-    isCompleted: boolean;
+  id: string;
+  name: string;
+  courseId: string;
+  questionCount: number;
+  durationMinutes: number;
+  isCompleted: boolean;
+  category: string;
 }
 
 /**
  * Exam submission data from user
  */
 export interface IExamSubmission {
-    examId: string; // Added to support submission context
-    answers: Record<string, string>; // questionId -> selected answer (A, B, C, or D)
-    timeTaken: number; // in seconds
+  examId: string; // Added to support submission context
+  answers: Record<string, string>; // questionId -> selected answer (A, B, C, or D)
+  timeTaken: number; // in seconds
 }
 
 /**
  * Exam result after submission
  */
 export interface IExamResult {
-    examId: string;
-    score: number;
-    totalQuestions: number;
-    percentage: number;
-    answers: Array<{
-        questionId: string;
-        questionContent: string;
-        userAnswer: string;
-        correctAnswer: string;
-        isCorrect: boolean;
-    }>;
+  examId: string;
+  score: number;
+  totalQuestions: number;
+  percentage: number;
+  answers: Array<{
+    questionId: string;
+    questionContent: string;
+    userAnswer: string;
+    correctAnswer: string;
+    isCorrect: boolean;
+  }>;
 }
 
 /**
  * Exam history item
  */
 export interface IExamHistory {
-    id: string;
-    examId: string;
-    examName: string;
-    courseId: string;
-    userId: string;
-    result: IExamResult;
-    createdAt: Date;
+  id: string;
+  examId: string;
+  examName: string;
+  courseId: string;
+  userId: string;
+  result: IExamResult;
+  createdAt: Date;
 }
 
 /**
  * Raw API types
  */
 export interface IRawOption {
-    key: string;
-    text: string;
-    isCorrect: boolean;
+  key: string;
+  text: string;
+  isCorrect: boolean;
 }
 
 export interface IRawQuestion {
+  _id: string;
+  order: number;
+  questionId: {
     _id: string;
-    order: number;
-    questionId: {
-        _id: string;
-        content: string;
-        options: IRawOption[];
-        category: string;
-        explanation: string;
-    };
+    content: string;
+    options: IRawOption[];
+    category: string;
+    explanation: string;
+  };
 }
 
 export interface IRawExam {
-    _id: string;
-    name: string;
-    category: string;
-    time: number; // minutes
-    questions: IRawQuestion[];
-    createdAt: string;
-    updatedAt: string;
+  _id: string;
+  name: string;
+  category: string;
+  time: number; // minutes
+  questions: IRawQuestion[];
+  createdAt: string;
+  updatedAt: string;
 }

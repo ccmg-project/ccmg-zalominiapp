@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Sheet, Box, Text, Radio, Checkbox } from "zmp-ui";
 import { IoCloseOutline } from "react-icons/io5";
 import { CustomButton } from "@/components/drawer";
+import { FilterSection } from "@/components/common";
 
 export interface FilterState {
   source: string;
@@ -99,70 +100,54 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
 
         <Box className="flex-1 overflow-y-auto p-4 pb-24">
           {/* Provider Section */}
-          <Box className="mb-6">
-            <Text.Title size="small" className="mb-3 font-bold">
-              Nhà cung cấp
-            </Text.Title>
-            <Box className="flex flex-col gap-2">
-              <Radio
-                label="Tất cả"
-                value="All"
-                checked={filters.source === "All"}
-                onChange={() => handleSourceChange("All")}
-              />
-              <Radio
-                label="GRESA"
-                value="GRESA"
-                checked={filters.source === "GRESA"}
-                onChange={() => handleSourceChange("GRESA")}
-              />
-              <Radio
-                label="TREBS"
-                value="TREBS"
-                checked={filters.source === "TREBS"}
-                onChange={() => handleSourceChange("TREBS")}
-              />
-            </Box>
-          </Box>
+          <FilterSection title="Nhà cung cấp">
+            <Radio
+              label="Tất cả"
+              value="All"
+              checked={filters.source === "All"}
+              onChange={() => handleSourceChange("All")}
+            />
+            <Radio
+              label="GRESA"
+              value="GRESA"
+              checked={filters.source === "GRESA"}
+              onChange={() => handleSourceChange("GRESA")}
+            />
+            <Radio
+              label="TREBS"
+              value="TREBS"
+              checked={filters.source === "TREBS"}
+              onChange={() => handleSourceChange("TREBS")}
+            />
+          </FilterSection>
 
           {/* Price Section */}
-          <Box className="mb-6">
-            <Text.Title size="small" className="mb-3 font-bold">
-              Học phí
-            </Text.Title>
-            <Box className="flex flex-col gap-2">
-              <Checkbox
-                label="Miễn phí"
-                value="Free"
-                checked={filters.price.includes("Free")}
-                onChange={(e: any) =>
-                  handleCheckboxChange("price", "Free", e.target.checked)
-                }
-              />
-              <Checkbox
-                label="Trả phí"
-                value="Paid"
-                checked={filters.price.includes("Paid")}
-                onChange={(e: any) =>
-                  handleCheckboxChange("price", "Paid", e.target.checked)
-                }
-              />
-            </Box>
-          </Box>
+          <FilterSection title="Học phí">
+            <Checkbox
+              label="Miễn phí"
+              value="Free"
+              checked={filters.price.includes("Free")}
+              onChange={(e: any) =>
+                handleCheckboxChange("price", "Free", e.target.checked)
+              }
+            />
+            <Checkbox
+              label="Trả phí"
+              value="Paid"
+              checked={filters.price.includes("Paid")}
+              onChange={(e: any) =>
+                handleCheckboxChange("price", "Paid", e.target.checked)
+              }
+            />
+          </FilterSection>
 
           {/* Level Section */}
-          <Box className="mb-6">
-            <Text.Title size="small" className="mb-3 font-bold">
-              Cấp độ
-            </Text.Title>
-            <Box className="grid grid-cols-2 gap-2">
-              {[
-                "Cơ bản",
-                "Trung cấp",
-                "Nâng cao",
-                "Professional",
-                "Seminar",
-              ].map((level) => (
+          <FilterSection
+            title="Cấp độ"
+            contentClassName="grid grid-cols-2 gap-2"
+          >
+            {["Cơ bản", "Trung cấp", "Nâng cao", "Professional", "Seminar"].map(
+              (level) => (
                 <Checkbox
                   key={level}
                   label={level}
@@ -172,49 +157,39 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
                     handleCheckboxChange("level", level, e.target.checked)
                   }
                 />
-              ))}
-            </Box>
-          </Box>
+              ),
+            )}
+          </FilterSection>
 
           {/* Learning Mode Section */}
-          <Box className="mb-6">
-            <Text.Title size="small" className="mb-3 font-bold">
-              Hình thức học
-            </Text.Title>
-            <Box className="flex flex-col gap-2">
-              {["Online", "Offline", "Hybrid"].map((mode) => (
-                <Checkbox
-                  key={mode}
-                  label={mode}
-                  value={mode}
-                  checked={filters.mode.includes(mode)}
-                  onChange={(e: any) =>
-                    handleCheckboxChange("mode", mode, e.target.checked)
-                  }
-                />
-              ))}
-            </Box>
-          </Box>
+          <FilterSection title="Hình thức học">
+            {["Online", "Offline", "Hybrid"].map((mode) => (
+              <Checkbox
+                key={mode}
+                label={mode}
+                value={mode}
+                checked={filters.mode.includes(mode)}
+                onChange={(e: any) =>
+                  handleCheckboxChange("mode", mode, e.target.checked)
+                }
+              />
+            ))}
+          </FilterSection>
 
           {/* Language Section */}
-          <Box className="mb-6">
-            <Text.Title size="small" className="mb-3 font-bold">
-              Ngôn ngữ
-            </Text.Title>
-            <Box className="flex flex-col gap-2">
-              {["Vietnamese", "English", "ThaiLand"].map((lang) => (
-                <Checkbox
-                  key={lang}
-                  label={lang}
-                  value={lang}
-                  checked={filters.language.includes(lang)}
-                  onChange={(e: any) =>
-                    handleCheckboxChange("language", lang, e.target.checked)
-                  }
-                />
-              ))}
-            </Box>
-          </Box>
+          <FilterSection title="Ngôn ngữ">
+            {["Vietnamese", "English", "ThaiLand"].map((lang) => (
+              <Checkbox
+                key={lang}
+                label={lang}
+                value={lang}
+                checked={filters.language.includes(lang)}
+                onChange={(e: any) =>
+                  handleCheckboxChange("language", lang, e.target.checked)
+                }
+              />
+            ))}
+          </FilterSection>
         </Box>
 
         {/* Footer Actions */}

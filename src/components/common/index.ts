@@ -7,3 +7,4 @@ export { default as SearchBar } from "./SearchBar";
 export { default as EmptyState } from "./EmptyState";
 export { default as PageHeader } from "./PageHeader";
 export { default as PhoneRequestModal } from "./PhoneRequestModal";
+export { default as FilterSection } from "./FilterSection";
