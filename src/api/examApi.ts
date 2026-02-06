@@ -9,7 +9,6 @@ import apiClient from "./client";
 export const examApi = {
     /**
      * Get list of all available exams
-
      * Fetches from API and transforms to IExamListItem[]
      */
     getList: async (courseId?: string): Promise<IExamListItem[]> => {
@@ -42,22 +41,10 @@ export const examApi = {
     getDetail: async (id: string, courseId: string): Promise<IExam | null> => {
         try {
             console.log('📖 Fetching exam detail from API for:', id);
-            // Since the API returns valid data for the list endpoint, we might assume there's a detail endpoint 
-            // OR we can just fetch the list and find the item if the list returns full details (which it seems to do based on the prompt)
 
-            // Optimization: If the list is large, we should implement a specific endpoint fetch if available.
-            // For now, based on the provided JSON which is an array of full objects, user likely wants us to use the list endpoint 
-            // or a hypothetical detail endpoint. 
-            // Given the snippet `http://localhost:8001/exams`, it returns an array. 
-            // Let's filter from that array for now to be safe, or check if there's a detail ID endpoint.
-            // Assuming we allow fetching by ID using query param or just filtering client side if the dataset is small.
-            // Let's try fetching all and filtering, as strictly following the "fix examApi" request.
-
-            // Let's try fetching all and filtering, as strictly following the "fix examApi" request.
-
-            const response = await apiClient.get<IRawExam[]>('/exams');
-            const rawExams = response.data;
-            const rawExam = rawExams.find(e => e._id === id);
+            // Fetch specific exam by ID using the endpoint structure provided by user
+            const response = await apiClient.get<IRawExam>(`/exams/${id}`);
+            const rawExam = response.data;
 
             if (rawExam) {
                 console.log('✅ Exam detail found:', rawExam.name);
@@ -65,32 +52,33 @@ export const examApi = {
                 // Transform questions array to Record<string, IQuestion>
                 const questionsRecord: Record<string, IQuestion> = {};
 
-                rawExam.questions.forEach((qItem) => {
-                    const q = qItem.questionId;
+                if (rawExam.questions && Array.isArray(rawExam.questions)) {
+                    rawExam.questions.forEach((qItem) => {
+                        const q = qItem.questionId;
 
-                    // Transform options array to object { A: "text", ... }
-                    const answersObj: Record<string, string> = {};
-                    let correctIndex = "";
+                        // Transform options array to object { A: "text", ... }
+                        const answersObj: Record<string, string> = {};
+                        let correctIndex = "";
 
-                    // Sort options by key to ensure A, B, C, D order if needed, though they seem to have keys
-                    q.options.forEach(opt => {
-                        answersObj[opt.key] = opt.text;
-                        if (opt.isCorrect) {
-                            correctIndex = opt.key;
+                        // Sort options by key to ensure A, B, C, D order if needed, though they seem to have keys
+                        if (q.options && Array.isArray(q.options)) {
+                            q.options.forEach(opt => {
+                                answersObj[opt.key] = opt.text;
+                                if (opt.isCorrect) {
+                                    correctIndex = opt.key;
+                                }
+                            });
                         }
+
+                        questionsRecord[q._id] = {
+                            id: q._id,
+                            content: q.content,
+                            answers: answersObj as any, // Cast to required shape { A, B, C, D }
+                            correctIndex: correctIndex,
+                            explanation: q.explanation
+                        };
                     });
-
-                    // If for some reason keys are missing, map explicitly? 
-                    // The sample shows "key": "A", so we trust it.
-
-                    questionsRecord[q._id] = {
-                        id: q._id,
-                        content: q.content,
-                        answers: answersObj as any, // Cast to required shape { A, B, C, D }
-                        correctIndex: correctIndex,
-                        explanation: q.explanation
-                    };
-                });
+                }
 
                 return {
                     id: rawExam._id,
@@ -100,7 +88,7 @@ export const examApi = {
                     durationMinutes: rawExam.time
                 };
             } else {
-                console.warn('⚠️ Exam not found in API list');
+                console.warn('⚠️ Exam not found in API response');
                 return null;
             }
         } catch (error) {
