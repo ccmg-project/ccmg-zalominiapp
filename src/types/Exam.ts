@@ -70,3 +70,34 @@ export interface IExamHistory {
     result: IExamResult;
     createdAt: Date;
 }
+
+/**
+ * Raw API types
+ */
+export interface IRawOption {
+    key: string;
+    text: string;
+    isCorrect: boolean;
+}
+
+export interface IRawQuestion {
+    _id: string;
+    order: number;
+    questionId: {
+        _id: string;
+        content: string;
+        options: IRawOption[];
+        category: string;
+        explanation: string;
+    };
+}
+
+export interface IRawExam {
+    _id: string;
+    name: string;
+    category: string;
+    time: number; // minutes
+    questions: IRawQuestion[];
+    createdAt: string;
+    updatedAt: string;
+}

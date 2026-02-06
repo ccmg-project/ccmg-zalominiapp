@@ -1,56 +1,23 @@
-import { IExam, IExamListItem, IExamSubmission, IExamResult, IQuestion } from "@/types/Exam";
+import { IExam, IExamListItem, IExamSubmission, IExamResult, IQuestion, IRawExam } from "@/types/Exam";
+import apiClient from "./client";
 
 /**
  * Exam API Service
  * Adapter to fetch exams from external API and transform to application types
  */
 
-const API_URL = "http://localhost:8001/exams";
-
-// Raw API types based on the JSON provided
-interface IRawOption {
-    key: string;
-    text: string;
-    isCorrect: boolean;
-}
-
-interface IRawQuestion {
-    _id: string;
-    order: number;
-    questionId: {
-        _id: string;
-        content: string;
-        options: IRawOption[];
-        category: string;
-        explanation: string;
-    };
-}
-
-interface IRawExam {
-    _id: string;
-    name: string;
-    category: string;
-    time: number; // minutes
-    questions: IRawQuestion[];
-    createdAt: string;
-    updatedAt: string;
-}
-
 export const examApi = {
     /**
      * Get list of all available exams
+
      * Fetches from API and transforms to IExamListItem[]
      */
     getList: async (courseId?: string): Promise<IExamListItem[]> => {
         try {
-            console.log('📚 Fetching exam list from API:', API_URL);
-            const response = await fetch(API_URL);
+            console.log('📚 Fetching exam list from API...');
+            const response = await apiClient.get<IRawExam[]>('/exams');
 
-            if (!response.ok) {
-                throw new Error(`API error: ${response.status}`);
-            }
-
-            const rawExams: IRawExam[] = await response.json();
+            const rawExams = response.data;
             console.log('✅ Exam list fetched:', rawExams.length, 'exams');
 
             // Transform raw exams to IExamListItem
@@ -86,11 +53,10 @@ export const examApi = {
             // Assuming we allow fetching by ID using query param or just filtering client side if the dataset is small.
             // Let's try fetching all and filtering, as strictly following the "fix examApi" request.
 
-            const response = await fetch(API_URL);
-            if (!response.ok) {
-                throw new Error(`API error: ${response.status}`);
-            }
-            const rawExams: IRawExam[] = await response.json();
+            // Let's try fetching all and filtering, as strictly following the "fix examApi" request.
+
+            const response = await apiClient.get<IRawExam[]>('/exams');
+            const rawExams = response.data;
             const rawExam = rawExams.find(e => e._id === id);
 
             if (rawExam) {
