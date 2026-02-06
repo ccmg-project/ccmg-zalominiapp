@@ -24,6 +24,7 @@ import ResultPage from "@/pages/exams/ResultPage";
 import EssayPage from "@/pages/essay/EssayPage";
 import EssayDetailPage from "@/pages/essay/EssayDetailPage";
 import ExamGuide from "@/pages/ExamGuide";
+import ExamInfoPage from "@/pages/exams/ExamInfoPage";
 // import { initSocket } from "@/services/socket";
 // import { SocketListener } from "@/components/layout";
 
@@ -53,6 +54,7 @@ const AppContent = () => {
         <Route path="/exam" element={<ExamPage />}></Route>
         <Route path="/exams/:examId/quiz" element={<QuizPage />}></Route>
         <Route path="/exams/:examId/result" element={<ResultPage />}></Route>
+        <Route path="/exams/:examId/info" element={<ExamInfoPage />}></Route>
         <Route path="/history" element={<EssayPage />}></Route>
         <Route path="/essay" element={<EssayPage />}></Route>
         <Route path="/essay/:id" element={<EssayDetailPage />}></Route>
