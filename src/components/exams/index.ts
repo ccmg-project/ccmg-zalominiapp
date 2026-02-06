@@ -1,19 +1,22 @@
 // Exam Page Components
-export { ExamHeader } from './ExamHeader';
-export { ExamStatistics } from './ExamStatistics';
-export { ExamFilter } from './ExamFilter';
-export { ExamCard } from './ExamCard';
-export { ExamList } from './ExamList';
-export { ExamMetadata } from './ExamMetadata';
+export { ExamHeader } from "./ExamHeader";
+export { ExamStatistics } from "./ExamStatistics";
+export { ExamFilter } from "./ExamFilter";
+export { ExamCard } from "./ExamCard";
+export { ExamList } from "./ExamList";
+export { ExamMetadata } from "./ExamMetadata";
 
 // Quiz Page Components
-export { QuizHeader } from './QuizHeader';
-export { QuizQuestion } from './QuizQuestion';
-export { QuizActions } from './QuizActions';
+export { QuizHeader } from "./QuizHeader";
+export { QuizQuestion } from "./QuizQuestion";
+export { QuizActions } from "./QuizActions";
 
 // Result Page Components
-export { ScoreCard } from './ScoreCard';
-export { ResultStatistics } from './ResultStatistics';
-export { AnswerCard } from './AnswerCard';
-export { AnswerReview } from './AnswerReview';
-export { ResultActions } from './ResultActions';
+export { ScoreCard } from "./ScoreCard";
+export { ResultStatistics } from "./ResultStatistics";
+export { AnswerCard } from "./AnswerCard";
+export { AnswerReview } from "./AnswerReview";
+export { ResultActions } from "./ResultActions";
+
+// history section
+export { default as HistorySection } from "./HistorySection";
