@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { getSystemInfo } from "zmp-sdk";
 import { AnimationRoutes, App, Route, ZMPRouter } from "zmp-ui";
 import { AppProps } from "zmp-ui/app";
@@ -15,7 +16,7 @@ import {
   InviteFriend,
   Languages,
 } from "@/pages/account";
-import { useZaloUser } from "@/hooks/useZaloUser";
+// import { useZaloUser } from "@/hooks/useZaloUser";
 import CoursesPage from "@/pages/CoursesPage";
 import ExamPage from "@/pages/exams/ExamPage";
 import QuizPage from "@/pages/exams/QuizPage";
@@ -30,6 +31,7 @@ import ExamInfoPage from "@/pages/exams/ExamInfoPage";
 const AppContent = () => {
   // const { zaloUser } = useZaloUser();
   const [activeTab, setActiveTab] = useState("home");
+  const location = useLocation();
 
   // Khởi tạo socket connection - DISABLED
   // useEffect(() => {
@@ -65,7 +67,11 @@ const AppContent = () => {
         <Route path="/account/exam-guide" element={<ExamGuide />}></Route>
       </AnimationRoutes>
 
-      <BottomNav activeTab={activeTab} onChange={setActiveTab} visible={true} />
+      <BottomNav
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        visible={!location.pathname.includes("/quiz")}
+      />
 
       {/* Socket notification listener - DISABLED */}
       {/* {zaloUser && <SocketListener userId={zaloUser.id} />} */}

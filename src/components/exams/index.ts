@@ -7,9 +7,9 @@ export { ExamList } from "./ExamList";
 export { ExamMetadata } from "./ExamMetadata";
 
 // Quiz Page Components
-export { QuizHeader } from "./QuizHeader";
-export { QuizQuestion } from "./QuizQuestion";
-export { QuizActions } from "./QuizActions";
+export { QuizHeader } from './QuizHeader';
+export { QuizQuestion, QuestionCard, AnswerOptions } from './QuizQuestion';
+export { QuizActions } from './QuizActions';
 
 // Result Page Components
 export { ScoreCard } from "./ScoreCard";

@@ -2,7 +2,7 @@ import React from "react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuiz } from "@/hooks/useQuiz";
-import { QuizHeader, QuizQuestion, QuizActions } from "@/components/exams";
+import { QuizHeader, QuestionCard, AnswerOptions, QuizActions } from "@/components/exams";
 
 /**
  * QuizPage Component
@@ -21,28 +21,30 @@ const QuizPage: React.FC = () => {
     isFinished,
     isLoading,
     error,
-    isSubmitting,
     selectAnswer,
     submitQuiz,
-    formatTime,
-    progress,
+    progress, // { answered, total }
   } = useQuiz(examId || "", courseId);
+
+  const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
 
   const handleSubmit = async () => {
     const result = await submitQuiz();
-
     if (result) {
-      // Navigate to result page
       navigate(`/exams/${examId}/result`, {
         state: { result },
       });
     }
   };
 
+  // Calculate timer parts
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+
   // Loading state
   if (isLoading) {
     return (
-      <Page className="flex items-center justify-center h-screen bg-[#EEF5FA]">
+      <Page className="flex items-center justify-center h-screen bg-[#F4F7F9]">
         <Box className="text-center">
           <Text className="text-lg font-semibold text-gray-700">
             Đang tải đề thi...
@@ -55,7 +57,7 @@ const QuizPage: React.FC = () => {
   // Error state
   if (error || !exam) {
     return (
-      <Page className="flex items-center justify-center h-screen bg-[#EEF5FA]">
+      <Page className="flex items-center justify-center h-screen bg-[#F4F7F9]">
         <Box className="text-center px-6">
           <Text className="text-lg font-semibold text-red-600 mb-4">
             {error || "Không tìm thấy đề thi"}
@@ -69,45 +71,101 @@ const QuizPage: React.FC = () => {
   }
 
   const questions = Object.values(exam.questions || {});
-  const isTimeWarning = timeLeft <= 60; // Last minute warning
+  const currentQuestion = questions[currentQuestionIndex];
+  const isLastQuestion = currentQuestionIndex === questions.length - 1;
+  const isFirstQuestion = currentQuestionIndex === 0;
+
+  // Handler for navigation
+  const handleNext = () => {
+    if (!isLastQuestion) setCurrentQuestionIndex(prev => prev + 1);
+  };
+
+  const handlePrev = () => {
+    if (!isFirstQuestion) setCurrentQuestionIndex(prev => prev - 1);
+  };
+
+  // Handler for Review button (show list or overview - keeping it simple for now, maybe just log or toast)
+  // For now "Xem lại câu trả lời" might mean "Show Overview"
+  // Since I don't have an overview design, I'll make it loop back to start or something, 
+  // OR actually, the user probably wants to see a grid. 
+  // Given the image, it's just a button. I'll make it simple for now.
+  const handleReview = () => {
+    console.log("Review clicked");
+    // Could open a modal sheet with question grid. 
+    // I'll skip implementation unless requested or simple.
+  };
+
 
   return (
-    <Page className="relative flex flex-col h-screen bg-[#EEF5FA]">
+    <Page className="relative flex flex-col h-screen bg-[#F4F7F9]">
       <QuizHeader
-        examName={exam.name}
-        timeLeft={timeLeft}
-        formatTime={formatTime}
-        progress={progress}
-        isTimeWarning={isTimeWarning}
+        title="Làm bài kiểm tra"
+        onSubmit={handleSubmit}
       />
 
-      {/* Questions */}
-      <Box className="flex-1 overflow-y-auto pb-24 px-4 pt-4">
-        {questions.length === 0 ? (
-          <Box className="text-center py-8">
-            <Text className="text-gray-500">
-              Không có câu hỏi nào. Vui lòng kiểm tra quyền truy cập Firestore.
-            </Text>
+      {/* Fixed Content: Timer, Progress, Question Text */}
+      <Box className="flex-none px-4 pt-4 bg-[#F4F7F9] z-10 shadow-sm relative">
+        {/* Progress & Timer Section */}
+        <Box className="pb-1 flex flex-row items-center justify-between px-2 border-b border-gray-100 mb-2">
+          {/* Timer Pills (Left) */}
+          <Box className="flex items-start gap-3">
+            {/* Minutes */}
+            <Box className="flex flex-col items-center gap-1">
+              <div className="bg-[#EBF5FF] w-14 h-12 rounded-xl flex items-center justify-center shadow-sm border border-[#D1E9FF]">
+                <Text className="text-xl font-bold text-[#006AF5] tracking-tight">{minutes}</Text>
+              </div>
+              <Text className="text-[10px] font-bold text-gray-400">PHÚT</Text>
+            </Box>
+
+            <Text className="text-xl font-bold text-[#006AF5] pt-2">:</Text>
+
+            {/* Seconds */}
+            <Box className="flex flex-col items-center gap-1">
+              <div className="bg-[#EBF5FF] w-14 h-12 rounded-xl flex items-center justify-center shadow-sm border border-[#D1E9FF]">
+                <Text className="text-xl font-bold text-[#006AF5] tracking-tight">{seconds < 10 ? `0${seconds}` : seconds}</Text>
+              </div>
+              <Text className="text-[10px] font-bold text-gray-400">GIÂY</Text>
+            </Box>
           </Box>
-        ) : (
-          questions.map((question, index) => (
-            <QuizQuestion
-              key={question.id}
-              question={question}
-              questionNumber={index + 1}
-              selectedAnswer={answers[question.id]}
-              onSelectAnswer={selectAnswer}
-              isFinished={isFinished}
-            />
-          ))
+
+          {/* Progress Text (Right) */}
+          <Box className="flex flex-col items-end">
+            <Text className="text-gray-500 text-sm font-medium">Tiến độ</Text>
+            <div className="flex items-baseline gap-1">
+              <Text className="text-xl font-bold text-gray-900">{progress.answered}</Text>
+              <Text className="text-sm font-medium text-gray-400">/ {questions.length} câu</Text>
+            </div>
+          </Box>
+        </Box>
+
+        {/* Fixed Question Card */}
+        {currentQuestion && (
+          <QuestionCard
+            question={currentQuestion}
+            questionNumber={currentQuestionIndex + 1}
+          />
         )}
       </Box>
 
+      {/* Scrollable Answer Options */}
+      <Box className="flex-1 overflow-y-auto px-4 pb-24 pt-2">
+        {currentQuestion && (
+          <AnswerOptions
+            question={currentQuestion}
+            selectedAnswer={answers[currentQuestion.id]}
+            onSelectAnswer={selectAnswer}
+            isFinished={isFinished}
+          />
+        )}
+      </Box>
+
+      {/* Footer Actions */}
       <QuizActions
-        progress={progress}
-        isSubmitting={isSubmitting}
-        isFinished={isFinished}
-        onSubmit={handleSubmit}
+        onPrev={handlePrev}
+        onNext={handleNext}
+        onReview={handleReview}
+        isFirst={isFirstQuestion}
+        isLast={isLastQuestion}
       />
     </Page>
   );

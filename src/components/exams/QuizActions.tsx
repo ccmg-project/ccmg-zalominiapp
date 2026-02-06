@@ -1,116 +1,56 @@
-import React, { useState } from "react";
-import { Box, Button, Text } from "zmp-ui";
+import React from "react";
+import { Box, Icon, Text } from "zmp-ui";
 
 interface QuizActionsProps {
-  progress: { answered: number; total: number };
-  isSubmitting: boolean;
-  isFinished: boolean;
-  onSubmit: () => Promise<void>;
+  onPrev: () => void;
+  onNext: () => void;
+  onReview?: () => void;
+  isFirst: boolean;
+  isLast: boolean;
 }
 
 export const QuizActions: React.FC<QuizActionsProps> = ({
-  progress,
-  isSubmitting,
-  isFinished,
-  onSubmit,
+  onPrev,
+  onNext,
+  onReview,
+  isFirst,
+  isLast,
 }) => {
-  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
-
-  const handleSubmitClick = () => {
-    if (progress.answered < progress.total) {
-      setShowConfirmDialog(true);
-    } else {
-      handleConfirm();
-    }
-  };
-
-  const handleConfirm = async () => {
-    setShowConfirmDialog(false);
-    await onSubmit();
-  };
-
-  if (isFinished) {
-    return null;
-  }
-
   return (
-    <>
-      {/* Submit Button */}
-      <Box
-        className="fixed bottom-0 left-0 right-0 p-4 border-t bg-white"
-        style={{ paddingBottom: "80px" }}
+    <Box
+      className="fixed bottom-0 left-0 right-0 py-3 px-4 bg-[#F4F7F9] flex items-center justify-between"
+      style={{
+        paddingBottom: "calc(12px + env(safe-area-inset-bottom))",
+        boxShadow: "0 -2px 8px rgba(0,0,0,0.05)",
+        zIndex: 100,
+      }}
+    >
+      {/* Previous Button */}
+      <div
+        onClick={() => !isFirst && onPrev()}
+        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${isFirst ? "opacity-30 cursor-not-allowed bg-gray-200" : "bg-[#BFDBFE] cursor-pointer active:scale-95"
+          }`}
       >
-        <Button
-          fullWidth
-          onClick={handleSubmitClick}
-          disabled={isSubmitting}
-          style={{
-            backgroundColor: isSubmitting ? "#9CA3AF" : "#7A9AB5",
-            color: "#FFFFFF",
-            fontWeight: "bold",
-            padding: "12px",
-            borderRadius: "12px",
-          }}
-        >
-          {isSubmitting ? "Đang nộp bài..." : "Nộp bài"}
-        </Button>
-      </Box>
+        <Icon icon="zi-arrow-left" size={20} style={{ color: "#1E3A8A" }} />
+      </div>
 
-      {/* Confirmation Dialog */}
-      {showConfirmDialog && (
-        <Box
-          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999] px-4"
-          onClick={() => setShowConfirmDialog(false)}
-        >
-          <Box
-            className="bg-white rounded-2xl p-6 max-w-sm w-full"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Text className="text-lg font-bold text-gray-900 mb-2">
-              Xác nhận nộp bài
-            </Text>
-            <Text className="text-sm text-gray-600 mb-4">
-              Bạn đã trả lời {progress.answered}/{progress.total} câu hỏi.
-              {progress.answered < progress.total && (
-                <span className="text-orange-600 font-medium">
-                  {" "}
-                  Còn {progress.total - progress.answered} câu chưa làm.
-                </span>
-              )}{" "}
-              Bạn có chắc chắn muốn nộp bài?
-            </Text>
+      {/* Review Button */}
+      <div
+        onClick={onReview}
+        className="flex items-center gap-2 px-6 py-2 rounded-full bg-[#BFDBFE] cursor-pointer active:scale-95"
+      >
+        <Icon icon="zi-list-1" size={20} style={{ color: "black" }} />
+        <Text className="font-bold text-sm text-gray-900">Xem lại câu trả lời</Text>
+      </div>
 
-            <Box className="flex gap-3">
-              <Button
-                fullWidth
-                onClick={() => setShowConfirmDialog(false)}
-                style={{
-                  backgroundColor: "#F3F4F6",
-                  color: "#374151",
-                  fontWeight: "bold",
-                  padding: "10px",
-                  borderRadius: "8px",
-                }}
-              >
-                Hủy
-              </Button>
-              <Button
-                fullWidth
-                onClick={handleConfirm}
-                style={{
-                  backgroundColor: "#7A9AB5",
-                  color: "#FFFFFF",
-                  fontWeight: "bold",
-                  padding: "10px",
-                  borderRadius: "8px",
-                }}
-              >
-                Nộp bài
-              </Button>
-            </Box>
-          </Box>
-        </Box>
-      )}
-    </>
+      {/* Next Button */}
+      <div
+        onClick={() => !isLast && onNext()}
+        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${isLast ? "opacity-30 cursor-not-allowed bg-gray-200" : "bg-[#BFDBFE] cursor-pointer active:scale-95"
+          }`}
+      >
+        <Icon icon="zi-arrow-right" size={20} style={{ color: "#1E3A8A" }} />
+      </div>
+    </Box>
   );
 };
