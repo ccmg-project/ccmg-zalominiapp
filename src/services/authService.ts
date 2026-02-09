@@ -18,6 +18,7 @@ export class AuthService {
             this.storage.removeItem('user');
             this.storage.removeItem('zaloToken');
             this.storage.removeItem('phoneToken');
+            this.storage.removeItem('backendToken');
             console.log('✅ User logged out successfully');
         } catch (error) {
             console.error('❌ Error during logout:', error);
@@ -126,18 +127,43 @@ export class AuthService {
     }
 
     /**
+     * Lưu backend token vào storage
+     * @param token - Backend JWT token
+     */
+    saveBackendToken(token: string): void {
+        try {
+            this.storage.setItem('backendToken', token);
+        } catch (error) {
+            console.error('Error saving backend token:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Lấy backend token từ storage
+     * @returns Backend token hoặc null
+     */
+    getBackendToken(): string | null {
+        return this.storage.getItem('backendToken');
+    }
+
+    /**
      * Lưu tất cả dữ liệu xác thực vào storage
-     * @param data - Object chứa accessToken, phoneToken (optional), và user
+     * @param data - Object chứa accessToken, phoneToken (optional), backendToken (new), và user
      */
     saveAuthData(data: {
         accessToken: string;
         phoneToken?: string;
+        backendToken?: string;
         user: StoredUser;
     }): void {
         try {
             this.saveZaloToken(data.accessToken);
             if (data.phoneToken) {
                 this.savePhoneToken(data.phoneToken);
+            }
+            if (data.backendToken) {
+                this.saveBackendToken(data.backendToken);
             }
             this.saveUser(data.user);
             console.log('✅ All auth data saved successfully');
@@ -155,6 +181,7 @@ export class AuthService {
         return {
             accessToken: this.getZaloToken(),
             phoneToken: this.getPhoneToken(),
+            backendToken: this.getBackendToken(),
             user: this.getCurrentUser()
         };
     }

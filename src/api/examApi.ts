@@ -20,14 +20,21 @@ export const examApi = {
    */
   getList: async (courseId?: string): Promise<IExamListItem[]> => {
     try {
-      console.log("📚 Fetching exam list from API...");
-      const response = await apiClient.get<IRawExam[]>("/exams");
+      // console.log("📚 Fetching exam list from API...");
+      const response = await apiClient.get<any>("/exams");
 
-      const rawExams = response.data;
-      console.log("✅ Exam list fetched:", rawExams.length, "exams");
+      // Handle wrapped response (e.g., { success: true, data: [...] })
+      const rawExams = Array.isArray(response.data) ? response.data : response.data.data;
+
+      if (!Array.isArray(rawExams)) {
+        console.error("❌ API response is not an array:", response.data);
+        return [];
+      }
+
+      // console.log("✅ Exam list fetched:", rawExams.length, "exams");
 
       // Transform raw exams to IExamListItem
-      return rawExams.map((exam) => ({
+      return rawExams.map((exam: any) => ({
         id: exam._id,
         name: exam.name,
         courseId: courseId || "default-course", // API doesn't seem to have courseId, so we use provided or default
@@ -48,14 +55,14 @@ export const examApi = {
    */
   getDetail: async (id: string, courseId: string): Promise<IExam | null> => {
     try {
-      console.log("📖 Fetching exam detail from API for:", id);
+      // console.log("📖 Fetching exam detail from API for:", id);
 
       // Fetch specific exam by ID using the endpoint structure provided by user
       const response = await apiClient.get<IRawExam>(`/exams/${id}`);
       const rawExam = response.data;
 
       if (rawExam) {
-        console.log("✅ Exam detail found:", rawExam.name);
+        // console.log("✅ Exam detail found:", rawExam.name);
 
         // Transform questions array to Record<string, IQuestion>
         const questionsRecord: Record<string, IQuestion> = {};
@@ -116,49 +123,26 @@ export const examApi = {
    */
   submit: async (
     payload: IExamSubmission,
-    _userId: string, // Kept to match signature likely used by caller, but prefixed with _ to ignore
-    courseId: string,
+    _userId: string,
+    _courseId: string,
   ): Promise<IExamResult> => {
     try {
-      console.log("📤 Submitting exam (shimmed):", payload.examId);
+      // console.log("📤 Submitting exam to backend:", payload.examId);
 
-      // Calculate result locally since we might not have a submit endpoint yet
-      // logic borrowed from typical frontend calculation
-
-      // 1. Fetch exam to get correct answers
-      const exam = await examApi.getDetail(payload.examId, courseId);
-      if (!exam) throw new Error("Exam not found for submission calculation");
-
-      let score = 0;
-      const totalQuestions = Object.keys(exam.questions).length;
-      const answersResult = [];
-
-      for (const [qId, userAnswer] of Object.entries(payload.answers)) {
-        const question = exam.questions[qId];
-        if (question) {
-          const isCorrect = question.correctIndex === userAnswer;
-          if (isCorrect) score++;
-
-          answersResult.push({
-            questionId: qId,
-            questionContent: question.content,
-            userAnswer,
-            correctAnswer: question.correctIndex,
-            isCorrect,
-          });
-        }
-      }
-
-      const result: IExamResult = {
+      // Transform payload to match Backend DTO (SubmitExamDto)
+      const submitData = {
         examId: payload.examId,
-        score,
-        totalQuestions,
-        percentage:
-          totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0,
-        answers: answersResult,
+        answers: Object.entries(payload.answers).map(([key, value]) => ({
+          questionId: key,
+          chosenOption: value
+        })),
+        startedAt: new Date().toISOString(), // Optional: add start time
       };
 
-      console.log("✅ Exam submitted (calculated locally)");
+      const response = await apiClient.post<IExamResult>('/exams/submit', submitData);
+      const result = response.data;
+
+      // console.log("✅ Exam submitted successfully");
       return result;
     } catch (error) {
       console.error("❌ Error submitting exam:", error);
