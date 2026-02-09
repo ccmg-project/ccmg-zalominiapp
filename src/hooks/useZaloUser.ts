@@ -7,7 +7,8 @@ import { serviceContainer } from "@/services/ServiceContainer";
 export const hasPhoneAtom = atom<boolean>(false);
 
 // GLOBAL FLAG - shared across all component instances
-let hasLoggedTokens = false;
+// GLOBAL FLAG - shared across all component instances
+// let hasLoggedTokens = false; // Replaced by sessionStorage
 
 export const useZaloUser = () => {
   const [zaloUser, setZaloUser] = useAtom(userAtom);
@@ -59,30 +60,25 @@ export const useZaloUser = () => {
     fetchZaloUser();
   }, [zaloUser, setZaloUser, setLoading, setError]);
 
-  // Logic log tokens và gửi về backend (chỉ chạy 1 lần TOÀN CỤC)
+  // Logic log tokens và gửi về backend (chỉ chạy 1 lần TOÀN CỤC per session)
   useEffect(() => {
     const fetchAndLogTokens = async () => {
-      if (!zaloUser || hasLoggedTokens) return;
+      // Check session storage instead of global variable
+      const hasLogged = sessionStorage.getItem('hasLoggedTokens');
 
-      hasLoggedTokens = true;
+      if (!zaloUser || hasLogged === 'true') return;
 
       try {
-        console.log("🔵 Đang lấy tokens từ Zalo SDK (Basic Env)...");
+        // console.log("🔵 Đang lấy tokens từ Zalo SDK (Basic Env)...");
 
         // CHỈ lấy Access Token, KHÔNG lấy Phone Token tự động để tránh popup
         const accessToken =
           await serviceContainer.zaloAuthProvider.getAccessToken();
 
-        console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-        console.log("🎯 TOKENS ĐÃ LẤY THÀNH CÔNG (Basic):");
-        console.log("🔑 Access Token:", accessToken);
-        console.log("📱 Phone Token: (Chưa yêu cầu - đợi user cho phép)");
-        console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-
         try {
-          console.log(
-            `🔵 Đang gửi tokens về backend ${import.meta.env.VITE_API_BASE_URL || "localhost:8001"}...`,
-          );
+          // console.log(
+          //   `🔵 Đang gửi tokens về backend ${import.meta.env.VITE_API_BASE_URL || "localhost:8001"}...`,
+          // );
 
           const response = await serviceContainer.authApiService.loginWithZalo({
             accessToken,
@@ -90,19 +86,21 @@ export const useZaloUser = () => {
             phoneToken: undefined, // Gửi không có phone token trước
           });
 
-          console.log("✅ Backend response:", response);
+          // console.log("✅ Backend response:", response);
 
           if (response && response.data) {
-            console.log("✅ Backend response thành công!");
-            console.log("   - User UID:", response.data.user?.uid);
-            console.log("   - User Name:", response.data.user?.userName);
+            // console.log("✅ Backend response thành công!");
 
             serviceContainer.authService.saveAuthData({
               accessToken,
               phoneToken: undefined,
+              backendToken: response.data.backendToken, // Save the backend token!
               user: response.data.user,
             });
-            console.log("✅ Đã lưu thông tin user vào localStorage");
+
+            // Mark as logged in this session
+            sessionStorage.setItem('hasLoggedTokens', 'true');
+            // console.log("✅ Đã lưu thông tin user vào localStorage");
           } else {
             console.warn(
               "⚠️ Backend trả về thành công nhưng cấu trúc data không đúng:",
@@ -110,17 +108,17 @@ export const useZaloUser = () => {
             );
           }
         } catch (backendError: any) {
-          hasLoggedTokens = false;
+          // If failed, allow retry next time
+          sessionStorage.removeItem('hasLoggedTokens');
           console.error(
             "❌ Lỗi khi gửi về backend:",
             backendError.message || backendError,
           );
         }
 
-        console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
       } catch (error) {
         console.error("❌ Lỗi khi lấy tokens:", error);
-        hasLoggedTokens = false;
+        sessionStorage.removeItem('hasLoggedTokens');
       }
     };
 
@@ -150,6 +148,7 @@ export const useZaloUser = () => {
           serviceContainer.authService.saveAuthData({
             accessToken,
             phoneToken: phoneToken,
+            backendToken: response.data.backendToken, // Update backend token if rotated
             user: response.data.user,
           });
           setHasPhone(true); // Update state ngay lập tức

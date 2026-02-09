@@ -23,9 +23,13 @@ export const AnswerReview: React.FC<AnswerReviewProps> = ({ answers }) => {
                 Chi tiết câu trả lời
             </Text>
 
-            {answers.map((answer, index) => (
-                <AnswerCard key={answer.questionId} answer={answer} index={index} />
-            ))}
+            {answers && answers.length > 0 ? (
+                answers.map((answer, index) => (
+                    <AnswerCard key={answer.questionId} answer={answer} index={index} />
+                ))
+            ) : (
+                <Text className="text-gray-500 text-sm px-1">Chưa có dữ liệu câu trả lời chi tiết.</Text>
+            )}
         </Box>
     );
 };

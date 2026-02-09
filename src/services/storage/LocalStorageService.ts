@@ -1,24 +1,20 @@
-import { IStorageService } from './IStorageService';
+import { IStorageService } from "./IStorageService";
+import { storage } from "@/utils/storage";
 
 /**
- * Concrete implementation của IStorageService sử dụng localStorage
- * Wrapper cho browser localStorage API
+ * Concrete implementation của IStorageService sử dụng secure storage utility
+ * Wrapper cho secure storage utility
  */
 export class LocalStorageService implements IStorageService {
     /**
-     * Lấy giá trị từ localStorage
+     * Lấy giá trị từ storage
      */
     getItem(key: string): string | null {
-        try {
-            return localStorage.getItem(key);
-        } catch (error) {
-            console.error(`❌ Error getting item from localStorage (key: ${key}):`, error);
-            return null;
-        }
+        return storage.getItem<string>(key);
     }
 
     /**
-     * Lưu giá trị vào localStorage
+     * Lưu giá trị vào storage
      */
     setItem(key: string, value: string): void {
         try {

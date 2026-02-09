@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig, InternalAxiosRequestConfig, AxiosError, AxiosResponse } from 'axios';
+import { storage, STORAGE_KEYS } from '@/utils/storage';
 
 /**
  * API Client Configuration
@@ -16,6 +17,7 @@ export const apiClient: AxiosInstance = axios.create({
     timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': '69420',
     },
 });
 
@@ -25,17 +27,15 @@ export const apiClient: AxiosInstance = axios.create({
  */
 apiClient.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
-        // TODO: Thêm auth token khi có Firebase Custom Token
-        // const token = getAuthToken();
-        // if (token) {
-        //     config.headers.Authorization = `Bearer ${token}`;
-        // }
+        // Lấy backend token từ Secure Storage
+        const token = storage.getItem<string>(STORAGE_KEYS.BACKEND_TOKEN);
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
 
-        console.log('📤 API Request:', config.method?.toUpperCase(), config.url);
         return config;
     },
     (error: AxiosError) => {
-        console.error('❌ Request Error:', error);
         return Promise.reject(error);
     }
 );
@@ -46,31 +46,47 @@ apiClient.interceptors.request.use(
  */
 apiClient.interceptors.response.use(
     (response: AxiosResponse) => {
-        console.log('📥 API Response:', response.status, response.config.url);
         return response;
     },
     (error: AxiosError) => {
-        console.error('❌ Response Error:', error.response?.status, error.config?.url);
-
         // Handle specific error codes
         if (error.response) {
             switch (error.response.status) {
                 case 401:
+                case 511: // Network Authentication Required
                     // Unauthorized - redirect to login
-                    console.error('Unauthorized - please login');
-                    // TODO: Trigger logout/redirect
+
+                    // Prevent infinite loop if already on login page or verifying
+                    const isLoginPage = window.location.pathname.includes('/login');
+                    if (!isLoginPage) {
+                        console.warn('Session expired. Redirecting to login...');
+
+                        // Clear auth data from storage
+                        storage.removeItem(STORAGE_KEYS.USER);
+                        storage.removeItem(STORAGE_KEYS.ZALO_TOKEN);
+                        storage.removeItem(STORAGE_KEYS.PHONE_TOKEN);
+                        storage.removeItem(STORAGE_KEYS.BACKEND_TOKEN);
+
+                        // Clear session state
+                        sessionStorage.removeItem('hasLoggedTokens');
+
+                        // Reload page to trigger re-auth flow
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 500);
+                    }
                     break;
                 case 403:
-                    console.error('Forbidden - insufficient permissions');
+                    // console.error('Forbidden - insufficient permissions');
                     break;
                 case 404:
-                    console.error('Not found');
+                    // console.error('Not found');
                     break;
                 case 500:
-                    console.error('Server error');
+                    // console.error('Server error');
                     break;
                 default:
-                    console.error('API Error:', error.response.data);
+                // console.error('API Error:', error.response.data);
             }
         }
 

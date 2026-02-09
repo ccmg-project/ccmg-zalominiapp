@@ -19,6 +19,8 @@ export const useQuiz = (examId: string, courseId: string = 'course1') => {
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    const [endTime, setEndTime] = useState<number | null>(null);
+
     // Load exam data on mount
     useEffect(() => {
         const loadExam = async () => {
@@ -31,7 +33,14 @@ export const useQuiz = (examId: string, courseId: string = 'course1') => {
 
                 if (data) {
                     setExam(data);
-                    setTimeLeft((data.durationMinutes || 60) * 60);
+                    // Calculate end time based on current time + duration
+                    // Note: In a real app, strict start time should come from server
+                    const durationMs = (data.durationMinutes || 60) * 60 * 1000;
+                    const calculatedEndTime = Date.now() + durationMs;
+
+                    setEndTime(calculatedEndTime);
+                    setTimeLeft(Math.floor(durationMs / 1000));
+
                     console.log('✅ Exam loaded:', data.name);
                     console.log('   - Questions:', Object.keys(data.questions || {}).length);
                     console.log('   - Duration:', data.durationMinutes, 'minutes');
@@ -49,24 +58,27 @@ export const useQuiz = (examId: string, courseId: string = 'course1') => {
         loadExam();
     }, [examId, courseId]);
 
-    // Countdown timer
+    // Countdown timer using Date.now() delta to prevent drift
     useEffect(() => {
-        if (timeLeft <= 0 || isFinished || !exam) return;
+        if (!endTime || isFinished || !exam) return;
 
         const timer = setInterval(() => {
-            setTimeLeft((prev) => {
-                if (prev <= 1) {
-                    // Time's up - auto submit
-                    console.log('⏰ Time expired - auto submitting');
-                    handleAutoSubmit();
-                    return 0;
-                }
-                return prev - 1;
-            });
+            const now = Date.now();
+            const secondsLeft = Math.ceil((endTime - now) / 1000);
+
+            if (secondsLeft <= 0) {
+                setTimeLeft(0);
+                // Time's up - auto submit
+                console.log('⏰ Time expired - auto submitting');
+                handleAutoSubmit();
+                clearInterval(timer);
+            } else {
+                setTimeLeft(secondsLeft);
+            }
         }, 1000);
 
         return () => clearInterval(timer);
-    }, [timeLeft, isFinished, exam]);
+    }, [endTime, isFinished, exam]);
 
     /**
      * Select an answer for a question

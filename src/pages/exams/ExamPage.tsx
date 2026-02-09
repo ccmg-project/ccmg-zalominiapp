@@ -27,7 +27,7 @@ const ExamsPage = () => {
       try {
         setIsLoading(true);
         setError(null);
-        console.log("📚 Loading exams from Firebase...");
+        console.log("📚 Loading exams...");
 
         const data = await examApi.getList();
         setExams(data);
