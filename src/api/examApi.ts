@@ -14,28 +14,49 @@ import apiClient from "./client";
  */
 
 export const examApi = {
-  /**
-   * Get list of all available exams
-   * Fetches from API and transforms to IExamListItem[]
-   */
   getList: async (courseId?: string): Promise<IExamListItem[]> => {
     try {
       console.log("📚 Fetching exam list from API...");
       const response = await apiClient.get<IRawExam[]>("/exams");
 
       const rawExams = response.data;
+
+      // START DEBUG LOG
+      if (!Array.isArray(rawExams)) {
+        console.error("❌ API response is not an array:", rawExams);
+        return [];
+      }
+      // END DEBUG LOG
+
       console.log("✅ Exam list fetched:", rawExams.length, "exams");
 
-      // Transform raw exams to IExamListItem
-      return rawExams.map((exam) => ({
-        id: exam._id,
-        name: exam.name,
-        courseId: courseId || "default-course", // API doesn't seem to have courseId, so we use provided or default
-        questionCount: exam.questions?.length || 0,
-        durationMinutes: exam.time,
-        isCompleted: false, // Default to false as API doesn't return user status
-        category: exam.category,
-      }));
+      // Transform raw exams to IExamListItem. Filter out nulls if mapping fails.
+      return rawExams
+        .map((exam, index) => {
+          if (!exam) {
+            console.warn(`⚠️ Exam at index ${index} is missing`);
+            return null;
+          }
+          // Basic validation of required fields
+          if (!exam._id) {
+            // Use a fallback or skip. If id is missing, we probably should skip.
+            console.warn(`⚠️ Exam at index ${index} missing _id`, exam);
+            return null;
+          }
+
+          return {
+            id: exam._id,
+            name: exam.name || "Unnamed Exam",
+            courseId: courseId || "default-course",
+            questionCount: Array.isArray(exam.questions)
+              ? exam.questions.length
+              : 0,
+            durationMinutes: exam.time || 0,
+            isCompleted: false,
+            category: exam.category || "General",
+          };
+        })
+        .filter((item): item is IExamListItem => item !== null);
     } catch (error) {
       console.error("❌ Error fetching exam list:", error);
       return [];
@@ -107,12 +128,8 @@ export const examApi = {
 
   /**
    * Submit exam answers
-   * Kept utilizing the serviceContainer for now as the prompt didn't provide a submit API.
-   * If the user wants to hit an API, they should provide the endpoint.
-   * For now we'll keep the existing logic or mock it if strictly no backend service is available.
-   * Assuming we should maintain existing mock persistence or backend logic for submission if the new API is read-only.
-   * However, the previous implementation used `serviceContainer.examService.submitExamResult`.
-   * We should keep utilizing it unless told otherwise, or just mock a success return.
+   * CURRENTLY A CLIENT-SIDE SHIM: Calculates score locally.
+   * TODO: Replace with real backend API call when available (e.g., POST /exams/submit)
    */
   submit: async (
     payload: IExamSubmission,

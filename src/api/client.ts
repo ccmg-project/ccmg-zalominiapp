@@ -16,6 +16,7 @@ export const apiClient: AxiosInstance = axios.create({
     timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': 'true', // Bypass Ngrok warning page
     },
 });
 
@@ -25,11 +26,11 @@ export const apiClient: AxiosInstance = axios.create({
  */
 apiClient.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
-        // TODO: Thêm auth token khi có Firebase Custom Token
-        // const token = getAuthToken();
-        // if (token) {
-        //     config.headers.Authorization = `Bearer ${token}`;
-        // }
+        // Thêm auth token từ localStorage (đã được AuthService lưu)
+        const token = localStorage.getItem('zaloToken');
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
 
         console.log('📤 API Request:', config.method?.toUpperCase(), config.url);
         return config;

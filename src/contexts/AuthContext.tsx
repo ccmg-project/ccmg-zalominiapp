@@ -27,7 +27,7 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-    const { user, loading, error } = useZaloUser();
+    const { zaloUser: user, loading, error } = useZaloUser();
 
     const value: AuthContextType = {
         user,
