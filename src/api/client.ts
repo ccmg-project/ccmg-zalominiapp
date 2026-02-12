@@ -17,7 +17,7 @@ export const apiClient: AxiosInstance = axios.create({
     timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
-        'ngrok-skip-browser-warning': '69420',
+        'ngrok-skip-browser-warning': 'true', // Bypass Ngrok warning page
     },
 });
 
@@ -27,8 +27,8 @@ export const apiClient: AxiosInstance = axios.create({
  */
 apiClient.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
-        // Lấy backend token từ Secure Storage
-        const token = storage.getItem<string>(STORAGE_KEYS.BACKEND_TOKEN);
+        // Thêm auth token từ localStorage (đã được AuthService lưu)
+        const token = localStorage.getItem('zaloToken');
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }

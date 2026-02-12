@@ -35,15 +35,16 @@ export const useQuiz = (examId: string, courseId: string = 'course1') => {
                     setExam(data);
                     // Calculate end time based on current time + duration
                     // Note: In a real app, strict start time should come from server
-                    const durationMs = (data.durationMinutes || 60) * 60 * 1000;
+                    // Calculate end time based on duration (durationSeconds)
+                    const durationMs = (data.durationSeconds || 3600) * 1000;
                     const calculatedEndTime = Date.now() + durationMs;
 
                     setEndTime(calculatedEndTime);
-                    setTimeLeft(Math.floor(durationMs / 1000));
+                    setTimeLeft(data.durationSeconds || 3600);
 
                     console.log('✅ Exam loaded:', data.name);
                     console.log('   - Questions:', Object.keys(data.questions || {}).length);
-                    console.log('   - Duration:', data.durationMinutes, 'minutes');
+                    console.log('   - Duration:', data.durationSeconds, 'seconds');
                 } else {
                     setError('Không tìm thấy đề thi');
                 }
@@ -127,7 +128,7 @@ export const useQuiz = (examId: string, courseId: string = 'course1') => {
             setIsSubmitting(true);
             setIsFinished(true);
 
-            const timeTaken = (exam.durationMinutes * 60) - timeLeft;
+            const timeTaken = (exam.durationSeconds) - timeLeft;
 
             console.log('📤 Submitting quiz...');
             console.log('   - Exam ID:', examId);

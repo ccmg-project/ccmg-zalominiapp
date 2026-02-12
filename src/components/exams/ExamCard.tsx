@@ -36,7 +36,7 @@ export const ExamCard: React.FC<ExamCardProps> = ({ exam, index, onClick }) => {
           {exam.name}
         </Box>
         <Box className="text-xs text-gray-500">
-          {exam.questionCount} câu hỏi • {exam.durationMinutes} phút
+          {exam.questionCount} câu hỏi • {Math.floor(exam.durationSeconds / 60)} phút
         </Box>
       </Box>
 
