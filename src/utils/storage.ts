@@ -1,65 +1,98 @@
 /**
- * Storage Utilities
- * Type-safe localStorage wrapper
+ * Secure Storage Utility
+ * Provides a wrapper around localStorage with simple obfuscation
+ * to prevent storing sensitive data in plain text.
  */
 
+// Simple XOR cipher with a fixed key for obfuscation (not military grade encryption)
+// This is mainly to prevent casual inspection of localStorage
+const SECRET_KEY = 'zalo-miniapp-secret-key';
+
+const encrypt = (text: string): string => {
+    try {
+        const textToChars = (text: string) => text.split('').map((c) => c.charCodeAt(0));
+        const byteHex = (n: number) => ('0' + Number(n).toString(16)).substr(-2);
+        const splitKey = textToChars(SECRET_KEY);
+        const applySaltToChar = (code: number) => splitKey.reduce((a, b) => a ^ b, code);
+
+        return text
+            .split('')
+            .map((c) => c.charCodeAt(0))
+            .map(applySaltToChar)
+            .map(byteHex)
+            .join('');
+    } catch (error) {
+        console.error('Error encrypting data', error);
+        return text;
+    }
+};
+
+const decrypt = (encoded: string): string => {
+    try {
+        const textToChars = (text: string) => text.split('').map((c) => c.charCodeAt(0));
+        const splitKey = textToChars(SECRET_KEY);
+        const applySaltToChar = (code: number) => splitKey.reduce((a, b) => a ^ b, code);
+
+        return encoded
+            .match(/.{1,2}/g)!
+            .map((hex) => parseInt(hex, 16))
+            .map(applySaltToChar)
+            .map((charCode) => String.fromCharCode(charCode))
+            .join('');
+    } catch (error) {
+        // Return original if decryption fails (fallback for old plain text data)
+        return encoded;
+    }
+};
+
+export const storage = {
+    setItem: (key: string, value: any) => {
+        if (value === undefined || value === null) return;
+        const stringValue = JSON.stringify(value);
+        const encryptedValue = encrypt(stringValue);
+        localStorage.setItem(key, encryptedValue);
+    },
+
+    getItem: <T>(key: string): T | null => {
+        const value = localStorage.getItem(key);
+        if (!value) return null;
+
+        try {
+            const decrypted = decrypt(value);
+            return JSON.parse(decrypted) as T;
+        } catch (e) {
+            // Try parsing as plain JSON if decryption fails (migration support)
+            try {
+                return JSON.parse(value) as T;
+            } catch (e2) {
+                return value as unknown as T; // Return as string
+            }
+        }
+    },
+
+    removeItem: (key: string) => {
+        localStorage.removeItem(key);
+    },
+
+    clear: () => {
+        localStorage.clear();
+    }
+};
+
 /**
- * Get item from localStorage
- * @param key - Storage key
- * @param defaultValue - Default value if key doesn't exist
- * @returns Parsed value or default
+ * Legacy support / Helper functions
  */
 export const getStorageItem = <T>(key: string, defaultValue: T): T => {
-    try {
-        const item = localStorage.getItem(key);
-        return item ? JSON.parse(item) : defaultValue;
-    } catch (error) {
-        console.error(`Error reading from localStorage key "${key}":`, error);
-        return defaultValue;
-    }
+    const item = storage.getItem<T>(key);
+    return item !== null ? item : defaultValue;
 };
 
-/**
- * Set item in localStorage
- * @param key - Storage key
- * @param value - Value to store
- */
 export const setStorageItem = <T>(key: string, value: T): void => {
-    try {
-        localStorage.setItem(key, JSON.stringify(value));
-    } catch (error) {
-        console.error(`Error writing to localStorage key "${key}":`, error);
-    }
+    storage.setItem(key, value);
 };
 
-/**
- * Remove item from localStorage
- */
-export const removeStorageItem = (key: string): void => {
-    try {
-        localStorage.removeItem(key);
-    } catch (error) {
-        console.error(`Error removing localStorage key "${key}":`, error);
-    }
-};
-
-/**
- * Clear all localStorage
- */
-export const clearStorage = (): void => {
-    try {
-        localStorage.clear();
-    } catch (error) {
-        console.error('Error clearing localStorage:', error);
-    }
-};
-
-/**
- * Check if key exists in localStorage
- */
-export const hasStorageItem = (key: string): boolean => {
-    return localStorage.getItem(key) !== null;
-};
+export const removeStorageItem = storage.removeItem;
+export const clearStorage = storage.clear;
 
 // Storage keys constants
 export const STORAGE_KEYS = {
@@ -67,4 +100,7 @@ export const STORAGE_KEYS = {
     LANGUAGE: 'language',
     THEME: 'theme',
     AUTH_TOKEN: 'auth_token',
+    BACKEND_TOKEN: 'backendToken',
+    ZALO_TOKEN: 'zaloToken',
+    PHONE_TOKEN: 'phoneToken'
 } as const;

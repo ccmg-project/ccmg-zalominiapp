@@ -3,7 +3,7 @@ export interface IExam {
   name: string;
   courseId: string;
   questions: Record<string, IQuestion>;
-  durationMinutes: number;
+  durationSeconds: number;
 }
 
 export interface IQuestion {
@@ -28,7 +28,7 @@ export interface IExamListItem {
   name: string;
   courseId: string;
   questionCount: number;
-  durationMinutes: number;
+  durationSeconds: number;
   isCompleted: boolean;
   category: string;
 }

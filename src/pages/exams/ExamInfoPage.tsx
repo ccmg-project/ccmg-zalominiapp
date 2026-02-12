@@ -6,7 +6,6 @@ import { IExam } from "@/types/Exam";
 import { Clock, HelpCircle, AlertCircle } from "lucide-react";
 import { HistorySection } from "@/components/exams";
 import CustomButton from "@/components/drawer/CustomButton";
-import { MoveRight } from "lucide-react";
 
 const ExamInfoPage = () => {
   const { examId } = useParams();
@@ -132,7 +131,7 @@ const ExamInfoPage = () => {
                   Thời gian
                 </Text>
                 <Text className="text-sm font-semibold text-gray-800">
-                  {exam.durationMinutes} phút
+                  {Math.floor(exam.durationSeconds / 60)} phút
                 </Text>
               </Box>
             </Box>

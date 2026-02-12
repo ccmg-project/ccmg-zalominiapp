@@ -1,4 +1,5 @@
 import { ZaloAuthData } from '@/services/providers/IZaloAuthProvider';
+import apiClient from './client';
 
 /**
  * Login Request Interface
@@ -33,12 +34,8 @@ export interface LoginResponse {
 }
 
 export class AuthApiService {
-    private baseUrl: string;
-
-    constructor(baseUrl: string = import.meta.env.VITE_API_BASE_URL || '') {
-        // Đảm bảo baseUrl luôn kết thúc bằng dấu / để tránh lỗi nối chuỗi
-        this.baseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-        console.log('🔧 AuthApiService initialized with base URL:', this.baseUrl);
+    constructor() {
+        console.log('🔧 AuthApiService initialized');
     }
 
     async loginWithZalo(authData: ZaloAuthData): Promise<LoginResponse> {
@@ -60,37 +57,28 @@ export class AuthApiService {
                 }
             };
 
-            // Gọi API với cả Header và Body
-            const response = await fetch(`${this.baseUrl}auth/login`, {
-                method: 'POST',
+            // Gọi API bằng apiClient để tự động handle headers và baseUrl
+            const response = await apiClient.post<LoginResponse>('/auth/login', request, {
                 headers: {
-                    'Content-Type': 'application/json',
                     // FIX LỖI 401: Thêm token vào Header theo chuẩn Bearer
                     'zalo-access-token': `Bearer ${authData.accessToken}`
-                },
-                body: JSON.stringify(request)
+                }
             });
 
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                console.error('❌ Backend response error:', response.status, errorData);
-                throw new Error(errorData.message || `Login failed: ${response.statusText}`);
-            }
-
-            const data: LoginResponse = await response.json();
+            const data = response.data;
 
             // LOG ĐỂ DEBUG: Xem cấu trúc response thực tế từ backend
             console.log('📦 RAW Backend Response:', JSON.stringify(data, null, 2));
-            console.log('📦 Response structure check:');
-            console.log('   - Has data?', !!data.data);
-            console.log('   - Has data.user?', !!(data.data && data.data.user));
-            console.log('   - Has data.backendToken?', !!(data.data && data.data.backendToken));
 
-            console.log('✅ Login successful:', data.data?.user?.userName || 'Unknown');
+            if (data.success && data.data) {
+                console.log('✅ Login successful:', data.data.user?.userName || 'Unknown');
+            } else {
+                console.warn('⚠️ Login response success=false or missing data:', data);
+            }
 
             return data;
         } catch (error: any) {
-            console.error('❌ Error during login with Zalo:', error.message);
+            console.error('❌ Error during login with Zalo:', error.message || error);
             throw error;
         }
     }
@@ -102,27 +90,12 @@ export class AuthApiService {
      */
     async get(endpoint: string): Promise<any> {
         try {
-            const url = `${this.baseUrl}${endpoint.startsWith('/') ? endpoint.slice(1) : endpoint}`;
-            console.log('🔵 GET request to:', url);
-
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                }
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                console.error('❌ GET request failed:', response.status, errorData);
-                throw new Error(errorData.message || `Request failed: ${response.statusText}`);
-            }
-
-            const data = await response.json();
+            console.log('🔵 GET request to:', endpoint);
+            const response = await apiClient.get(endpoint);
             console.log('✅ GET request successful');
-            return data;
+            return response.data;
         } catch (error: any) {
-            console.error('❌ Error during GET request:', error.message);
+            console.error('❌ Error during GET request:', error.message || error);
             throw error;
         }
     }
@@ -135,38 +108,20 @@ export class AuthApiService {
      */
     async post(endpoint: string, body: any): Promise<any> {
         try {
-            const url = `${this.baseUrl}${endpoint.startsWith('/') ? endpoint.slice(1) : endpoint}`;
-            console.log('🔵 POST request to:', url);
-
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(body)
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                console.error('❌ POST request failed:', response.status, errorData);
-                throw new Error(errorData.message || `Request failed: ${response.statusText}`);
-            }
-
-            const data = await response.json();
+            console.log('🔵 POST request to:', endpoint);
+            const response = await apiClient.post(endpoint, body);
             console.log('✅ POST request successful');
-            return data;
+            return response.data;
         } catch (error: any) {
-            console.error('❌ Error during POST request:', error.message);
+            console.error('❌ Error during POST request:', error.message || error);
             throw error;
         }
     }
 
     async healthCheck(): Promise<boolean> {
         try {
-            const response = await fetch(`${this.baseUrl}health`, {
-                method: 'GET'
-            });
-            return response.ok;
+            const response = await apiClient.get('/health');
+            return response.status === 200;
         } catch (error) {
             console.error('❌ Backend health check failed:', error);
             return false;

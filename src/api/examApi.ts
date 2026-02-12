@@ -16,47 +16,29 @@ import apiClient from "./client";
 export const examApi = {
   getList: async (courseId?: string): Promise<IExamListItem[]> => {
     try {
-      console.log("📚 Fetching exam list from API...");
-      const response = await apiClient.get<IRawExam[]>("/exams");
+      // console.log("📚 Fetching exam list from API...");
+      const response = await apiClient.get<any>("/exams");
 
-      const rawExams = response.data;
+      // Handle wrapped response (e.g., { success: true, data: [...] })
+      const rawExams = Array.isArray(response.data) ? response.data : response.data.data;
 
-      // START DEBUG LOG
       if (!Array.isArray(rawExams)) {
-        console.error("❌ API response is not an array:", rawExams);
+        console.error("❌ API response is not an array:", response.data);
         return [];
       }
-      // END DEBUG LOG
 
-      console.log("✅ Exam list fetched:", rawExams.length, "exams");
+      // console.log("✅ Exam list fetched:", rawExams.length, "exams");
 
-      // Transform raw exams to IExamListItem. Filter out nulls if mapping fails.
-      return rawExams
-        .map((exam, index) => {
-          if (!exam) {
-            console.warn(`⚠️ Exam at index ${index} is missing`);
-            return null;
-          }
-          // Basic validation of required fields
-          if (!exam._id) {
-            // Use a fallback or skip. If id is missing, we probably should skip.
-            console.warn(`⚠️ Exam at index ${index} missing _id`, exam);
-            return null;
-          }
-
-          return {
-            id: exam._id,
-            name: exam.name || "Unnamed Exam",
-            courseId: courseId || "default-course",
-            questionCount: Array.isArray(exam.questions)
-              ? exam.questions.length
-              : 0,
-            durationMinutes: exam.time || 0,
-            isCompleted: false,
-            category: exam.category || "General",
-          };
-        })
-        .filter((item): item is IExamListItem => item !== null);
+      // Transform raw exams to IExamListItem
+      return rawExams.map((exam: any) => ({
+        id: exam._id,
+        name: exam.name,
+        courseId: courseId || "default-course", // API doesn't seem to have courseId, so we use provided or default
+        questionCount: exam.questions?.length || 0,
+        durationSeconds: exam.time, // API returns seconds
+        isCompleted: false, // Default to false as API doesn't return user status
+        category: exam.category,
+      }));
     } catch (error) {
       console.error("❌ Error fetching exam list:", error);
       return [];
@@ -69,14 +51,14 @@ export const examApi = {
    */
   getDetail: async (id: string, courseId: string): Promise<IExam | null> => {
     try {
-      console.log("📖 Fetching exam detail from API for:", id);
+      // console.log("📖 Fetching exam detail from API for:", id);
 
       // Fetch specific exam by ID using the endpoint structure provided by user
       const response = await apiClient.get<IRawExam>(`/exams/${id}`);
       const rawExam = response.data;
 
       if (rawExam) {
-        console.log("✅ Exam detail found:", rawExam.name);
+        // console.log("✅ Exam detail found:", rawExam.name);
 
         // Transform questions array to Record<string, IQuestion>
         const questionsRecord: Record<string, IQuestion> = {};
@@ -114,7 +96,7 @@ export const examApi = {
           name: rawExam.name,
           courseId: courseId,
           questions: questionsRecord,
-          durationMinutes: rawExam.time,
+          durationSeconds: rawExam.time, // API returns seconds
         };
       } else {
         console.warn("⚠️ Exam not found in API response");
@@ -133,49 +115,26 @@ export const examApi = {
    */
   submit: async (
     payload: IExamSubmission,
-    _userId: string, // Kept to match signature likely used by caller, but prefixed with _ to ignore
-    courseId: string,
+    _userId: string,
+    _courseId: string,
   ): Promise<IExamResult> => {
     try {
-      console.log("📤 Submitting exam (shimmed):", payload.examId);
+      // console.log("📤 Submitting exam to backend:", payload.examId);
 
-      // Calculate result locally since we might not have a submit endpoint yet
-      // logic borrowed from typical frontend calculation
-
-      // 1. Fetch exam to get correct answers
-      const exam = await examApi.getDetail(payload.examId, courseId);
-      if (!exam) throw new Error("Exam not found for submission calculation");
-
-      let score = 0;
-      const totalQuestions = Object.keys(exam.questions).length;
-      const answersResult = [];
-
-      for (const [qId, userAnswer] of Object.entries(payload.answers)) {
-        const question = exam.questions[qId];
-        if (question) {
-          const isCorrect = question.correctIndex === userAnswer;
-          if (isCorrect) score++;
-
-          answersResult.push({
-            questionId: qId,
-            questionContent: question.content,
-            userAnswer,
-            correctAnswer: question.correctIndex,
-            isCorrect,
-          });
-        }
-      }
-
-      const result: IExamResult = {
+      // Transform payload to match Backend DTO (SubmitExamDto)
+      const submitData = {
         examId: payload.examId,
-        score,
-        totalQuestions,
-        percentage:
-          totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0,
-        answers: answersResult,
+        answers: Object.entries(payload.answers).map(([key, value]) => ({
+          questionId: key,
+          chosenOption: value
+        })),
+        startedAt: new Date().toISOString(), // Optional: add start time
       };
 
-      console.log("✅ Exam submitted (calculated locally)");
+      const response = await apiClient.post<IExamResult>('/exams/submit', submitData);
+      const result = response.data;
+
+      // console.log("✅ Exam submitted successfully");
       return result;
     } catch (error) {
       console.error("❌ Error submitting exam:", error);
