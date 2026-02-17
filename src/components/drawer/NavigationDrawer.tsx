@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { NAVIGATION_MENU_ITEMS } from '@/constants/navigationMenuItems';
 import { MenuItem } from '@/types/MenuItem';
 import { serviceContainer } from '@/services/ServiceContainer';
+import { useZaloUser } from '@/hooks/useZaloUser';
 import DrawerHeader from './DrawerHeader';
 import DrawerMenuItem from './DrawerMenuItem';
 import LogoutButton from './LogoutButton';
@@ -22,6 +23,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
     menuItems = NAVIGATION_MENU_ITEMS
 }) => {
     const navigate = useNavigate();
+    const { zaloUser } = useZaloUser();
 
     const handleMenuClick = (path: string) => {
         navigate(path);
@@ -64,7 +66,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
             </Box>
 
             {/* Logout Button and Version */}
-            <LogoutButton onLogout={handleLogout} />
+            {zaloUser && <LogoutButton onLogout={handleLogout} />}
         </Sheet>
     );
 };

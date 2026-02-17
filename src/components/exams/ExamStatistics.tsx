@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Text } from 'zmp-ui';
+import { Box } from 'zmp-ui';
 
 interface ExamStatisticsProps {
     totalExams: number;

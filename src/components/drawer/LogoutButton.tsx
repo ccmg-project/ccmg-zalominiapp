@@ -8,6 +8,8 @@ interface LogoutButtonProps {
 }
 
 const LogoutButton: React.FC<LogoutButtonProps> = ({ onLogout, version = '1.0.0' }) => {
+
+
     return (
         <Box className="px-4 pb-8">
             {/* Logout Button */}

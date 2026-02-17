@@ -50,6 +50,7 @@ export interface IExamResult {
   score: number;
   totalQuestions: number;
   percentage: number;
+  correctQuestions?: number;
   answers: Array<{
     questionId: string;
     questionContent: string;
@@ -70,6 +71,15 @@ export interface IExamHistory {
   userId: string;
   result: IExamResult;
   createdAt: Date;
+}
+
+/**
+ * Statistics for exam history
+ */
+export interface IExamHistoryStatistics {
+  totalExams: number;
+  averageScore: number;
+  passRate: number;
 }
 
 /**

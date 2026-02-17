@@ -40,19 +40,19 @@ export class AuthService {
      * @returns User data hoặc null
      */
     getCurrentUser(): StoredUser | null {
-        const userStr = this.storage.getItem('user');
-        if (!userStr) return null;
+        // storage.getItem already parses the JSON
+        const user = this.storage.getItem<StoredUser>('user');
+        if (!user) return null;
 
         try {
-            const parsed = JSON.parse(userStr);
-            // Type guard: verify the parsed object has required fields
-            if (this.isValidStoredUser(parsed)) {
-                return parsed;
+            // Type guard: verify the object has required fields
+            if (this.isValidStoredUser(user)) {
+                return user;
             }
             console.error('Invalid user data structure in storage');
             return null;
         } catch (error) {
-            console.error('Error parsing user data:', error);
+            console.error('Error validating user data:', error);
             return null;
         }
     }
