@@ -18,7 +18,7 @@ export class LocalStorageService implements IStorageService {
      */
     setItem(key: string, value: string): void {
         try {
-            localStorage.setItem(key, value);
+            storage.setItem(key, value);
         } catch (error) {
             console.error(`❌ Error setting item in localStorage (key: ${key}):`, error);
         }
@@ -29,7 +29,7 @@ export class LocalStorageService implements IStorageService {
      */
     removeItem(key: string): void {
         try {
-            localStorage.removeItem(key);
+            storage.removeItem(key);
         } catch (error) {
             console.error(`❌ Error removing item from localStorage (key: ${key}):`, error);
         }
@@ -40,7 +40,7 @@ export class LocalStorageService implements IStorageService {
      */
     clear(): void {
         try {
-            localStorage.clear();
+            storage.clear();
         } catch (error) {
             console.error('❌ Error clearing localStorage:', error);
         }

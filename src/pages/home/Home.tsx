@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Page, Box } from "zmp-ui";
 import { NavigationDrawer } from "@/components/drawer";
 import { HomeHeader, AnnouncementBar } from "@/components/home";
-import { BannerSection, CourseSection, TopicSection } from "@/components/sections";
+import { BannerSection, CourseSection } from "@/components/sections";
 import { MOCK_BANNERS } from "@/constants/mockData";
 import { useAnnouncements } from "@/hooks/useAnnouncements";
 // Import cả Hook và Component để đảm bảo tính năng hoạt động

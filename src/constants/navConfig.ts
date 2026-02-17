@@ -64,3 +64,21 @@ export const BOTTOM_NAV_STYLES = {
     fontSize: designSystem.typography.bottomNavLabel.fontSize,
   },
 };
+
+/**
+ * List of route segments where BottomNav should be hidden.
+ * Use simple strings that will be checked with .includes() against the pathname.
+ */
+export const NO_BOTTOM_NAV_ROUTES = [
+  "/quiz",
+  "/history",
+];
+
+/**
+ * Determines if the BottomNav should be visible for a given pathname.
+ * @param pathname - The current route pathname
+ * @returns true if BottomNav should be visible
+ */
+export const shouldShowBottomNav = (pathname: string): boolean => {
+  return !NO_BOTTOM_NAV_ROUTES.some((route) => pathname.includes(route));
+};

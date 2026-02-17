@@ -20,7 +20,7 @@ export const QuizHeader: React.FC<QuizHeaderProps> = ({
       onBack();
     } else {
       navigate(-1);
-    }
+    }     
   };
 
   return (

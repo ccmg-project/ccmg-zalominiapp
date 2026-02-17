@@ -7,9 +7,10 @@ export interface IStorageService {
     /**
      * Lấy giá trị từ storage
      * @param key - Storage key
-     * @returns Giá trị string hoặc null nếu không tìm thấy
+     * @returns Giá trị đã parse (T) hoặc null nếu không tìm thấy
      */
-    getItem(key: string): string | null;
+    getItem<T>(key: string): T | null;
+
 
     /**
      * Lưu giá trị vào storage

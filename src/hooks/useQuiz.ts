@@ -21,7 +21,9 @@ export const useQuiz = (examId: string, courseId: string = 'course1') => {
 
     const [endTime, setEndTime] = useState<number | null>(null);
 
-    // Load exam data on mount
+    /**
+     * Data loading effect
+     */
     useEffect(() => {
         const loadExam = async () => {
             try {
@@ -59,28 +61,6 @@ export const useQuiz = (examId: string, courseId: string = 'course1') => {
         loadExam();
     }, [examId, courseId]);
 
-    // Countdown timer using Date.now() delta to prevent drift
-    useEffect(() => {
-        if (!endTime || isFinished || !exam) return;
-
-        const timer = setInterval(() => {
-            const now = Date.now();
-            const secondsLeft = Math.ceil((endTime - now) / 1000);
-
-            if (secondsLeft <= 0) {
-                setTimeLeft(0);
-                // Time's up - auto submit
-                console.log('⏰ Time expired - auto submitting');
-                handleAutoSubmit();
-                clearInterval(timer);
-            } else {
-                setTimeLeft(secondsLeft);
-            }
-        }, 1000);
-
-        return () => clearInterval(timer);
-    }, [endTime, isFinished, exam]);
-
     /**
      * Select an answer for a question
      */
@@ -99,19 +79,9 @@ export const useQuiz = (examId: string, courseId: string = 'course1') => {
     }, [isFinished]);
 
     /**
-     * Auto-submit when time expires
-     */
-    const handleAutoSubmit = async () => {
-        if (isFinished || !exam) return;
-
-        console.log('🚀 Auto-submitting quiz...');
-        await submitQuiz();
-    };
-
-    /**
      * Submit the quiz
      */
-    const submitQuiz = async (): Promise<IExamResult | null> => {
+    const submitQuiz = useCallback(async (): Promise<IExamResult | null> => {
         if (isFinished || !exam || isSubmitting) {
             console.warn('⚠️ Quiz already submitted or in progress');
             return null;
@@ -159,7 +129,41 @@ export const useQuiz = (examId: string, courseId: string = 'course1') => {
         } finally {
             setIsSubmitting(false);
         }
-    };
+    }, [isFinished, exam, isSubmitting, user, answers, timeLeft, examId, courseId]);
+
+    /**
+     * Auto-submit when time expires
+     */
+    const handleAutoSubmit = useCallback(async () => {
+        if (isFinished || !exam) return;
+
+        console.log('🚀 Auto-submitting quiz...');
+        await submitQuiz();
+    }, [isFinished, exam, submitQuiz]);
+
+    /**
+     * Countdown timer using Date.now() delta to prevent drift
+     */
+    useEffect(() => {
+        if (!endTime || isFinished || !exam) return;
+
+        const timer = setInterval(() => {
+            const now = Date.now();
+            const secondsLeft = Math.ceil((endTime - now) / 1000);
+
+            if (secondsLeft <= 0) {
+                setTimeLeft(0);
+                // Time's up - auto submit
+                console.log('⏰ Time expired - auto submitting');
+                handleAutoSubmit();
+                clearInterval(timer);
+            } else {
+                setTimeLeft(secondsLeft);
+            }
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [endTime, isFinished, exam, handleAutoSubmit]);
 
     /**
      * Format time in MM:SS format

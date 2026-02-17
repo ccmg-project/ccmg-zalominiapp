@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getSystemInfo } from "zmp-sdk";
-import { AnimationRoutes, App, Route, ZMPRouter } from "zmp-ui";
+import { AnimationRoutes, App, Route, ZMPRouter, Box, Text, Button, Icon } from "zmp-ui";
 import { AppProps } from "zmp-ui/app";
 import SnackbarProvider from "zmp-ui/snackbar-provider";
+import { useAtom } from "jotai";
+import { userErrorAtom } from "@/state/userState";
 
 import { BottomNav } from "@/components/navigation";
+import { shouldShowBottomNav } from "@/constants/navConfig";
 import ErrorBoundary from "@/components/layout/ErrorBoundary";
 import { AuthProvider } from "@/contexts";
 import HomePage from "@/pages/home/Home";
@@ -25,6 +28,7 @@ import EssayPage from "@/pages/essay/EssayPage";
 import EssayDetailPage from "@/pages/essay/EssayDetailPage";
 import ExamGuide from "@/pages/ExamGuide";
 import ExamInfoPage from "@/pages/exams/ExamInfoPage";
+import HistoryPage from "@/pages/history/HistoryPage";
 // import { initSocket } from "@/services/socket";
 // import { SocketListener } from "@/components/layout";
 
@@ -46,8 +50,26 @@ const AppContent = () => {
   //   }
   // }, [zaloUser]);
 
+  const [error] = useAtom(userErrorAtom);
+
   return (
     <>
+      {error && (
+        <Box className="bg-red-600 text-white p-3 fixed top-0 left-0 right-0 z-[10000] flex justify-between items-center shadow-lg safe-area-top">
+          <Box className="flex items-center gap-2 flex-1">
+            <Icon icon="zi-warning-solid" className="text-white" />
+            <Text className="text-white text-sm font-medium">{error}</Text>
+          </Box>
+          <Button
+            size="small"
+            variant="tertiary"
+            className="bg-white text-red-600 rounded-full px-3 h-8 min-w-[80px]"
+            onClick={() => window.location.reload()}
+          >
+            Thử lại
+          </Button>
+        </Box>
+      )}
       <AnimationRoutes>
         <Route path="/" element={<HomePage />}></Route>
         <Route path="/courses" element={<CoursesPage />}></Route>
@@ -55,7 +77,7 @@ const AppContent = () => {
         <Route path="/exams/:examId/quiz" element={<QuizPage />}></Route>
         <Route path="/exams/:examId/result" element={<ResultPage />}></Route>
         <Route path="/exams/:examId/info" element={<ExamInfoPage />}></Route>
-        <Route path="/history" element={<EssayPage />}></Route>
+        <Route path="/history" element={<HistoryPage />}></Route>
         <Route path="/essay" element={<EssayPage />}></Route>
         <Route path="/essay/:id" element={<EssayDetailPage />}></Route>
         <Route path="/account" element={<Account />}></Route>
@@ -70,7 +92,7 @@ const AppContent = () => {
       <BottomNav
         activeTab={activeTab}
         onChange={setActiveTab}
-        visible={!location.pathname.includes("/quiz")}
+        visible={shouldShowBottomNav(location.pathname)}
       />
 
       {/* Socket notification listener - DISABLED */}

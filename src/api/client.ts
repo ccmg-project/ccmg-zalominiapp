@@ -27,8 +27,13 @@ export const apiClient: AxiosInstance = axios.create({
  */
 apiClient.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
-        // Thêm auth token từ localStorage (đã được AuthService lưu)
-        const token = localStorage.getItem('zaloToken');
+        // Thêm auth token từ storage (đã được AuthService lưu)
+        // Ưu tiên backendToken (JWT) cho các request gọi lên backend
+        const backendToken = storage.getItem<string>(STORAGE_KEYS.BACKEND_TOKEN);
+        const zaloToken = storage.getItem<string>(STORAGE_KEYS.ZALO_TOKEN);
+
+        const token = backendToken || zaloToken;
+
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }

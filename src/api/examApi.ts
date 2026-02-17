@@ -5,6 +5,8 @@ import {
   IExamResult,
   IQuestion,
   IRawExam,
+  IExamHistoryStatistics,
+  IExamHistory,
 } from "@/types/Exam";
 import apiClient from "./client";
 
@@ -141,4 +143,56 @@ export const examApi = {
       throw error;
     }
   },
+
+  /**
+   * Get exam history statistics
+   * Fetches real statistics from backend
+   */
+  getHistory: async (_userId: string): Promise<IExamHistoryStatistics> => {
+    try {
+      // console.log("📊 Fetching exam statistics...");
+      const response = await apiClient.get<IExamHistoryStatistics>('/exams/statistics');
+      return response.data;
+    } catch (error) {
+      console.error("❌ Error fetching exam statistics:", error);
+      // Return default values on error
+      return {
+        totalExams: 0,
+        averageScore: 0,
+        passRate: 0
+      };
+    }
+  },
+
+  /**
+   * Get list of exam history
+   */
+  getHistoryList: async (): Promise<IExamHistory[]> => {
+    try {
+      const response = await apiClient.get<any[]>('/exams/history');
+
+      // Transform backend response to frontend interface if needed
+      // Assuming backend returns: [{ _id, examId: { name, ... }, score, ... }]
+      // And we need IExamHistory
+      return response.data.map((item: any) => ({
+        id: item.id || item._id,
+        examId: item.examId?._id || item.examId,
+        examName: item.examName || item.examId?.name || "Unknown Exam",
+        courseId: "default", // Backend might not send this
+        userId: item.userId,
+        result: {
+          examId: item.examId?._id,
+          score: item.score,
+          totalQuestions: item.totalQuestions,
+          correctQuestions: item.correctQuestions || 0,
+          percentage: item.score, // Assuming score is 0-100
+          answers: [] // Summary list usually doesn't need detailed answers unless requested
+        },
+        createdAt: new Date(item.submittedAt || item.createdAt)
+      }));
+    } catch (error) {
+      console.error("❌ Error fetching exam history list:", error);
+      return [];
+    }
+  }
 };

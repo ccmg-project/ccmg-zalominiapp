@@ -58,7 +58,8 @@ export const useZaloUser = () => {
     };
 
     fetchZaloUser();
-  }, [zaloUser, setZaloUser, setLoading, setError]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setZaloUser, setLoading, setError]);
 
   // Logic log tokens và gửi về backend (chỉ chạy 1 lần TOÀN CỤC per session)
   useEffect(() => {
@@ -108,17 +109,22 @@ export const useZaloUser = () => {
             );
           }
         } catch (backendError: any) {
-          // If failed, allow retry next time
-          sessionStorage.removeItem('hasLoggedTokens');
+          // If failed, DO NOT remove 'hasLoggedTokens' to prevent infinite loop
+          // sessionStorage.removeItem('hasLoggedTokens');
           console.error(
             "❌ Lỗi khi gửi về backend:",
             backendError.message || backendError,
           );
+          setError("Lỗi kết nối Server. Vui lòng kiểm tra mạng hoặc thử lại sau.");
+          // Mark as logged to stop retrying automatically
+          sessionStorage.setItem('hasLoggedTokens', 'true');
         }
 
       } catch (error) {
         console.error("❌ Lỗi khi lấy tokens:", error);
-        sessionStorage.removeItem('hasLoggedTokens');
+        // sessionStorage.removeItem('hasLoggedTokens');
+        setError("Lỗi khi đăng nhập Zalo.");
+        sessionStorage.setItem('hasLoggedTokens', 'true'); // Stop retry
       }
     };
 

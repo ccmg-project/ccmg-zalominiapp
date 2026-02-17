@@ -1,3 +1,5 @@
+import { atom } from "recoil";
+
 /**
  * Zalo User Information
  * Thông tin cơ bản của người dùng từ Zalo
@@ -44,3 +46,8 @@ export interface AuthState {
     error: string | null;
     user: BackendUser | null;
 }
+
+export const useState = atom<ZaloUserInfo | {}>({
+    key: "user",
+    default: {},
+})
