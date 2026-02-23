@@ -1,7 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { getSystemInfo } from "zmp-sdk";
-import { AnimationRoutes, App, Route, ZMPRouter, Box, Text, Button, Icon } from "zmp-ui";
+import {
+  AnimationRoutes,
+  App,
+  Route,
+  ZMPRouter,
+  Box,
+  Text,
+  Button,
+  Icon,
+} from "zmp-ui";
 import { AppProps } from "zmp-ui/app";
 import SnackbarProvider from "zmp-ui/snackbar-provider";
 import { useAtom } from "jotai";

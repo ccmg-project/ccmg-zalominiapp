@@ -38,3 +38,7 @@ Thumbs.db
 www/
 
 .github/
+
+# agent
+.agent/
+.agents/

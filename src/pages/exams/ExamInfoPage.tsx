@@ -6,12 +6,15 @@ import { IExam } from "@/types/Exam";
 import { Clock, HelpCircle, AlertCircle } from "lucide-react";
 import { HistorySection } from "@/components/exams";
 import CustomButton from "@/components/drawer/CustomButton";
+import { useZaloUser } from "@/hooks/useZaloUser";
+import { serviceContainer } from "@/services/ServiceContainer";
 
 const ExamInfoPage = () => {
   const { examId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const courseId = location.state?.courseId || "default-course"; // Get from state or default
+  const { login } = useZaloUser();
+  const courseId = location.state?.courseId || "default-course";
 
   const [exam, setExam] = useState<IExam | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -51,6 +54,12 @@ const ExamInfoPage = () => {
       });
     }
   };
+
+  const handleLogin = async () => {
+    await login();
+  };
+
+  const isAuthenticated = serviceContainer.authService.isAuthenticated();
 
   // Loading State
   if (isLoading) {
@@ -158,7 +167,14 @@ const ExamInfoPage = () => {
 
         {/* Footer Action */}
         <Box className="bg-white p-4 border-t border-gray-100 pb-safe-area">
-          <CustomButton label="Bắt đầu làm bài" onClick={handleStartExam} />
+          {isAuthenticated ? (
+            <CustomButton label="Bắt đầu làm bài" onClick={handleStartExam} />
+          ) : (
+            <CustomButton
+              label="Đăng nhập để làm bài"
+              onClick={handleLogin}
+            />
+          )}
         </Box>
       </Box>
     </Page>

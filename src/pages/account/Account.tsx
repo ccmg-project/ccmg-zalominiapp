@@ -9,6 +9,7 @@ import { IconType } from "react-icons";
 import { t } from "@/i18n";
 
 import { useZaloUser } from "@/hooks/useZaloUser";
+import { serviceContainer } from "@/services/ServiceContainer";
 import { UserInfo, AccountMenu } from "@/components/account";
 
 interface MenuItem {
@@ -18,7 +19,8 @@ interface MenuItem {
 }
 
 const Account = () => {
-  const { zaloUser, loading } = useZaloUser();
+  const { zaloUser, loading, login } = useZaloUser();
+  const isLoggedIn = serviceContainer.authService.isAuthenticated();
 
   const menuItems: MenuItem[] = [
     {
@@ -44,9 +46,9 @@ const Account = () => {
   ];
 
   const displayUser = {
-    name: zaloUser?.name || t("account.default_user"),
+    name: zaloUser?.name || "",
     avatar: zaloUser?.avatar || "",
-    id: zaloUser?.id || t("account.unknown_id"),
+    id: zaloUser?.id || "",
   };
 
   if (loading) {
@@ -68,7 +70,7 @@ const Account = () => {
         </Box>
 
         {/* User Profile */}
-        <UserInfo user={displayUser} />
+        <UserInfo user={displayUser} isLoggedIn={isLoggedIn} onLogin={login} />
 
         {/* Menu List */}
         <AccountMenu items={menuItems} />

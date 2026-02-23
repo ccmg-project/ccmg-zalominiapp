@@ -1,19 +1,25 @@
-import { atom } from 'jotai';
+import { atom } from "jotai";
+import { StoredUser } from "../types/StoredUser";
 
 /**
  * Interface cho thông tin user từ Zalo
  */
 export interface ZaloUserInfo {
-    id: string;
-    name: string;
-    avatar: string;
-    followedOA?: boolean;
+  id: string;
+  name: string;
+  avatar: string;
+  followedOA?: boolean;
 }
 
 /**
- * Atom lưu thông tin user từ Zalo SDK
+ * Atom lưu thông tin user từ Zalo SDK (Basic Info)
  */
 export const userAtom = atom<ZaloUserInfo | null>(null);
+
+/**
+ * Atom lưu thông tin user đầy đủ từ Backend (Persistent Info)
+ */
+export const backendUserAtom = atom<StoredUser | null>(null);
 
 /**
  * Atom theo dõi trạng thái loading khi fetch user info

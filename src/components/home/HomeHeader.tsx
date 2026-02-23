@@ -2,6 +2,7 @@ import React from "react";
 import { Box, Text } from "zmp-ui";
 import { AiOutlineMenu } from "react-icons/ai";
 import { useZaloUser } from "@/hooks/useZaloUser";
+import { serviceContainer } from "@/services/ServiceContainer";
 
 import { t } from "@/i18n";
 
@@ -11,8 +12,13 @@ interface HomeHeaderProps {
 
 const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick }) => {
   const { zaloUser, loading } = useZaloUser();
+  const isLoggedIn = serviceContainer.authService.isAuthenticated();
 
-  const displayUserName = loading ? "..." : zaloUser?.name || t("home.user");
+  const displayUserName = loading
+    ? "..."
+    : isLoggedIn
+      ? zaloUser?.name || t("home.user")
+      : t("auth.guest");
 
   return (
     <Box className="bg-[#D4EAFA] px-4 pt-14 pb-6 sticky top-0 z-50 h-32">

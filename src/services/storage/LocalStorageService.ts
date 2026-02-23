@@ -6,43 +6,49 @@ import { storage } from "@/utils/storage";
  * Wrapper cho secure storage utility
  */
 export class LocalStorageService implements IStorageService {
-    /**
-     * Lấy giá trị từ storage
-     */
-    getItem(key: string): string | null {
-        return storage.getItem<string>(key);
-    }
+  /**
+   * Lấy giá trị từ storage
+   */
+  getItem<T>(key: string): T | null {
+    return storage.getItem<T>(key);
+  }
 
-    /**
-     * Lưu giá trị vào storage
-     */
-    setItem(key: string, value: string): void {
-        try {
-            storage.setItem(key, value);
-        } catch (error) {
-            console.error(`❌ Error setting item in localStorage (key: ${key}):`, error);
-        }
+  /**
+   * Lưu giá trị vào storage
+   */
+  setItem(key: string, value: string): void {
+    try {
+      storage.setItem(key, value);
+    } catch (error) {
+      console.error(
+        `❌ Error setting item in localStorage (key: ${key}):`,
+        error,
+      );
     }
+  }
 
-    /**
-     * Xóa một item khỏi localStorage
-     */
-    removeItem(key: string): void {
-        try {
-            storage.removeItem(key);
-        } catch (error) {
-            console.error(`❌ Error removing item from localStorage (key: ${key}):`, error);
-        }
+  /**
+   * Xóa một item khỏi localStorage
+   */
+  removeItem(key: string): void {
+    try {
+      storage.removeItem(key);
+    } catch (error) {
+      console.error(
+        `❌ Error removing item from localStorage (key: ${key}):`,
+        error,
+      );
     }
+  }
 
-    /**
-     * Xóa tất cả items khỏi localStorage
-     */
-    clear(): void {
-        try {
-            storage.clear();
-        } catch (error) {
-            console.error('❌ Error clearing localStorage:', error);
-        }
+  /**
+   * Xóa tất cả items khỏi localStorage
+   */
+  clear(): void {
+    try {
+      storage.clear();
+    } catch (error) {
+      console.error("❌ Error clearing localStorage:", error);
     }
+  }
 }

@@ -3,10 +3,10 @@
  * Data structure cho thông tin user từ Zalo
  */
 export interface ZaloUserInfo {
-    id: string;
-    name: string;
-    avatar: string;
-    followedOA?: boolean;
+  id: string;
+  name: string;
+  avatar: string;
+  followedOA?: boolean;
 }
 
 /**
@@ -14,9 +14,9 @@ export interface ZaloUserInfo {
  * Tổng hợp tất cả dữ liệu xác thực từ Zalo
  */
 export interface ZaloAuthData {
-    accessToken: string;
-    userInfo: ZaloUserInfo;
-    phoneToken?: string; // Optional vì user có thể từ chối quyền
+  accessToken: string;
+  userInfo: ZaloUserInfo;
+  phoneToken?: string; // Optional vì user có thể từ chối quyền
 }
 
 /**
@@ -24,28 +24,34 @@ export interface ZaloAuthData {
  * Abstraction layer cho Zalo SDK để dễ testing và không phụ thuộc trực tiếp vào zmp-sdk
  */
 export interface IZaloAuthProvider {
-    /**
-     * Lấy thông tin user từ Zalo
-     * @returns Promise chứa ZaloUserInfo
-     */
-    getUserInfo(): Promise<ZaloUserInfo>;
+  /**
+   * Lấy thông tin user từ Zalo
+   * @returns Promise chứa ZaloUserInfo
+   */
+  getUserInfo(): Promise<ZaloUserInfo>;
 
-    /**
-     * Lấy access token từ Zalo
-     * @returns Promise chứa access token string
-     */
-    getAccessToken(): Promise<string>;
+  /**
+   * Lấy access token từ Zalo
+   * @returns Promise chứa access token string
+   */
+  getAccessToken(): Promise<string>;
 
-    /**
-     * Lấy phone number token từ Zalo
-     * @returns Promise chứa phone token hoặc null nếu user từ chối
-     */
-    getPhoneNumberToken(): Promise<string | null>;
+  /**
+   * Lấy phone number token từ Zalo
+   * @returns Promise chứa phone token hoặc null nếu user từ chối
+   */
+  getPhoneNumberToken(): Promise<string | null>;
 
-    /**
-     * Lấy tất cả dữ liệu xác thực một lần
-     * Gọi song song các APIs để tối ưu performance
-     * @returns Promise chứa ZaloAuthData
-     */
-    getAllAuthData(): Promise<ZaloAuthData>;
+  /**
+   * Yêu cầu quyền truy cập từ user một cách tường minh
+   * @returns Promise<void>
+   */
+  authorize(): Promise<void>;
+
+  /**
+   * Lấy tất cả dữ liệu xác thực một lần
+   * Gọi song song các APIs để tối ưu performance
+   * @returns Promise chứa ZaloAuthData
+   */
+  getAllAuthData(): Promise<ZaloAuthData>;
 }
