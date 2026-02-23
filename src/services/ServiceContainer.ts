@@ -1,14 +1,14 @@
-import { db } from '@/firebase-config';
-import { RepositoryFactory } from '@/repositories/RepositoryFactory';
-import { UserService } from './userService';
-import { AuthService } from './authService';
-import { IZaloAuthProvider } from './providers/IZaloAuthProvider';
-import { ZaloSDKAuthProvider } from './providers/ZaloSDKAuthProvider';
-import { IStorageService } from './storage/IStorageService';
-import { LocalStorageService } from './storage/LocalStorageService';
-import { EssayService } from './EssayService';
-import { QuestionService } from './QuestionService';
-import { AuthApiService } from '@/api/authApiService';
+import { db } from "@/firebase-config";
+import { RepositoryFactory } from "@/repositories/RepositoryFactory";
+import { UserService } from "./userService";
+import { AuthService } from "./authService";
+import { IZaloAuthProvider } from "./providers/IZaloAuthProvider";
+import { ZaloSDKAuthProvider } from "./providers/ZaloSDKAuthProvider";
+import { IStorageService } from "./storage/IStorageService";
+import { LocalStorageService } from "./storage/LocalStorageService";
+import { EssayService } from "./EssayService";
+import { QuestionService } from "./QuestionService";
+import { AuthApiService } from "@/api/authApiService";
 
 /**
  * Service Container
@@ -16,55 +16,69 @@ import { AuthApiService } from '@/api/authApiService';
  * Sử dụng Singleton pattern
  */
 class ServiceContainer {
-    private static instance: ServiceContainer;
+  private static instance: ServiceContainer;
 
-    public readonly userService: UserService;
-    public readonly authService: AuthService;
-    public readonly zaloAuthProvider: IZaloAuthProvider;
-    public readonly storageService: IStorageService;
-    public readonly essayService: EssayService;
-    public readonly authApiService: AuthApiService;
-    public readonly questionService: QuestionService;
+  public readonly userService: UserService;
+  public readonly authService: AuthService;
+  public readonly zaloAuthProvider: IZaloAuthProvider;
+  public readonly storageService: IStorageService;
+  public readonly essayService: EssayService;
+  public readonly authApiService: AuthApiService;
+  public readonly questionService: QuestionService;
 
-    private constructor() {
-        console.log('🔧 Initializing ServiceContainer...');
+  private constructor() {
+    console.log("🔧 Initializing ServiceContainer...");
 
-        // Initialize providers (low-level dependencies)
-        this.storageService = new LocalStorageService();
-        this.zaloAuthProvider = new ZaloSDKAuthProvider();
+    // Initialize providers (low-level dependencies)
+    this.storageService = new LocalStorageService();
+    this.zaloAuthProvider = new ZaloSDKAuthProvider();
 
-        // Initialize repositories
-        const userRepository = RepositoryFactory.createUserRepository({
-            type: 'firebase',
-            config: db
-        });
+    // Initialize repositories
+    const userRepository = RepositoryFactory.createUserRepository({
+      type: "firebase",
+      config: db,
+    });
 
-        // Initialize services (high-level dependencies)
-        this.userService = new UserService(userRepository);
-        this.authService = new AuthService(this.storageService);
-        this.essayService = new EssayService();
-        this.questionService = new QuestionService();
-        this.authApiService = new AuthApiService();
+    // Initialize services (high-level dependencies)
+    this.userService = new UserService(userRepository);
+    this.authService = new AuthService(this.storageService);
+    this.essayService = new EssayService();
+    this.questionService = new QuestionService();
+    this.authApiService = new AuthApiService();
 
-        console.log('✅ ServiceContainer initialized successfully');
+    // DEV MODE: Clear persistent auth data on startup to test login flow
+    // Only clear if not already cleared in this session to avoid clearing on hot reloads if possible
+    if (import.meta.env.DEV && !sessionStorage.getItem("dev_auth_cleared")) {
+      console.log("env dev", import.meta.env.DEV);
+      console.log(
+        "🔧 DEV MODE: Clearing persistent auth data for fresh start...",
+      );
+      this.storageService.removeItem("user");
+      this.storageService.removeItem("zaloToken");
+      this.storageService.removeItem("backendToken");
+      this.storageService.removeItem("phoneToken");
+      sessionStorage.setItem("dev_auth_cleared", "true");
     }
 
-    /**
-     * Get singleton instance của ServiceContainer
-     */
-    public static getInstance(): ServiceContainer {
-        if (!ServiceContainer.instance) {
-            ServiceContainer.instance = new ServiceContainer();
-        }
-        return ServiceContainer.instance;
-    }
+    console.log("✅ ServiceContainer initialized successfully");
+  }
 
-    /**
-     * Reset instance (chỉ dùng cho testing)
-     */
-    public static resetInstance(): void {
-        ServiceContainer.instance = null as any;
+  /**
+   * Get singleton instance của ServiceContainer
+   */
+  public static getInstance(): ServiceContainer {
+    if (!ServiceContainer.instance) {
+      ServiceContainer.instance = new ServiceContainer();
     }
+    return ServiceContainer.instance;
+  }
+
+  /**
+   * Reset instance (chỉ dùng cho testing)
+   */
+  public static resetInstance(): void {
+    ServiceContainer.instance = null as any;
+  }
 }
 
 /**

@@ -2,6 +2,7 @@ import React from "react";
 import { Box, Text, Icon, Avatar } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { useZaloUser } from "@/hooks/useZaloUser";
+import { serviceContainer } from "@/services/ServiceContainer";
 
 interface DrawerHeaderProps {
   userName?: string;
@@ -9,11 +10,22 @@ interface DrawerHeaderProps {
 }
 
 const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
-  const { zaloUser, loading } = useZaloUser();
+  const { zaloUser, loading, login } = useZaloUser();
 
-  const displayUserName = loading ? "..." : zaloUser?.name || "Bạn";
+  // isLoggedIn đã kiểm tra Backend Token thông qua AuthService.isAuthenticated()
+  const isLoggedIn = serviceContainer.authService.isAuthenticated();
 
-  const userAvatar = zaloUser?.avatar;
+  // CHỈ hiển thị tên nếu đã đăng nhập Backend THÀNH CÔNG
+  const displayUserName = loading
+    ? "..."
+    : isLoggedIn
+      ? zaloUser?.name
+      : "Khách";
+  const userAvatar = isLoggedIn ? zaloUser?.avatar : null;
+
+  const handleLogin = async () => {
+    await login();
+  };
 
   return (
     <Box className="pt-12 pb-6 px-4">
@@ -36,7 +48,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
           className="w-20 h-20 rounded-full flex items-center justify-center mb-3"
           style={{ backgroundColor: "#DBEAFE" }}
         >
-          {userAvatar ? (
+          {isLoggedIn && userAvatar ? (
             <Avatar src={userAvatar} className="w-full h-full object-cover" />
           ) : (
             <Icon
@@ -46,15 +58,43 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
             />
           )}
         </Box>
-        <Text
-          className="font-semibold"
-          style={{
-            fontSize: "15px",
-            color: designSystem.colors.primary,
-          }}
-        >
-          Chào, {displayUserName}
-        </Text>
+
+        {isLoggedIn ? (
+          /* Logged-in: show name */
+          <Text
+            className="font-semibold"
+            style={{
+              fontSize: "15px",
+              color: designSystem.colors.primary,
+            }}
+          >
+            Chào, {displayUserName}
+          </Text>
+        ) : (
+          /* Not logged-in: show login button */
+          <Box className="flex flex-col items-center gap-2">
+            <Text
+              style={{
+                fontSize: "14px",
+                color: designSystem.colors.gray[500],
+              }}
+            >
+              Chưa đăng nhập
+            </Text>
+            <Box
+              onClick={handleLogin}
+              className="cursor-pointer active:opacity-70 px-6 py-2 rounded-full"
+              style={{ backgroundColor: designSystem.colors.primary }}
+            >
+              <Text
+                className="font-semibold"
+                style={{ fontSize: "14px", color: "#FFFFFF" }}
+              >
+                Đăng nhập
+              </Text>
+            </Box>
+          </Box>
+        )}
       </Box>
     </Box>
   );

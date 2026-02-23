@@ -11,6 +11,7 @@ import {
 } from "@/components/account";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { useZaloOA } from "@/hooks/useZaloOA";
+import { serviceContainer } from "@/services/ServiceContainer";
 
 const CustomerSupport = () => {
   const navigate = useNavigate();
@@ -42,7 +43,18 @@ const CustomerSupport = () => {
   };
 
   const handleLinkPhone = () => {
-    setShowPhoneModal(true);
+    // Check if user is authenticated before showing modal
+    const isAuthenticated = serviceContainer.authService.isAuthenticated();
+
+    if (isAuthenticated) {
+      setShowPhoneModal(true);
+    } else {
+      openSnackbar({
+        text: "🔔 Vui lòng đăng nhập để liên kết số điện thoại.",
+        type: "warning",
+        duration: 3000,
+      });
+    }
   };
 
   const handlePhoneRequest = async () => {
@@ -52,13 +64,13 @@ const CustomerSupport = () => {
       if (success) {
         setShowPhoneModal(false);
         openSnackbar({
-          text: "✅ Đã liên kết số điện thoại thành công!",
+          text: "Đã liên kết số điện thoại thành công!",
           type: "success",
           duration: 3000,
         });
       } else {
         openSnackbar({
-          text: "⚠️ Không thể lấy số điện thoại. Vui lòng thử lại.",
+          text: "Không thể lấy số điện thoại. Vui lòng thử lại.",
           type: "warning",
           duration: 3000,
         });
@@ -74,6 +86,12 @@ const CustomerSupport = () => {
     }
   };
 
+  // Logic hiển thị nút liên kết:
+  // 1. Nếu là khách (chưa login) -> LUÔN HIỂN THỊ (nhưng click sẽ báo login)
+  // 2. Nếu đã login -> Chỉ hiển thị nếu chưa có phone (hasPhone = false)
+  const isAuthenticated = serviceContainer.authService.isAuthenticated();
+  const shouldShowPhoneLink = !isAuthenticated || !hasPhone;
+
   return (
     <Page className="bg-transparent relative flex flex-col h-screen">
       <PageHeader
@@ -88,7 +106,7 @@ const CustomerSupport = () => {
           onChatOA={() => handleChatOA()}
           onFollowOA={handleFollowOA}
           isFollowOA={isFollowOA}
-          onLinkPhone={hasPhone ? undefined : handleLinkPhone}
+          onLinkPhone={shouldShowPhoneLink ? handleLinkPhone : undefined}
         />
 
         {/* Popular Topics Grid */}

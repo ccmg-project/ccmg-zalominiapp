@@ -1,170 +1,197 @@
 import { useEffect } from "react";
 import { useAtom, atom } from "jotai";
-import { userAtom, userLoadingAtom, userErrorAtom } from "../state/userState";
+import {
+  userAtom,
+  userLoadingAtom,
+  userErrorAtom,
+  backendUserAtom,
+} from "../state/userState";
 import { serviceContainer } from "@/services/ServiceContainer";
 
-// New atom to track phone link status
+// Atoms for extended user state
 export const hasPhoneAtom = atom<boolean>(false);
 
-// GLOBAL FLAG - shared across all component instances
-// GLOBAL FLAG - shared across all component instances
-// let hasLoggedTokens = false; // Replaced by sessionStorage
+const globalFetchStatus = {
+  isFetching: false,
+};
 
+/**
+ * Hook to manage Zalo User state and authentication actions
+ */
 export const useZaloUser = () => {
   const [zaloUser, setZaloUser] = useAtom(userAtom);
+  const [backendUser, setBackendUser] = useAtom(backendUserAtom);
   const [loading, setLoading] = useAtom(userLoadingAtom);
   const [error, setError] = useAtom(userErrorAtom);
   const [hasPhone, setHasPhone] = useAtom(hasPhoneAtom);
 
-  // Check phone status
+  // Sync hasPhone whenever backendUser profile changes
   useEffect(() => {
-    const user = serviceContainer.authService.getCurrentUser();
-
-    if (user && user.phone) {
-      setHasPhone(true);
-    } else {
-      setHasPhone(false);
+    const status = !!(backendUser && backendUser.phoneNumber);
+    if (status !== hasPhone) {
+      console.log("📱 [useZaloUser] Syncing hasPhone:", status);
+      setHasPhone(status);
     }
-  }, [setHasPhone]);
+  }, [backendUser, hasPhone, setHasPhone]);
 
+  // Initial load: check service for cached backend user
   useEffect(() => {
-    // Nếu đã có user data trong atom, không cần fetch lại
+    if (!backendUser) {
+      const cached = serviceContainer.authService.getCurrentUser();
+      if (cached) {
+        console.log(
+          "📦 [useZaloUser] Loading cached backend user:",
+          cached.userName,
+        );
+        setBackendUser(cached);
+      }
+    }
+  }, [backendUser, setBackendUser]);
+
+  // Auto-fetch user info on mount if not already present
+  useEffect(() => {
     if (zaloUser) {
       setLoading(false);
       return;
     }
 
-    const fetchZaloUser = async () => {
-      try {
-        setLoading(true);
-        console.log(
-          "🔵 useZaloUser: Fetching Zalo user info provided by Jotai...",
-        );
+    const fetchZaloUser = async (retryCount = 0) => {
+      // Mutex check: only one fetch sequence should run at a time
+      if (globalFetchStatus.isFetching && retryCount === 0) return;
 
-        // 1. Get User Info from Zalo SDK
+      try {
+        globalFetchStatus.isFetching = true;
+
+        if (retryCount === 0) {
+          console.log("🔵 [useZaloUser] Initializing fetch sequence...");
+        } else {
+          console.log(
+            `🔵 [useZaloUser] Retrying fetch (attempt ${retryCount})...`,
+          );
+        }
+
+        setLoading(true);
+        setError(null);
+
+        // DEV MODE: Delay to allow SDK/Bridge to stabilize on startup
+        if (import.meta.env.DEV && retryCount === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 800));
+        }
+
         const userInfo = await serviceContainer.zaloAuthProvider.getUserInfo();
 
-        // 2. Save to Global State
         setZaloUser(userInfo);
         setError(null);
 
-        console.log("✅ useZaloUser: Cache updated", userInfo);
+        console.log("✅ [useZaloUser] Fetch sequence completed", userInfo);
+        globalFetchStatus.isFetching = false;
       } catch (err: any) {
-        console.error("❌ useZaloUser: Error fetching Zalo user:", err);
+        console.error(`❌ [useZaloUser] Error (attempt ${retryCount}):`, err);
+
+        // Auto-retry up to 2 times for transient errors
+        if (retryCount < 2) {
+          const delay = retryCount === 0 ? 500 : 1000;
+          console.log(
+            `🔄 [useZaloUser] Suspected transient error. Retrying in ${delay}ms...`,
+          );
+          setTimeout(() => fetchZaloUser(retryCount + 1), delay);
+          return;
+        }
+
         setError("Không thể lấy thông tin Zalo");
+        globalFetchStatus.isFetching = false;
       } finally {
-        setLoading(false);
+        // Only stop global loading if all retries failed or finished successfully
+        if (retryCount >= 2 || !globalFetchStatus.isFetching) {
+          setLoading(false);
+        }
       }
     };
 
     fetchZaloUser();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setZaloUser, setLoading, setError]);
+  }, [setZaloUser, setLoading, setError, zaloUser]);
 
-  // Logic log tokens và gửi về backend (chỉ chạy 1 lần TOÀN CỤC per session)
-  useEffect(() => {
-    const fetchAndLogTokens = async () => {
-      // Check session storage instead of global variable
-      const hasLogged = sessionStorage.getItem('hasLoggedTokens');
+  /**
+   * Triggers manual Zalo OAuth login flow
+   */
+  const login = async () => {
+    try {
+      console.log("🔵 [useZaloUser] Manual login triggered...");
+      setLoading(true);
+      setError(null);
 
-      if (!zaloUser || hasLogged === 'true') return;
+      // Force refresh by clearing session flag
+      sessionStorage.removeItem("hasLoggedTokens");
 
-      try {
-        // console.log("🔵 Đang lấy tokens từ Zalo SDK (Basic Env)...");
+      // 1. Explicitly request Zalo permission
+      await serviceContainer.zaloAuthProvider.authorize();
 
-        // CHỈ lấy Access Token, KHÔNG lấy Phone Token tự động để tránh popup
-        const accessToken =
-          await serviceContainer.zaloAuthProvider.getAccessToken();
+      // 2. Fetch user information
+      const userInfo = await serviceContainer.zaloAuthProvider.getUserInfo();
+      setZaloUser(userInfo);
 
-        try {
-          // console.log(
-          //   `🔵 Đang gửi tokens về backend ${import.meta.env.VITE_API_BASE_URL || "localhost:8001"}...`,
-          // );
+      // 3. Exchange Zalo token for backend session
+      const accessToken =
+        await serviceContainer.zaloAuthProvider.getAccessToken();
+      const response = await serviceContainer.authApiService.loginWithZalo({
+        accessToken,
+        userInfo,
+        phoneToken: undefined,
+      });
 
-          const response = await serviceContainer.authApiService.loginWithZalo({
-            accessToken,
-            userInfo: zaloUser,
-            phoneToken: undefined, // Gửi không có phone token trước
-          });
-
-          // console.log("✅ Backend response:", response);
-
-          if (response && response.data) {
-            // console.log("✅ Backend response thành công!");
-
-            serviceContainer.authService.saveAuthData({
-              accessToken,
-              phoneToken: undefined,
-              backendToken: response.data.backendToken, // Save the backend token!
-              user: response.data.user,
-            });
-
-            // Mark as logged in this session
-            sessionStorage.setItem('hasLoggedTokens', 'true');
-            // console.log("✅ Đã lưu thông tin user vào localStorage");
-          } else {
-            console.warn(
-              "⚠️ Backend trả về thành công nhưng cấu trúc data không đúng:",
-              response,
-            );
-          }
-        } catch (backendError: any) {
-          // If failed, DO NOT remove 'hasLoggedTokens' to prevent infinite loop
-          // sessionStorage.removeItem('hasLoggedTokens');
-          console.error(
-            "❌ Lỗi khi gửi về backend:",
-            backendError.message || backendError,
-          );
-          setError("Lỗi kết nối Server. Vui lòng kiểm tra mạng hoặc thử lại sau.");
-          // Mark as logged to stop retrying automatically
-          sessionStorage.setItem('hasLoggedTokens', 'true');
-        }
-
-      } catch (error) {
-        console.error("❌ Lỗi khi lấy tokens:", error);
-        // sessionStorage.removeItem('hasLoggedTokens');
-        setError("Lỗi khi đăng nhập Zalo.");
-        sessionStorage.setItem('hasLoggedTokens', 'true'); // Stop retry
+      if (response?.data) {
+        const finalUser = response.data.user;
+        serviceContainer.authService.saveAuthData({
+          accessToken,
+          backendToken: response.data.backendToken,
+          user: finalUser,
+        });
+        setBackendUser(finalUser);
+        sessionStorage.setItem("hasLoggedTokens", "true");
+        console.log("✅ [useZaloUser] Login successful");
       }
-    };
-
-    if (zaloUser) {
-      fetchAndLogTokens();
+    } catch (err: any) {
+      console.error("❌ [useZaloUser] Login failed:", err);
+      setError("Đăng nhập thất bại. Vui lòng thử lại.");
+    } finally {
+      setLoading(false);
     }
-  }, [zaloUser]);
+  };
 
-  // Hàm thủ công để lấy số điện thoại khi user đồng ý (ví dụ: bấm nút "Đồng bộ tài khoản")
+  /**
+   * Request phone number permission and link to account
+   */
   const requestPhoneNumber = async () => {
     try {
-      console.log("🔵 Đang yêu cầu quyền lấy số điện thoại...");
+      console.log("🔵 [useZaloUser] Requesting phone number token...");
       const phoneToken =
         await serviceContainer.zaloAuthProvider.getPhoneNumberToken();
       const accessToken =
         await serviceContainer.zaloAuthProvider.getAccessToken();
 
       if (phoneToken) {
-        console.log("✅ Đã lấy được Phone Token:", phoneToken);
-        // Gửi lại backend để update thông tin phone
         const response = await serviceContainer.authApiService.loginWithZalo({
           accessToken,
           userInfo: zaloUser!,
           phoneToken: phoneToken,
         });
-        if (response && response.data) {
+
+        if (response?.data) {
+          const finalUser = response.data.user;
           serviceContainer.authService.saveAuthData({
             accessToken,
             phoneToken: phoneToken,
-            backendToken: response.data.backendToken, // Update backend token if rotated
-            user: response.data.user,
+            backendToken: response.data.backendToken,
+            user: finalUser,
           });
-          setHasPhone(true); // Update state ngay lập tức
-          console.log("✅ Đã cập nhật số điện thoại thành công!");
+          setBackendUser(finalUser);
+          console.log("✅ [useZaloUser] Phone number linked successfully");
           return true;
         }
       }
       return false;
     } catch (error) {
-      console.error("❌ Lỗi khi lấy số điện thoại:", error);
+      console.error("❌ [useZaloUser] Phone number request failed:", error);
       return false;
     }
   };
@@ -174,6 +201,7 @@ export const useZaloUser = () => {
     loading,
     error,
     hasPhone,
-    requestPhoneNumber, // Export hàm này để dùng ở UI
+    login,
+    requestPhoneNumber,
   };
 };
