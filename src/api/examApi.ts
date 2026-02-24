@@ -10,6 +10,32 @@ import {
 } from "@/types/Exam";
 import apiClient from "./client";
 
+// Added dynamically for History Detail
+export interface IHistoryDetailOption {
+  key: string;
+  text: string;
+  isCorrect: boolean;
+}
+
+export interface IHistoryDetailQuestion {
+  questionId: string;
+  content: string;
+  options: IHistoryDetailOption[];
+  explanation: string;
+  chosenOption: string | null;
+  isCorrect: boolean;
+  isSkipped: boolean;
+}
+
+export interface IExamHistoryDetailData {
+  _id: string;
+  examId: string;
+  score: number;
+  totalQuestions: number | null;
+  correctQuestions: number;
+  details: IHistoryDetailQuestion[];
+}
+
 /**
  * Exam API Service
  * Adapter to fetch exams from external API and transform to application types
@@ -148,7 +174,7 @@ export const examApi = {
    * Get exam history statistics
    * Fetches real statistics from backend
    */
-  getHistory: async (_userId: string): Promise<IExamHistoryStatistics> => {
+  getHistory: async (): Promise<IExamHistoryStatistics> => {
     try {
       // console.log("📊 Fetching exam statistics...");
       const response = await apiClient.get<IExamHistoryStatistics>('/exams/statistics');
@@ -161,6 +187,20 @@ export const examApi = {
         averageScore: 0,
         passRate: 0
       };
+    }
+  },
+
+  /**
+   * Get exam history for a specific exam
+   * @param examId The exam document ID
+   */
+  getHistoryByExam: async (examId: string): Promise<any[]> => {
+    try {
+      const response = await apiClient.get<any[]>(`/exams/${examId}/history`);
+      return response.data;
+    } catch (error) {
+      console.error(`❌ Error fetching exam history for ${examId}:`, error);
+      return [];
     }
   },
 
@@ -193,6 +233,19 @@ export const examApi = {
     } catch (error) {
       console.error("❌ Error fetching exam history list:", error);
       return [];
+    }
+  },
+
+  /**
+   * Get detailed exam history including questions and user answers
+   */
+  getHistoryDetail: async (historyId: string): Promise<IExamHistoryDetailData | null> => {
+    try {
+      const response = await apiClient.get<IExamHistoryDetailData>(`/exams/history/${historyId}`);
+      return response.data;
+    } catch (error) {
+      console.error("❌ Error fetching exam history detail:", error);
+      return null;
     }
   }
 };

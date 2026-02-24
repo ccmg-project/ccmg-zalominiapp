@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Page, Box, Text } from "zmp-ui";
 import HistoryHeader from "@/components/history/HistoryHeader";
 import { ExamHistoryStatistics } from "@/components/history/ExamHistoryStatistics";
@@ -8,6 +9,7 @@ import { useAuth } from "@/contexts";
 import HistoryItem from "@/components/history/HistoryItem";
 
 const HistoryPage = () => {
+    const navigate = useNavigate();
     const { user } = useAuth();
     const [stats, setStats] = useState<IExamHistoryStatistics>({
         totalExams: 0,
@@ -23,7 +25,7 @@ const HistoryPage = () => {
                 setLoading(true);
                 // Pass user.id if available
                 const [statsData, listData] = await Promise.all([
-                    examApi.getHistory(user?.id || ''),
+                    examApi.getHistory(),
                     examApi.getHistoryList()
                 ]);
 
@@ -66,7 +68,7 @@ const HistoryPage = () => {
                                 item={item}
                                 onClick={(clickedItem) => {
                                     console.log("Clicked history item:", clickedItem.id);
-                                    // Todo: Navigate to detail view if needed
+                                    navigate(`/history/${clickedItem.id}`);
                                 }}
                             />
                         ))

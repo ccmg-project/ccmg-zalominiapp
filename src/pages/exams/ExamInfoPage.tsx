@@ -17,6 +17,7 @@ const ExamInfoPage = () => {
   const courseId = location.state?.courseId || "default-course";
 
   const [exam, setExam] = useState<IExam | null>(null);
+  const [historyData, setHistoryData] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,9 +31,25 @@ const ExamInfoPage = () => {
 
       try {
         setIsLoading(true);
-        const data = await examApi.getDetail(examId, courseId);
-        if (data) {
-          setExam(data);
+        const [examDetailData, historyResponse] = await Promise.all([
+          examApi.getDetail(examId, courseId),
+          isAuthenticated ? examApi.getHistoryByExam(examId) : Promise.resolve([])
+        ]);
+
+        if (examDetailData) {
+          setExam(examDetailData);
+
+          if (historyResponse && historyResponse.length > 0) {
+            // Map backend data to HistoryItemProps
+            const mappedHistory = historyResponse.map((item: any) => ({
+              id: item.id,
+              date: new Date(item.submittedAt).toLocaleDateString('vi-VN'),
+              score: item.correctQuestions,
+              totalScore: item.totalQuestions,
+              result: (item.score >= 50) ? "pass" : "fail",
+            }));
+            setHistoryData(mappedHistory);
+          }
         } else {
           setError("Không tìm thấy đề thi");
         }
@@ -106,7 +123,7 @@ const ExamInfoPage = () => {
     <Page className="flex flex-col bg-slate-50 relative">
       <Header title="Thông tin bài kiểm tra" showBackIcon={true} />
 
-      <Box className="flex-1 overflow-y-auto pb-24 pt-16">
+      <Box className="flex-1 overflow-y-auto pb-6 pt-16">
         {/* Banner Image */}
         <Box className="p-4">
           <Box className="w-full aspect-[2/1] rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center relative overflow-hidden shadow-sm">
@@ -163,19 +180,24 @@ const ExamInfoPage = () => {
         </Box>
 
         {/* History / Description (Placeholder for now) */}
-        <HistorySection />
+        {isAuthenticated && (
+          <HistorySection
+            historyData={historyData}
+            onItemClick={(id) => navigate(`/history/${id}`)}
+          />
+        )}
+      </Box>
 
-        {/* Footer Action */}
-        <Box className="bg-white p-4 border-t border-gray-100 pb-safe-area">
-          {isAuthenticated ? (
-            <CustomButton label="Bắt đầu làm bài" onClick={handleStartExam} />
-          ) : (
-            <CustomButton
-              label="Đăng nhập để làm bài"
-              onClick={handleLogin}
-            />
-          )}
-        </Box>
+      {/* Footer Action */}
+      <Box className="bg-white p-4 border-t border-gray-100 pb-safe-area mt-auto shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10">
+        {isAuthenticated ? (
+          <CustomButton label="Bắt đầu làm bài" onClick={handleStartExam} />
+        ) : (
+          <CustomButton
+            label="Đăng nhập để làm bài"
+            onClick={handleLogin}
+          />
+        )}
       </Box>
     </Page>
   );
