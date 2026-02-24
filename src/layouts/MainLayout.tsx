@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getSystemInfo } from "zmp-sdk";
 import {
@@ -38,6 +38,7 @@ import EssayDetailPage from "@/pages/essay/EssayDetailPage";
 import ExamGuide from "@/pages/ExamGuide";
 import ExamInfoPage from "@/pages/exams/ExamInfoPage";
 import HistoryPage from "@/pages/history/HistoryPage";
+import HistoryDetailPage from "@/pages/history/HistoryDetailPage";
 // import { initSocket } from "@/services/socket";
 // import { SocketListener } from "@/components/layout";
 
@@ -96,6 +97,7 @@ const AppContent = () => {
         <Route path="/account/invite" element={<InviteFriend />}></Route>
         <Route path="/account/languages" element={<Languages />}></Route>
         <Route path="/account/exam-guide" element={<ExamGuide />}></Route>
+        <Route path="/history/:id" element={<HistoryDetailPage />}></Route>
       </AnimationRoutes>
 
       <BottomNav

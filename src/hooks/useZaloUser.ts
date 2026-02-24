@@ -153,6 +153,9 @@ export const useZaloUser = () => {
     } catch (err: any) {
       console.error("❌ [useZaloUser] Login failed:", err);
       setError("Đăng nhập thất bại. Vui lòng thử lại.");
+      setTimeout(() => {
+        setError(null);
+      }, 3000);
     } finally {
       setLoading(false);
     }
