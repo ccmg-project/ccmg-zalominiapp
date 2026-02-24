@@ -2,7 +2,13 @@ import React from "react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuiz } from "@/hooks/useQuiz";
-import { QuizHeader, QuestionCard, AnswerOptions, QuizActions } from "@/components/exams";
+import {
+  QuizHeader,
+  QuestionCard,
+  AnswerOptions,
+  QuizActions,
+  QuestionReviewSheet,
+} from "@/components/exams";
 
 /**
  * QuizPage Component
@@ -27,6 +33,7 @@ const QuizPage: React.FC = () => {
   } = useQuiz(examId || "", courseId);
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
+  const [showReview, setShowReview] = React.useState(false);
 
   const handleSubmit = async () => {
     const result = await submitQuiz();
@@ -77,31 +84,26 @@ const QuizPage: React.FC = () => {
 
   // Handler for navigation
   const handleNext = () => {
-    if (!isLastQuestion) setCurrentQuestionIndex(prev => prev + 1);
+    if (!isLastQuestion) setCurrentQuestionIndex((prev) => prev + 1);
   };
 
   const handlePrev = () => {
-    if (!isFirstQuestion) setCurrentQuestionIndex(prev => prev - 1);
+    if (!isFirstQuestion) setCurrentQuestionIndex((prev) => prev - 1);
   };
 
   // Handler for Review button (show list or overview - keeping it simple for now, maybe just log or toast)
   // For now "Xem lại câu trả lời" might mean "Show Overview"
-  // Since I don't have an overview design, I'll make it loop back to start or something, 
-  // OR actually, the user probably wants to see a grid. 
+  // Since I don't have an overview design, I'll make it loop back to start or something,
+  // OR actually, the user probably wants to see a grid.
   // Given the image, it's just a button. I'll make it simple for now.
+  // Handler for Review button (show list or overview)
   const handleReview = () => {
-    console.log("Review clicked");
-    // Could open a modal sheet with question grid. 
-    // I'll skip implementation unless requested or simple.
+    setShowReview(true);
   };
-
 
   return (
     <Page className="relative flex flex-col h-screen bg-[#F4F7F9]">
-      <QuizHeader
-        title="Làm bài kiểm tra"
-        onSubmit={handleSubmit}
-      />
+      <QuizHeader title="Làm bài kiểm tra" onSubmit={handleSubmit} />
 
       {/* Fixed Content: Timer, Progress, Question Text */}
       <Box className="flex-none px-4 pt-4 bg-[#F4F7F9] z-10 shadow-sm relative">
@@ -112,7 +114,9 @@ const QuizPage: React.FC = () => {
             {/* Minutes */}
             <Box className="flex flex-col items-center gap-1">
               <div className="bg-[#EBF5FF] w-14 h-12 rounded-xl flex items-center justify-center shadow-sm border border-[#D1E9FF]">
-                <Text className="text-xl font-bold text-[#006AF5] tracking-tight">{minutes}</Text>
+                <Text className="text-xl font-bold text-[#006AF5] tracking-tight">
+                  {minutes}
+                </Text>
               </div>
               <Text className="text-[10px] font-bold text-gray-400">PHÚT</Text>
             </Box>
@@ -122,7 +126,9 @@ const QuizPage: React.FC = () => {
             {/* Seconds */}
             <Box className="flex flex-col items-center gap-1">
               <div className="bg-[#EBF5FF] w-14 h-12 rounded-xl flex items-center justify-center shadow-sm border border-[#D1E9FF]">
-                <Text className="text-xl font-bold text-[#006AF5] tracking-tight">{seconds < 10 ? `0${seconds}` : seconds}</Text>
+                <Text className="text-xl font-bold text-[#006AF5] tracking-tight">
+                  {seconds < 10 ? `0${seconds}` : seconds}
+                </Text>
               </div>
               <Text className="text-[10px] font-bold text-gray-400">GIÂY</Text>
             </Box>
@@ -132,8 +138,12 @@ const QuizPage: React.FC = () => {
           <Box className="flex flex-col items-end">
             <Text className="text-gray-500 text-sm font-medium">Tiến độ</Text>
             <div className="flex items-baseline gap-1">
-              <Text className="text-xl font-bold text-gray-900">{progress.answered}</Text>
-              <Text className="text-sm font-medium text-gray-400">/ {questions.length} câu</Text>
+              <Text className="text-xl font-bold text-gray-900">
+                {progress.answered}
+              </Text>
+              <Text className="text-sm font-medium text-gray-400">
+                / {questions.length} câu
+              </Text>
             </div>
           </Box>
         </Box>
@@ -166,6 +176,15 @@ const QuizPage: React.FC = () => {
         onReview={handleReview}
         isFirst={isFirstQuestion}
         isLast={isLastQuestion}
+      />
+
+      {/* Review Sheet Modal */}
+      <QuestionReviewSheet
+        visible={showReview}
+        onClose={() => setShowReview(false)}
+        questions={questions}
+        answers={answers}
+        onSelectQuestion={(index) => setCurrentQuestionIndex(index)}
       />
     </Page>
   );
