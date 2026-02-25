@@ -21,45 +21,45 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
   onSortChange,
   onFilterChange,
 }) => {
-  const [sheetVisible, setSheetVisible] = useState(false);
+  // const [sheetVisible, setSheetVisible] = useState(false);
   const [filters, setFilters] = useState<FilterState>({
     category: [],
     status: [],
     duration: [],
   });
 
-  const handleCheckboxChange = (
-    field: keyof FilterState,
-    value: string,
-    checked: boolean,
-  ) => {
-    setFilters((prev) => {
-      const currentList = prev[field] as string[];
-      if (checked) {
-        return { ...prev, [field]: [...currentList, value] };
-      } else {
-        return {
-          ...prev,
-          [field]: currentList.filter((item) => item !== value),
-        };
-      }
-    });
-  };
+  // const handleCheckboxChange = (
+  //   field: keyof FilterState,
+  //   value: string,
+  //   checked: boolean,
+  // ) => {
+  //   setFilters((prev) => {
+  //     const currentList = prev[field] as string[];
+  //     if (checked) {
+  //       return { ...prev, [field]: [...currentList, value] };
+  //     } else {
+  //       return {
+  //         ...prev,
+  //         [field]: currentList.filter((item) => item !== value),
+  //       };
+  //     }
+  //   });
+  // };
 
-  const handleReset = () => {
-    setFilters({
-      category: [],
-      status: [],
-      duration: [],
-    });
-  };
+  // const handleReset = () => {
+  //   setFilters({
+  //     category: [],
+  //     status: [],
+  //     duration: [],
+  //   });
+  // };
 
-  const handleApply = () => {
-    if (onFilterChange) {
-      onFilterChange(filters);
-    }
-    setSheetVisible(false);
-  };
+  // const handleApply = () => {
+  //   if (onFilterChange) {
+  //     onFilterChange(filters);
+  //   }
+  //   setSheetVisible(false);
+  // };
 
   return (
     <>
@@ -69,12 +69,12 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
             Tất cả đề kiểm tra
           </Box>
           {/* Filter Trigger */}
-          <div
+          {/* <div
             onClick={() => setSheetVisible(true)}
             className="p-1.5 rounded-full bg-gray-100 text-gray-600 active:bg-gray-200 cursor-pointer"
           >
             <ListFilter size={16} />
-          </div>
+          </div> */}
         </Box>
 
         <Box className="flex gap-2">
@@ -105,7 +105,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
       </Box>
 
       {/* Filter Sheet */}
-      <Sheet
+      {/* <Sheet
         visible={sheetVisible}
         onClose={() => setSheetVisible(false)}
         mask
@@ -115,7 +115,6 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
         className="custom-filter-sheet"
       >
         <Box className="flex flex-col h-full bg-white relative">
-          {/* Header */}
           <Box className="px-4 py-3 border-b flex justify-between items-center">
             <Box className="flex items-center gap-3">
               <Box
@@ -131,9 +130,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
             </Text>
           </Box>
 
-          {/* Content */}
           <Box className="flex-1 overflow-y-auto p-4 pb-24">
-            {/* Category Section */}
             <FilterSection title="Lĩnh vực">
               {[
                 { label: "Kiến thức cơ sở", value: "CO_SO" },
@@ -155,7 +152,6 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
               ))}
             </FilterSection>
 
-            {/* Status Section */}
             <FilterSection title="Trạng thái">
               {[
                 { label: "Chưa làm", value: "not_started" },
@@ -173,7 +169,6 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
               ))}
             </FilterSection>
 
-            {/* Duration Section (Mock) */}
             <FilterSection
               title="Thời gian làm bài"
               contentClassName="grid grid-cols-2 gap-2"
@@ -200,7 +195,6 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
             </FilterSection>
           </Box>
 
-          {/* Footer Actions */}
           <Box className="absolute bottom-0 left-0 right-0 px-4 pb-8 pt-4 bg-white border-t border-gray-100 shadow-lg">
             <CustomButton
               label="Áp dụng bộ lọc"
@@ -209,7 +203,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
             />
           </Box>
         </Box>
-      </Sheet>
+      </Sheet> */}
     </>
   );
 };
