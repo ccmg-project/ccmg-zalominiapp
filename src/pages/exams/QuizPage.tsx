@@ -8,6 +8,7 @@ import {
   AnswerOptions,
   QuizActions,
   QuestionReviewSheet,
+  QuizModal,
 } from "@/components/exams";
 
 /**
@@ -35,13 +36,66 @@ const QuizPage: React.FC = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
   const [showReview, setShowReview] = React.useState(false);
 
+  // Modal State
+  const [modalType, setModalType] = React.useState<
+    "none" | "incomplete" | "early" | "timeup" | "exit"
+  >("none");
+
+  // Validate and show appropriate submission modal
+  const handlePreSubmit = () => {
+    if (!exam) return;
+    // 1. Check for incomplete questions
+    if (progress.answered < questions.length) {
+      setModalType("incomplete");
+      return;
+    }
+
+    // 2. Check for extra time (e.g., > 50% left)
+    const totalTime = exam.durationSeconds;
+    if (timeLeft > totalTime / 2) {
+      setModalType("early");
+      return;
+    }
+
+    // 3. Otherwise, just submit
+    handleSubmit();
+  };
+
   const handleSubmit = async () => {
+    setModalType("none");
     const result = await submitQuiz();
     if (result) {
       navigate(`/exams/${examId}/result`, {
         state: { result },
       });
     }
+  };
+
+  // Track auto-submit timer with a ref to prevent cleanup by re-renders
+  const autoSubmitTimerRef = React.useRef<any>(null);
+
+  // Watch for time up
+  React.useEffect(() => {
+    if (timeLeft === 0 && !isFinished && !isLoading && exam) {
+      // Show modal immediately
+      setModalType("timeup");
+
+      // Only set timer once (if not already pending)
+      if (!autoSubmitTimerRef.current) {
+        autoSubmitTimerRef.current = setTimeout(() => {
+          autoSubmitTimerRef.current = null;
+          handleSubmit();
+        }, 3000);
+      }
+    }
+  }, [timeLeft, isFinished, isLoading, exam]);
+
+  const handleExit = () => {
+    setModalType("exit");
+  };
+
+  const confirmExit = () => {
+    navigate(-1);
   };
 
   // Calculate timer parts
@@ -103,7 +157,11 @@ const QuizPage: React.FC = () => {
 
   return (
     <Page className="relative flex flex-col h-screen bg-[#F4F7F9]">
-      <QuizHeader title="Làm bài kiểm tra" onSubmit={handleSubmit} />
+      <QuizHeader
+        title="Làm bài kiểm tra"
+        onBack={handleExit}
+        onSubmit={handlePreSubmit}
+      />
 
       {/* Fixed Content: Timer, Progress, Question Text */}
       <Box className="flex-none px-4 pt-4 bg-[#F4F7F9] z-10 shadow-sm relative">
@@ -185,6 +243,14 @@ const QuizPage: React.FC = () => {
         questions={questions}
         answers={answers}
         onSelectQuestion={(index) => setCurrentQuestionIndex(index)}
+      />
+
+      {/* Scoped Submission / Exit Modals */}
+      <QuizModal
+        modalType={modalType}
+        onClose={() => setModalType("none")}
+        onSubmit={handleSubmit}
+        onConfirmExit={confirmExit}
       />
     </Page>
   );

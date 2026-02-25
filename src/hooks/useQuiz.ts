@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
-import { examApi } from '@/api/examApi';
-import { IExam, IExamResult } from '@/types/Exam';
-import { useAuth } from '@/contexts';
+import { useState, useEffect, useCallback } from "react";
+import { examApi } from "@/api/examApi";
+import { IExam, IExamResult } from "@/types/Exam";
+import { useAuth } from "@/contexts";
 
 /**
  * Custom hook for managing quiz/exam state and logic
@@ -9,191 +9,205 @@ import { useAuth } from '@/contexts';
  * Follows DIP - Depends on abstraction (examApi)
  * Now integrated with Firebase and user authentication
  */
-export const useQuiz = (examId: string, courseId: string = 'course1') => {
-    const { user } = useAuth(); // Get current user from auth context
-    const [exam, setExam] = useState<IExam | null>(null);
-    const [answers, setAnswers] = useState<Record<string, string>>({});
-    const [timeLeft, setTimeLeft] = useState(0);
-    const [isFinished, setIsFinished] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
+export const useQuiz = (examId: string, courseId: string = "course1") => {
+  const { user } = useAuth(); // Get current user from auth context
+  const [exam, setExam] = useState<IExam | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [isFinished, setIsFinished] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const [endTime, setEndTime] = useState<number | null>(null);
+  const [endTime, setEndTime] = useState<number | null>(null);
 
-    /**
-     * Data loading effect
-     */
-    useEffect(() => {
-        const loadExam = async () => {
-            try {
-                setIsLoading(true);
-                setError(null);
-                console.log('📚 Loading exam:', examId, 'from course:', courseId);
+  /**
+   * Data loading effect
+   */
+  useEffect(() => {
+    const loadExam = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        console.log("📚 Loading exam:", examId, "from course:", courseId);
 
-                const data = await examApi.getDetail(examId, courseId);
+        const data = await examApi.getDetail(examId, courseId);
 
-                if (data) {
-                    setExam(data);
-                    // Calculate end time based on current time + duration
-                    // Note: In a real app, strict start time should come from server
-                    // Calculate end time based on duration (durationSeconds)
-                    const durationMs = (data.durationSeconds || 3600) * 1000;
-                    const calculatedEndTime = Date.now() + durationMs;
+        if (data) {
+          setExam(data);
+          // Calculate end time based on current time + duration
+          // Note: In a real app, strict start time should come from server
+          // Calculate end time based on duration (durationSeconds)
+          const durationMs = (data.durationSeconds || 3600) * 1000;
+          const calculatedEndTime = Date.now() + durationMs;
 
-                    setEndTime(calculatedEndTime);
-                    setTimeLeft(data.durationSeconds || 3600);
+          setEndTime(calculatedEndTime);
+          setTimeLeft(data.durationSeconds || 3600);
 
-                    console.log('✅ Exam loaded:', data.name);
-                    console.log('   - Questions:', Object.keys(data.questions || {}).length);
-                    console.log('   - Duration:', data.durationSeconds, 'seconds');
-                } else {
-                    setError('Không tìm thấy đề thi');
-                }
-            } catch (err: any) {
-                console.error('❌ Error loading exam:', err);
-                setError(err.message || 'Không thể tải đề thi');
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        loadExam();
-    }, [examId, courseId]);
-
-    /**
-     * Select an answer for a question
-     */
-    const selectAnswer = useCallback((questionId: string, option: string) => {
-        if (isFinished) {
-            console.warn('⚠️ Cannot change answers after submission');
-            return;
+          console.log("✅ Exam loaded:", data.name);
+          console.log(
+            "   - Questions:",
+            Object.keys(data.questions || {}).length,
+          );
+          console.log("   - Duration:", data.durationSeconds, "seconds");
+        } else {
+          setError("Không tìm thấy đề thi");
         }
-
-        setAnswers((prev) => ({
-            ...prev,
-            [questionId]: option
-        }));
-
-        console.log('✏️ Answer selected:', questionId, '→', option);
-    }, [isFinished]);
-
-    /**
-     * Submit the quiz
-     */
-    const submitQuiz = useCallback(async (): Promise<IExamResult | null> => {
-        if (isFinished || !exam || isSubmitting) {
-            console.warn('⚠️ Quiz already submitted or in progress');
-            return null;
-        }
-
-        // Use user.id instead of user.uid (based on AuthContext interface)
-        if (!user?.id) {
-            console.error('❌ User not authenticated');
-            setError('Bạn cần đăng nhập để nộp bài');
-            return null;
-        }
-
-        try {
-            setIsSubmitting(true);
-            setIsFinished(true);
-
-            const timeTaken = (exam.durationSeconds) - timeLeft;
-
-            console.log('📤 Submitting quiz...');
-            console.log('   - Exam ID:', examId);
-            console.log('   - User ID:', user.id);
-            console.log('   - Answers:', Object.keys(answers).length);
-            console.log('   - Time taken:', timeTaken, 'seconds');
-
-            const result = await examApi.submit(
-                {
-                    examId,
-                    answers,
-                    timeTaken
-                },
-                user.id,
-                courseId
-            );
-
-            console.log('✅ Quiz submitted successfully');
-            console.log('   - Score:', result.score, '/', result.totalQuestions);
-
-            return result;
-        } catch (err: any) {
-            console.error('❌ Error submitting quiz:', err);
-            setError(err.message || 'Không thể nộp bài');
-            setIsFinished(false); // Allow retry
-            setIsSubmitting(false);
-            return null;
-        } finally {
-            setIsSubmitting(false);
-        }
-    }, [isFinished, exam, isSubmitting, user, answers, timeLeft, examId, courseId]);
-
-    /**
-     * Auto-submit when time expires
-     */
-    const handleAutoSubmit = useCallback(async () => {
-        if (isFinished || !exam) return;
-
-        console.log('🚀 Auto-submitting quiz...');
-        await submitQuiz();
-    }, [isFinished, exam, submitQuiz]);
-
-    /**
-     * Countdown timer using Date.now() delta to prevent drift
-     */
-    useEffect(() => {
-        if (!endTime || isFinished || !exam) return;
-
-        const timer = setInterval(() => {
-            const now = Date.now();
-            const secondsLeft = Math.ceil((endTime - now) / 1000);
-
-            if (secondsLeft <= 0) {
-                setTimeLeft(0);
-                // Time's up - auto submit
-                console.log('⏰ Time expired - auto submitting');
-                handleAutoSubmit();
-                clearInterval(timer);
-            } else {
-                setTimeLeft(secondsLeft);
-            }
-        }, 1000);
-
-        return () => clearInterval(timer);
-    }, [endTime, isFinished, exam, handleAutoSubmit]);
-
-    /**
-     * Format time in MM:SS format
-     */
-    const formatTime = (seconds: number): string => {
-        const m = Math.floor(seconds / 60);
-        const s = seconds % 60;
-        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      } catch (err: any) {
+        console.error("❌ Error loading exam:", err);
+        setError(err.message || "Không thể tải đề thi");
+      } finally {
+        setIsLoading(false);
+      }
     };
 
-    /**
-     * Get progress (answered questions / total questions)
-     */
-    const getProgress = (): { answered: number; total: number } => {
-        const total = exam ? Object.keys(exam.questions || {}).length : 0;
-        const answered = Object.keys(answers).length;
-        return { answered, total };
-    };
+    loadExam();
+  }, [examId, courseId]);
 
-    return {
-        exam,
-        answers,
-        timeLeft,
-        isFinished,
-        isLoading,
-        error,
-        isSubmitting,
-        selectAnswer,
-        submitQuiz,
-        formatTime: formatTime(timeLeft),
-        progress: getProgress()
-    };
+  /**
+   * Select an answer for a question
+   */
+  const selectAnswer = useCallback(
+    (questionId: string, option: string) => {
+      if (isFinished) {
+        console.warn("⚠️ Cannot change answers after submission");
+        return;
+      }
+
+      setAnswers((prev) => ({
+        ...prev,
+        [questionId]: option,
+      }));
+
+      console.log("✏️ Answer selected:", questionId, "→", option);
+    },
+    [isFinished],
+  );
+
+  /**
+   * Submit the quiz
+   */
+  const submitQuiz = useCallback(async (): Promise<IExamResult | null> => {
+    if (isFinished || !exam || isSubmitting) {
+      console.warn("⚠️ Quiz already submitted or in progress");
+      return null;
+    }
+
+    // Use user.id instead of user.uid (based on AuthContext interface)
+    if (!user?.id) {
+      console.error("❌ User not authenticated");
+      setError("Bạn cần đăng nhập để nộp bài");
+      return null;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setIsFinished(true);
+
+      const timeTaken = exam.durationSeconds - timeLeft;
+
+      console.log("📤 Submitting quiz...");
+      console.log("   - Exam ID:", examId);
+      console.log("   - User ID:", user.id);
+      console.log("   - Answers:", Object.keys(answers).length);
+      console.log("   - Time taken:", timeTaken, "seconds");
+
+      const result = await examApi.submit(
+        {
+          examId,
+          answers,
+          timeTaken,
+        },
+        user.id,
+        courseId,
+      );
+
+      console.log("✅ Quiz submitted successfully");
+      console.log("   - Score:", result.score, "/", result.totalQuestions);
+
+      return result;
+    } catch (err: any) {
+      console.error("❌ Error submitting quiz:", err);
+      setError(err.message || "Không thể nộp bài");
+      setIsFinished(false); // Allow retry
+      setIsSubmitting(false);
+      return null;
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [
+    isFinished,
+    exam,
+    isSubmitting,
+    user,
+    answers,
+    timeLeft,
+    examId,
+    courseId,
+  ]);
+
+  /**
+   * Auto-submit when time expires
+   */
+  const handleAutoSubmit = useCallback(async () => {
+    if (isFinished || !exam) return;
+
+    console.log("🚀 Auto-submitting quiz...");
+    await submitQuiz();
+  }, [isFinished, exam, submitQuiz]);
+
+  /**
+   * Countdown timer using Date.now() delta to prevent drift
+   */
+  useEffect(() => {
+    if (!endTime || isFinished || !exam) return;
+
+    const timer = setInterval(() => {
+      const now = Date.now();
+      const secondsLeft = Math.ceil((endTime - now) / 1000);
+
+      if (secondsLeft <= 0) {
+        setTimeLeft(0);
+        // Time's up - Hook only sets state, UI decides when to auto-submit
+        console.log("⏰ Time expired");
+        clearInterval(timer);
+      } else {
+        setTimeLeft(secondsLeft);
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [endTime, isFinished, exam, handleAutoSubmit]);
+
+  /**
+   * Format time in MM:SS format
+   */
+  const formatTime = (seconds: number): string => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  };
+
+  /**
+   * Get progress (answered questions / total questions)
+   */
+  const getProgress = (): { answered: number; total: number } => {
+    const total = exam ? Object.keys(exam.questions || {}).length : 0;
+    const answered = Object.keys(answers).length;
+    return { answered, total };
+  };
+
+  return {
+    exam,
+    answers,
+    timeLeft,
+    isFinished,
+    isLoading,
+    error,
+    isSubmitting,
+    selectAnswer,
+    submitQuiz,
+    formatTime: formatTime(timeLeft),
+    progress: getProgress(),
+  };
 };

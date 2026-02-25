@@ -11,6 +11,7 @@ export { QuizHeader } from "./QuizHeader";
 export { QuizQuestion, QuestionCard, AnswerOptions } from "./QuizQuestion";
 export { QuizActions } from "./QuizActions";
 export { QuestionReviewSheet } from "./QuestionReviewSheet";
+export { QuizModal } from "./QuizModal";
 
 // Result Page Components
 export { ScoreCard } from "./ScoreCard";

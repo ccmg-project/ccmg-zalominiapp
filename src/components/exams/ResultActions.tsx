@@ -17,7 +17,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
 }) => {
     return (
         <Box
-            className="fixed bottom-0 left-0 right-0 p-4 border-t bg-white"
+            className="fixed bottom-[14px] left-0 right-0 p-4 border-t bg-white"
             style={{ paddingBottom: '80px' }}
         >
             <Box className="flex gap-3">
