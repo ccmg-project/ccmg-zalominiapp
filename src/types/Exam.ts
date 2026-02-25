@@ -57,6 +57,7 @@ export interface IExamResult {
     userAnswer: string;
     correctAnswer: string;
     isCorrect: boolean;
+    explanation?: string;
   }>;
 }
 

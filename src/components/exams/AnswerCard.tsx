@@ -44,29 +44,57 @@ export const AnswerCard: React.FC<AnswerCardProps> = ({ answer, index }) => {
                 </Box>
             </Box>
 
-            {/* User Answer */}
-            <Box
-                className="p-3 rounded-lg bg-gray-50 border-l-3 border-gray-300 mb-2"
-            >
-                <Text className="text-xs text-gray-600 mb-1">Câu trả lời của bạn:</Text>
-                <Text
-                    className="text-sm font-medium text-gray-800"
+            {/* Conditional Rendering based on answer status */}
+            {!answer.userAnswer ? (
+                /* Case: Unanswered */
+                <Box
+                    className="p-3 rounded-lg bg-gray-100 border-l-3 border-gray-400 mb-2"
                 >
-                    {answer.userAnswer || 'Chưa trả lời'}
-                </Text>
-            </Box>
+                    <Text className="text-xs text-gray-600 mb-1">Đáp án đúng (Bạn chưa trả lời):</Text>
+                    <Text
+                        className="text-sm font-bold text-gray-800"
+                    >
+                        {answer.correctAnswer}
+                    </Text>
+                </Box>
+            ) : answer.isCorrect ? (
+                /* Case: Correct Answer */
+                <Box
+                    className="p-3 rounded-lg bg-green-50 border-l-3 border-green-500 mb-2"
+                >
+                    <Text className="text-xs text-green-700 mb-1">Câu trả lời của bạn (Chính xác):</Text>
+                    <Text
+                        className="text-sm font-bold text-green-800"
+                    >
+                        {answer.userAnswer}
+                    </Text>
+                </Box>
+            ) : (
+                /* Case: Wrong Answer */
+                <>
+                    <Box
+                        className="p-3 rounded-lg bg-red-50 border-l-3 border-red-500 mb-2"
+                    >
+                        <Text className="text-xs text-red-700 mb-1">Câu trả lời của bạn (Sai):</Text>
+                        <Text
+                            className="text-sm font-medium text-red-800"
+                        >
+                            {answer.userAnswer}
+                        </Text>
+                    </Box>
 
-            {/* Correct Answer */}
-            <Box
-                className="p-3 rounded-lg bg-green-50 border-l-3 border-green-500 mb-2"
-            >
-                <Text className="text-xs text-green-700 mb-1">Đáp án đúng:</Text>
-                <Text
-                    className="text-sm font-bold text-green-800"
-                >
-                    {answer.correctAnswer}
-                </Text>
-            </Box>
+                    <Box
+                        className="p-3 rounded-lg bg-blue-50 border-l-3 border-blue-500 mb-2"
+                    >
+                        <Text className="text-xs text-blue-700 mb-1">Đáp án đúng:</Text>
+                        <Text
+                            className="text-sm font-bold text-blue-800"
+                        >
+                            {answer.correctAnswer}
+                        </Text>
+                    </Box>
+                </>
+            )}
 
             {/* Explanation Section */}
             {answer.explanation && (

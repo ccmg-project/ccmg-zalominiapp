@@ -28,13 +28,16 @@ const ResultPage: React.FC = () => {
     // Use correctQuestions if available, otherwise fallback to score (with safety)
     const correctCount = typeof result.correctQuestions === 'number' ? result.correctQuestions : Math.min(result.score, result.totalQuestions);
 
+    // Calculate unanswered count
+    const unansweredCount = result.answers.filter(a => !a.userAnswer).length;
+
     // Recalculate percentage based on correct count to ensure accuracy
     const percentage = result.totalQuestions > 0
         ? Math.round((correctCount / result.totalQuestions) * 100)
         : 0;
 
     const totalQuestions = result.totalQuestions || 0;
-    const wrongQuestions = Math.max(0, totalQuestions - correctCount);
+    const wrongQuestions = Math.max(0, totalQuestions - correctCount - unansweredCount);
     const isPassed = percentage >= 70; // Assuming 70% is passing grade
 
     return (
@@ -54,6 +57,7 @@ const ResultPage: React.FC = () => {
                     totalQuestions={totalQuestions}
                     correctAnswers={correctCount}
                     wrongAnswers={wrongQuestions}
+                    unansweredAnswers={unansweredCount}
                 />
 
                 <AnswerReview answers={result.answers} />
