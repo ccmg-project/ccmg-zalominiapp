@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { getSystemInfo } from "zmp-sdk";
 import {
@@ -29,7 +29,9 @@ import {
   Languages,
 } from "@/pages/account";
 // import { useZaloUser } from "@/hooks/useZaloUser";
-import CoursesPage from "@/pages/CoursesPage";
+
+// ----- Pages -----
+// import CoursesPage from "@/pages/CoursesPage";
 import ExamPage from "@/pages/exams/ExamPage";
 import QuizPage from "@/pages/exams/QuizPage";
 import ResultPage from "@/pages/exams/ResultPage";
@@ -39,13 +41,30 @@ import ExamGuide from "@/pages/ExamGuide";
 import ExamInfoPage from "@/pages/exams/ExamInfoPage";
 import HistoryPage from "@/pages/history/HistoryPage";
 import HistoryDetailPage from "@/pages/history/HistoryDetailPage";
+import CommingSoonPage from "@/pages/CommingSoonPage";
 // import { initSocket } from "@/services/socket";
 // import { SocketListener } from "@/components/layout";
 
 const AppContent = () => {
   // const { zaloUser } = useZaloUser();
-  const [activeTab, setActiveTab] = useState("home");
   const location = useLocation();
+
+  // Derive active tab from current pathname so back-nav keeps BottomNav in sync
+  const getActiveTab = (pathname: string): string => {
+    if (pathname.startsWith("/courses")) return "courses";
+    if (pathname.startsWith("/exam")) return "exam";
+    if (pathname.startsWith("/essay")) return "essay";
+    if (pathname.startsWith("/account")) return "account";
+    return "home";
+  };
+
+  const [activeTab, setActiveTab] = useState(() =>
+    getActiveTab(location.pathname),
+  );
+
+  useEffect(() => {
+    setActiveTab(getActiveTab(location.pathname));
+  }, [location.pathname]);
 
   // Khởi tạo socket connection - DISABLED
   // useEffect(() => {
@@ -81,23 +100,35 @@ const AppContent = () => {
         </Box>
       )}
       <AnimationRoutes>
-        <Route path="/" element={<HomePage />}></Route>
-        <Route path="/courses" element={<CoursesPage />}></Route>
-        <Route path="/exam" element={<ExamPage />}></Route>
-        <Route path="/exams/:examId/quiz" element={<QuizPage />}></Route>
-        <Route path="/exams/:examId/result" element={<ResultPage />}></Route>
-        <Route path="/exams/:examId/info" element={<ExamInfoPage />}></Route>
-        <Route path="/history" element={<HistoryPage />}></Route>
-        <Route path="/essay" element={<EssayPage />}></Route>
-        <Route path="/essay/:id" element={<EssayDetailPage />}></Route>
-        <Route path="/account" element={<Account />}></Route>
+        {/* === HOME === */}
+        <Route path="/" element={<HomePage />} />
 
-        <Route path="/account/term-of-use" element={<TermOfUse />}></Route>
-        <Route path="/account/support" element={<CustomerSupport />}></Route>
-        <Route path="/account/invite" element={<InviteFriend />}></Route>
-        <Route path="/account/languages" element={<Languages />}></Route>
-        <Route path="/account/exam-guide" element={<ExamGuide />}></Route>
-        <Route path="/history/:id" element={<HistoryDetailPage />}></Route>
+        {/* === EXAMS === */}
+        <Route path="/exam" element={<ExamPage />} />
+        <Route path="/exams/:examId/info" element={<ExamInfoPage />} />
+        <Route path="/exams/:examId/quiz" element={<QuizPage />} />
+        <Route path="/exams/:examId/result" element={<ResultPage />} />
+
+        {/* === HISTORY === */}
+        <Route path="/history" element={<HistoryPage />} />
+        <Route path="/history/:id" element={<HistoryDetailPage />} />
+
+        {/* === ESSAY === */}
+        <Route path="/essay" element={<EssayPage />} />
+        <Route path="/essay/:id" element={<EssayDetailPage />} />
+
+        {/* === ACCOUNT === */}
+        <Route path="/account" element={<Account />} />
+        <Route path="/account/term-of-use" element={<TermOfUse />} />
+        <Route path="/account/support" element={<CustomerSupport />} />
+        <Route path="/account/invite" element={<InviteFriend />} />
+        <Route path="/account/languages" element={<Languages />} />
+        <Route path="/account/exam-guide" element={<ExamGuide />} />
+
+        {/* === COMING SOON (Features in development) === */}
+        <Route path="/courses" element={<CommingSoonPage />} />
+        <Route path="/flashcard" element={<CommingSoonPage />} />
+        <Route path="/dictionary" element={<CommingSoonPage />} />
       </AnimationRoutes>
 
       <BottomNav
