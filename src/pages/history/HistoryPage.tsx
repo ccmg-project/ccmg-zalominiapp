@@ -47,7 +47,7 @@ const HistoryPage = () => {
         <Page className="bg-[#F4F5F6] min-h-screen">
             <HistoryHeader title="Lịch sử làm bài" showBack={true} />
 
-            <Box className="p-4">
+            <Box className="p-4 no-scrollbar">
                 {/* 1. Phần thống kê tổng quát */}
                 <ExamHistoryStatistics
                     totalExams={stats.totalExams}

@@ -28,7 +28,7 @@ export const QuizHeader: React.FC<QuizHeaderProps> = ({
       className="sticky top-0 left-0 right-0 z-[99]"
       style={{
         backgroundColor: "#F4F7F9",
-        paddingTop: "calc(var(--zmp-status-bar-height, 40px) + 30px)",
+        paddingTop: "calc(var(--zmp-status-bar-height, 40px) + 40px)",
         paddingBottom: "12px",
       }}
     >

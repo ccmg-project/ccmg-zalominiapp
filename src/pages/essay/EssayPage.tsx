@@ -36,7 +36,7 @@ const EssayPage = () => {
       />
 
       {/* Content */}
-      <Box className="flex-1 overflow-y-auto pb-20 px-4 pt-4">
+      <Box className="flex-1 overflow-y-auto pb-20 px-4 pt-4 no-scrollbar">
         {loading ? (
           <Box className="flex justify-center items-center py-8">
             <Spinner />

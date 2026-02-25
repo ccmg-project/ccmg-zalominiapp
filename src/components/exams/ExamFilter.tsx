@@ -132,7 +132,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
           </Box>
 
           {/* Content */}
-          <Box className="flex-1 overflow-y-auto p-4 pb-24">
+          <Box className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar">
             {/* Category Section */}
             <FilterSection title="Lĩnh vực">
               {[
@@ -205,7 +205,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
             <CustomButton
               label="Áp dụng bộ lọc"
               onClick={handleApply}
-              //   className="bg-[#1E40AF] text-white"
+            //   className="bg-[#1E40AF] text-white"
             />
           </Box>
         </Box>

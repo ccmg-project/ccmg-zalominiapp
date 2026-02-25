@@ -9,7 +9,6 @@ interface HistoryItemProps {
 
 const HistoryItem: React.FC<HistoryItemProps> = ({ item, onClick }) => {
     const { examName, result, createdAt } = item;
-    const score = result?.score || 0;
 
     // Format date: DD/MM/YYYY HH:mm
     const formattedDate = new Date(createdAt).toLocaleString("vi-VN", {
@@ -31,8 +30,8 @@ const HistoryItem: React.FC<HistoryItemProps> = ({ item, onClick }) => {
             </Box>
 
             <Box className="flex flex-col items-end">
-                <Text className={`font-bold text-lg ${score >= 50 ? "text-green-500" : "text-red-500"}`}>
-                    {score} điểm
+                <Text className={`font-bold text-lg ${result?.percentage >= 70 ? "text-green-500" : "text-red-500"}`}>
+                    {result?.percentage}%
                 </Text>
                 <Text className="text-xs text-gray-400">
                     {result?.correctQuestions}/{result?.totalQuestions} câu

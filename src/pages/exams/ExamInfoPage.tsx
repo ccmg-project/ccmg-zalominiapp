@@ -123,7 +123,7 @@ const ExamInfoPage = () => {
     <Page className="flex flex-col bg-slate-50 relative">
       <Header title="Thông tin bài kiểm tra" showBackIcon={true} />
 
-      <Box className="flex-1 overflow-y-auto pb-6 pt-16">
+      <Box className="flex-1 overflow-y-auto pb-6 pt-24 no-scrollbar">
         {/* Banner Image */}
         <Box className="p-4">
           <Box className="w-full aspect-[2/1] rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center relative overflow-hidden shadow-sm">

@@ -53,7 +53,7 @@ const ExamGuide = () => {
         onBackClick={() => navigate(-1)}
       />
 
-      <Box className="flex-1 overflow-y-auto px-4 py-20">
+      <Box className="flex-1 overflow-y-auto px-4 py-20 no-scrollbar">
         {/* Intro */}
         <Box className="mb-6 text-center">
           <Text.Title className="text-[#202244] font-bold text-lg mb-2">
