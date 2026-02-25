@@ -104,8 +104,8 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
         </Box>
       </Box>
 
-      {/* Filter Sheet */}
-      {/* <Sheet
+      {/* Filter Sheet - Commented out to fix nested comment syntax errors
+      <Sheet
         visible={sheetVisible}
         onClose={() => setSheetVisible(false)}
         mask
@@ -130,9 +130,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
             </Text>
           </Box>
 
-          {/* Content */}
           <Box className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar">
-            {/* Category Section */}
             <FilterSection title="Lĩnh vực">
               {[
                 { label: "Kiến thức cơ sở", value: "CO_SO" },
@@ -178,7 +176,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
               {[
                 { label: "< 30 phút", value: "under_30" },
                 { label: "30 - 60 phút", value: "30_60" },
-                { label: "> 60 phút", value: "over_60" },
+                { label: " > 60 phút", value: "over_60" },
               ].map((item) => (
                 <Checkbox
                   key={item.value}
@@ -201,11 +199,11 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
             <CustomButton
               label="Áp dụng bộ lọc"
               onClick={handleApply}
-            //   className="bg-[#1E40AF] text-white"
             />
           </Box>
         </Box>
-      </Sheet> */}
+      </Sheet>
+      */}
     </>
   );
 };

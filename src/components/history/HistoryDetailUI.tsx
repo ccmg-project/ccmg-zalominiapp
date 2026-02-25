@@ -94,9 +94,9 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                         return (
                             <div
                                 key={opt.key}
-                                className={`flex items-center p-3 rounded-full border-2 transition-all ${styles.container}`}
+                                className={`flex items-center p-3 rounded-xl border-2 transition-all ${styles.container}`}
                             >
-                                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold mr-4 ${styles.circle}`}>
+                                <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold mr-4 ${styles.circle}`}>
                                     {opt.key}
                                 </div>
                                 <Text className={`font-medium ${styles.text} flex-1`}>{opt.text}</Text>
