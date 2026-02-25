@@ -20,7 +20,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
 
       {/* Question Card */}
       <Box
-        className="bg-white rounded-3xl p-6 mb-4 shadow-sm overflow-y-auto"
+        className="bg-white rounded-3xl p-6 mb-4 shadow-sm overflow-y-auto no-scrollbar"
         style={{ maxHeight: "30vh" }}
       >
         <Text className="text-lg font-semibold text-gray-900 leading-relaxed">
@@ -64,28 +64,17 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
     <Box className="space-y-4 pb-4">
       {answerOptions.map((option) => {
         const isSelected = selectedAnswer === option.key;
-        const isCorrect = option.key === question.correctIndex;
 
         let containerClass = "bg-white border-2 border-transparent";
         let circleClass = "bg-[#BFDBFE] text-black";
         let textClass = "text-gray-900 font-bold";
 
-        if (isFinished) {
-          if (isCorrect) {
-            containerClass = "bg-green-100 border-green-500";
-            circleClass = "bg-green-500 text-white";
-          } else if (isSelected && !isCorrect) {
-            containerClass = "bg-red-100 border-red-500";
-            circleClass = "bg-red-500 text-white";
-          }
+        if (isSelected) {
+          containerClass = "bg-[#CBD5E1] border-transparent";
+          circleClass = "bg-[#64748B] text-white";
         } else {
-          if (isSelected) {
-            containerClass = "bg-[#CBD5E1] border-transparent";
-            circleClass = "bg-[#64748B] text-white";
-          } else {
-            containerClass = "bg-white border border-[#E5E7EB]";
-            circleClass = "bg-[#BFDBFE] text-black";
-          }
+          containerClass = "bg-white border border-[#E5E7EB]";
+          circleClass = "bg-[#BFDBFE] text-black";
         }
 
         return (

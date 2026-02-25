@@ -216,7 +216,7 @@ const QuizPage: React.FC = () => {
       </Box>
 
       {/* Scrollable Answer Options */}
-      <Box className="flex-1 overflow-y-auto px-4 pb-24 pt-2">
+      <Box className="flex-1 overflow-y-auto px-4 pb-24 pt-2 no-scrollbar">
         {currentQuestion && (
           <AnswerOptions
             question={currentQuestion}

@@ -109,7 +109,7 @@ const ExamsPage = () => {
       <ExamHeader title="Bộ đề tổng hợp" />
 
       {/* Content */}
-      <Box className="flex-1 overflow-y-auto pb-20 px-4 pt-4">
+      <Box className="flex-1 overflow-y-auto pb-20 px-4 pt-4 no-scrollbar">
         <ExamStatistics
           totalExams={totalExams}
           completedExams={completedExams}

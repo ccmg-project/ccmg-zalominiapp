@@ -28,13 +28,13 @@ export const ResultStatistics: React.FC<ResultStatisticsProps> = ({
                 </Box>
                 <Box className="flex justify-between items-center">
                     <Text className="text-sm text-gray-600">Câu đúng</Text>
-                    <Text className="text-sm font-semibold text-green-600">
+                    <Text className="text-sm font-semibold text-gray-800">
                         {correctAnswers}
                     </Text>
                 </Box>
                 <Box className="flex justify-between items-center">
                     <Text className="text-sm text-gray-600">Câu sai</Text>
-                    <Text className="text-sm font-semibold text-red-600">
+                    <Text className="text-sm font-semibold text-gray-800">
                         {wrongAnswers}
                     </Text>
                 </Box>

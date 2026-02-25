@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Page, Header, Box, Text, Sheet, Icon } from 'zmp-ui';
-import { ChevronLeft, ChevronRight, List } from 'lucide-react';
+import { Page, Box, Text, Sheet } from 'zmp-ui';
+import { ChevronLeft, ChevronRight, List, EyeOff, Lightbulb } from 'lucide-react';
+import HistoryHeader from './HistoryHeader';
 
-import { IExamHistoryDetailData, IHistoryDetailOption, IHistoryDetailQuestion } from '@/api/examApi';
+import { IExamHistoryDetailData, IHistoryDetailOption } from '@/api/examApi';
 
 interface HistoryDetailUIProps {
     data: IExamHistoryDetailData;
@@ -11,6 +12,11 @@ interface HistoryDetailUIProps {
 export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [sheetVisible, setSheetVisible] = useState(false);
+    const [showExplanation, setShowExplanation] = useState(false);
+
+    React.useEffect(() => {
+        setShowExplanation(false);
+    }, [currentIndex]);
 
     const currentQ = data.details[currentIndex];
 
@@ -22,28 +28,13 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         if (currentIndex > 0) setCurrentIndex(currentIndex - 1);
     };
 
-    const getQuestionStatusColor = (q: IHistoryDetailQuestion) => {
-        if (q.isSkipped || q.chosenOption === null) return 'bg-gray-300';
-        if (q.isCorrect) return 'bg-green-500';
-        return 'bg-red-500';
-    };
-
     const getOptionStyles = (option: IHistoryDetailOption) => {
         const isSelected = currentQ.chosenOption === option.key;
-        const isCorrect = option.isCorrect;
 
-        if (isCorrect) {
+        if (isSelected) {
             return {
-                container: 'bg-green-100 border-green-500',
-                circle: 'bg-green-500 text-white',
-                text: 'text-black'
-            };
-        }
-
-        if (isSelected && !isCorrect) {
-            return {
-                container: 'bg-red-100 border-red-500',
-                circle: 'bg-red-500 text-white',
+                container: 'bg-[#CBD5E1] border-transparent',
+                circle: 'bg-[#64748B] text-white',
                 text: 'text-black'
             };
         }
@@ -57,34 +48,28 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
 
     return (
         <Page className="bg-slate-50 relative flex flex-col h-full">
-            <Header title="" showBackIcon={true} />
-
-            {/* Top Navigation for Questions */}
-            <Box className="px-4 py-2 flex overflow-x-auto hide-scrollbar space-x-3 items-center">
-                {data.details.map((q, idx) => {
-                    const isCurrent = idx === currentIndex;
-                    const statusColor = getQuestionStatusColor(q);
-                    const displayNum = idx + 1;
-
-                    return (
-                        <div
-                            key={q.questionId}
-                            onClick={() => setCurrentIndex(idx)}
-                            className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white font-medium text-sm transition-all relative ${statusColor} ${isCurrent ? 'ring-2 ring-offset-2 ring-blue-500' : 'opacity-80'}`}
+            <HistoryHeader
+                title=""
+                showBack={true}
+                right={
+                    data.details[currentIndex]?.explanation ? (
+                        <button
+                            onClick={() => setShowExplanation(!showExplanation)}
+                            className={`flex items-center space-x-1 px-3 py-1.5 rounded-full font-bold text-xs transition-all shadow-sm ${showExplanation
+                                ? 'bg-orange-500 text-white hover:bg-orange-600'
+                                : 'bg-orange-100 text-orange-600 hover:bg-orange-200'
+                                }`}
                         >
-                            {displayNum}
-                            {q.isSkipped && (
-                                <div className="absolute w-3 h-3 bg-blue-500 rounded-full bottom-0 right-0 transform translate-x-1 translate-y-1 flex items-center justify-center">
-                                    <Icon icon="zi-lock" size={8} className="text-white" />
-                                </div>
-                            )}
-                        </div>
-                    );
-                })}
-            </Box>
+                            {showExplanation ? <EyeOff size={14} /> : <Lightbulb size={14} />}
+                            <span>{showExplanation ? "ẨN GIẢI THÍCH" : "GIẢI THÍCH"}</span>
+                        </button>
+                    ) : null
+                }
+            />
+
 
             {/* Question Content */}
-            <Box className="px-4 py-4 flex-1 overflow-y-auto">
+            <Box className="px-4 py-4 flex-1 overflow-y-auto no-scrollbar">
                 <Text className="font-bold text-lg mt-6 mb-6">Câu hỏi {currentIndex + 1} :</Text>
 
                 <Box className="bg-white rounded-xl p-5 shadow-sm mb-6 border border-gray-100">
@@ -93,9 +78,13 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                     </Text>
                 </Box>
 
-                <Text className="text-gray-500 text-sm mb-4 font-medium uppercase">GIẢI THÍCH:</Text>
-                {currentQ.explanation && (
-                    <Text className="text-gray-700 text-sm mb-6 whitespace-pre-line">{currentQ.explanation}</Text>
+                {currentQ.explanation && showExplanation && (
+                    <Box className="mb-6 p-4 bg-orange-50 border border-orange-200 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300">
+                        <Text className="text-gray-500 text-xs mb-2 font-black uppercase tracking-wider">GIẢI THÍCH CHI TIẾT:</Text>
+                        <Text className="text-gray-700 text-sm whitespace-pre-line leading-relaxed italic">
+                            {currentQ.explanation}
+                        </Text>
+                    </Box>
                 )}
 
                 {/* Options */}
@@ -156,7 +145,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                 <Box className="p-4 bg-white rounded-t-3xl pt-6 pb-8">
                     <div className="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-6"></div>
 
-                    <div className="space-y-4 max-h-[60vh] overflow-y-auto hide-scrollbar">
+                    <div className="space-y-4 max-h-[60vh] overflow-y-auto no-scrollbar">
                         {data.details.map((q, idx) => {
                             const displayNum = idx + 1;
                             return (
@@ -166,14 +155,10 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                                         {['A', 'B', 'C', 'D'].map(optKey => {
                                             let circleClass = 'bg-blue-100 text-black';
 
-                                            const optionData = q.options.find(o => o.key === optKey);
-                                            const isCorrect = optionData?.isCorrect;
                                             const isSelected = q.chosenOption === optKey;
 
-                                            if (isCorrect) {
-                                                circleClass = 'bg-green-500 text-white';
-                                            } else if (isSelected && !isCorrect) {
-                                                circleClass = 'bg-red-500 text-white';
+                                            if (isSelected) {
+                                                circleClass = 'bg-[#64748B] text-white';
                                             }
 
                                             return (

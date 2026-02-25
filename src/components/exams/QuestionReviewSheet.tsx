@@ -31,7 +31,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
     >
       <Box className="flex flex-col h-full bg-white relative rounded-t-3xl overflow-hidden">
         {/* Content Section */}
-        <Box className="flex-1 overflow-y-auto px-6 py-4 pb-32">
+        <Box className="flex-1 overflow-y-auto px-6 py-4 pb-32 no-scrollbar">
           {questions.map((q, index) => {
             const selectedAnswer = answers[q.id];
             return (
@@ -56,15 +56,14 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
                             onSelectQuestion(index);
                             onClose();
                           }}
-                          className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                            isSelected
+                          className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${isSelected
                               ? "bg-[#6B7280] text-white shadow-sm"
                               : "bg-[#D1E9FF] text-[#1F2937] active:bg-blue-200"
-                          }`}
+                            }`}
                         >
                           <Text className="font-bold text-sm tracking-tighter">
                             {opt}
-                          </Text> 
+                          </Text>
                         </Box>
                       );
                     })}

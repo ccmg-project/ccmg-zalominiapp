@@ -91,7 +91,7 @@ const EssayDetailPage = () => {
         }}
       />
 
-      <Box className="flex-1 overflow-y-auto pt-16 pb-24 px-4">
+      <Box className="flex-1 overflow-y-auto pt-16 pb-24 px-4 no-scrollbar">
         {/* Category Header */}
         <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
           <Box className="flex items-center gap-2 mb-3">

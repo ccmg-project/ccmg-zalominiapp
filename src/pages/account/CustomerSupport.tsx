@@ -100,7 +100,7 @@ const CustomerSupport = () => {
         onBackClick={() => navigate(-1)}
       />
 
-      <Box className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-16 pb-24 px-4">
+      <Box className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-16 pb-24 px-4 no-scrollbar">
         {/* Main Actions */}
         <SupportChannelList
           onChatOA={() => handleChatOA()}

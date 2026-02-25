@@ -25,7 +25,16 @@ const ResultPage: React.FC = () => {
         return null;
     }
 
-    const percentage = Math.round(result.percentage);
+    // Use correctQuestions if available, otherwise fallback to score (with safety)
+    const correctCount = typeof result.correctQuestions === 'number' ? result.correctQuestions : Math.min(result.score, result.totalQuestions);
+
+    // Recalculate percentage based on correct count to ensure accuracy
+    const percentage = result.totalQuestions > 0
+        ? Math.round((correctCount / result.totalQuestions) * 100)
+        : 0;
+
+    const totalQuestions = result.totalQuestions || 0;
+    const wrongQuestions = Math.max(0, totalQuestions - correctCount);
     const isPassed = percentage >= 70; // Assuming 70% is passing grade
 
     return (
@@ -33,7 +42,7 @@ const ResultPage: React.FC = () => {
             <ExamHeader title="Kết quả bài thi" />
 
             {/* Content */}
-            <Box className="flex-1 overflow-y-auto pb-24 px-4 pt-4">
+            <Box className="flex-1 overflow-y-auto pb-24 px-4 pt-4 no-scrollbar">
                 <ScoreCard
                     percentage={percentage}
                     score={result.score}
@@ -42,9 +51,9 @@ const ResultPage: React.FC = () => {
                 />
 
                 <ResultStatistics
-                    totalQuestions={result.totalQuestions}
-                    correctAnswers={result.score}
-                    wrongAnswers={result.totalQuestions - result.score}
+                    totalQuestions={totalQuestions}
+                    correctAnswers={correctCount}
+                    wrongAnswers={wrongQuestions}
                 />
 
                 <AnswerReview answers={result.answers} />

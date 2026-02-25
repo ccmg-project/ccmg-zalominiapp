@@ -34,7 +34,7 @@ const Languages = () => {
         onBackClick={() => navigate(-1)}
       />
 
-      <Box className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-16 px-4 pb-4">
+      <Box className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-16 px-4 pb-4 no-scrollbar">
         <Box className="bg-white rounded-2xl overflow-hidden shadow-sm mt-4">
           {languages.map((lang) => (
             <LanguageItem

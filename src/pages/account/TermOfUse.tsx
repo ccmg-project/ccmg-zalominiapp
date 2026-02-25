@@ -14,7 +14,7 @@ const TermOfUse = () => {
         onBackClick={() => navigate(-1)}
       />
 
-      <Box className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-[75px] px-4 pb-24">
+      <Box className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-[75px] px-4 pb-24 no-scrollbar">
         <Box className="bg-white rounded-2xl p-6 shadow-sm">
           <Box className="mb-8">
             {/* Last Updated */}

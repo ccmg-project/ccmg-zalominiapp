@@ -225,7 +225,7 @@ export const examApi = {
           score: item.score,
           totalQuestions: item.totalQuestions,
           correctQuestions: item.correctQuestions || 0,
-          percentage: item.score, // Assuming score is 0-100
+          percentage: item.totalQuestions > 0 ? Math.round(((item.correctQuestions || 0) / item.totalQuestions) * 100) : (item.score || 0),
           answers: [] // Summary list usually doesn't need detailed answers unless requested
         },
         createdAt: new Date(item.submittedAt || item.createdAt)
