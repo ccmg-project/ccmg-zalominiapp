@@ -1,4 +1,4 @@
-import { Page, Box, useNavigate, useSnackbar } from "zmp-ui";
+import { Page, Box, Text, useNavigate, useSnackbar } from "zmp-ui";
 import { IoMdShare } from "react-icons/io";
 
 import { t } from "@/i18n";
@@ -7,14 +7,17 @@ import { useZaloUser } from "@/hooks/useZaloUser";
 import { CustomButton } from "@/components/drawer";
 import { HeroSection, ReferralBox, BenefitList } from "@/components/account";
 import { useZaloOA } from "@/hooks/useZaloOA";
+import { serviceContainer } from "@/services/ServiceContainer";
 
 const InviteFriend = () => {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
-  const { zaloUser } = useZaloUser();
+  const { zaloUser, login } = useZaloUser();
   const { handleShare } = useZaloOA();
 
-  const referralCode = zaloUser?.id || "CCMG2026";
+  // Same logic as DrawerHeader: check backend token, not just Zalo identity
+  const isLoggedIn = serviceContainer.authService.isAuthenticated();
+  const referralCode = isLoggedIn ? zaloUser?.id || "" : "";
 
   // copy user id
   const handleCopy = () => {
@@ -56,21 +59,44 @@ const InviteFriend = () => {
         {/* Hero Section */}
         <HeroSection />
 
-        {/* Referral Code Section */}
-        <ReferralBox code={referralCode} onClick={handleCopy} />
+        {/* Referral Code Section — only when authenticated with backend */}
+        {isLoggedIn ? (
+          <>
+            <ReferralBox code={referralCode} onClick={handleCopy} />
 
-        {/* Benefits Section */}
+            {/* Share Button Footer */}
+            <Box className="w-full pb-4 mt-4">
+              <CustomButton
+                label={t("invite_friend.share_now")}
+                icon={<IoMdShare size={22} />}
+                onClick={handleShare}
+                className="custom-share-btn"
+              />
+            </Box>
+          </>
+        ) : (
+          /* Not logged in — prompt to login */
+          <Box className="bg-white rounded-2xl p-6 text-center shadow-sm mt-2 mb-4">
+            <div style={{ fontSize: 40, marginBottom: 8 }}>🔒</div>
+            <Text
+              className="font-bold text-gray-800 mb-1"
+              style={{ fontSize: 16 }}
+            >
+              Đăng nhập để xem mã giới thiệu
+            </Text>
+            <Text className="text-gray-400 mb-4" style={{ fontSize: 13 }}>
+              Bạn cần đăng nhập để lấy mã giới thiệu của mình.
+            </Text>
+            <CustomButton
+              label="Đăng nhập ngay"
+              onClick={login}
+              className="w-full"
+            />
+          </Box>
+        )}
+
+        {/* Benefits Section — always visible */}
         <BenefitList />
-
-        {/* Share Button Footer */}
-        <Box className="w-full pb-4 mt-4">
-          <CustomButton
-            label={t("invite_friend.share_now")}
-            icon={<IoMdShare size={22} />}
-            onClick={handleShare}
-            className="custom-share-btn"
-          />
-        </Box>
       </Box>
     </Page>
   );

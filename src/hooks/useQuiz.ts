@@ -122,6 +122,31 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
         courseId,
       );
 
+      // Merge all exam questions into result.answers so unanswered questions
+      // are shown in ResultPage (backend only returns answered questions).
+      const allQuestions = Object.values(exam.questions || {});
+      const answeredMap = new Map(
+        (result.answers || []).map((a) => [a.questionId, a]),
+      );
+
+      result.answers = allQuestions.map((q) => {
+        if (answeredMap.has(q.id)) {
+          return answeredMap.get(q.id)!;
+        }
+        // Unanswered / skipped question
+        return {
+          questionId: q.id,
+          questionContent: q.content,
+          userAnswer: "", // empty = not answered
+          correctAnswer: q.correctIndex,
+          isCorrect: false,
+          explanation: q.explanation,
+        };
+      });
+
+      // Also ensure totalQuestions matches all questions, not just answered ones
+      result.totalQuestions = allQuestions.length;
+
       console.log("✅ Quiz submitted successfully");
       console.log("   - Score:", result.score, "/", result.totalQuestions);
 
