@@ -6,14 +6,16 @@ interface ExamCardProps {
   exam: IExamListItem;
   index: number;
   onClick: () => void;
+  onMouseEnter?: () => void;
 }
 
-export const ExamCard: React.FC<ExamCardProps> = ({ exam, index, onClick }) => {
+export const ExamCard: React.FC<ExamCardProps> = ({ exam, index, onClick, onMouseEnter }) => {
   return (
     <Box
       className="relative overflow-hidden rounded-xl p-4 flex items-center gap-3 cursor-pointer transition-all active:scale-98"
       style={{ backgroundColor: "#FFFFFF" }}
       onClick={onClick}
+      onMouseEnter={onMouseEnter}
     >
       {/* Exam Number */}
       <Box

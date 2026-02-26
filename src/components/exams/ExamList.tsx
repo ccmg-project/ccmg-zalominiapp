@@ -6,6 +6,7 @@ import { ExamCard } from './ExamCard';
 interface ExamListProps {
     exams: IExamListItem[];
     onExamClick: (examId: string, courseId: string) => void;
+    onExamHover?: (examId: string, courseId: string) => void;
 }
 
 /**
@@ -14,7 +15,8 @@ interface ExamListProps {
  */
 export const ExamList: React.FC<ExamListProps> = ({
     exams,
-    onExamClick
+    onExamClick,
+    onExamHover
 }) => {
     if (exams.length === 0) {
         return (
@@ -32,6 +34,7 @@ export const ExamList: React.FC<ExamListProps> = ({
                     exam={exam}
                     index={index}
                     onClick={() => onExamClick(exam.id, exam.courseId)}
+                    onMouseEnter={() => onExamHover && onExamHover(exam.id, exam.courseId)}
                 />
             ))}
         </Box>

@@ -10,6 +10,8 @@ import {
   Text,
   Button,
   Icon,
+  useNavigate,
+  Modal,
 } from "zmp-ui";
 import { AppProps } from "zmp-ui/app";
 import SnackbarProvider from "zmp-ui/snackbar-provider";
@@ -48,6 +50,17 @@ import CommingSoonPage from "@/pages/CommingSoonPage";
 const AppContent = () => {
   // const { zaloUser } = useZaloUser();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [sessionModalVisible, setSessionModalVisible] = useState(false);
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setSessionModalVisible(true);
+    };
+
+    window.addEventListener("sessionExpired", handleSessionExpired as EventListener);
+    return () => window.removeEventListener("sessionExpired", handleSessionExpired as EventListener);
+  }, []);
 
   // Derive active tab from current pathname so back-nav keeps BottomNav in sync
   const getActiveTab = (pathname: string): string => {
@@ -135,6 +148,21 @@ const AppContent = () => {
         activeTab={activeTab}
         onChange={setActiveTab}
         visible={shouldShowBottomNav(location.pathname)}
+      />
+
+      <Modal
+        visible={sessionModalVisible}
+        title="Bạn chưa đăng nhập"
+        description="Vui lòng đăng nhập lại để có trải nghiệm học tập và ôn thi tốt nhất."
+        actions={[
+          {
+            text: "Quay lại trang chủ",
+            onClick: () => {
+              setSessionModalVisible(false);
+              navigate("/");
+            },
+          },
+        ]}
       />
 
       {/* Socket notification listener - DISABLED */}

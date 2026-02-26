@@ -1,38 +1,47 @@
-import { IUserRepository } from "@/repositories/IUserRepository";
 import { UserModel } from "@/types/User";
+import { apiRequest } from "@/api/client";
+import { API_ENDPOINTS } from "@/api/endpoints";
 
 /**
  * User Service
- * Service layer cho user-related business logic
- * Sử dụng Dependency Injection để tuân thủ SOLID principles
+ * Service layer cho user-related business logic sử dụng REST API
+ * Thay thế Firebase Repository cũ
  */
 export class UserService {
-  constructor(private userRepository: IUserRepository) {}
+  constructor() { }
 
   /**
    * Lấy user từ database dựa trên Zalo ID
-   * @param zaloId - Zalo user ID từ Zalo SDK
-   * @returns UserModel nếu tìm thấy, null nếu không tìm thấy
    */
   async getUserByZaloId(zaloId: string): Promise<UserModel | null> {
-    return this.userRepository.getUserByZaloId(zaloId);
+    try {
+      return await apiRequest<UserModel>({
+        url: API_ENDPOINTS.USERS.BY_ZALO_ID(zaloId),
+        method: 'GET'
+      });
+    } catch (error) {
+      console.error("Error fetching user by Zalo ID:", error);
+      return null;
+    }
   }
 
   /**
    * Lấy user từ database dựa trên User ID
-   * @param uid - User ID
-   * @returns UserModel nếu tìm thấy, null nếu không tìm thấy
    */
   async getUserById(uid: string): Promise<UserModel | null> {
-    return this.userRepository.getUserById(uid);
+    try {
+      return await apiRequest<UserModel>({
+        url: API_ENDPOINTS.USERS.BY_ID(uid),
+        method: 'GET'
+      });
+    } catch (error) {
+      console.error("Error fetching user by ID:", error);
+      return null;
+    }
   }
 
   /**
    * Tạo user mới trong database từ thông tin Zalo
-   * @param zaloId - Zalo user ID
-   * @param zaloName - Tên user từ Zalo
-   * @param zaloAvatar - Avatar URL từ Zalo (optional)
-   * @returns UserModel của user mới tạo
    */
   async createUserFromZalo(
     zaloId: string,
@@ -44,12 +53,13 @@ export class UserService {
         zaloId: zaloId,
         userName: zaloName,
         avatar: zaloAvatar,
-        email: "",
-        phoneNumber: "",
-        gender: "",
       };
 
-      return await this.userRepository.createUser(newUser);
+      return await apiRequest<UserModel>({
+        url: API_ENDPOINTS.USERS.CREATE,
+        method: 'POST',
+        data: newUser
+      });
     } catch (error) {
       console.error("Error creating user from Zalo:", error);
       throw error;
@@ -58,23 +68,31 @@ export class UserService {
 
   /**
    * Cập nhật thông tin user
-   * @param uid - User ID
-   * @param updates - Partial UserModel data để update
-   * @returns UserModel đã được cập nhật
    */
   async updateUser(
     uid: string,
     updates: Partial<UserModel>,
   ): Promise<UserModel> {
-    return this.userRepository.updateUser(uid, updates);
+    return await apiRequest<UserModel>({
+      url: API_ENDPOINTS.USERS.UPDATE(uid),
+      method: 'PATCH', // Giả định dùng PATCH hoặc PUT theo backend chuẩn
+      data: updates
+    });
   }
 
   /**
    * Xóa user
-   * @param uid - User ID
-   * @returns true nếu xóa thành công
    */
   async deleteUser(uid: string): Promise<boolean> {
-    return this.userRepository.deleteUser(uid);
+    try {
+      await apiRequest({
+        url: API_ENDPOINTS.USERS.DELETE(uid),
+        method: 'DELETE'
+      });
+      return true;
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      return false;
+    }
   }
 }

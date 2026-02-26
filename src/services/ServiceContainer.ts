@@ -1,5 +1,3 @@
-import { db } from "@/firebase-config";
-import { RepositoryFactory } from "@/repositories/RepositoryFactory";
 import { UserService } from "./userService";
 import { AuthService } from "./authService";
 import { IZaloAuthProvider } from "./providers/IZaloAuthProvider";
@@ -33,14 +31,8 @@ class ServiceContainer {
     this.storageService = new LocalStorageService();
     this.zaloAuthProvider = new ZaloSDKAuthProvider();
 
-    // Initialize repositories
-    const userRepository = RepositoryFactory.createUserRepository({
-      type: "firebase",
-      config: db,
-    });
-
     // Initialize services (high-level dependencies)
-    this.userService = new UserService(userRepository);
+    this.userService = new UserService();
     this.authService = new AuthService(this.storageService);
     this.essayService = new EssayService();
     this.questionService = new QuestionService();

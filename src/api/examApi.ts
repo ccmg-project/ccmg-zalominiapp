@@ -247,5 +247,13 @@ export const examApi = {
       console.error("❌ Error fetching exam history detail:", error);
       return null;
     }
+  },
+
+  /**
+   * Prefetch exam detail to populate cache
+   */
+  prefetchDetail: async (id: string, courseId: string): Promise<void> => {
+    // Simply call getDetail, the apiClient cache will handle the rest
+    examApi.getDetail(id, courseId).catch(() => { });
   }
 };
