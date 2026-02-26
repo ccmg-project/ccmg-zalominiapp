@@ -117,7 +117,11 @@ const ExamsPage = () => {
 
         <ExamFilter sortBy={sortBy} onSortChange={setSortBy} />
 
-        <ExamList exams={sortedExams} onExamClick={handleExamClick} />
+        <ExamList
+          exams={sortedExams}
+          onExamClick={handleExamClick}
+          onExamHover={(id, courseId) => examApi.prefetchDetail(id, courseId)}
+        />
       </Box>
     </Page>
   );

@@ -10,7 +10,7 @@ import HistoryItem from "@/components/history/HistoryItem";
 
 const HistoryPage = () => {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, isAuthenticated } = useAuth();
     const [stats, setStats] = useState<IExamHistoryStatistics>({
         totalExams: 0,
         averageScore: 0,
@@ -38,10 +38,12 @@ const HistoryPage = () => {
             }
         };
 
-        if (user?.id) {
+        if (isAuthenticated) {
             fetchHistory();
+        } else {
+            setLoading(false);
         }
-    }, [user?.id]);
+    }, [isAuthenticated, user?.id]);
 
     return (
         <Page className="bg-[#F4F5F6] min-h-screen">
