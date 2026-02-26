@@ -55,7 +55,10 @@ const ResultPage: React.FC = () => {
       <ExamHeader title="Kết quả bài thi" />
 
       {/* Content */}
-      <Box className="flex-1 overflow-y-auto pb-[150px] px-4 pt-4 no-scrollbar">
+      <Box
+        className="flex-1 overflow-y-auto px-4 pt-4 no-scrollbar"
+        style={{ paddingBottom: "180px" }}
+      >
         <ScoreCard
           percentage={percentage}
           score={result.score}
