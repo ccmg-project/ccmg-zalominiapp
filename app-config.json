@@ -4,7 +4,7 @@
     "appId": "3302449074353270454",
     "textColor": {
       "light": "black",
-      "dark": "white"
+      "dark": "black"
     },
     "statusBar": "transparent",
     "actionBarHidden": true,

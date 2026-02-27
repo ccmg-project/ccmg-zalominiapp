@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { getSystemInfo } from "zmp-sdk";
 import {
   AnimationRoutes,
   App,
@@ -13,7 +12,6 @@ import {
   useNavigate,
   Modal,
 } from "zmp-ui";
-import { AppProps } from "zmp-ui/app";
 import SnackbarProvider from "zmp-ui/snackbar-provider";
 import { useAtom } from "jotai";
 import { userErrorAtom } from "@/state/userState";
@@ -174,7 +172,7 @@ const AppContent = () => {
 const MainLayout = () => {
   return (
     <ErrorBoundary>
-      <App theme={getSystemInfo().zaloTheme as AppProps["theme"]}>
+      <App theme="light">
         <AuthProvider>
           <SnackbarProvider>
             <ZMPRouter>
