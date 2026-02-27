@@ -9,6 +9,7 @@ import {
   ExamFilter,
   ExamList,
 } from "@/components/exams";
+import { Loading } from "@/components/common";
 
 /**
  * ExamPage Component
@@ -21,20 +22,27 @@ const ExamsPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"all" | "latest">("all");
 
-  // Load exams from Firebase
+  // Load exams and cross-reference with history to set isCompleted
   useEffect(() => {
     const loadExams = async () => {
       try {
         setIsLoading(true);
         setError(null);
-        console.log("📚 Loading exams...");
 
-        const data = await examApi.getList();
-        setExams(data);
+        // Fetch exams + completed IDs in parallel (history may fail if not logged in)
+        const [data, completedIds] = await Promise.all([
+          examApi.getList(),
+          examApi.getCompletedExamIds(),
+        ]);
 
-        console.log("✅ Loaded", data.length, "exams");
+        // Mark exams that appear in history as completed
+        const enriched = data.map((exam) => ({
+          ...exam,
+          isCompleted: completedIds.has(exam.id),
+        }));
+
+        setExams(enriched);
       } catch (err: any) {
-        console.error("❌ Error loading exams:", err);
         setError(err.message || "Không thể tải danh sách đề thi");
       } finally {
         setIsLoading(false);
@@ -60,7 +68,6 @@ const ExamsPage = () => {
 
   // Handle exam click
   const handleExamClick = (examId: string, courseId: string) => {
-    console.log("Starting exam:", examId);
     navigate(`/exams/${examId}/info`, {
       state: { courseId },
     });
@@ -74,9 +81,7 @@ const ExamsPage = () => {
         style={{ backgroundColor: "#F4F5F6" }}
       >
         <ExamHeader title="Bộ đề tổng hợp" />
-        <Box className="flex-1 flex items-center justify-center">
-          <Text className="text-gray-600">Đang tải danh sách đề thi...</Text>
-        </Box>
+        <Loading />
       </Page>
     );
   }

@@ -10,6 +10,7 @@ import {
   QuestionReviewSheet,
   QuizModal,
 } from "@/components/exams";
+import { Loading } from "@/components/common";
 
 /**
  * QuizPage Component
@@ -106,11 +107,7 @@ const QuizPage: React.FC = () => {
   if (isLoading) {
     return (
       <Page className="flex items-center justify-center h-screen bg-[#F4F7F9]">
-        <Box className="text-center">
-          <Text className="text-lg font-semibold text-gray-700">
-            Đang tải đề thi...
-          </Text>
-        </Box>
+        <Loading />
       </Page>
     );
   }

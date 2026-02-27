@@ -1,9 +1,10 @@
 import { useState, useMemo } from "react";
-import { Page, Box, Spinner } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
 import EssayHeader from "@/components/layout/EssayHeader";
 import EssayCard from "@/components/sections/EssayCard";
 import { useEssayService } from "@/hooks/useEssayService";
 import { EssayGroup } from "@/types/Essay";
+import { Loading } from "@/components/common";
 
 const EssayPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -38,9 +39,7 @@ const EssayPage = () => {
       {/* Content */}
       <Box className="flex-1 overflow-y-auto pb-20 px-4 pt-4 no-scrollbar">
         {loading ? (
-          <Box className="flex justify-center items-center py-8">
-            <Spinner />
-          </Box>
+          <Loading />
         ) : error ? (
           <Box className="text-center py-8">
             <p className="text-red-500 mb-2">❌ {error}</p>

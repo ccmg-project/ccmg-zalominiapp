@@ -3,6 +3,7 @@ import { Page, Box, Button, Header } from "zmp-ui";
 import { useNavigate, useParams } from "react-router-dom";
 import { serviceContainer } from "@/services/ServiceContainer";
 import { Essay } from "@/types/Essay";
+import { Loading } from "@/components/common";
 
 const EssayDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -58,9 +59,7 @@ const EssayDetailPage = () => {
     return (
       <Page style={{ backgroundColor: "#EEF5FA" }}>
         <Header title="Chi tiết câu hỏi" showBackIcon={true} />
-        <Box className="flex justify-center items-center h-screen">
-          <p className="text-gray-500">Đang tải...</p>
-        </Box>
+        <Loading />
       </Page>
     );
   }
