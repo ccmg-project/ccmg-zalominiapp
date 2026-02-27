@@ -48,7 +48,9 @@ export const examApi = {
       const response = await apiClient.get<any>("/exams");
 
       // Handle wrapped response (e.g., { success: true, data: [...] })
-      const rawExams = Array.isArray(response.data) ? response.data : response.data.data;
+      const rawExams = Array.isArray(response.data)
+        ? response.data
+        : response.data.data;
 
       if (!Array.isArray(rawExams)) {
         console.error("❌ API response is not an array:", response.data);
@@ -154,12 +156,15 @@ export const examApi = {
         examId: payload.examId,
         answers: Object.entries(payload.answers).map(([key, value]) => ({
           questionId: key,
-          chosenOption: value
+          chosenOption: value,
         })),
         startedAt: new Date().toISOString(), // Optional: add start time
       };
 
-      const response = await apiClient.post<IExamResult>('/exams/submit', submitData);
+      const response = await apiClient.post<IExamResult>(
+        "/exams/submit",
+        submitData,
+      );
       const result = response.data;
 
       // console.log("✅ Exam submitted successfully");
@@ -177,7 +182,8 @@ export const examApi = {
   getHistory: async (): Promise<IExamHistoryStatistics> => {
     try {
       // console.log("📊 Fetching exam statistics...");
-      const response = await apiClient.get<IExamHistoryStatistics>('/exams/statistics');
+      const response =
+        await apiClient.get<IExamHistoryStatistics>("/exams/statistics");
       return response.data;
     } catch (error) {
       console.error("❌ Error fetching exam statistics:", error);
@@ -185,7 +191,7 @@ export const examApi = {
       return {
         totalExams: 0,
         averageScore: 0,
-        passRate: 0
+        passRate: 0,
       };
     }
   },
@@ -209,7 +215,7 @@ export const examApi = {
    */
   getHistoryList: async (): Promise<IExamHistory[]> => {
     try {
-      const response = await apiClient.get<any[]>('/exams/history');
+      const response = await apiClient.get<any[]>("/exams/history");
 
       // Transform backend response to frontend interface if needed
       // Assuming backend returns: [{ _id, examId: { name, ... }, score, ... }]
@@ -225,10 +231,15 @@ export const examApi = {
           score: item.score,
           totalQuestions: item.totalQuestions,
           correctQuestions: item.correctQuestions || 0,
-          percentage: item.totalQuestions > 0 ? Math.round(((item.correctQuestions || 0) / item.totalQuestions) * 100) : (item.score || 0),
-          answers: [] // Summary list usually doesn't need detailed answers unless requested
+          percentage:
+            item.totalQuestions > 0
+              ? Math.round(
+                  ((item.correctQuestions || 0) / item.totalQuestions) * 100,
+                )
+              : item.score || 0,
+          answers: [], // Summary list usually doesn't need detailed answers unless requested
         },
-        createdAt: new Date(item.submittedAt || item.createdAt)
+        createdAt: new Date(item.submittedAt || item.createdAt),
       }));
     } catch (error) {
       console.error("❌ Error fetching exam history list:", error);
@@ -239,9 +250,13 @@ export const examApi = {
   /**
    * Get detailed exam history including questions and user answers
    */
-  getHistoryDetail: async (historyId: string): Promise<IExamHistoryDetailData | null> => {
+  getHistoryDetail: async (
+    historyId: string,
+  ): Promise<IExamHistoryDetailData | null> => {
     try {
-      const response = await apiClient.get<IExamHistoryDetailData>(`/exams/history/${historyId}`);
+      const response = await apiClient.get<IExamHistoryDetailData>(
+        `/exams/history/${historyId}`,
+      );
       return response.data;
     } catch (error) {
       console.error("❌ Error fetching exam history detail:", error);
@@ -253,7 +268,50 @@ export const examApi = {
    * Prefetch exam detail to populate cache
    */
   prefetchDetail: async (id: string, courseId: string): Promise<void> => {
-    // Simply call getDetail, the apiClient cache will handle the rest
-    examApi.getDetail(id, courseId).catch(() => { });
-  }
+    examApi.getDetail(id, courseId).catch(() => {});
+  },
+
+  /**
+   * Returns a Set of examIds the current user has completed.
+   * Reads raw history API to avoid field-mapping assumptions.
+   */
+  getCompletedExamIds: async (): Promise<Set<string>> => {
+    try {
+      const response = await apiClient.get<any[]>("/exams/history");
+      const items: any[] = Array.isArray(response.data) ? response.data : [];
+
+      if (items.length > 0) {
+        console.log(
+          "🔍 [CompletedExamIds] Raw item[0] keys:",
+          Object.keys(items[0]),
+        );
+        console.log(
+          "🔍 [CompletedExamIds] Raw item[0]:",
+          JSON.stringify(items[0]),
+        );
+      }
+
+      const ids = new Set<string>();
+      items.forEach((item: any) => {
+        // Try every plausible field name the backend might use
+        const raw =
+          item.examId?._id ??
+          (typeof item.examId === "string" ? item.examId : undefined) ??
+          item.exam?._id ??
+          (typeof item.exam === "string" ? item.exam : undefined) ??
+          item.examRef?._id ??
+          (typeof item.examRef === "string" ? item.examRef : undefined);
+
+        if (raw) ids.add(raw.toString());
+      });
+
+      console.log("✅ [CompletedExamIds]", ids.size, "IDs:", [...ids]);
+      return ids;
+    } catch {
+      console.warn(
+        "⚠️ [CompletedExamIds] History unavailable (not logged in?)",
+      );
+      return new Set();
+    }
+  },
 };

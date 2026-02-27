@@ -8,6 +8,7 @@ import { HistorySection } from "@/components/exams";
 import CustomButton from "@/components/drawer/CustomButton";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { serviceContainer } from "@/services/ServiceContainer";
+import { Loading } from "@/components/common";
 
 const ExamInfoPage = () => {
   const { examId } = useParams();
@@ -33,7 +34,9 @@ const ExamInfoPage = () => {
         setIsLoading(true);
         const [examDetailData, historyResponse] = await Promise.all([
           examApi.getDetail(examId, courseId),
-          isAuthenticated ? examApi.getHistoryByExam(examId) : Promise.resolve([])
+          isAuthenticated
+            ? examApi.getHistoryByExam(examId)
+            : Promise.resolve([]),
         ]);
 
         if (examDetailData) {
@@ -43,10 +46,10 @@ const ExamInfoPage = () => {
             // Map backend data to HistoryItemProps
             const mappedHistory = historyResponse.map((item: any) => ({
               id: item.id,
-              date: new Date(item.submittedAt).toLocaleDateString('vi-VN'),
+              date: new Date(item.submittedAt).toLocaleDateString("vi-VN"),
               score: item.correctQuestions,
               totalScore: item.totalQuestions,
-              result: (item.score >= 50) ? "pass" : "fail",
+              result: item.score >= 50 ? "pass" : "fail",
             }));
             setHistoryData(mappedHistory);
           }
@@ -83,9 +86,7 @@ const ExamInfoPage = () => {
     return (
       <Page className="flex flex-col bg-slate-50">
         <Header title="Thông tin bài kiểm tra" showBackIcon={true} />
-        <Box className="flex-1 flex items-center justify-center">
-          <Text className="text-gray-500">Đang tải thông tin...</Text>
-        </Box>
+        <Loading />
       </Page>
     );
   }
@@ -193,10 +194,7 @@ const ExamInfoPage = () => {
         {isAuthenticated ? (
           <CustomButton label="Bắt đầu làm bài" onClick={handleStartExam} />
         ) : (
-          <CustomButton
-            label="Đăng nhập để làm bài"
-            onClick={handleLogin}
-          />
+          <CustomButton label="Đăng nhập để làm bài" onClick={handleLogin} />
         )}
       </Box>
     </Page>
