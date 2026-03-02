@@ -30,24 +30,46 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
 
     const getOptionStyles = (option: IHistoryDetailOption) => {
         const isSelected = currentQ.chosenOption === option.key;
+        const isCorrect = option.isCorrect;
 
+        // Trường hợp người dùng có chọn đáp án này
         if (isSelected) {
+            if (isCorrect) {
+                // Chọn ĐÚNG: Nền xanh lá, chữ trắng
+                return {
+                    container: 'bg-green-50 border-green-500',
+                    circle: 'bg-green-500 text-white',
+                    text: 'text-green-800'
+                };
+            } else {
+                // Chọn SAI: Nền đỏ, chữ trắng
+                return {
+                    container: 'bg-red-50 border-red-500',
+                    circle: 'bg-red-500 text-white',
+                    text: 'text-red-800'
+                };
+            }
+        }
+
+        // Trường hợp người dùng KHÔNG chọn đáp án này nhưng nó là ĐÁP ÁN ĐÚNG
+        if (isCorrect) {
             return {
-                container: 'bg-[#CBD5E1] border-transparent',
-                circle: 'bg-[#64748B] text-white',
-                text: 'text-black'
+                container: 'bg-white border-green-500 border-dashed',
+                circle: 'bg-green-100 text-green-600',
+                text: 'text-green-700'
             };
         }
 
+        // Các đáp án còn lại (không chọn và không đúng)
         return {
-            container: 'bg-white border-gray-300',
-            circle: 'bg-blue-100 text-black',
-            text: 'text-black'
+            container: 'bg-white border-gray-200',
+            circle: 'bg-gray-100 text-gray-400',
+            text: 'text-gray-400'
         };
     };
 
     return (
-        <Page className="bg-slate-50 relative flex flex-col h-full">
+        <Page className="bg-slate-50 relative flex flex-col h-[70vh]">
             <HistoryHeader
                 title=""
                 showBack={true}
@@ -142,38 +164,58 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                 maskClosable
                 swipeToClose
             >
-                <Box className="p-4 bg-white rounded-t-3xl pt-6 pb-8">
-                    <div className="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-6"></div>
+                <Box className="p-4 bg-white rounded-t-3xl pt-2 pb-8">
 
-                    <div className="space-y-4 max-h-[60vh] overflow-y-auto no-scrollbar">
+                    <div className="space-y-4 max-h-[70vh] overflow-y-auto no-scrollbar pt-2 px-1">
                         {data.details.map((q, idx) => {
                             const displayNum = idx + 1;
+                            const isCurrent = currentIndex === idx;
+                            const questionStatusClass = "text-gray-500";
+
                             return (
-                                <div key={q.questionId} className="flex items-center border-b border-gray-100 pb-4">
-                                    <Text className="w-16 font-bold text-base">CÂU {displayNum}</Text>
+                                <div
+                                    key={q.questionId}
+                                    className={`flex items-center p-3 rounded-2xl transition-all border ${isCurrent ? "bg-blue-50 border-blue-200" : "bg-white border-gray-100"
+                                        }`}
+                                    onClick={() => {
+                                        setCurrentIndex(idx);
+                                        setSheetVisible(false);
+                                    }}
+                                >
+                                    <div className="w-20">
+                                        <Text className={`font-bold text-xs uppercase tracking-tighter ${questionStatusClass}`}>Câu {displayNum}</Text>
+                                    </div>
+
                                     <div className="flex-1 flex justify-around">
                                         {['A', 'B', 'C', 'D'].map(optKey => {
-                                            let circleClass = 'bg-blue-100 text-black';
-
                                             const isSelected = q.chosenOption === optKey;
+                                            const correctOption = q.options.find(o => o.isCorrect);
+                                            const isCorrect = correctOption?.key === optKey;
+
+                                            let circleClass = 'bg-gray-50 text-gray-400 border-gray-100';
 
                                             if (isSelected) {
-                                                circleClass = 'bg-[#64748B] text-white';
+                                                if (isCorrect) {
+                                                    circleClass = 'bg-green-500 text-white border-green-500 shadow-sm shadow-green-200';
+                                                } else {
+                                                    circleClass = 'bg-red-500 text-white border-red-500 shadow-sm shadow-red-200';
+                                                }
+                                            } else if (isCorrect) {
+                                                circleClass = 'bg-green-50 text-green-600 border-green-200 border-dashed';
                                             }
 
                                             return (
                                                 <div
                                                     key={optKey}
-                                                    onClick={() => {
-                                                        setCurrentIndex(idx);
-                                                        setSheetVisible(false);
-                                                    }}
-                                                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm cursor-pointer ${circleClass}`}
+                                                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm border transition-all ${circleClass}`}
                                                 >
                                                     {optKey}
                                                 </div>
                                             );
                                         })}
+                                    </div>
+                                    <div className="ml-2">
+                                        <ChevronRight size={16} className="text-gray-300" />
                                     </div>
                                 </div>
                             );
@@ -183,9 +225,9 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                     <div className="mt-8 flex justify-center pb-4">
                         <button
                             onClick={() => setSheetVisible(false)}
-                            className="px-8 py-3 bg-blue-100 text-blue-900 font-bold rounded-full"
+                            className="px-10 py-3 bg-gray-100 text-gray-600 font-bold rounded-full hover:bg-gray-200 transition-colors"
                         >
-                            QUAY LẠI
+                            ĐÓNG
                         </button>
                     </div>
                 </Box>
