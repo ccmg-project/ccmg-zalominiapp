@@ -63,7 +63,7 @@ const Account = () => {
     <Page className="relative flex flex-col h-screen">
       <Box className="flex-1 overflow-y-auto pb-32 no-scrollbar bg-[#EEF5FA]">
         {/* Header Title */}
-        <Box className="py-6 text-center">
+        <Box className="pt-16 text-center">
           <Text.Title size="xLarge" className="font-bold">
             {t("account.title")}
           </Text.Title>
