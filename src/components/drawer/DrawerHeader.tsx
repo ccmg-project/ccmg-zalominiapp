@@ -73,14 +73,6 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
         ) : (
           /* Not logged-in: show login button */
           <Box className="flex flex-col items-center gap-2">
-            <Text
-              style={{
-                fontSize: "14px",
-                color: designSystem.colors.gray[500],
-              }}
-            >
-              Chưa đăng nhập
-            </Text>
             <Box
               onClick={handleLogin}
               className="cursor-pointer active:opacity-70 px-6 py-2 rounded-full"
@@ -90,7 +82,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
                 className="font-semibold"
                 style={{ fontSize: "14px", color: "#FFFFFF" }}
               >
-                Đăng nhập
+                Liên Kết Tài Khoản
               </Text>
             </Box>
           </Box>

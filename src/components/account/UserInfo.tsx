@@ -78,15 +78,6 @@ const UserInfo: React.FC<UserinfoProps> = ({ user, isLoggedIn, onLogin }) => {
         </>
       ) : (
         <Box className="flex flex-col items-center gap-3">
-          <Text
-            className="font-semibold"
-            style={{
-              fontSize: "18px",
-              color: designSystem.colors.gray[600],
-            }}
-          >
-            Chưa đăng nhập
-          </Text>
           <Box
             onClick={onLogin}
             className="cursor-pointer active:scale-95 transition-transform px-8 py-2.5 rounded-full shadow-md"
@@ -96,7 +87,7 @@ const UserInfo: React.FC<UserinfoProps> = ({ user, isLoggedIn, onLogin }) => {
               className="font-bold"
               style={{ fontSize: "15px", color: "#FFFFFF" }}
             >
-              Đăng nhập bằng Zalo
+              Liên kết tài khoản
             </Text>
           </Box>
         </Box>
