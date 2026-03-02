@@ -49,6 +49,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
       height="100vh"
       style={{
         backgroundColor: "#F8FAFC",
+        paddingBottom: "env(safe-area-inset-bottom, 16px)",
       }}
     >
       {/* Header */}
@@ -61,9 +62,11 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
         ))}
       </Box>
 
-      {/* Logout Button and Version */}
+      {/* Logout Button — thêm padding bottom để không bị navbar che */}
       {serviceContainer.authService.isAuthenticated() && zaloUser && (
-        <LogoutButton onLogout={handleLogout} />
+        <Box style={{ paddingBottom: "env(safe-area-inset-bottom, 16px)" }}>
+          <LogoutButton onLogout={handleLogout} />
+        </Box>
       )}
     </Sheet>
   );
