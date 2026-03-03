@@ -44,14 +44,14 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
   onSelectAnswer,
   isFinished,
 }) => {
+  console.log("question", question);
   const answerOptions = useMemo(() => {
-    const options = [
+    return [
       { key: "A", text: question.answers.A },
       { key: "B", text: question.answers.B },
       { key: "C", text: question.answers.C },
       { key: "D", text: question.answers.D },
-    ];
-    return options;
+    ].filter((opt) => opt.text && opt.text.toString().trim() !== ""); // chỉ render option có nội dung
   }, [question.answers]);
 
   const handleSelect = (optionKey: string) => {
@@ -96,9 +96,7 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
             >
               {option.key}
             </div>
-            <div className={`${textClass} text-base flex-1`}>
-              {option.text}
-            </div>
+            <div className={`${textClass} text-base flex-1`}>{option.text}</div>
           </div>
         );
       })}
@@ -107,10 +105,15 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
 };
 
 // Deprecated wrapper for backward compatibility
-export const QuizQuestion: React.FC<QuestionCardProps & AnswerOptionsProps> = (props) => {
+export const QuizQuestion: React.FC<QuestionCardProps & AnswerOptionsProps> = (
+  props,
+) => {
   return (
     <Box className="flex-1 w-full">
-      <QuestionCard question={props.question} questionNumber={props.questionNumber} />
+      <QuestionCard
+        question={props.question}
+        questionNumber={props.questionNumber}
+      />
       <AnswerOptions {...props} />
     </Box>
   );

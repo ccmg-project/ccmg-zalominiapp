@@ -30,3 +30,10 @@ export const userLoadingAtom = atom<boolean>(true);
  * Atom lưu error message nếu có lỗi khi fetch user info
  */
 export const userErrorAtom = atom<string | null>(null);
+
+/**
+ * Atom lưu Set các examId đã hoàn thành trong session.
+ * Được khởi tạo từ API lúc load và cập nhật ngay khi submit bài.
+ * → ExamPage reactive ngay mà không cần refetch.
+ */
+export const completedExamIdsAtom = atom<Set<string>>(new Set<string>());

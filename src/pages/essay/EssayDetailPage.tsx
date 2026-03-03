@@ -59,7 +59,7 @@ const EssayDetailPage = () => {
     return (
       <Page style={{ backgroundColor: "#EEF5FA" }}>
         <Header title="Chi tiết câu hỏi" showBackIcon={true} />
-        <Loading />
+        <Box className="flex justify-center items-center h-screen"><Loading /></Box>
       </Page>
     );
   }

@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
+import { useAtom } from "jotai";
 import { examApi } from "@/api/examApi";
 import { IExam, IExamResult } from "@/types/Exam";
 import { useAuth } from "@/contexts";
+import { completedExamIdsAtom } from "@/state/userState";
 
 /**
  * Custom hook for managing quiz/exam state and logic
@@ -10,7 +12,8 @@ import { useAuth } from "@/contexts";
  * Now integrated with Firebase and user authentication
  */
 export const useQuiz = (examId: string, courseId: string = "course1") => {
-  const { user } = useAuth(); // Get current user from auth context
+  const { user } = useAuth();
+  const [, setCompletedIds] = useAtom(completedExamIdsAtom);
   const [exam, setExam] = useState<IExam | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [timeLeft, setTimeLeft] = useState(0);
@@ -130,15 +133,22 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
       );
 
       result.answers = allQuestions.map((q) => {
-        if (answeredMap.has(q.id)) {
-          return answeredMap.get(q.id)!;
+        const serverResult = answeredMap.get(q.id);
+
+        if (serverResult) {
+          // Trường hợp đã trả lời: Kết hợp data từ Server + Giải thích từ local
+          return {
+            ...serverResult,
+            explanation: q.explanation, // Ép lấy giải thích từ dữ liệu đề thi ban đầu
+          };
         }
-        // Unanswered / skipped question
+
+        // Trường hợp chưa trả lời (Unanswered / skipped)
         return {
           questionId: q.id,
           questionContent: q.content,
-          userAnswer: "", // empty = not answered
-          correctAnswer: q.correctIndex,
+          userAnswer: "",
+          correctAnswer: q.correctIndex, // Lưu ý: Nên đảm bảo đây là Text nếu UI cần hiển thị Text
           isCorrect: false,
           explanation: q.explanation,
         };
@@ -146,6 +156,9 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
 
       // Also ensure totalQuestions matches all questions, not just answered ones
       result.totalQuestions = allQuestions.length;
+
+      // Mark exam as completed in global state IMMEDIATELY → ExamPage updates reactively
+      setCompletedIds((prev) => new Set([...prev, examId]));
 
       console.log("✅ Quiz submitted successfully");
       console.log("   - Score:", result.score, "/", result.totalQuestions);

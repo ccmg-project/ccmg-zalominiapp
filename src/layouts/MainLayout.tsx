@@ -51,13 +51,31 @@ const AppContent = () => {
   const navigate = useNavigate();
   const [sessionModalVisible, setSessionModalVisible] = useState(false);
 
+  // Routes yêu cầu đăng nhập → show modal khi session hết hạn
+  const ROUTES_REQUIRING_AUTH = ["/history"];
+  const locationRef = { current: location };
+  locationRef.current = location;
+
   useEffect(() => {
     const handleSessionExpired = () => {
-      setSessionModalVisible(true);
+      const pathname = locationRef.current.pathname;
+      const requiresAuth = ROUTES_REQUIRING_AUTH.some((r) =>
+        pathname.startsWith(r),
+      );
+      if (requiresAuth) {
+        setSessionModalVisible(true);
+      }
     };
 
-    window.addEventListener("sessionExpired", handleSessionExpired as EventListener);
-    return () => window.removeEventListener("sessionExpired", handleSessionExpired as EventListener);
+    window.addEventListener(
+      "sessionExpired",
+      handleSessionExpired as EventListener,
+    );
+    return () =>
+      window.removeEventListener(
+        "sessionExpired",
+        handleSessionExpired as EventListener,
+      );
   }, []);
 
   // Derive active tab from current pathname so back-nav keeps BottomNav in sync
