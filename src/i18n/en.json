@@ -42,7 +42,10 @@
     "exam": "Exam",
     "essay": "Essay",
     "account": "Account",
-    "profile": "Profile"
+    "profile": "Profile",
+    "flashcard": "Flashcard",
+    "dictionary": "Dictionary",
+    "history": "History"
   },
   "topics": {
     "title": "Topics",
@@ -131,5 +134,19 @@
     "copy_success": "Copied referral code",
     "copy_error": "Unable to copy",
     "share_error": "Unable to share"
+  },
+  "drawer": {
+    "linkAccount": "Link Account",
+    "logout": "Logout",
+    "version": "Version"
+  },
+  "history": {
+    "title": "Exam History",
+    "detailTitle": "Exam Details",
+    "loading": "Loading data...",
+    "empty": "No exam history yet.",
+    "total": "Total Exams",
+    "average": "Average",
+    "passRate": "Pass Rate"
   }
 }

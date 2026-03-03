@@ -86,7 +86,9 @@ const ExamInfoPage = () => {
     return (
       <Page className="flex flex-col bg-slate-50">
         <Header title="Thông tin bài kiểm tra" showBackIcon={true} />
-        <Loading />
+        <Box className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+          <Loading />
+        </Box>
       </Page>
     );
   }

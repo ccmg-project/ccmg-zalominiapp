@@ -3,6 +3,7 @@ import { Box, Text, Icon, Avatar } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { serviceContainer } from "@/services/ServiceContainer";
+import { t } from "@/i18n";
 
 interface DrawerHeaderProps {
   userName?: string;
@@ -82,7 +83,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
                 className="font-semibold"
                 style={{ fontSize: "14px", color: "#FFFFFF" }}
               >
-                Liên Kết Tài Khoản
+                {t('drawer.linkAccount')}
               </Text>
             </Box>
           </Box>

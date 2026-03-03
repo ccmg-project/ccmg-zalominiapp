@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useAtom } from "jotai";
 import { Page, Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { examApi } from "@/api/examApi";
@@ -10,6 +11,7 @@ import {
   ExamList,
 } from "@/components/exams";
 import { Loading } from "@/components/common";
+import { completedExamIdsAtom } from "@/state/userState";
 
 /**
  * ExamPage Component
@@ -17,31 +19,30 @@ import { Loading } from "@/components/common";
  */
 const ExamsPage = () => {
   const navigate = useNavigate();
-  const [exams, setExams] = useState<IExamListItem[]>([]);
+  // rawExams: danh sách gốc từ API (không có isCompleted)
+  const [rawExams, setRawExams] = useState<
+    Omit<IExamListItem, "isCompleted">[]
+  >([]);
+  const [completedIds, setCompletedIds] = useAtom(completedExamIdsAtom);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"all" | "latest">("all");
 
-  // Load exams and cross-reference with history to set isCompleted
+  // Load 1 lần khi mount: fetch exam list + seed atom từ history API
   useEffect(() => {
     const loadExams = async () => {
       try {
         setIsLoading(true);
         setError(null);
 
-        // Fetch exams + completed IDs in parallel (history may fail if not logged in)
-        const [data, completedIds] = await Promise.all([
+        const [data, apiCompletedIds] = await Promise.all([
           examApi.getList(),
           examApi.getCompletedExamIds(),
         ]);
 
-        // Mark exams that appear in history as completed
-        const enriched = data.map((exam) => ({
-          ...exam,
-          isCompleted: completedIds.has(exam.id),
-        }));
-
-        setExams(enriched);
+        setRawExams(data);
+        // Seed atom — giữ các ID đã có (từ submit trong session) + merge API
+        setCompletedIds((prev) => new Set([...prev, ...apiCompletedIds]));
       } catch (err: any) {
         setError(err.message || "Không thể tải danh sách đề thi");
       } finally {
@@ -50,7 +51,17 @@ const ExamsPage = () => {
     };
 
     loadExams();
-  }, []);
+  }, []); // chỉ chạy 1 lần — atom tự update khi submit
+
+  // Derive isCompleted từ atom — reactive ngay khi useQuiz cập nhật atom
+  const exams: IExamListItem[] = useMemo(
+    () =>
+      rawExams.map((exam) => ({
+        ...exam,
+        isCompleted: completedIds.has(exam.id),
+      })),
+    [rawExams, completedIds],
+  );
 
   // Calculate statistics
   const totalExams = exams.length;

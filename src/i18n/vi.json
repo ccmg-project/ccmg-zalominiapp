@@ -42,7 +42,10 @@
     "exam": "Kiểm tra",
     "essay": "Tự luận",
     "account": "Tài khoản",
-    "profile": "Hồ sơ"
+    "profile": "Hồ sơ",
+    "flashcard": "Flashcard",
+    "dictionary": "Từ điển",
+    "history": "Lịch sử làm bài"
   },
   "topics": {
     "title": "Chủ Đề Của Tôi",
@@ -131,5 +134,19 @@
     "copy_success": "Đã sao chép mã giới thiệu",
     "copy_error": "Không thể sao chép",
     "share_error": "Không thể mở chia sẻ"
+  },
+  "drawer": {
+    "linkAccount": "Liên Kết Tài Khoản",
+    "logout": "Đăng xuất",
+    "version": "Phiên bản"
+  },
+  "history": {
+    "title": "Lịch sử làm bài",
+    "detailTitle": "Chi tiết các bài thi",
+    "loading": "Đang tải dữ liệu...",
+    "empty": "Chưa có lịch sử làm bài chi tiết.",
+    "total": "Tổng bài",
+    "average": "Điểm TB",
+    "passRate": "Tỉ lệ đạt"
   }
 }

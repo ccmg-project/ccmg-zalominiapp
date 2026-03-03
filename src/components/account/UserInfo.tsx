@@ -1,6 +1,7 @@
 import React from "react";
 import { Avatar, Box, Icon, Text } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
+import { t } from "@/i18n";
 
 interface UserinfoProps {
   user: {
@@ -15,7 +16,7 @@ interface UserinfoProps {
 const UserInfo: React.FC<UserinfoProps> = ({ user, isLoggedIn, onLogin }) => {
   return (
     <Box className="flex flex-col items-center mb-8 px-4">
-      <Box className="mb-4">
+      <Box className="my-4">
         {isLoggedIn && user.avatar ? (
           <Avatar size={125} src={user.avatar} online={false} />
         ) : (
@@ -87,7 +88,7 @@ const UserInfo: React.FC<UserinfoProps> = ({ user, isLoggedIn, onLogin }) => {
               className="font-bold"
               style={{ fontSize: "15px", color: "#FFFFFF" }}
             >
-              Liên kết tài khoản
+              {t('drawer.linkAccount')}
             </Text>
           </Box>
         </Box>
