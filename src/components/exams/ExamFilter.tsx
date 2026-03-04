@@ -1,209 +1,185 @@
 import React, { useState } from "react";
-import { Box, Sheet, Text, Checkbox } from "zmp-ui";
-import { ListFilter, X } from "lucide-react";
+import { Box, Sheet, Text } from "zmp-ui";
+import { SlidersHorizontal } from "lucide-react";
 import CustomButton from "@/components/drawer/CustomButton";
-import { FilterSection } from "@/components/common";
+
+export type SortFilter = "default" | "latest" | "oldest";
+export type StatusFilter = "all" | "completed" | "not_started";
 
 interface ExamFilterProps {
-  sortBy: "all" | "latest";
-  onSortChange: (sort: "all" | "latest") => void;
-  onFilterChange?: (filters: any) => void;
+  sortBy: SortFilter;
+  onSortChange: (sort: SortFilter) => void;
+  statusFilter: StatusFilter;
+  onStatusChange: (status: StatusFilter) => void;
 }
 
-interface FilterState {
-  category: string[];
-  status: string[];
-  duration: string[];
-}
+const SORT_OPTIONS: { key: SortFilter; label: string }[] = [
+  { key: "default", label: "Mặc định" },
+  { key: "latest", label: "Mới nhất" },
+  { key: "oldest", label: "Cũ nhất" },
+];
+
+const STATUS_OPTIONS: { key: StatusFilter; label: string }[] = [
+  { key: "all", label: "Tất cả" },
+  { key: "not_started", label: "Chưa làm" },
+  { key: "completed", label: "Đã làm" },
+];
 
 export const ExamFilter: React.FC<ExamFilterProps> = ({
   sortBy,
   onSortChange,
-  onFilterChange,
+  statusFilter,
+  onStatusChange,
 }) => {
-  // const [sheetVisible, setSheetVisible] = useState(false);
-  const [filters, setFilters] = useState<FilterState>({
-    category: [],
-    status: [],
-    duration: [],
-  });
+  const [sheetVisible, setSheetVisible] = useState(false);
 
-  // const handleCheckboxChange = (
-  //   field: keyof FilterState,
-  //   value: string,
-  //   checked: boolean,
-  // ) => {
-  //   setFilters((prev) => {
-  //     const currentList = prev[field] as string[];
-  //     if (checked) {
-  //       return { ...prev, [field]: [...currentList, value] };
-  //     } else {
-  //       return {
-  //         ...prev,
-  //         [field]: currentList.filter((item) => item !== value),
-  //       };
-  //     }
-  //   });
-  // };
+  // Pending state — only apply on confirm
+  const [pendingSort, setPendingSort] = useState<SortFilter>(sortBy);
+  const [pendingStatus, setPendingStatus] =
+    useState<StatusFilter>(statusFilter);
 
-  // const handleReset = () => {
-  //   setFilters({
-  //     category: [],
-  //     status: [],
-  //     duration: [],
-  //   });
-  // };
+  // Count active (non-default) filters for badge
+  const activeCount =
+    (sortBy !== "default" ? 1 : 0) + (statusFilter !== "all" ? 1 : 0);
 
-  // const handleApply = () => {
-  //   if (onFilterChange) {
-  //     onFilterChange(filters);
-  //   }
-  //   setSheetVisible(false);
-  // };
+  const handleOpen = () => {
+    // Sync pending with current
+    setPendingSort(sortBy);
+    setPendingStatus(statusFilter);
+    setSheetVisible(true);
+  };
+
+  const handleApply = () => {
+    onSortChange(pendingSort);
+    onStatusChange(pendingStatus);
+    setSheetVisible(false);
+  };
+
+  const handleReset = () => {
+    setPendingSort("default");
+    setPendingStatus("all");
+  };
 
   return (
     <>
+      {/* Trigger Row */}
       <Box className="flex justify-between items-center mb-3">
-        <Box className="flex items-center gap-2">
-          <Box className="text-sm font-semibold text-gray-900">
-            Tất cả đề kiểm tra
-          </Box>
-          {/* Filter Trigger */}
-          {/* <div
-            onClick={() => setSheetVisible(true)}
-            className="p-1.5 rounded-full bg-gray-100 text-gray-600 active:bg-gray-200 cursor-pointer"
-          >
-            <ListFilter size={16} />
-          </div> */}
+        <Box className="text-sm font-semibold text-gray-900">
+          Tất cả đề kiểm tra
         </Box>
 
-        <Box className="flex gap-2">
-          <button
-            onClick={() => onSortChange("all")}
-            className="text-xs px-2 py-1"
-            style={{
-              color: sortBy === "all" ? "#007AFF" : "#8E8E93",
-              fontWeight: sortBy === "all" ? 600 : 400,
-            }}
-          >
-            Tất cả
-          </button>
-
-          <Box style={{ color: "#8E8E93" }}>•</Box>
-
-          <button
-            onClick={() => onSortChange("latest")}
-            className="text-xs px-2 py-1"
-            style={{
-              color: sortBy === "latest" ? "#007AFF" : "#8E8E93",
-              fontWeight: sortBy === "latest" ? 600 : 400,
-            }}
-          >
-            Mới nhất
-          </button>
-        </Box>
+        <button
+          onClick={handleOpen}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium"
+          style={{
+            backgroundColor: activeCount > 0 ? "#1A56DB" : "#F3F4F6",
+            color: activeCount > 0 ? "#FFFFFF" : "#374151",
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
+          <SlidersHorizontal size={13} />
+          Bộ lọc
+          {activeCount > 0 && (
+            <span
+              className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
+              style={{ backgroundColor: "#FFFFFF", color: "#1A56DB" }}
+            >
+              {activeCount}
+            </span>
+          )}
+        </button>
       </Box>
 
-      {/* Filter Sheet - Commented out to fix nested comment syntax errors
+      {/* Filter Sheet */}
       <Sheet
         visible={sheetVisible}
         onClose={() => setSheetVisible(false)}
         mask
-        handler
+        maskClosable
         swipeToClose
-        height="75%"
-        className="custom-filter-sheet"
+        height="auto"
       >
-        <Box className="flex flex-col h-full bg-white relative">
-          <Box className="px-4 py-3 border-b flex justify-between items-center">
-            <Box className="flex items-center gap-3">
-              <Box
-                onClick={() => setSheetVisible(false)}
-                className="cursor-pointer"
-              >
-                <X size={24} className="text-gray-500" />
-              </Box>
-              <Text.Title size="large">Bộ Lọc</Text.Title>
-            </Box>
-            <Text className="text-[#1E40AF] font-medium" onClick={handleReset}>
-              Thiết lập lại
-            </Text>
-          </Box>
-
-          <Box className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar">
-            <FilterSection title="Lĩnh vực">
-              {[
-                { label: "Kiến thức cơ sở", value: "CO_SO" },
-                { label: "Kiến thức chuyên môn", value: "CHUYEN_MON" },
-              ].map((item) => (
-                <Checkbox
-                  key={item.value}
-                  label={item.label}
-                  value={item.value}
-                  checked={filters.category.includes(item.value)}
-                  onChange={(e: any) =>
-                    handleCheckboxChange(
-                      "category",
-                      item.value,
-                      e.target.checked,
-                    )
-                  }
-                />
-              ))}
-            </FilterSection>
-
-            <FilterSection title="Trạng thái">
-              {[
-                { label: "Chưa làm", value: "not_started" },
-                { label: "Đã làm", value: "completed" },
-              ].map((item) => (
-                <Checkbox
-                  key={item.value}
-                  label={item.label}
-                  value={item.value}
-                  checked={filters.status.includes(item.value)}
-                  onChange={(e: any) =>
-                    handleCheckboxChange("status", item.value, e.target.checked)
-                  }
-                />
-              ))}
-            </FilterSection>
-
-            <FilterSection
-              title="Thời gian làm bài"
-              contentClassName="grid grid-cols-2 gap-2"
+        <Box className="px-4 pt-2 pb-8">
+          {/* Sheet Header */}
+          <Box className="flex justify-between items-center py-3 mb-2 border-b border-gray-100">
+            <Text className="font-bold text-base">Bộ lọc</Text>
+            <button
+              onClick={handleReset}
+              className="text-sm"
+              style={{
+                color: "#1A56DB",
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+              }}
             >
-              {[
-                { label: "< 30 phút", value: "under_30" },
-                { label: "30 - 60 phút", value: "30_60" },
-                { label: " > 60 phút", value: "over_60" },
-              ].map((item) => (
-                <Checkbox
-                  key={item.value}
-                  label={item.label}
-                  value={item.value}
-                  checked={filters.duration.includes(item.value)}
-                  onChange={(e: any) =>
-                    handleCheckboxChange(
-                      "duration",
-                      item.value,
-                      e.target.checked,
-                    )
-                  }
-                />
-              ))}
-            </FilterSection>
+              Đặt lại
+            </button>
           </Box>
 
-          <Box className="absolute bottom-0 left-0 right-0 px-4 pb-8 pt-4 bg-white border-t border-gray-100 shadow-lg">
-            <CustomButton
-              label="Áp dụng bộ lọc"
-              onClick={handleApply}
-            />
+          {/* Sort Section */}
+          <Box className="mb-5">
+            <Text className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 block">
+              Sắp xếp
+            </Text>
+            <Box className="flex flex-wrap gap-2">
+              {SORT_OPTIONS.map((opt) => {
+                const isActive = pendingSort === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    onClick={() => setPendingSort(opt.key)}
+                    className="px-4 py-2 rounded-full text-sm font-medium"
+                    style={{
+                      backgroundColor: isActive
+                        ? "rgb(184, 212, 230)"
+                        : "#F3F4F6",
+                      color: "#374151",
+                      border: "1px solid #E5E7EB",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </Box>
           </Box>
+
+          {/* Status Section */}
+          <Box className="mb-6">
+            <Text className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 block">
+              Trạng thái
+            </Text>
+            <Box className="flex flex-wrap gap-2">
+              {STATUS_OPTIONS.map((opt) => {
+                const isActive = pendingStatus === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    onClick={() => setPendingStatus(opt.key)}
+                    className="px-4 py-2 rounded-full text-sm font-medium"
+                    style={{
+                      backgroundColor: isActive
+                        ? "rgb(184, 212, 230)"
+                        : "#F3F4F6",
+                      color: "#374151",
+                      border: "1px solid #E5E7EB",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </Box>
+          </Box>
+
+          {/* Apply Button */}
+          <CustomButton label="Áp dụng" onClick={handleApply} />
         </Box>
       </Sheet>
-      */}
     </>
   );
 };

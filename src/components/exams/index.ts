@@ -5,6 +5,8 @@ export { ExamFilter } from "./ExamFilter";
 export { ExamCard } from "./ExamCard";
 export { ExamList } from "./ExamList";
 export { ExamMetadata } from "./ExamMetadata";
+export { ExamTabBar } from "./ExamTabBar";
+export type { ExamCategory } from "./ExamTabBar";
 
 // Quiz Page Components
 export { QuizHeader } from "./QuizHeader";

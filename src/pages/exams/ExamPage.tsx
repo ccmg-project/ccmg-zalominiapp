@@ -9,7 +9,11 @@ import {
   ExamStatistics,
   ExamFilter,
   ExamList,
+  ExamTabBar,
 } from "@/components/exams";
+import type { ExamCategory } from "@/components/exams";
+import type { StatusFilter } from "@/components/exams/ExamFilter";
+import type { SortFilter } from "@/components/exams/ExamFilter";
 import { Loading } from "@/components/common";
 import { completedExamIdsAtom } from "@/state/userState";
 
@@ -26,7 +30,9 @@ const ExamsPage = () => {
   const [completedIds, setCompletedIds] = useAtom(completedExamIdsAtom);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<"all" | "latest">("all");
+  const [sortBy, setSortBy] = useState<SortFilter>("default");
+  const [activeTab, setActiveTab] = useState<ExamCategory>("CO_SO");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   // Load 1 lần khi mount: fetch exam list + seed atom từ history API
   useEffect(() => {
@@ -63,19 +69,34 @@ const ExamsPage = () => {
     [rawExams, completedIds],
   );
 
-  // Calculate statistics
-  const totalExams = exams.length;
-  const completedExams = useMemo(() => {
-    return exams.filter((exam) => exam.isCompleted).length;
-  }, [exams]);
-
   // Sort exams
   const sortedExams = useMemo(() => {
-    if (sortBy === "latest") {
-      return [...exams].reverse();
-    }
-    return exams;
+    if (sortBy === "latest") return [...exams].reverse();
+    if (sortBy === "oldest") return [...exams]; // server already asc
+    return exams; // default
   }, [exams, sortBy]);
+
+  // Filter by active tab (category)
+  const filteredExams = useMemo(
+    () => sortedExams.filter((exam) => exam.category === activeTab),
+    [sortedExams, activeTab],
+  );
+
+  // Filter by status (all | completed | not_started)
+  const statusFilteredExams = useMemo(() => {
+    if (statusFilter === "completed")
+      return filteredExams.filter((e) => e.isCompleted);
+    if (statusFilter === "not_started")
+      return filteredExams.filter((e) => !e.isCompleted);
+    return filteredExams;
+  }, [filteredExams, statusFilter]);
+
+  // Statistics per active tab + status filter
+  const totalExams = statusFilteredExams.length;
+  const completedExams = useMemo(
+    () => statusFilteredExams.filter((exam) => exam.isCompleted).length,
+    [statusFilteredExams],
+  );
 
   // Handle exam click
   const handleExamClick = (examId: string, courseId: string) => {
@@ -124,17 +145,28 @@ const ExamsPage = () => {
     >
       <ExamHeader title="Bộ đề tổng hợp" />
 
+      {/* Tab Bar — Cơ sở / Chuyên môn */}
+      <ExamTabBar
+        activeTab={activeTab}
+        onTabChange={(tab) => setActiveTab(tab)}
+      />
+
       {/* Content */}
-      <Box className="flex-1 overflow-y-auto pb-20 px-4 pt-4 no-scrollbar">
+      <Box className="flex-1 overflow-y-auto pb-22 px-4 pt-4 no-scrollbar">
         <ExamStatistics
           totalExams={totalExams}
           completedExams={completedExams}
         />
 
-        <ExamFilter sortBy={sortBy} onSortChange={setSortBy} />
+        <ExamFilter
+          sortBy={sortBy}
+          onSortChange={setSortBy}
+          statusFilter={statusFilter}
+          onStatusChange={setStatusFilter}
+        />
 
         <ExamList
-          exams={sortedExams}
+          exams={statusFilteredExams}
           onExamClick={handleExamClick}
           onExamHover={(id, courseId) => examApi.prefetchDetail(id, courseId)}
         />

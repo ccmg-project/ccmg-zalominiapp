@@ -3,6 +3,8 @@ import { Box, Input } from "zmp-ui";
 import { IoSearchOutline } from "react-icons/io5";
 import { EssayGroup } from "@/types/Essay";
 import PageHeader from "@/components/common/PageHeader";
+import TabBar, { TabItem } from "@/components/common/TabBar";
+
 
 interface EssayHeaderProps {
   searchQuery: string;
@@ -10,6 +12,11 @@ interface EssayHeaderProps {
   activeTab: EssayGroup;
   onTabChange: (tab: EssayGroup) => void;
 }
+
+const ESSAY_TABS: TabItem<EssayGroup>[] = [
+  { key: "Kiến thức cơ sở", label: "Kiến thức cơ sở" },
+  { key: "Kiến thức chuyên môn", label: "Kiến thức chuyên môn" },
+];
 
 const EssayHeader: React.FC<EssayHeaderProps> = ({
   searchQuery,
@@ -52,34 +59,12 @@ const EssayHeader: React.FC<EssayHeaderProps> = ({
       </Box>
 
       {/* Tabs */}
-      <Box className="flex border-b border-gray-100">
-        <button
-          onClick={() => onTabChange("Kiến thức cơ sở")}
-          className={`flex-1 py-3 text-sm font-semibold transition-all relative ${
-            activeTab === "Kiến thức cơ sở"
-              ? "text-gray-900"
-              : "text-gray-400 hover:text-gray-600"
-          }`}
-        >
-          Kiến thức cơ sở
-          {activeTab === "Kiến thức cơ sở" && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#7A9AB5] rounded-t-full mx-4" />
-          )}
-        </button>
-        <button
-          onClick={() => onTabChange("Kiến thức chuyên môn")}
-          className={`flex-1 py-3 text-sm font-semibold transition-all relative ${
-            activeTab === "Kiến thức chuyên môn"
-              ? "text-gray-900"
-              : "text-gray-400 hover:text-gray-600"
-          }`}
-        >
-          Kiến thức chuyên môn
-          {activeTab === "Kiến thức chuyên môn" && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#7A9AB5] rounded-t-full mx-4" />
-          )}
-        </button>
-      </Box>
+      <TabBar
+        tabs={ESSAY_TABS}
+        activeTab={activeTab}
+        onTabChange={onTabChange}
+        sticky={false}
+      />
     </Box>
   );
 };

@@ -20,7 +20,7 @@ export const QuizHeader: React.FC<QuizHeaderProps> = ({
       onBack();
     } else {
       navigate(-1);
-    }     
+    }
   };
 
   return (
@@ -41,17 +41,21 @@ export const QuizHeader: React.FC<QuizHeaderProps> = ({
         {/* Title */}
         <Text className="text-lg font-bold text-gray-900">{title}</Text>
 
-        {/* Submit Button (Checkmark) */}
+        {/* Submit Button (Pill with Text) */}
         {onSubmit ? (
-          <div
+          <button
             onClick={onSubmit}
-            className="w-8 h-8 rounded-full bg-white flex items-center justify-center cursor-pointer shadow-sm"
+            className="px-4 py-1.5 rounded-full text-white font-bold text-sm shadow-sm active:scale-95 transition-transform"
+            style={{
+              backgroundColor: "#1A56DB",
+              border: "none",
+              cursor: "pointer",
+            }}
           >
-            <Icon icon="zi-check" size={20} style={{ color: "#3B82F6" }} />
-            {/* Visual approximation of the circle check in screenshot */}
-          </div>
+            Nộp bài
+          </button>
         ) : (
-          <div className="w-8" /> // Spacer
+          <div className="w-[84px]" /> // Spacer to match button width
         )}
       </Box>
     </Box>
