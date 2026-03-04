@@ -20,7 +20,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
   return (
     <Button
       fullWidth
-      className={`w-full h-[62px] rounded-full bg-[#C8D9E6] text-[#202244] shadow-none 
+      className={`w-full max-h-[62px] rounded-full bg-[#C8D9E6] text-[#202244] shadow-none 
                   hover:brightness-95 active:bg-[#C8D9E6] active:scale-[0.98] transition-all duration-200 
                   flex items-center justify-center font-lexend ${className}`}
       onClick={onClick}
