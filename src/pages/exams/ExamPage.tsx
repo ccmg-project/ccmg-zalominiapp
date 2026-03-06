@@ -71,9 +71,20 @@ const ExamsPage = () => {
 
   // Sort exams
   const sortedExams = useMemo(() => {
-    if (sortBy === "latest") return [...exams].reverse();
-    if (sortBy === "oldest") return [...exams]; // server already asc
-    return exams; // default
+    // tạo copy trước khi sort
+    const items = [...exams];
+
+    if (sortBy === "latest") {
+      // Mới nhất: Z -> A
+      return items.sort((a, b) =>
+        b.name.localeCompare(a.name, undefined, { numeric: true }),
+      );
+    }
+
+    // Mặc định hoặc Cũ nhất: A -> Z
+    return items.sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true }),
+    );
   }, [exams, sortBy]);
 
   // Filter by active tab (category)
@@ -152,7 +163,7 @@ const ExamsPage = () => {
       />
 
       {/* Content */}
-      <Box className="flex-1 overflow-y-auto pb-22 px-4 pt-4 no-scrollbar">
+      <Box className="flex-1 overflow-y-auto pb-36 px-4 pt-4 no-scrollbar">
         <ExamStatistics
           totalExams={totalExams}
           completedExams={completedExams}

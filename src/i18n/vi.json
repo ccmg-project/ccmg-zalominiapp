@@ -33,7 +33,7 @@
     "login": "Đăng nhập",
     "logout": "Đăng xuất",
     "register": "Đăng ký",
-    "welcome": "Chào mừng",
+    "welcome": "Chào bạn",
     "guest": "Khách"
   },
   "navigation": {
@@ -136,7 +136,7 @@
     "share_error": "Không thể mở chia sẻ"
   },
   "drawer": {
-    "linkAccount": "Liên Kết Tài Khoản",
+    "linkAccount": "Cập nhật thông tin",
     "logout": "Đăng xuất",
     "version": "Phiên bản"
   },

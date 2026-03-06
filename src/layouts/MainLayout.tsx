@@ -18,7 +18,6 @@ import { userErrorAtom } from "@/state/userState";
 
 import { BottomNav } from "@/components/navigation";
 import { shouldShowBottomNav } from "@/constants/navConfig";
-import ErrorBoundary from "@/components/layout/ErrorBoundary";
 import { AuthProvider } from "@/contexts";
 import HomePage from "@/pages/home/Home";
 import {
@@ -108,26 +107,8 @@ const AppContent = () => {
   //   }
   // }, [zaloUser]);
 
-  const [error] = useAtom(userErrorAtom);
-
   return (
     <>
-      {error && (
-        <Box className="bg-red-600 text-white p-3 fixed top-0 left-0 right-0 z-[10000] flex justify-between items-center shadow-lg safe-area-top">
-          <Box className="flex items-center gap-2 flex-1">
-            <Icon icon="zi-warning-solid" className="text-white" />
-            <Text className="text-white text-sm font-medium">{error}</Text>
-          </Box>
-          <Button
-            size="small"
-            variant="tertiary"
-            className="bg-white text-red-600 rounded-full px-3 h-8 min-w-[80px]"
-            onClick={() => window.location.reload()}
-          >
-            Thử lại
-          </Button>
-        </Box>
-      )}
       <AnimationRoutes>
         {/* === HOME === */}
         <Route path="/" element={<HomePage />} />
@@ -189,17 +170,17 @@ const AppContent = () => {
 
 const MainLayout = () => {
   return (
-    <ErrorBoundary>
-      <App theme="light">
-        <AuthProvider>
-          <SnackbarProvider>
-            <ZMPRouter>
-              <AppContent />
-            </ZMPRouter>
-          </SnackbarProvider>
-        </AuthProvider>
-      </App>
-    </ErrorBoundary>
+    // <ErrorBoundary>
+    <App theme="light">
+      <AuthProvider>
+        <SnackbarProvider>
+          <ZMPRouter>
+            <AppContent />
+          </ZMPRouter>
+        </SnackbarProvider>
+      </AuthProvider>
+    </App>
+    // </ErrorBoundary>
   );
 };
 export default MainLayout;

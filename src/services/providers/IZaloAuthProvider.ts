@@ -15,8 +15,8 @@ export interface ZaloUserInfo {
  */
 export interface ZaloAuthData {
   accessToken: string;
-  userInfo: ZaloUserInfo;
-  phoneToken?: string; // Optional vì user có thể từ chối quyền
+  userInfo?: ZaloUserInfo; // Optional — backend fetches server-side for silent auth
+  phoneToken?: string;
 }
 
 /**

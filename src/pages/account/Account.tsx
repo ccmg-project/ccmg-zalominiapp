@@ -1,4 +1,4 @@
-import { Page, Box, Text, Avatar, Icon } from "zmp-ui";
+import { Page, Box, Text } from "zmp-ui";
 import {
   IoLanguageSharp,
   IoDocumentTextSharp,
@@ -7,6 +7,7 @@ import {
 } from "react-icons/io5";
 import { IconType } from "react-icons";
 import { t } from "@/i18n";
+import { isRealName } from "@/utils/checkRealName";
 
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { serviceContainer } from "@/services/ServiceContainer";
@@ -19,7 +20,8 @@ interface MenuItem {
 }
 
 const Account = () => {
-  const { zaloUser, loading, login } = useZaloUser();
+  const { zaloUser, updateProfile } = useZaloUser();
+
   const isLoggedIn = serviceContainer.authService.isAuthenticated();
 
   const menuItems: MenuItem[] = [
@@ -45,19 +47,14 @@ const Account = () => {
     },
   ];
 
-  const displayUser = {
-    name: zaloUser?.name || "",
-    avatar: zaloUser?.avatar || "",
-    id: zaloUser?.id || "",
-  };
+  const hasProfile = isRealName(zaloUser?.name); // true khi đã cấp quyền tên thật
 
-  if (loading) {
-    return (
-      <Page className="flex items-center justify-center bg-[#EEF5FA]">
-        <Text>{t("account.loading_info")}</Text>
-      </Page>
-    );
-  }
+  const displayUser = {
+    name: hasProfile ? zaloUser!.name : t("auth.guest"),
+    avatar: hasProfile ? zaloUser!.avatar : "",
+    // Chỉ hiện ID nếu đã cấp quyền profile (có tên thật)
+    id: hasProfile ? zaloUser?.id || "" : "",
+  };
 
   return (
     <Page className="relative flex flex-col h-screen">
@@ -70,7 +67,12 @@ const Account = () => {
         </Box>
 
         {/* User Profile */}
-        <UserInfo user={displayUser} isLoggedIn={isLoggedIn} onLogin={login} />
+        <UserInfo
+          user={displayUser}
+          isLoggedIn={isLoggedIn}
+          hasProfile={hasProfile}
+          onUpdateInfo={updateProfile}
+        />
 
         {/* Menu List */}
         <AccountMenu items={menuItems} />

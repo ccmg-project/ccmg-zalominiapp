@@ -24,7 +24,7 @@ export const backendUserAtom = atom<StoredUser | null>(null);
 /**
  * Atom theo dõi trạng thái loading khi fetch user info
  */
-export const userLoadingAtom = atom<boolean>(true);
+export const userLoadingAtom = atom<boolean>(false);
 
 /**
  * Atom lưu error message nếu có lỗi khi fetch user info
