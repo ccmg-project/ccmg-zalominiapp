@@ -11,15 +11,12 @@ import { serviceContainer } from "@/services/ServiceContainer";
 // Atoms for extended user state
 export const hasPhoneAtom = atom<boolean>(false);
 
-const globalFetchStatus = {
-  isFetching: false,
-};
-
 /**
  * Hook to manage Zalo User state and authentication actions
  */
 export const useZaloUser = () => {
   const [zaloUser, setZaloUser] = useAtom(userAtom);
+
   const [backendUser, setBackendUser] = useAtom(backendUserAtom);
   const [loading, setLoading] = useAtom(userLoadingAtom);
   const [error, setError] = useAtom(userErrorAtom);
@@ -44,75 +41,78 @@ export const useZaloUser = () => {
           cached.userName,
         );
         setBackendUser(cached);
+        // Populate zaloUser atom từ cache để các component hiển thị ngay
+        setZaloUser({
+          id: cached.zaloId,
+          name: cached.userName,
+          avatar: cached.avatar || "",
+        });
       }
     }
-  }, [backendUser, setBackendUser]);
+  }, [backendUser, setBackendUser, setZaloUser]);
 
-  // Auto-fetch user info on mount if not already present
+  // Silent auth: luôn chạy khi app start để refresh backendToken.
+  // Không check isAlreadyAuthed vì localStorage chỉ lưu cache — token có thể đã hết hạn.
+  // Nếu thành công → cập nhật token + atoms; nếu lỗi → fallback về cache (app vẫn hoạt động).
   useEffect(() => {
-    if (zaloUser) {
-      setLoading(false);
-      return;
-    }
-
-    const fetchZaloUser = async (retryCount = 0) => {
-      // Mutex check: only one fetch sequence should run at a time
-      if (globalFetchStatus.isFetching && retryCount === 0) return;
-
+    const silentAuth = async () => {
       try {
-        globalFetchStatus.isFetching = true;
-
-        if (retryCount === 0) {
-          console.log("🔵 [useZaloUser] Initializing fetch sequence...");
-        } else {
-          console.log(
-            `🔵 [useZaloUser] Retrying fetch (attempt ${retryCount})...`,
-          );
-        }
-
         setLoading(true);
-        setError(null);
-
-        // DEV MODE: Delay to allow SDK/Bridge to stabilize on startup
-        if (import.meta.env.DEV && retryCount === 0) {
-          await new Promise((resolve) => setTimeout(resolve, 800));
-        }
-
-        const userInfo = await serviceContainer.zaloAuthProvider.getUserInfo();
-
-        setZaloUser(userInfo);
-        setError(null);
-
-        console.log("✅ [useZaloUser] Fetch sequence completed", userInfo);
-        globalFetchStatus.isFetching = false;
-      } catch (err: any) {
-        console.error(`❌ [useZaloUser] Error (attempt ${retryCount}):`, err);
-
-        // Auto-retry up to 2 times for transient errors
-        if (retryCount < 2) {
-          const delay = retryCount === 0 ? 500 : 1000;
-          console.log(
-            `🔄 [useZaloUser] Suspected transient error. Retrying in ${delay}ms...`,
+        const accessToken =
+          await serviceContainer.zaloAuthProvider.getAccessToken();
+        if (!accessToken) {
+          console.warn(
+            "⚠️ [useZaloUser] Không lấy được accessToken từ Zalo SDK",
           );
-          setTimeout(() => fetchZaloUser(retryCount + 1), delay);
           return;
         }
 
-        setError("Không thể lấy thông tin Zalo");
-        globalFetchStatus.isFetching = false;
-      } finally {
-        // Only stop global loading if all retries failed or finished successfully
-        if (retryCount >= 2 || !globalFetchStatus.isFetching) {
-          setLoading(false);
+        const response = await serviceContainer.authApiService.loginWithZalo({
+          accessToken,
+          // userInfo KHÔNG gửi — backend tự fetch từ Zalo API
+        });
+
+        if (response?.data) {
+          const user = response.data.user;
+          serviceContainer.authService.saveAuthData({
+            accessToken,
+            backendToken: response.data.backendToken,
+            user,
+          });
+          setBackendUser(user);
+          setZaloUser({
+            id: user.zaloId,
+            name: user.userName,
+            avatar: user.avatar || "",
+          });
+          console.log(
+            "✅ [useZaloUser] Silent auth thành công:",
+            user.userName,
+          );
         }
+      } catch (err: any) {
+        // Silent fail — user vẫn dùng được app với cache từ localStorage
+        const statusCode = err?.response?.status;
+        const errorMessage = err?.message || "Unknown error";
+        console.warn(
+          `ℹ️ [useZaloUser] Silent auth thất bại (Status: ${statusCode}): ${errorMessage}`,
+        );
+        if (!statusCode && errorMessage.includes("Network Error")) {
+          console.warn(
+            "⚠️ Có vẻ như có lỗi kết nối. Hãy kiểm tra URL ngrok có đúng và đang chạy không.",
+          );
+        }
+      } finally {
+        setLoading(false);
       }
     };
 
-    fetchZaloUser();
-  }, [setZaloUser, setLoading, setError, zaloUser]);
+    silentAuth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /**
-   * Triggers manual Zalo OAuth login flow
+   * Triggers manual login flow (still silent to avoid popups)
    */
   const login = async () => {
     try {
@@ -120,23 +120,13 @@ export const useZaloUser = () => {
       setLoading(true);
       setError(null);
 
-      // Force refresh by clearing session flag
       sessionStorage.removeItem("hasLoggedTokens");
 
-      // 1. Explicitly request Zalo permission
-      await serviceContainer.zaloAuthProvider.authorize();
-
-      // 2. Fetch user information
-      const userInfo = await serviceContainer.zaloAuthProvider.getUserInfo();
-      setZaloUser(userInfo);
-
-      // 3. Exchange Zalo token for backend session
+      // 1. Chỉ gửi accessToken — backend tự lấy userInfo (không hiện popup)
       const accessToken =
         await serviceContainer.zaloAuthProvider.getAccessToken();
       const response = await serviceContainer.authApiService.loginWithZalo({
         accessToken,
-        userInfo,
-        phoneToken: undefined,
       });
 
       if (response?.data) {
@@ -147,6 +137,12 @@ export const useZaloUser = () => {
           user: finalUser,
         });
         setBackendUser(finalUser);
+        // Populate zaloUser atom so display names work across the app
+        setZaloUser({
+          id: finalUser.zaloId,
+          name: finalUser.userName,
+          avatar: finalUser.avatar || "",
+        });
         sessionStorage.setItem("hasLoggedTokens", "true");
         console.log("✅ [useZaloUser] Login successful");
       }
@@ -156,6 +152,62 @@ export const useZaloUser = () => {
       setTimeout(() => {
         setError(null);
       }, 3000);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /**
+   * Yêu cầu quyền truy cập Profile (Tên/Avatar) và cập nhật lên Backend
+   */
+  const updateProfile = async () => {
+    try {
+      console.log("🔵 [useZaloUser] Updating profile with Zalo consent...");
+      setLoading(true);
+
+      // 1. Authorize cụ thể cho scope userInfo
+      await serviceContainer.zaloAuthProvider.authorize();
+
+      // 2. Lấy thông tin mới từ SDK
+      const userInfo = await serviceContainer.zaloAuthProvider.getUserInfo();
+      const accessToken =
+        await serviceContainer.zaloAuthProvider.getAccessToken();
+
+      // 3. Gửi lên backend để update user
+      const response = await serviceContainer.authApiService.loginWithZalo({
+        accessToken,
+        userInfo: {
+          id: userInfo.id,
+          name: userInfo.name,
+          avatar: userInfo.avatar,
+        },
+      });
+
+      if (response?.data) {
+        const updatedUser = response.data.user;
+        // Lưu data mới
+        serviceContainer.authService.saveAuthData({
+          accessToken,
+          backendToken: response.data.backendToken,
+          user: updatedUser,
+        });
+
+        // Update atoms
+        setBackendUser(updatedUser);
+        setZaloUser({
+          id: updatedUser.zaloId,
+          name: updatedUser.userName,
+          avatar: updatedUser.avatar || "",
+        });
+
+        console.log("✅ [useZaloUser] Profile updated successfully");
+        return true;
+      }
+      return false;
+    } catch (err: any) {
+      console.error("❌ [useZaloUser] Update profile failed:", err);
+      setError("Không thể cập nhật thông tin. Vui lòng thử lại.");
+      return false;
     } finally {
       setLoading(false);
     }
@@ -175,7 +227,11 @@ export const useZaloUser = () => {
       if (phoneToken) {
         const response = await serviceContainer.authApiService.loginWithZalo({
           accessToken,
-          userInfo: zaloUser!,
+          userInfo: {
+            id: zaloUser!.id,
+            name: zaloUser!.name,
+            avatar: zaloUser!.avatar,
+          },
           phoneToken: phoneToken,
         });
 
@@ -201,10 +257,12 @@ export const useZaloUser = () => {
 
   return {
     zaloUser,
+    backendUser,
     loading,
     error,
     hasPhone,
     login,
+    updateProfile,
     requestPhoneNumber,
   };
 };

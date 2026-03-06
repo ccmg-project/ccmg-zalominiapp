@@ -4,6 +4,7 @@ import { designSystem } from "@/constants/designSystem";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { serviceContainer } from "@/services/ServiceContainer";
 import { t } from "@/i18n";
+import { isRealName } from "@/utils/checkRealName";
 
 interface DrawerHeaderProps {
   userName?: string;
@@ -11,22 +12,15 @@ interface DrawerHeaderProps {
 }
 
 const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
-  const { zaloUser, loading, login } = useZaloUser();
+  const { zaloUser } = useZaloUser();
 
   // isLoggedIn đã kiểm tra Backend Token thông qua AuthService.isAuthenticated()
   const isLoggedIn = serviceContainer.authService.isAuthenticated();
 
-  // CHỈ hiển thị tên nếu đã đăng nhập Backend THÀNH CÔNG
-  const displayUserName = loading
-    ? "..."
-    : isLoggedIn
-      ? zaloUser?.name
-      : "Khách";
-  const userAvatar = isLoggedIn ? zaloUser?.avatar : null;
-
-  const handleLogin = async () => {
-    await login();
-  };
+  // CHỈ hiển thị tên nếu đã đăng nhập Backend THÀNH CÔNG và có tên thật
+  const displayUserName =
+    isLoggedIn && isRealName(zaloUser?.name) ? zaloUser!.name : t("auth.guest");
+  const userAvatar = isLoggedIn && zaloUser?.avatar ? zaloUser.avatar : null;
 
   return (
     <Box className="pt-12 pb-6 px-4">
@@ -61,7 +55,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
         </Box>
 
         {isLoggedIn ? (
-          /* Logged-in: show name */
+          /* Logged-in: show name or generic greeting */
           <Text
             className="font-semibold"
             style={{
@@ -69,24 +63,18 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
               color: designSystem.colors.primary,
             }}
           >
-            Chào, {displayUserName}
+            {isRealName(zaloUser?.name)
+              ? `${t("home.greeting")}, ${zaloUser!.name}`
+              : t("auth.guest")}
           </Text>
         ) : (
-          /* Not logged-in: show login button */
-          <Box className="flex flex-col items-center gap-2">
-            <Box
-              onClick={handleLogin}
-              className="cursor-pointer active:opacity-70 px-6 py-2 rounded-full"
-              style={{ backgroundColor: designSystem.colors.primary }}
-            >
-              <Text
-                className="font-semibold"
-                style={{ fontSize: "14px", color: "#FFFFFF" }}
-              >
-                {t('drawer.linkAccount')}
-              </Text>
-            </Box>
-          </Box>
+          /* Not logged-in — silent auth is in progress or user is guest */
+          <Text
+            className="font-semibold"
+            style={{ fontSize: "15px", color: designSystem.colors.gray[500] }}
+          >
+            {displayUserName}
+          </Text>
         )}
       </Box>
     </Box>

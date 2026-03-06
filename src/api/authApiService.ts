@@ -7,7 +7,7 @@ import apiClient from "./client";
 export interface LoginRequest {
   accessToken: string;
   phoneToken?: string;
-  userInfo: {
+  userInfo?: {
     zaloId: string;
     name: string;
     avatar: string;
@@ -50,12 +50,15 @@ export class AuthApiService {
       const request: LoginRequest = {
         accessToken: authData.accessToken,
         phoneToken: authData.phoneToken,
-        userInfo: {
+      };
+
+      if (authData.userInfo) {
+        request.userInfo = {
           zaloId: authData.userInfo.id,
           name: authData.userInfo.name,
           avatar: authData.userInfo.avatar,
-        },
-      };
+        };
+      }
 
       // Gọi API bằng apiClient để tự động handle headers và baseUrl
       const response = await apiClient.post<LoginResponse>(

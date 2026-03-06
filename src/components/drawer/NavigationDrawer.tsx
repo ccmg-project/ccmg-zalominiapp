@@ -1,15 +1,10 @@
 import React from "react";
-import { Sheet, Box, Text  } from "zmp-ui";
+import { Sheet, Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
-import { useSetAtom } from "jotai";
 import { NAVIGATION_MENU_ITEMS } from "@/constants/navigationMenuItems";
 import { MenuItem } from "@/types/MenuItem";
-import { serviceContainer } from "@/services/ServiceContainer";
-import { useZaloUser } from "@/hooks/useZaloUser";
-import { completedExamIdsAtom } from "@/state/userState";
 import DrawerHeader from "./DrawerHeader";
 import DrawerMenuItem from "./DrawerMenuItem";
-import LogoutButton from "./LogoutButton";
 import { t } from "@/i18n";
 
 interface NavigationDrawerProps {
@@ -26,22 +21,10 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   menuItems = NAVIGATION_MENU_ITEMS,
 }) => {
   const navigate = useNavigate();
-  const { zaloUser } = useZaloUser();
-  const resetCompletedIds = useSetAtom(completedExamIdsAtom);
 
   const handleMenuClick = (path: string) => {
     navigate(path);
     onClose();
-  };
-
-  const handleLogout = async () => {
-    try {
-      await serviceContainer.authService.logout();
-      resetCompletedIds(new Set()); // Clear exam completion state
-      onClose();
-    } catch (error) {
-      console.error("Logout failed:", error);
-    }
   };
 
   return (
@@ -75,14 +58,8 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           ))}
         </Box>
 
-        {/* 3. Logout + Version — cố định ở dưới cùng */}
+        {/* 3. Version — cố định ở dưới cùng */}
         <Box className="flex-none px-4 pb-6">
-          {serviceContainer.authService.isAuthenticated() && zaloUser && (
-            <Box className="mb-3">
-              <LogoutButton onLogout={handleLogout} />
-            </Box>
-          )}
-          {/* Version luôn hiển thị */}
           <Text
             className="text-center block"
             style={{ fontSize: "12px", color: "#9CA3AF" }}

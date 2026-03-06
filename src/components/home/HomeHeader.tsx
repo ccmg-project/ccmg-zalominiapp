@@ -5,6 +5,7 @@ import { useZaloUser } from "@/hooks/useZaloUser";
 import { serviceContainer } from "@/services/ServiceContainer";
 
 import { t } from "@/i18n";
+import { isRealName } from "@/utils/checkRealName";
 
 interface HomeHeaderProps {
   onMenuClick: () => void;
@@ -17,7 +18,9 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick }) => {
   const displayUserName = loading
     ? "..."
     : isLoggedIn
-      ? zaloUser?.name || t("home.user")
+      ? isRealName(zaloUser?.name)
+        ? zaloUser!.name
+        : t("auth.guest")
       : t("auth.guest");
 
   return (
@@ -33,7 +36,9 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick }) => {
             size="large"
             className="font-bold text-xl leading-none mb-1"
           >
-            {t("home.greeting")}, {displayUserName}
+            {isLoggedIn && isRealName(zaloUser?.name)
+              ? `${t("home.greeting")}, ${zaloUser!.name}`
+              : `${t("home.greeting")}, ${displayUserName}`}
           </Text.Title>
           <Text className="font-bold text-[#6B7C8A] text-[13px] leading-snug">
             {t("home.question")} <br /> {t("home.subQuestion")}
