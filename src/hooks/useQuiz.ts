@@ -185,16 +185,6 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
   ]);
 
   /**
-   * Auto-submit when time expires
-   */
-  const handleAutoSubmit = useCallback(async () => {
-    if (isFinished || !exam) return;
-
-    console.log("🚀 Auto-submitting quiz...");
-    await submitQuiz();
-  }, [isFinished, exam, submitQuiz]);
-
-  /**
    * Countdown timer using Date.now() delta to prevent drift
    */
   useEffect(() => {
@@ -215,7 +205,7 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [endTime, isFinished, exam, handleAutoSubmit]);
+  }, [endTime, isFinished, exam]);
 
   /**
    * Format time in MM:SS format
