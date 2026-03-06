@@ -14,7 +14,7 @@ import {
 import type { ExamCategory } from "@/components/exams";
 import type { StatusFilter } from "@/components/exams/ExamFilter";
 import type { SortFilter } from "@/components/exams/ExamFilter";
-import { Loading } from "@/components/common";
+import { Loading, SearchBar } from "@/components/common";
 import { completedExamIdsAtom } from "@/state/userState";
 
 /**
@@ -33,6 +33,7 @@ const ExamsPage = () => {
   const [sortBy, setSortBy] = useState<SortFilter>("default");
   const [activeTab, setActiveTab] = useState<ExamCategory>("CO_SO");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [searchTerm, setSearchTerm] = useState("");
 
   // Load 1 lần khi mount: fetch exam list + seed atom từ history API
   useEffect(() => {
@@ -88,21 +89,30 @@ const ExamsPage = () => {
   }, [exams, sortBy]);
 
   // Filter by active tab (category)
-  const filteredExams = useMemo(
+  const filteredByCategory = useMemo(
     () => sortedExams.filter((exam) => exam.category === activeTab),
     [sortedExams, activeTab],
   );
 
   // Filter by status (all | completed | not_started)
-  const statusFilteredExams = useMemo(() => {
+  const filteredByStatus = useMemo(() => {
     if (statusFilter === "completed")
-      return filteredExams.filter((e) => e.isCompleted);
+      return filteredByCategory.filter((e) => e.isCompleted);
     if (statusFilter === "not_started")
-      return filteredExams.filter((e) => !e.isCompleted);
-    return filteredExams;
-  }, [filteredExams, statusFilter]);
+      return filteredByCategory.filter((e) => !e.isCompleted);
+    return filteredByCategory;
+  }, [filteredByCategory, statusFilter]);
 
-  // Statistics per active tab + status filter
+  // Filter by Search Term
+  const statusFilteredExams = useMemo(() => {
+    if (!searchTerm.trim()) return filteredByStatus;
+    const lowerSearch = searchTerm.toLowerCase();
+    return filteredByStatus.filter((exam) =>
+      exam.name.toLowerCase().includes(lowerSearch),
+    );
+  }, [filteredByStatus, searchTerm]);
+
+  // Statistics per active tab + status filter + search
   const totalExams = statusFilteredExams.length;
   const completedExams = useMemo(
     () => statusFilteredExams.filter((exam) => exam.isCompleted).length,
@@ -168,6 +178,15 @@ const ExamsPage = () => {
           totalExams={totalExams}
           completedExams={completedExams}
         />
+
+        {/* Search Bar */}
+        <Box className="mb-4">
+          <SearchBar
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="Tìm theo tên đề thi..."
+          />
+        </Box>
 
         <ExamFilter
           sortBy={sortBy}

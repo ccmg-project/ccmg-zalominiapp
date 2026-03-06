@@ -24,17 +24,17 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick }) => {
       : t("auth.guest");
 
   return (
-    <Box className="bg-[#D4EAFA] px-4 pt-14 pb-6 sticky top-0 z-50 h-32">
+    <Box className="bg-[#D4EAFA] px-4 pt-14 pb-4 sticky top-0 z-50 min-h-[128px] h-auto">
       {/* Container chính dùng flex-row để xếp Icon và Text ngang hàng */}
       <Box className="flex items-start gap-7">
         <Box className="mt-4" onClick={onMenuClick}>
           <AiOutlineMenu className="text-black cursor-pointer" size={25} />
         </Box>
 
-        <Box className="flex-1">
+        <Box className="flex-1 min-w-0">
           <Text.Title
             size="large"
-            className="font-bold text-xl leading-none mb-1"
+            className="font-bold text-xl leading-tight mb-1 w-[250px] line-clamp-2"
           >
             {isLoggedIn && isRealName(zaloUser?.name)
               ? `${t("home.greeting")}, ${zaloUser!.name}`

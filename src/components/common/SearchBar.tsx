@@ -1,45 +1,46 @@
-import React from 'react';
-import { Box, Icon } from 'zmp-ui';
+import React from "react";
+import { Box, Input } from "zmp-ui";
+import { IoSearchOutline } from "react-icons/io5";
 
 interface SearchBarProps {
-    value: string;
-    onChange: (value: string) => void;
-    placeholder?: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  className?: string;
 }
 
 /**
  * Reusable SearchBar component
- * Follows SRP - Single responsibility: handle search input
+ * Standardized based on EssayPage design
  */
 const SearchBar: React.FC<SearchBarProps> = ({
-    value,
-    onChange,
-    placeholder = 'Tìm kiếm...'
+  value,
+  onChange,
+  placeholder = "Tìm kiếm...",
+  className = "",
 }) => {
-    return (
-        <Box
-            className="flex items-center px-3 py-2 rounded-lg"
-            style={{ backgroundColor: '#FFFFFF' }}
-        >
-            <Icon
-                icon="zi-search"
-                size={20}
-                style={{ color: '#94A3B8', marginRight: '8px' }}
-            />
-            <input
-                type="text"
-                placeholder={placeholder}
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                className="flex-1 outline-none text-sm"
-                style={{
-                    border: 'none',
-                    backgroundColor: 'transparent',
-                    color: '#000000'
-                }}
-            />
-        </Box>
-    );
+  return (
+    <Box className={`relative ${className}`}>
+      <Input
+        type="text"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full pl-6 pr-4 text-sm transition-all"
+        style={{
+          backgroundColor: "#FFFFFF",
+          border: "1px solid #C8D9E6",
+          borderRadius: "12px",
+          boxShadow: "0 2px 6px rgba(0, 0, 0, 0.04)",
+          height: "44px",
+        }}
+      />
+      <IoSearchOutline
+        className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#7A9AB5]"
+        size={20}
+      />
+    </Box>
+  );
 };
 
 export default SearchBar;
