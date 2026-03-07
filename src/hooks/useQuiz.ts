@@ -157,6 +157,9 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
       // Also ensure totalQuestions matches all questions, not just answered ones
       result.totalQuestions = allQuestions.length;
 
+      // Inject elapsed time (backend doesn't return this)
+      result.timeSpent = timeTaken;
+
       // Mark exam as completed in global state IMMEDIATELY → ExamPage updates reactively
       setCompletedIds((prev) => new Set([...prev, examId]));
 

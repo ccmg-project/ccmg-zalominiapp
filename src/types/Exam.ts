@@ -51,6 +51,7 @@ export interface IExamResult {
   totalQuestions: number;
   percentage: number;
   correctQuestions?: number;
+  timeSpent?: number; 
   answers: Array<{
     questionId: string;
     questionContent: string;

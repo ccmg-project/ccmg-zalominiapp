@@ -2,83 +2,81 @@ import React from "react";
 import { Page, Box } from "zmp-ui";
 import { useNavigate, useLocation } from "react-router-dom";
 import { IExamResult } from "@/types/Exam";
-import {
-  ExamHeader,
-  ScoreCard,
-  ResultStatistics,
-  AnswerReview,
-  ResultActions,
-} from "@/components/exams";
+import { ResultActions, ResultChart, ResultStat } from "@/components/exams";
+import PageHeader from "@/components/common/PageHeader";
+import useElementHeight from "@/hooks/useElementHeight";
 
-/**
- * ResultPage Component
- * Displays exam results with score and answer review
- */
+const getScoreLabel = (pct: number) => {
+  if (pct >= 90) return { label: "Xuất sắc!", color: "#00B4A0" };
+  if (pct >= 70) return { label: "Tuyệt vời", color: "#00B4A0" };
+  if (pct >= 50) return { label: "Khá tốt", color: "#F59E0B" };
+  return { label: "Cần cố gắng", color: "#EF4444" };
+};
+
 const ResultPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const result = location.state?.result as IExamResult;
+  const [headerRef, headerHeight] = useElementHeight();
 
-  // If no result data, redirect back to exams
   if (!result) {
     navigate("/exam");
     return null;
   }
 
-  // Use correctQuestions if available, otherwise fallback to score (with safety)
   const correctCount =
     typeof result.correctQuestions === "number"
       ? result.correctQuestions
       : Math.min(result.score, result.totalQuestions);
 
-  // Calculate unanswered count
   const unansweredCount = result.answers.filter((a) => !a.userAnswer).length;
-
-  // Recalculate percentage based on correct count to ensure accuracy
-  const percentage =
-    result.totalQuestions > 0
-      ? Math.round((correctCount / result.totalQuestions) * 100)
-      : 0;
-
   const totalQuestions = result.totalQuestions || 0;
-  const wrongQuestions = Math.max(
+  const wrongCount = Math.max(
     0,
     totalQuestions - correctCount - unansweredCount,
   );
-  const isPassed = percentage >= 70; // Assuming 70% is passing grade
+
+  const percentage =
+    totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+
+  const scoreOutOf10 = ((correctCount / totalQuestions) * 10).toFixed(1);
+  const { label, color } = getScoreLabel(percentage);
 
   return (
-    <Page
-      className="relative flex flex-col h-screen"
-      style={{ backgroundColor: "#F4F5F6" }}
-    >
-      <ExamHeader title="Kết quả bài thi" />
+    <Page className="relative flex flex-col h-screen bg-[#EEF5FA]">
+      {/* Header */}
+      <div ref={headerRef}>
+        <PageHeader
+          title="Kết quả bài kiểm tra"
+          showBackIcon
+          onBackClick={() => navigate(-1)}
+          backgroundColor="#EEF5FA"
+          textColor="#1F2937"
+        />
+      </div>
 
-      {/* Content */}
+      {/* Scrollable Content */}
       <Box
-        className="flex-1 overflow-y-auto px-4 pt-4 no-scrollbar"
-        style={{ paddingBottom: "180px" }}
+        className="flex-1 overflow-y-auto no-scrollbar pb-48"
+        style={{ paddingTop: headerHeight }}
       >
-        <ScoreCard
+        <ResultChart
+          scoreOutOf10={scoreOutOf10}
+          label={label}
           percentage={percentage}
-          score={result.score}
-          totalQuestions={result.totalQuestions}
-          isPassed={isPassed}
+          color={color}
         />
 
-        <ResultStatistics
-          totalQuestions={totalQuestions}
-          correctAnswers={correctCount}
-          wrongAnswers={wrongQuestions}
-          unansweredAnswers={unansweredCount}
+        <ResultStat
+          correctCount={correctCount}
+          wrongCount={wrongCount}
+          timeSpent={result.timeSpent}
         />
-
-        <AnswerReview answers={result.answers} />
       </Box>
 
+      {/* Bottom Actions */}
       <ResultActions
-        examId={result.examId}
-        onBackToList={() => navigate("/exam")}
+        onViewHistory={() => navigate("/history")}
         onRetry={() => navigate(`/exams/${result.examId}/quiz`)}
       />
     </Page>
