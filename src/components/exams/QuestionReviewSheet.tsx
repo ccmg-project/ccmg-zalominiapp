@@ -2,12 +2,14 @@ import React from "react";
 import { Box, Sheet, Text } from "zmp-ui";
 import CustomButton from "@/components/drawer/CustomButton";
 import { IQuestion } from "@/types/Exam";
+import { Bookmark } from "lucide-react";
 
 interface QuestionReviewSheetProps {
   visible: boolean;
   onClose: () => void;
   questions: IQuestion[];
   answers: Record<string, string>;
+  flaggedQuestions: Set<string>;
   onSelectQuestion: (index: number) => void;
 }
 
@@ -16,6 +18,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
   onClose,
   questions,
   answers,
+  flaggedQuestions,
   onSelectQuestion,
 }) => {
   const options = ["A", "B", "C", "D"];
@@ -40,10 +43,22 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
                 className="py-1.5 border-b border-gray-100 last:border-0"
               >
                 <Box className="flex items-center">
-                  <Box className="w-16">
+                  <Box
+                    className="w-20 flex items-center gap-1 flex-shrink-0 cursor-pointer active:opacity-70"
+                    onClick={() => {
+                      onSelectQuestion(index);
+                      onClose();
+                    }}
+                  >
                     <Text className="text-base font-bold text-[#1F2937] tracking-tight truncate">
                       CÂU {index + 1}
                     </Text>
+                    {flaggedQuestions.has(q.id) && (
+                      <Bookmark
+                        size={14}
+                        className="fill-amber-500 text-amber-500"
+                      />
+                    )}
                   </Box>
 
                   <Box className="flex-1 flex justify-between px-2">
@@ -56,10 +71,11 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
                             onSelectQuestion(index);
                             onClose();
                           }}
-                          className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${isSelected
-                              ? "bg-[#6B7280] text-white shadow-sm"
-                              : "bg-[#D1E9FF] text-[#1F2937] active:bg-blue-200"
-                            }`}
+                          className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                            isSelected
+                              ? "bg-[#1E3A8A] text-white shadow-sm"
+                              : "bg-[#C8D9E6] text-[#1F2937] active:bg-blue-200"
+                          }`}
                         >
                           <Text className="font-bold text-sm tracking-tighter">
                             {opt}
@@ -82,7 +98,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
           <CustomButton
             label="QUAY LẠI LÀM BÀI"
             onClick={onClose}
-            className="bg-[#D1E9FF]"
+            className="bg-[#C8D9E6]"
           />
         </Box>
       </Box>

@@ -17,11 +17,9 @@ export { QuizModal } from "./QuizModal";
 export { TImer } from "./TImer";
 
 // Result Page Components
-export { ScoreCard } from "./ScoreCard";
-export { ResultStatistics } from "./ResultStatistics";
-export { AnswerCard } from "./AnswerCard";
-export { AnswerReview } from "./AnswerReview";
 export { ResultActions } from "./ResultActions";
+export { ResultChart } from "./ResultChart";
+export { ResultStat } from "./ResultStat";
 
 // history section
 export { default as HistorySection } from "./HistorySection";

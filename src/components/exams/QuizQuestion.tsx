@@ -70,11 +70,12 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
         let textClass = "text-gray-900 font-bold";
 
         if (isSelected) {
-          containerClass = "bg-[#CBD5E1] border border-transparent";
-          circleClass = "bg-[#64748B] text-white";
+          containerClass = "bg-[#EEF5FA] border border-[#1E3A8A]";
+          circleClass = "bg-[#1E3A8A] text-white";
+          textClass = "text-[#1E3A8A] font-bold";
         } else {
-          containerClass = "bg-white border border-[#E5E7EB]";
-          circleClass = "bg-[#BFDBFE] text-black";
+          containerClass = "bg-white border border-gray-100";
+          circleClass = "bg-[#C8D9E6] text-black";
         }
 
         return (

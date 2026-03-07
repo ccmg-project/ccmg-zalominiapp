@@ -38,6 +38,9 @@ const QuizPage: React.FC = () => {
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
   const [showReview, setShowReview] = React.useState(false);
+  const [flaggedQuestions, setFlaggedQuestions] = React.useState<Set<string>>(
+    new Set(),
+  );
   const [headerRef, headerHeight] = useElementHeight();
 
   // Modal State
@@ -145,6 +148,17 @@ const QuizPage: React.FC = () => {
     if (!isFirstQuestion) setCurrentQuestionIndex((prev) => prev - 1);
   };
 
+  const toggleFlag = () => {
+    if (!currentQuestion) return;
+    const newFlags = new Set(flaggedQuestions);
+    if (newFlags.has(currentQuestion.id)) {
+      newFlags.delete(currentQuestion.id);
+    } else {
+      newFlags.add(currentQuestion.id);
+    }
+    setFlaggedQuestions(newFlags);
+  };
+
   // Handler for Review button (show list or overview - keeping it simple for now, maybe just log or toast)
   // For now "Xem lại câu trả lời" might mean "Show Overview"
   // Since I don't have an overview design, I'll make it loop back to start or something,
@@ -201,6 +215,10 @@ const QuizPage: React.FC = () => {
         onPrev={handlePrev}
         onNext={handleNext}
         onReview={handleReview}
+        onFlag={toggleFlag}
+        isFlagged={
+          currentQuestion ? flaggedQuestions.has(currentQuestion.id) : false
+        }
         isFirst={isFirstQuestion}
         isLast={isLastQuestion}
       />
@@ -211,6 +229,7 @@ const QuizPage: React.FC = () => {
         onClose={() => setShowReview(false)}
         questions={questions}
         answers={answers}
+        flaggedQuestions={flaggedQuestions}
         onSelectQuestion={(index) => setCurrentQuestionIndex(index)}
       />
 
