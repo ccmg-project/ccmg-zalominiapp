@@ -3,6 +3,7 @@ import { Avatar, Box, Icon, Text } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import { copyToClipboard } from "@/utils";
+import { CustomButton } from "../drawer";
 
 interface UserinfoProps {
   user: {
@@ -34,18 +35,13 @@ const UserInfo: React.FC<UserinfoProps> = ({
             style={{
               width: 125,
               height: 125,
-              backgroundColor: "#DBEAFE",
+              backgroundColor: "#C8D9E6",
             }}
           >
-            <Icon
-              icon="zi-user"
-              size={56}
-              style={{ color: designSystem.colors.primary }}
-            />
+            <Icon icon="zi-user" size={56} style={{ color: "#4A708B" }} />
           </Box>
         )}
       </Box>
-
       {isLoggedIn ? (
         <>
           <Text.Title size="xLarge" className="font-bold text-gray-800">
@@ -91,18 +87,12 @@ const UserInfo: React.FC<UserinfoProps> = ({
 
           {/* Profile update: hiện khi chưa có profile thật hoặc thiếu avatar */}
           {(!hasProfile || !user.avatar) && onUpdateInfo && (
-            <Box
-              onClick={onUpdateInfo}
-              className="mt-4 cursor-pointer active:scale-95 transition-transform px-6 py-2 rounded-full shadow-sm hover:brightness-105"
-              style={{ backgroundColor: designSystem.colors.primary }}
-            >
-              <Text
-                className="font-semibold"
-                style={{ fontSize: "14px", color: "#FFFFFF" }}
-              >
-                {t("drawer.linkAccount")}
-              </Text>
-            </Box>
+            <div className="inline-flex mt-4">
+              <CustomButton
+                label={t("drawer.linkAccount")}
+                onClick={onUpdateInfo}
+              />
+            </div>
           )}
         </>
       ) : (
@@ -110,7 +100,7 @@ const UserInfo: React.FC<UserinfoProps> = ({
           className="font-semibold"
           style={{ fontSize: "15px", color: designSystem.colors.gray[400] }}
         >
-          Đang tải...
+          {t("common.loading")}
         </Text>
       )}
     </Box>

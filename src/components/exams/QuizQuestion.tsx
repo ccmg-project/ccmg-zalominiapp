@@ -70,7 +70,7 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
         let textClass = "text-gray-900 font-bold";
 
         if (isSelected) {
-          containerClass = "bg-[#CBD5E1] border-transparent";
+          containerClass = "bg-[#CBD5E1] border border-transparent";
           circleClass = "bg-[#64748B] text-white";
         } else {
           containerClass = "bg-white border border-[#E5E7EB]";
@@ -81,18 +81,11 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
           <div
             key={option.key}
             onClick={() => handleSelect(option.key)}
-            className={`
-              flex items-center p-3 rounded-2xl cursor-pointer transition-all active:scale-98
-              ${containerClass}
-              shadow-sm
-            `}
+            className={`flex items-center p-3 rounded-2xl cursor-pointer transition-all active:scale-98 ${containerClass} shadow-sm`}
             style={{ minHeight: "60px" }}
           >
             <div
-              className={`
-                w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold mr-4 flex-shrink-0
-                ${circleClass}
-              `}
+              className={`w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold mr-4 flex-shrink-0 ${circleClass}`}
             >
               {option.key}
             </div>

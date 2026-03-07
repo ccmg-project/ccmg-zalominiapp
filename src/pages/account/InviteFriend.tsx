@@ -8,6 +8,7 @@ import { CustomButton } from "@/components/drawer";
 import { HeroSection, ReferralBox, BenefitList } from "@/components/account";
 import { useZaloOA } from "@/hooks/useZaloOA";
 import { copyToClipboard } from "@/utils";
+import useElementHeight from "@/hooks/useElementHeight";
 
 const InviteFriend = () => {
   const navigate = useNavigate();
@@ -15,16 +16,22 @@ const InviteFriend = () => {
   const { handleShare } = useZaloOA();
 
   const referralCode = zaloUser?.id || "";
+  const [headerRef, headerHeight] = useElementHeight();
 
   return (
     <Page className="bg-transparent relative flex flex-col h-screen">
-      <PageHeader
-        title={t("invite_friend.title")}
-        showBackIcon
-        onBackClick={() => navigate(-1)}
-      />
+      <div ref={headerRef}>
+        <PageHeader
+          title={t("invite_friend.title")}
+          showBackIcon
+          onBackClick={() => navigate(-1)}
+        />
+      </div>
 
-      <Box className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-16 pb-24 px-4 no-scrollbar">
+      <Box
+        className="bg-[#EEF5FA] flex-1 overflow-y-auto pb-24 px-4 no-scrollbar"
+        style={{ paddingTop: headerHeight }}
+      >
         {/* Hero Section */}
         <HeroSection />
 
@@ -35,7 +42,7 @@ const InviteFriend = () => {
         />
 
         {/* Share Button Footer */}
-        <Box className="w-full pb-4 mt-4">
+        <Box className="w-full pb-4">
           <CustomButton
             label={t("invite_friend.share_now")}
             icon={<IoMdShare size={22} />}

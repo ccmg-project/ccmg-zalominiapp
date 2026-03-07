@@ -46,7 +46,7 @@ const PageHeader = ({
       title={title}
       showBackIcon={showBackIcon}
       onBackClick={onBackClick}
-      className={className}
+      className={`pb-4 ${className}`}
       style={{
         backgroundColor: backgroundColor,
         ...style,

@@ -6,11 +6,13 @@ import { t, setLanguage, getCurrentLanguage } from "@/i18n";
 import { LanguageItem } from "@/components/account";
 import VietnamFlag from "@/assets/images/vietnam-flag.jpg";
 import USAFlag from "@/assets/images/usa-flag.jpg";
-
+import useElementHeight from "@/hooks/useElementHeight";
 
 const Languages = () => {
   const navigate = useNavigate();
   const [selectedLang, setSelectedLang] = useState(getCurrentLanguage());
+  const [headerRef, headerHeight] = useElementHeight();
+  console.log(headerHeight);
 
   const handleChangeLanguage = (lang: "vi" | "en") => {
     setLanguage(lang);
@@ -28,14 +30,19 @@ const Languages = () => {
 
   return (
     <Page className="bg-transparent relative flex flex-col h-screen">
-      <PageHeader
-        title={t("languages.title")}
-        showBackIcon
-        onBackClick={() => navigate(-1)}
-      />
+      <div ref={headerRef}>
+        <PageHeader
+          title={t("languages.title")}
+          showBackIcon
+          onBackClick={() => navigate(-1)}
+        />
+      </div>
 
-      <Box className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-16 px-4 pb-4 no-scrollbar">
-        <Box className="bg-white rounded-2xl overflow-hidden shadow-sm mt-4">
+      <Box
+        className="bg-[#EEF5FA] flex-1 overflow-y-auto px-4 pb-4 no-scrollbar"
+        style={{ paddingTop: headerHeight }}
+      >
+        <Box className="bg-white rounded-2xl overflow-hidden shadow-sm">
           {languages.map((lang) => (
             <LanguageItem
               key={lang.code}

@@ -71,7 +71,7 @@ const SupportChannelList: React.FC<SupportChannelListProps> = ({
   onLinkPhone,
 }) => {
   return (
-    <Box className="mt-4">
+    <Box >
       <Text.Title className="text-[#202244] font-bold text-base mb-4">
         {t("support.main_channels")}
       </Text.Title>

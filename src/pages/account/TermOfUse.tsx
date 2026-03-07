@@ -2,19 +2,27 @@ import { Page, Box, Text, useNavigate } from "zmp-ui";
 
 import { t } from "@/i18n";
 import { PageHeader } from "@/components/common";
+import useElementHeight from "@/hooks/useElementHeight";
 
 const TermOfUse = () => {
   const navigate = useNavigate();
+  const [headerRef, headerHeight] = useElementHeight();
+  console.log(headerHeight);
 
   return (
     <Page className="bg-transparent relative flex flex-col h-screen">
-      <PageHeader
-        title={t("term_of_use.title")}
-        showBackIcon
-        onBackClick={() => navigate(-1)}
-      />
+      <div ref={headerRef}>
+        <PageHeader
+          title={t("term_of_use.title")}
+          showBackIcon
+          onBackClick={() => navigate(-1)}
+        />
+      </div>
 
-      <Box className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-[75px] px-4 pb-24 no-scrollbar">
+      <Box
+        className="bg-[#EEF5FA] flex-1 overflow-y-auto px-4 pb-24 no-scrollbar"
+        style={{ paddingTop: headerHeight }}
+      >
         <Box className="bg-white rounded-2xl p-6 shadow-sm">
           <Box className="mb-8">
             {/* Last Updated */}
