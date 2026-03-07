@@ -12,6 +12,7 @@ import {
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { useZaloOA } from "@/hooks/useZaloOA";
 import { serviceContainer } from "@/services/ServiceContainer";
+import useElementHeight from "@/hooks/useElementHeight";
 
 const CustomerSupport = () => {
   const navigate = useNavigate();
@@ -21,6 +22,7 @@ const CustomerSupport = () => {
   const [showOABenefits, setShowOABenefits] = useState(false);
   const [showPhoneModal, setShowPhoneModal] = useState(false);
   const [isRequesting, setIsRequesting] = useState(false);
+  const [headerRef, headerHeight] = useElementHeight();
 
   // check follow
   const isFollowOA = zaloUser?.followedOA;
@@ -94,13 +96,18 @@ const CustomerSupport = () => {
 
   return (
     <Page className="bg-transparent relative flex flex-col h-screen">
-      <PageHeader
-        title={t("support.title")}
-        showBackIcon
-        onBackClick={() => navigate(-1)}
-      />
+      <div ref={headerRef}>
+        <PageHeader
+          title={t("support.title")}
+          showBackIcon
+          onBackClick={() => navigate(-1)}
+        />
+      </div>
 
-      <Box className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-16 pb-24 px-4 no-scrollbar">
+      <Box
+        className="bg-[#EEF5FA] flex-1 overflow-y-auto pb-24 px-4 no-scrollbar"
+        style={{ paddingTop: headerHeight }}
+      >
         {/* Main Actions */}
         <SupportChannelList
           onChatOA={() => handleChatOA()}

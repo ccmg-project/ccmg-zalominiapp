@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
-import { Page, Box, Button, Header } from "zmp-ui";
+import { Page, Box, Button } from "zmp-ui";
 import { useNavigate, useParams } from "react-router-dom";
 import { serviceContainer } from "@/services/ServiceContainer";
 import { Essay } from "@/types/Essay";
 import { Loading } from "@/components/common";
+import useElementHeight from "@/hooks/useElementHeight";
+import PageHeader from "@/components/common/PageHeader";
 
 const EssayDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -11,6 +13,8 @@ const EssayDetailPage = () => {
   const [essay, setEssay] = useState<Essay | null>(null);
   const [loading, setLoading] = useState(true);
   const [allEssays, setAllEssays] = useState<Essay[]>([]);
+  const [headerRef, headerHeight] = useElementHeight();
+  console.log(headerHeight);
 
   useEffect(() => {
     const fetchEssay = async () => {
@@ -58,8 +62,10 @@ const EssayDetailPage = () => {
   if (loading) {
     return (
       <Page style={{ backgroundColor: "#EEF5FA" }}>
-        <Header title="Chi tiết câu hỏi" showBackIcon={true} />
-        <Box className="flex justify-center items-center h-screen"><Loading /></Box>
+        <PageHeader title="Chi tiết câu hỏi" showBackIcon={true} />
+        <Box className="flex justify-center items-center h-screen">
+          <Loading />
+        </Box>
       </Page>
     );
   }
@@ -67,7 +73,7 @@ const EssayDetailPage = () => {
   if (!essay) {
     return (
       <Page style={{ backgroundColor: "#EEF5FA" }}>
-        <Header title="Chi tiết câu hỏi" showBackIcon={true} />
+        <PageHeader title="Chi tiết câu hỏi" showBackIcon={true} />
         <Box className="flex justify-center items-center h-screen">
           <p className="text-red-500">Không tìm thấy câu hỏi</p>
         </Box>
@@ -80,17 +86,21 @@ const EssayDetailPage = () => {
       className="flex flex-col h-screen"
       style={{ backgroundColor: "#EEF5FA" }}
     >
-      <Header
-        title="Chi tiết câu hỏi"
-        showBackIcon={true}
-        className="essay-detail-header"
-        style={{
-          backgroundColor: "#FFFFFF",
-          borderBottom: "1px solid #E5E7EB",
-        }}
-      />
+      <div ref={headerRef}>
+        <PageHeader
+          title="Chi tiết câu hỏi"
+          showBackIcon={true}
+          onBackClick={() => navigate(-1)}
+          backgroundColor="#FFFFFF"
+          className="essay-detail-header pb-4"
+          style={{ borderBottom: "1px solid #E5E7EB" }}
+        />
+      </div>
 
-      <Box className="flex-1 overflow-y-auto pt-16 pb-24 px-4 no-scrollbar">
+      <Box
+        className="flex-1 overflow-y-auto pb-24 px-4 no-scrollbar"
+        style={{ paddingTop: headerHeight }}
+      >
         {/* Category Header */}
         <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
           <Box className="flex items-center gap-2 mb-3">
@@ -113,7 +123,7 @@ const EssayDetailPage = () => {
         {essay.keywords && essay.keywords.length > 0 && (
           <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
             <h3 className="text-gray-800 font-bold mb-4 flex items-center gap-2">
-              <span className="text-xl">💡</span> Ý chính cần nhớ
+              <span className="text-xl">💡</span> Gợi ý
             </h3>
             <ul className="space-y-3">
               {essay.keywords.map((keyword, index) => (
@@ -122,15 +132,10 @@ const EssayDetailPage = () => {
                   className="flex items-start gap-3 p-3 rounded-xl hover:bg-[#F9FAFB] transition-colors"
                 >
                   <span
-                    className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold mt-0.5"
-                    style={{
-                      backgroundColor: "#C8D9E6",
-                      color: "#1F2937",
-                    }}
-                  >
-                    {index + 1}
-                  </span>
-                  <span className="text-gray-700 leading-relaxed pt-0.5">
+                    className="flex-shrink-0 w-2 h-2 rounded-full mt-2"
+                    style={{ backgroundColor: "#7A9AB5" }}
+                  />
+                  <span className="text-gray-700 leading-relaxed">
                     {keyword}
                   </span>
                 </li>

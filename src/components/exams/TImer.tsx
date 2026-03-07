@@ -1,54 +1,63 @@
+import { Timer } from "lucide-react";
 import React from "react";
 import { Box, Text } from "zmp-ui";
+import { CustomButton } from "../drawer";
 
 interface TImerProps {
   minutes: number;
   seconds: number;
   answered: number;
   total: number;
+  onSubmit: () => void;
 }
+
+const Divider = () => {
+  return <div className="w-px h-6 bg-gray-300" />;
+};
 
 export const TImer: React.FC<TImerProps> = ({
   minutes,
   seconds,
   answered,
   total,
+  onSubmit,
 }) => {
+  const mm = String(minutes).padStart(2, "0");
+  const ss = String(seconds).padStart(2, "0");
+
   return (
-    <Box className="pb-1 flex flex-row items-center justify-between px-2 border-b border-gray-100 mb-2">
-      {/* Timer Pills (Left) */}
-      <Box className="flex items-start gap-3">
-        {/* Minutes */}
-        <Box className="flex flex-col items-center gap-1">
-          <div className="bg-[#EBF5FF] w-14 h-12 rounded-xl flex items-center justify-center shadow-sm border border-[#D1E9FF]">
-            <Text className="text-xl font-bold text-[#006AF5] tracking-tight">
-              {minutes}
-            </Text>
-          </div>
-          <Text className="text-[10px] font-bold text-gray-400">PHÚT</Text>
-        </Box>
-
-        <Text className="text-xl font-bold text-[#006AF5] pt-2">:</Text>
-
-        {/* Seconds */}
-        <Box className="flex flex-col items-center gap-1">
-          <div className="bg-[#EBF5FF] w-14 h-12 rounded-xl flex items-center justify-center shadow-sm border border-[#D1E9FF]">
-            <Text className="text-xl font-bold text-[#006AF5] tracking-tight">
-              {seconds < 10 ? `0${seconds}` : seconds}
-            </Text>
-          </div>
-          <Text className="text-[10px] font-bold text-gray-400">GIÂY</Text>
-        </Box>
+    <Box className="flex flex-row items-center justify-between px-2 py-2 border-b border-gray-100 mb-4">
+      {/* Timer — Left */}
+      <Box className="flex items-center gap-1.5">
+        <span className="text-base">
+          <Timer size={18} color="#000" />
+        </span>
+        <Text
+          className="text-xl font-bold tracking-widest"
+          style={{ color: "#000" }}
+        >
+          {mm}:{ss}
+        </Text>
       </Box>
 
-      {/* Progress Text (Right) */}
-      <Box className="flex flex-col items-end">
-        <Text className="text-gray-500 text-sm font-medium">Tiến độ</Text>
-        <div className="flex items-baseline gap-1">
-          <Text className="text-xl font-bold text-gray-900">{answered}</Text>
-          <Text className="text-sm font-medium text-gray-400">
-            / {total} câu
-          </Text>
+      <Divider />
+
+      {/* Progress — Center */}
+      <Box className="flex items-center gap-1">
+        <Text className="text-base font-bold text-gray-800">{answered}</Text>
+        <Text className="text-sm text-gray-400">/ {total} câu</Text>
+      </Box>
+
+      <Divider />
+
+      {/* Divider + Submit — Right */}
+      <Box className="flex items-center gap-3">
+        <div className="inline-flex">
+          <CustomButton
+            label="Nộp bài"
+            onClick={onSubmit}
+            className="bg-[#BFDBFE] !max-h-[36px] hover:!brightness-110 "
+          />
         </div>
       </Box>
     </Box>

@@ -2,7 +2,7 @@ import React from "react";
 import { Button } from "zmp-ui";
 
 interface CustomButtonProps {
-  onClick: () => void;
+  onClick?: () => void;
   className?: string;
   label: string;
   icon?: React.ReactNode;
@@ -27,7 +27,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
       disabled={loading}
       {...props}
     >
-      <span className="font-bold text-base mr-2">
+      <span className="font-bold text-base">
         {loading ? "..." : label}
       </span>
       {!loading && icon}

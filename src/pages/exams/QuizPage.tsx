@@ -2,6 +2,7 @@ import React from "react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuiz } from "@/hooks/useQuiz";
+import useElementHeight from "@/hooks/useElementHeight";
 import {
   QuizHeader,
   QuestionCard,
@@ -37,6 +38,7 @@ const QuizPage: React.FC = () => {
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
   const [showReview, setShowReview] = React.useState(false);
+  const [headerRef, headerHeight] = useElementHeight();
 
   // Modal State
   const [modalType, setModalType] = React.useState<
@@ -155,21 +157,22 @@ const QuizPage: React.FC = () => {
 
   return (
     <Page className="relative flex flex-col h-screen bg-[#F4F7F9]">
-      <QuizHeader
-        title="Làm bài kiểm tra"
-        onBack={handleExit}
-        onSubmit={handlePreSubmit}
-      />
+      <div ref={headerRef}>
+        <QuizHeader title="Làm bài kiểm tra" onBack={handleExit} />
+      </div>
 
       {/* Fixed Content: Timer, Progress, Question Text */}
-      <Box className="flex-none px-4 pt-4 bg-[#F4F7F9] z-10 shadow-sm relative">
+      <Box
+        className="flex-none px-4 bg-[#F4F7F9] z-10 shadow-sm relative"
+        style={{ paddingTop: `${headerHeight}px` }}
+      >
         {/* Progress & Timer Section */}
-        {/* Timer & Progress Section */}
         <TImer
           minutes={minutes}
           seconds={seconds}
           answered={progress.answered}
           total={questions.length}
+          onSubmit={handlePreSubmit}
         />
 
         {/* Fixed Question Card */}

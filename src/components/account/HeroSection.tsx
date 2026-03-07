@@ -4,7 +4,7 @@ import HeroBackground from "@/assets/images/hero-background.jpg";
 
 const HeroSection = () => {
   return (
-    <Box className="flex flex-col items-center mt-4">
+    <Box className="flex flex-col items-center">
       <Box className="w-full h-48 rounded-3xl mb-6 relative overflow-hidden">
         <img
           src={HeroBackground}

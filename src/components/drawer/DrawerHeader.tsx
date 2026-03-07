@@ -40,17 +40,13 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
       {/* User Avatar and Name */}
       <Box className="flex flex-col items-center">
         <Box
-          className="w-20 h-20 rounded-full flex items-center justify-center mb-3"
-          style={{ backgroundColor: "#DBEAFE" }}
+          className="w-20 h-20 rounded-full flex items-center justify-center mb-3 border-2 border-white shadow-sm"
+          style={{ backgroundColor: "#C8D9E6" }}
         >
           {isLoggedIn && userAvatar ? (
             <Avatar src={userAvatar} className="w-full h-full object-cover" />
           ) : (
-            <Icon
-              icon="zi-user"
-              size={32}
-              style={{ color: designSystem.colors.primary }}
-            />
+            <Icon icon="zi-user" size={32} style={{ color: "#4A708B" }} />
           )}
         </Box>
 

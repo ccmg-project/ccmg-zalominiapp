@@ -24,7 +24,7 @@ const EssayHeader: React.FC<EssayHeaderProps> = ({
   onTabChange,
 }) => {
   return (
-    <Box className="bg-white sticky top-0 z-50 shadow-sm pt-10">
+    <Box className="bg-white sticky top-0 z-50 shadow-sm pt-safe-4">
       {/* Title */}
       <PageHeader
         title="Ôn thi tự luận"
