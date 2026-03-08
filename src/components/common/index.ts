@@ -9,4 +9,5 @@ export { default as PageHeader } from "./PageHeader";
 export { default as PhoneRequestModal } from "./PhoneRequestModal";
 export { default as FilterSection } from "./FilterSection";
 export { default as Loading } from "./Loading";
-
+export { default as TabBar } from "./TabBar";
+export { QuestionReviewSheet } from "./QuestionReviewSheet";

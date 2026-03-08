@@ -8,10 +8,10 @@ import {
   QuestionCard,
   AnswerOptions,
   QuizActions,
-  QuestionReviewSheet,
   QuizModal,
   TImer,
 } from "@/components/exams";
+import { QuestionReviewSheet } from "@/components/common";
 import { Loading } from "@/components/common";
 
 /**
@@ -148,22 +148,21 @@ const QuizPage: React.FC = () => {
     if (!isFirstQuestion) setCurrentQuestionIndex((prev) => prev - 1);
   };
 
-  const toggleFlag = () => {
-    if (!currentQuestion) return;
-    const newFlags = new Set(flaggedQuestions);
-    if (newFlags.has(currentQuestion.id)) {
-      newFlags.delete(currentQuestion.id);
-    } else {
-      newFlags.add(currentQuestion.id);
-    }
-    setFlaggedQuestions(newFlags);
+  const toggleFlag = (id?: string) => {
+    const targetId = id || currentQuestion?.id;
+    if (!targetId) return;
+
+    setFlaggedQuestions((prev) => {
+      const newFlags = new Set(prev);
+      if (newFlags.has(targetId)) {
+        newFlags.delete(targetId);
+      } else {
+        newFlags.add(targetId);
+      }
+      return newFlags;
+    });
   };
 
-  // Handler for Review button (show list or overview - keeping it simple for now, maybe just log or toast)
-  // For now "Xem lại câu trả lời" might mean "Show Overview"
-  // Since I don't have an overview design, I'll make it loop back to start or something,
-  // OR actually, the user probably wants to see a grid.
-  // Given the image, it's just a button. I'll make it simple for now.
   // Handler for Review button (show list or overview)
   const handleReview = () => {
     setShowReview(true);
@@ -215,7 +214,7 @@ const QuizPage: React.FC = () => {
         onPrev={handlePrev}
         onNext={handleNext}
         onReview={handleReview}
-        onFlag={toggleFlag}
+        onFlag={() => toggleFlag()}
         isFlagged={
           currentQuestion ? flaggedQuestions.has(currentQuestion.id) : false
         }
@@ -231,6 +230,7 @@ const QuizPage: React.FC = () => {
         answers={answers}
         flaggedQuestions={flaggedQuestions}
         onSelectQuestion={(index) => setCurrentQuestionIndex(index)}
+        onToggleFlag={toggleFlag}
       />
 
       {/* Scoped Submission / Exit Modals */}

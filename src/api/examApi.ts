@@ -8,7 +8,7 @@ import {
   IExamHistoryStatistics,
   IExamHistory,
 } from "@/types/Exam";
-import apiClient from "./client";
+import apiClient, { clearApiCache } from "./client";
 
 // Added dynamically for History Detail
 export interface IHistoryDetailOption {
@@ -166,6 +166,9 @@ export const examApi = {
         submitData,
       );
       const result = response.data;
+
+      // Clear cache to ensure subsequent history/statistics calls get fresh data
+      clearApiCache();
 
       // console.log("✅ Exam submitted successfully");
       return result;

@@ -18,7 +18,7 @@ const ResultPage: React.FC = () => {
   const location = useLocation();
   const result = location.state?.result as IExamResult;
   const [headerRef, headerHeight] = useElementHeight();
-
+  console.log("result", result);
   if (!result) {
     navigate("/exam");
     return null;
@@ -76,7 +76,7 @@ const ResultPage: React.FC = () => {
 
       {/* Bottom Actions */}
       <ResultActions
-        onViewHistory={() => navigate("/history")}
+        onViewHistory={() => navigate(`/history/${result.historyId}`)}
         onRetry={() => navigate(`/exams/${result.examId}/quiz`)}
       />
     </Page>

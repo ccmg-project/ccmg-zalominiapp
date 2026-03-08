@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Page, Box, Text } from "zmp-ui";
 import HistoryHeader from "@/components/history/HistoryHeader";
@@ -8,6 +8,15 @@ import { IExamHistoryStatistics, IExamHistory } from "@/types/Exam";
 import { useAuth } from "@/contexts";
 import HistoryItem from "@/components/history/HistoryItem";
 import { t } from "@/i18n";
+import { SearchBar, TabBar } from "@/components/common";
+
+type HistoryStatusFilter = "all" | "pass" | "fail";
+
+const HISTORY_TABS = [
+  { key: "all", label: "Tất cả" },
+  { key: "pass", label: "Đạt" },
+  { key: "fail", label: "Chưa đạt" },
+];
 
 const HistoryPage = () => {
   const navigate = useNavigate();
@@ -19,12 +28,13 @@ const HistoryPage = () => {
   });
   const [historyList, setHistoryList] = useState<IExamHistory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<HistoryStatusFilter>("all");
 
   useEffect(() => {
     const fetchHistory = async () => {
       try {
         setLoading(true);
-        // Pass user.id if available
         const [statsData, listData] = await Promise.all([
           examApi.getHistory(),
           examApi.getHistoryList(),
@@ -48,11 +58,34 @@ const HistoryPage = () => {
     }
   }, [isAuthenticated, user?.id]);
 
-  return (
-    <Page className="bg-[#F4F5F6] min-h-screen">
-      <HistoryHeader title={t('history.title')} showBack={true} />
+  const filteredHistory = useMemo(() => {
+    return historyList.filter((item) => {
+      // 1. Filter by search term
+      const matchesSearch = item.examName
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
 
-      <Box className="p-4 no-scrollbar">
+      // 2. Filter by status (70% threshold)
+      const percentage = item.result.percentage || 0;
+      let matchesStatus = true;
+      if (statusFilter === "pass") {
+        matchesStatus = percentage >= 70;
+      } else if (statusFilter === "fail") {
+        matchesStatus = percentage < 70;
+      }
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [historyList, searchTerm, statusFilter]);
+
+  return (
+    <Page
+      className="bg-[#F4F5F6] min-h-screen"
+      style={{ scrollbarGutter: "stable" }}
+    >
+      <HistoryHeader title={t("history.title")} showBack={true} />
+
+      <Box className="p-4 pb-24">
         {/* 1. Phần thống kê tổng quát */}
         <ExamHistoryStatistics
           totalExams={stats.totalExams}
@@ -60,29 +93,55 @@ const HistoryPage = () => {
           passRate={stats.passRate}
         />
 
-        {/* 2. Phần danh sách lịch sử chi tiết bên dưới */}
-        <Box className="mt-6">
-          <Text className="font-bold text-lg mb-3">{t('history.detailTitle')}</Text>
+        {/* 2. Bộ lọc và Tìm kiếm */}
+        <Box className="mt-6 mb-4">
+          <SearchBar
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="Tìm theo tên đề thi..."
+            className="mb-3"
+          />
+          <TabBar
+            tabs={HISTORY_TABS}
+            activeTab={statusFilter}
+            onTabChange={(tab: HistoryStatusFilter) => setStatusFilter(tab)}
+            sticky={false}
+          />
+        </Box>
+
+        {/* 3. Phần danh sách lịch sử chi tiết bên dưới */}
+        <Box className="mt-4">
+          <Box className="flex justify-between items-center mb-3">
+            <Text className="font-bold text-lg">
+              {t("history.detailTitle")}
+            </Text>
+            {filteredHistory.length > 0 && (
+              <Text className="text-gray-400 text-sm">
+                ({filteredHistory.length})
+              </Text>
+            )}
+          </Box>
 
           {loading ? (
             <Text className="text-center text-gray-400 py-8">
-              {t('history.loading')}
+              {t("history.loading")}
             </Text>
-          ) : historyList.length > 0 ? (
-            historyList.map((item) => (
+          ) : filteredHistory.length > 0 ? (
+            filteredHistory.map((item) => (
               <HistoryItem
                 key={item.id}
                 item={item}
                 onClick={(clickedItem) => {
-                  console.log("Clicked history item:", clickedItem.id);
                   navigate(`/history/${clickedItem.id}`);
                 }}
               />
             ))
           ) : (
-            <Box className="bg-white rounded-xl p-4 text-center">
-              <Text className="text-gray-500">
-                {t('history.empty')}
+            <Box className="bg-white rounded-xl p-8 text-center border border-gray-100">
+              <Text className="text-gray-400 italic">
+                {searchTerm || statusFilter !== "all"
+                  ? "Không tìm thấy lịch sử phù hợp"
+                  : t("history.empty")}
               </Text>
             </Box>
           )}

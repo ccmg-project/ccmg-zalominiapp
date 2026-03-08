@@ -12,7 +12,6 @@ export type { ExamCategory } from "./ExamTabBar";
 export { QuizHeader } from "./QuizHeader";
 export { QuizQuestion, QuestionCard, AnswerOptions } from "./QuizQuestion";
 export { QuizActions } from "./QuizActions";
-export { QuestionReviewSheet } from "./QuestionReviewSheet";
 export { QuizModal } from "./QuizModal";
 export { TImer } from "./TImer";
 

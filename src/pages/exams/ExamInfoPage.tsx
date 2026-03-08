@@ -43,13 +43,23 @@ const ExamInfoPage = () => {
 
           if (historyResponse && historyResponse.length > 0) {
             // Map backend data to HistoryItemProps
-            const mappedHistory = historyResponse.map((item: any) => ({
-              id: item.id,
-              date: new Date(item.submittedAt).toLocaleDateString("vi-VN"),
-              score: item.correctQuestions,
-              totalScore: item.totalQuestions,
-              result: item.score >= 50 ? "pass" : "fail",
-            }));
+            const mappedHistory = historyResponse.map((item: any) => {
+              const percentage =
+                item.percentage ||
+                (item.totalQuestions > 0
+                  ? (item.correctQuestions / item.totalQuestions) * 100
+                  : item.score);
+
+              return {
+                id: item.id || item._id,
+                date: new Date(
+                  item.submittedAt || item.createdAt,
+                ).toLocaleDateString("vi-VN"),
+                score: item.correctQuestions,
+                totalScore: item.totalQuestions,
+                result: percentage >= 70 ? "pass" : "fail",
+              };
+            });
             setHistoryData(mappedHistory);
           }
         } else {

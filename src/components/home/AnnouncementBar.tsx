@@ -4,7 +4,7 @@ import { AiFillNotification } from "react-icons/ai";
 import api from "zmp-sdk";
 import { Announcement } from "@/types/Announcement";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay } from "swiper/modules";
+import { Autoplay, FreeMode } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 import { t } from "@/i18n";
 
@@ -17,7 +17,7 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
 
   if (data.length === 0) return null;
 
-  const slides = [...data, ...data, ...data, ...data];
+  const slides = data.length < 5 ? [...data, ...data, ...data] : data;
 
   const handleAction = (item: Announcement) => {
     if (item.onActionClick) {
@@ -35,7 +35,7 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
 
   return (
     <Box className="bg-[#FFF0D6] flex items-center shadow-sm h-[40px] mx-4 my-2 rounded-lg overflow-hidden border border-orange-100">
-      {/* Icon cố định bên trái */}
+      {/* Fixed Icon on the left */}
       <div className="shrink-0 h-full px-3 flex items-center border-r border-orange-200 z-10 bg-[#FFF0D6]">
         <AiFillNotification
           size={18}
@@ -43,57 +43,30 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
         />
       </div>
 
-      {/* Swiper cuộn liên tục */}
-      <div className="flex-1 overflow-hidden">
+      {/* Marquee Swiper */}
+      <div className="flex-1 overflow-hidden announcement-swiper">
+        <style>{`
+          .announcement-swiper .swiper-wrapper {
+            transition-timing-function: linear !important;
+          }
+        `}</style>
         <Swiper
-          modules={[Autoplay]}
+          modules={[Autoplay, FreeMode]}
           slidesPerView="auto"
           loop={true}
-          speed={5000}
+          loopAdditionalSlides={5}
+          speed={8000} // Slower, smoother speed for marquee
           autoplay={{
             delay: 0,
             disableOnInteraction: false,
           }}
+          freeMode={{
+            enabled: true,
+            momentum: false, // Prevents "flying" too far when dragged
+          }}
           allowTouchMove={true}
           onSwiper={(swiper) => {
             swiperRef.current = swiper;
-          }}
-          // KHI CHẠM: Dùng hàm này để ngắt CSS Transition
-          onTouchStart={(swiper) => {
-            console.log("⏸️ Force Pause: Đang dừng...");
-            const wrapper = swiper.wrapperEl;
-            const transform = window
-              .getComputedStyle(wrapper)
-              .getPropertyValue("transform");
-
-            swiper.autoplay.stop();
-
-            // Khóa vị trí ngay lập tức
-            wrapper.style.transitionDuration = "0ms";
-            wrapper.style.transform = transform;
-
-            // Cập nhật tọa độ nội bộ để Swiper không bị "nhảy" vị trí
-            swiper.setTranslate(swiper.getTranslate());
-          }}
-          onTouchEnd={(swiper) => {
-            console.log("▶️ Resume: Chạy tiếp...");
-            const wrapper = swiper.wrapperEl;
-
-            // Xóa bỏ style inline để trả quyền điều khiển cho Swiper
-            wrapper.style.transitionDuration = "";
-            wrapper.style.transform = "";
-
-            // Ép Swiper cập nhật lại trạng thái
-            swiper.update();
-
-            // Khởi động lại autoplay sau một nhịp render nhỏ
-            setTimeout(() => {
-              if (swiper && !swiper.destroyed) {
-                swiper.autoplay.start();
-                // Một số phiên bản Swiper cần gọi chạy tiếp thủ công nếu bị "kẹt"
-                swiper.slideTo(swiper.activeIndex + 1, 5000, false);
-              }
-            }, 50);
           }}
         >
           {slides.map((item, index) => (
