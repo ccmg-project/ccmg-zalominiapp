@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Input } from "zmp-ui";
-import { IoSearchOutline } from "react-icons/io5";
+import { IoSearchOutline, IoCloseCircle } from "react-icons/io5";
 
 interface SearchBarProps {
   value: string;
@@ -19,6 +19,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
   placeholder = "Tìm kiếm...",
   className = "",
 }) => {
+  const handleClear = () => {
+    onChange("");
+  };
+
   return (
     <Box className={`relative ${className}`}>
       <Input
@@ -39,6 +43,15 @@ const SearchBar: React.FC<SearchBarProps> = ({
         className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#7A9AB5]"
         size={20}
       />
+      {value && (
+        <button
+          onClick={handleClear}
+          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[#7A9AB5] hover:text-[#1E3A8A] transition-colors"
+          type="button"
+        >
+          <IoCloseCircle size={20} />
+        </button>
+      )}
     </Box>
   );
 };

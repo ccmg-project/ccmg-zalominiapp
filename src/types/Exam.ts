@@ -47,11 +47,12 @@ export interface IExamSubmission {
  */
 export interface IExamResult {
   examId: string;
+  historyId?: string;
   score: number;
   totalQuestions: number;
   percentage: number;
   correctQuestions?: number;
-  timeSpent?: number; 
+  timeSpent?: number;
   answers: Array<{
     questionId: string;
     questionContent: string;
