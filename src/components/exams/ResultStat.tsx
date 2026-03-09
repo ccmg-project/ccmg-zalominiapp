@@ -1,5 +1,6 @@
 import React from "react";
 import { Box, Text } from "zmp-ui";
+import { t } from "@/i18n";
 
 const formatTime = (seconds?: number) => {
   if (!seconds) return "--:--";
@@ -26,7 +27,9 @@ export const ResultStat: React.FC<ResultStatProps> = ({
         className="flex-1 flex flex-col items-center py-4 rounded-2xl shadow-sm"
         style={{ backgroundColor: "#FFFFFF" }}
       >
-        <Text className="text-sm text-gray-500 font-medium mb-1">Đúng</Text>
+        <Text className="text-sm text-gray-500 font-medium mb-1">
+          {t("quiz.result.stats.correct")}
+        </Text>
         <Text className="text-2xl font-bold" style={{ color: "#00B4A0" }}>
           {correctCount}
         </Text>
@@ -37,7 +40,9 @@ export const ResultStat: React.FC<ResultStatProps> = ({
         className="flex-1 flex flex-col items-center py-4 rounded-2xl shadow-sm"
         style={{ backgroundColor: "#FFFFFF" }}
       >
-        <Text className="text-sm text-gray-500 font-medium mb-1">Sai</Text>
+        <Text className="text-sm text-gray-500 font-medium mb-1">
+          {t("quiz.result.stats.wrong")}
+        </Text>
         <Text className="text-2xl font-bold" style={{ color: "#EF4444" }}>
           {wrongCount}
         </Text>
@@ -49,7 +54,7 @@ export const ResultStat: React.FC<ResultStatProps> = ({
         style={{ backgroundColor: "#FFFFFF" }}
       >
         <Text className="text-sm text-gray-500 font-medium mb-1">
-          Thời gian
+          {t("quiz.result.stats.time")}
         </Text>
         <Text className="text-xl font-bold text-gray-900">
           {formatTime(timeSpent)}

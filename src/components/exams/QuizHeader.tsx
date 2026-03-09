@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "@/components/common/PageHeader";
+import { t } from "@/i18n";
 
 interface QuizHeaderProps {
   title?: string;
@@ -8,7 +9,7 @@ interface QuizHeaderProps {
 }
 
 export const QuizHeader: React.FC<QuizHeaderProps> = ({
-  title = "Làm bài kiểm tra",
+  title = t("quiz.title"),
   onBack,
 }) => {
   const navigate = useNavigate();

@@ -3,6 +3,7 @@ import { Box, Sheet, Text } from "zmp-ui";
 import CustomButton from "@/components/drawer/CustomButton";
 import { IQuestion } from "@/types/Exam";
 import { Bookmark } from "lucide-react";
+import { t } from "@/i18n";
 
 interface QuestionReviewSheetProps {
   visible: boolean;
@@ -108,7 +109,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
                         isHistory ? "text-black" : "text-[#1F2937]"
                       }`}
                     >
-                      CÂU {index + 1}
+                      {t("quiz.questionLabel")} {index + 1}
                     </Text>
                     {isHistory && isFlagged && (
                       <Bookmark
@@ -169,7 +170,11 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
           style={{ paddingBottom: "calc(24px + env(safe-area-inset-bottom))" }}
         >
           <CustomButton
-            label={mode === "history" ? "ĐÓNG" : "QUAY LẠI LÀM BÀI"}
+            label={
+              mode === "history"
+                ? t("quiz.review.close")
+                : t("quiz.review.backToQuiz")
+            }
             onClick={onClose}
             className={
               mode === "history" ? "bg-gray-100 !text-gray-600" : "bg-[#C8D9E6]"

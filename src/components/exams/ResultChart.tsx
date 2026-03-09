@@ -1,12 +1,13 @@
 import React from "react";
 import { Box, Text } from "zmp-ui";
 import { PieChart, Pie, Cell } from "recharts";
+import { t } from "@/i18n";
 
 const getMessage = (pct: number) => {
-  if (pct >= 90) return "Bạn đã đạt kết quả xuất sắc! Tiếp tục phát huy nhé!";
-  if (pct >= 70) return "Bạn đã làm bài rất tốt! Hãy cố gắng thêm nữa nhé!";
-  if (pct >= 50) return "Kết quả khá tốt! Ôn luyện thêm để cải thiện nhé!";
-  return "Hãy ôn tập thêm và thử lại nhé! Bạn làm được!";
+  if (pct >= 90) return t("quiz.result.messages.excellent");
+  if (pct >= 70) return t("quiz.result.messages.great");
+  if (pct >= 50) return t("quiz.result.messages.good");
+  return t("quiz.result.messages.needsEffort");
 };
 
 interface ResultChartProps {
@@ -72,4 +73,3 @@ export const ResultChart: React.FC<ResultChartProps> = ({
     </Box>
   );
 };
-

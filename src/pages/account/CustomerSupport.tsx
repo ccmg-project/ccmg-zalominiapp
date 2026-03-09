@@ -28,7 +28,7 @@ const CustomerSupport = () => {
   const isFollowOA = zaloUser?.followedOA;
 
   const handleAccountSupport = () => {
-    handleChatOA("Tôi cần hỗ trợ về tài khoản");
+    handleChatOA(t("support.chatAccount"));
   };
 
   const handleExamGuide = () => {
@@ -37,7 +37,7 @@ const CustomerSupport = () => {
   };
 
   const handleTechIssue = () => {
-    handleChatOA("Tôi cần hỗ trợ về lỗi kỹ thuật");
+    handleChatOA(t("support.chatTech"));
   };
 
   const handleOABenefits = () => {
@@ -52,7 +52,7 @@ const CustomerSupport = () => {
       setShowPhoneModal(true);
     } else {
       openSnackbar({
-        text: "🔔 Vui lòng đăng nhập để liên kết số điện thoại.",
+        text: t("support.loginToLinkPhone"),
         type: "warning",
         duration: 3000,
       });
@@ -66,20 +66,20 @@ const CustomerSupport = () => {
       if (success) {
         setShowPhoneModal(false);
         openSnackbar({
-          text: "Đã liên kết số điện thoại thành công!",
+          text: t("support.linkPhoneSuccess"),
           type: "success",
           duration: 3000,
         });
       } else {
         openSnackbar({
-          text: "Không thể lấy số điện thoại. Vui lòng thử lại.",
+          text: t("support.linkPhoneError"),
           type: "warning",
           duration: 3000,
         });
       }
     } catch (error) {
       openSnackbar({
-        text: "❌ Có lỗi xảy ra. Vui lòng thử lại sau.",
+        text: t("support.errorTryAgain"),
         type: "error",
         duration: 3000,
       });

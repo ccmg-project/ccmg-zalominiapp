@@ -2,6 +2,7 @@ import React from "react";
 import { Box } from "zmp-ui";
 import { CustomButton } from "@/components/drawer";
 import useBottomNavHeight from "@/hooks/useBottomNavHeight";
+import { t } from "@/i18n";
 
 interface ResultActionsProps {
   onViewHistory: () => void;
@@ -24,13 +25,13 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
       }}
     >
       <CustomButton
-        label="Xem lại bài làm"
+        label={t("quiz.result.actions.viewReview")}
         onClick={onViewHistory}
         className="!bg-white !text-[#000] border border-[#C8D9E6]"
       />
 
       {/* Làm lại */}
-      <CustomButton label="Làm lại" onClick={onRetry} />
+      <CustomButton label={t("quiz.result.actions.retry")} onClick={onRetry} />
     </Box>
   );
 };

@@ -4,6 +4,7 @@ import { EssayGroup } from "@/types/Essay";
 import PageHeader from "@/components/common/PageHeader";
 import TabBar, { TabItem } from "@/components/common/TabBar";
 import SearchBar from "@/components/common/SearchBar";
+import { t } from "@/i18n";
 
 interface EssayHeaderProps {
   searchQuery: string;
@@ -12,22 +13,22 @@ interface EssayHeaderProps {
   onTabChange: (tab: EssayGroup) => void;
 }
 
-const ESSAY_TABS: TabItem<EssayGroup>[] = [
-  { key: "Kiến thức cơ sở", label: "Kiến thức cơ sở" },
-  { key: "Kiến thức chuyên môn", label: "Kiến thức chuyên môn" },
-];
-
 const EssayHeader: React.FC<EssayHeaderProps> = ({
   searchQuery,
   onSearchChange,
   activeTab,
   onTabChange,
 }) => {
+  const tabs: TabItem<EssayGroup>[] = [
+    { key: "Kiến thức cơ sở", label: t("essay.tabs.basic") },
+    { key: "Kiến thức chuyên môn", label: t("essay.tabs.professional") },
+  ];
+
   return (
     <Box className="bg-white sticky top-0 z-50 shadow-sm pt-safe-4">
       {/* Title */}
       <PageHeader
-        title="Ôn thi tự luận"
+        title={t("essay.title")}
         variant="centered"
         showBackIcon={false}
         backgroundColor="#FFFFFF"
@@ -39,13 +40,13 @@ const EssayHeader: React.FC<EssayHeaderProps> = ({
         <SearchBar
           value={searchQuery}
           onChange={onSearchChange}
-          placeholder="Tìm danh mục hoặc nội dung..."
+          placeholder={t("essay.searchPlaceholder")}
         />
       </Box>
 
       {/* Tabs */}
       <TabBar
-        tabs={ESSAY_TABS}
+        tabs={tabs}
         activeTab={activeTab}
         onTabChange={onTabChange}
         sticky={false}

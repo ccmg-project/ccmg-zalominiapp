@@ -3,10 +3,10 @@ import Lottie from "lottie-react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import CommingSoonJSON from "@/assets/data/coming-soon.json";
+import { t } from "@/i18n";
 
 const CommingSoonPage: React.FC = () => {
   const navigate = useNavigate();
-
 
   return (
     <Page className="flex flex-col items-center justify-center min-h-screen bg-[#F4F7F9] px-6">
@@ -26,8 +26,7 @@ const CommingSoonPage: React.FC = () => {
           className="text-gray-400 leading-relaxed"
           style={{ fontSize: 14 }}
         >
-          Chúng tôi đang nỗ lực hoàn thiện tính năng này.{"\n"}Vui lòng quay lại
-          sau nhé!
+          {t("comming-soon.description")}
         </Text>
       </Box>
 
@@ -44,7 +43,7 @@ const CommingSoonPage: React.FC = () => {
           border: "none",
         }}
       >
-        ← Quay lại
+        ← {t("common.back")}
       </Button>
     </Page>
   );

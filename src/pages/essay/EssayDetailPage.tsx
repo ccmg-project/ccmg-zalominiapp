@@ -6,6 +6,7 @@ import { Essay } from "@/types/Essay";
 import { Loading } from "@/components/common";
 import useElementHeight from "@/hooks/useElementHeight";
 import PageHeader from "@/components/common/PageHeader";
+import { t } from "@/i18n";
 
 const EssayDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -62,7 +63,7 @@ const EssayDetailPage = () => {
   if (loading) {
     return (
       <Page style={{ backgroundColor: "#EEF5FA" }}>
-        <PageHeader title="Chi tiết câu hỏi" showBackIcon={true} />
+        <PageHeader title={t("essay.detailTitle")} showBackIcon={true} />
         <Box className="flex justify-center items-center h-screen">
           <Loading />
         </Box>
@@ -73,9 +74,9 @@ const EssayDetailPage = () => {
   if (!essay) {
     return (
       <Page style={{ backgroundColor: "#EEF5FA" }}>
-        <PageHeader title="Chi tiết câu hỏi" showBackIcon={true} />
+        <PageHeader title={t("essay.detailTitle")} showBackIcon={true} />
         <Box className="flex justify-center items-center h-screen">
-          <p className="text-red-500">Không tìm thấy câu hỏi</p>
+          <p className="text-red-500">{t("essay.notFound")}</p>
         </Box>
       </Page>
     );
@@ -88,7 +89,7 @@ const EssayDetailPage = () => {
     >
       <div ref={headerRef}>
         <PageHeader
-          title="Chi tiết câu hỏi"
+          title={t("essay.detailTitle")}
           showBackIcon={true}
           onBackClick={() => navigate(-1)}
           backgroundColor="#FFFFFF"
@@ -123,7 +124,7 @@ const EssayDetailPage = () => {
         {essay.keywords && essay.keywords.length > 0 && (
           <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
             <h3 className="text-gray-800 font-bold mb-4 flex items-center gap-2">
-              <span className="text-xl">💡</span> Gợi ý
+              <span className="text-xl">💡</span> {t("essay.suggestions")}
             </h3>
             <ul className="space-y-3">
               {essay.keywords.map((keyword, index) => (
@@ -162,8 +163,8 @@ const EssayDetailPage = () => {
           }}
         >
           {allEssays.findIndex((e) => e.id === essay.id) < allEssays.length - 1
-            ? "Qua câu tiếp theo"
-            : "Hoàn thành"}
+            ? t("essay.nextQuestion")
+            : t("essay.finish")}
         </Button>
       </Box>
     </Page>

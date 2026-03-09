@@ -15,8 +15,20 @@
     "viewMore": "Xem thêm",
     "back": "Quay lại",
     "viewNow": "Xem ngay",
+    "reload": "Tải lại",
+    "tryAgain": "Vui lòng thử lại sau",
     "loadingTopics": "Đang tải chủ đề...",
-    "noTopicsFound": "Không tìm thấy bài học phù hợp"
+    "noTopicsFound": "Không tìm thấy bài học phù hợp",
+    "question": "câu",
+    "minutes": "phút",
+    "score": "điểm",
+    "pass": "Đạt",
+    "fail": "Chưa đạt",
+    "all": "Tất cả",
+    "noData": "Không có dữ liệu",
+    "notFound": "Không tìm thấy",
+    "loadError": "Không thể tải dữ liệu",
+    "submit": "Nộp bài"
   },
   "home": {
     "greeting": "Chào",
@@ -117,7 +129,15 @@
     "oa_id_not_configured": "Chưa cấu hình OA ID",
     "default_chat_message": "Xin chào, tôi cần hỗ trợ!",
     "error_open_chat": "Không thể mở chat",
-    "follow_success": "Đã quan tâm OA thành công"
+    "follow_success": "Đã quan tâm OA thành công",
+    "chatAccount": "Tôi cần hỗ trợ về tài khoản",
+    "chatTech": "Tôi cần hỗ trợ về lỗi kỹ thuật",
+    "loginToLinkPhone": "Vui lòng đăng nhập để liên kết số điện thoại.",
+    "linkPhoneSuccess": "Đã liên kết số điện thoại thành công!",
+    "linkPhoneError": "Không thể lấy số điện thoại. Vui lòng thử lại.",
+    "errorTryAgain": "Có lỗi xảy ra. Vui lòng thử lại sau.",
+    "link_phone": "Liên kết số điện thoại",
+    "link_phone_desc": "Để nhận thông báo lịch thi quan trọng"
   },
   "invite_friend": {
     "title": "Mời bạn bè",
@@ -142,11 +162,195 @@
   },
   "history": {
     "title": "Lịch sử làm bài",
-    "detailTitle": "Chi tiết các bài thi",
+    "detailTitle": "Chi tiết bài thi",
     "loading": "Đang tải dữ liệu...",
     "empty": "Chưa có lịch sử làm bài chi tiết.",
     "total": "Tổng bài",
     "average": "Điểm TB",
-    "passRate": "Tỉ lệ đạt"
+    "passRate": "Tỉ lệ đạt",
+    "hideExplanation": "ẨN GIẢI THÍCH",
+    "showExplanation": "GIẢI THÍCH",
+    "questionPrefix": "Câu hỏi",
+    "explanationTitle": "GIẢI THÍCH CHI TIẾT:",
+    "reviewAnswers": "Xem lại câu trả lời",
+    "errorNotFound": "Không tìm thấy chi tiết lịch sử làm bài.",
+    "errorLoadFailed": "Đã xảy ra lỗi khi tải dữ liệu."
+  },
+  "courses": {
+    "title": "Khóa Học Của Tôi",
+    "noCoursesFound": "Không tìm thấy khóa học phù hợp",
+    "clearFilters": "Xóa bộ lọc",
+    "filter": {
+      "title": "Bộ Lọc",
+      "reset": "Thiết lập lại",
+      "provider": "Nhà cung cấp",
+      "all": "Tất cả",
+      "price": "Học phí",
+      "free": "Miễn phí",
+      "paid": "Trả phí",
+      "level": "Cấp độ",
+      "mode": "Hình thức học",
+      "language": "Ngôn ngữ",
+      "apply": "Áp dụng bộ lọc",
+      "levels": {
+        "Cơ bản": "Cơ bản",
+        "Trung cấp": "Trung cấp",
+        "Nâng cao": "Nâng cao",
+        "Professional": "Chuyên nghiệp",
+        "Seminar": "Hội thảo"
+      },
+      "modes": {
+        "Online": "Trực tuyến",
+        "Offline": "Trực tiếp",
+        "Hybrid": "Kết hợp"
+      },
+      "languages": {
+        "Vietnamese": "Tiếng Việt",
+        "English": "Tiếng Anh",
+        "Thai": "Tiếng Thái"
+      }
+    }
+  },
+  "comming-soon": {
+    "title": "Sắp ra mắt",
+    "description": "Chúng tôi đang nỗ lực hoàn thiện tính năng này. Vui lòng quay lại sau nhé!"
+  },
+  "exams": {
+    "title": "Bộ đề tổng hợp",
+    "searchPlaceholder": "Tìm theo tên đề thi...",
+    "noExams": "Chưa có đề thi nào",
+    "tabs": {
+      "CO_SO": "Cơ sở",
+      "CHUYEN_MON": "Chuyên môn"
+    },
+    "statistics": {
+      "total": "Tổng số đề",
+      "completed": "Đã hoàn thành"
+    },
+    "filter": {
+      "all": "Tất cả đề kiểm tra",
+      "trigger": "Bộ lọc",
+      "sheetTitle": "Bộ lọc",
+      "reset": "Đặt lại",
+      "apply": "Áp dụng",
+      "sortHeader": "Sắp xếp",
+      "statusHeader": "Trạng thái",
+      "sort": {
+        "default": "Mặc định",
+        "latest": "Mới nhất",
+        "oldest": "Cũ nhất"
+      },
+      "status": {
+        "all": "Tất cả",
+        "not_started": "Chưa làm",
+        "completed": "Đã làm"
+      }
+    }
+  },
+  "essay": {
+    "title": "Ôn thi tự luận",
+    "searchPlaceholder": "Tìm danh mục hoặc nội dung...",
+    "noQuestions": "Không tìm thấy câu hỏi nào",
+    "detailTitle": "Chi tiết câu hỏi",
+    "notFound": "Không tìm thấy câu hỏi",
+    "suggestions": "Gợi ý",
+    "nextQuestion": "Qua câu tiếp theo",
+    "finish": "Hoàn thành",
+    "tabs": {
+      "basic": "Kiến thức cơ sở",
+      "professional": "Kiến thức chuyên môn"
+    }
+  },
+  "phone_request": {
+    "title": "Đăng ký nhận lịch thi",
+    "description": "Liên kết số điện thoại để hệ thống gửi thông báo nhắc lịch thi và kết quả thi cho bạn.",
+    "reasons": {
+      "notification": {
+        "title": "Thông báo lịch thi",
+        "desc": "Nhận thông báo tự động về lịch thi, ca thi và địa điểm thi để không bỏ lỡ."
+      },
+      "exam_history": {
+        "title": "Lưu kết quả thi",
+        "desc": "Hệ thống tự động lưu điểm số và gửi kết quả làm bài đến tin nhắn"
+      },
+      "security": {
+        "title": "Bảo vệ tài khoản",
+        "desc": "Xác thực chính chủ giúp khôi phục khóa học khi đổi thiết bị."
+      }
+    },
+    "submit": "Liên kết số điện thoại ngay",
+    "later": "Để sau"
+  },
+  "quiz": {
+    "title": "Làm bài kiểm tra",
+    "notFound": "Không tìm thấy đề thi",
+    "backToList": "Quay lại danh sách đề thi",
+    "question": "Câu hỏi",
+    "questionLabel": "Câu",
+    "submitNow": "Nộp bài ngay",
+    "submit": "Nộp bài",
+    "viewReview": "Xem lại",
+    "modals": {
+      "incomplete": {
+        "title": "Chưa hoàn thành",
+        "message": "Bạn vẫn chưa hoàn thành toàn bộ câu hỏi. Bạn có muốn nộp bài luôn không?"
+      },
+      "early": {
+        "title": "Nộp bài sớm",
+        "message": "Vẫn còn thời gian kiểm tra. Bạn có muốn nộp bài luôn không ?"
+      },
+      "timeup": {
+        "title": "Hết thời gian",
+        "message": "Thời gian làm bài đã kết thúc. Hãy nộp bài của bạn ngay bây giờ."
+      },
+      "exit": {
+        "title": "Thoát bài thi",
+        "message": "Tiến độ làm bài của bạn sẽ không được lưu nếu bạn thoát bây giờ. Bạn có chắc chắn muốn dừng lại không ?"
+      },
+      "cancel": "Hủy",
+      "exitAction": "Thoát",
+      "continue": "Làm tiếp"
+    },
+    "review": {
+      "close": "Đóng",
+      "backToQuiz": "QUAY LẠI LÀM BÀI"
+    },
+    "result": {
+      "title": "Kết quả bài kiểm tra",
+      "scoreLabels": {
+        "excellent": "Xuất sắc!",
+        "great": "Tuyệt vời",
+        "good": "Khá tốt",
+        "needsEffort": "Cần cố gắng"
+      },
+      "messages": {
+        "excellent": "Bạn đã đạt kết quả xuất sắc! Tiếp tục phát huy nhé!",
+        "great": "Bạn đã làm bài rất tốt! Hãy cố gắng thêm nữa nhé!",
+        "good": "Kết quả khá tốt! Ôn luyện thêm để cải thiện nhé!",
+        "needsEffort": "Hãy ôn tập thêm và thử lại nhé! Bạn làm được!"
+      },
+      "stats": {
+        "correct": "Đúng",
+        "wrong": "Sai",
+        "time": "Thời gian"
+      },
+      "actions": {
+        "viewReview": "Xem lại bài làm",
+        "retry": "Làm lại"
+      }
+    },
+    "info": {
+      "title": "Thông tin bài kiểm tra",
+      "duration": "Thời gian",
+      "minutes": "phút",
+      "questionCount": "Số lượng câu hỏi",
+      "questions": "câu hỏi",
+      "authenticating": "Đang xác thực...",
+      "start": "Bắt đầu làm bài",
+      "errors": {
+        "missingId": "Thiếu thông tin đề thi",
+        "loadFailed": "Không thể tải thông tin đề thi"
+      }
+    }
   }
 }

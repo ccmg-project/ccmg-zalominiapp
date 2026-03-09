@@ -5,12 +5,16 @@ import { IExamResult } from "@/types/Exam";
 import { ResultActions, ResultChart, ResultStat } from "@/components/exams";
 import PageHeader from "@/components/common/PageHeader";
 import useElementHeight from "@/hooks/useElementHeight";
+import { t } from "@/i18n";
 
 const getScoreLabel = (pct: number) => {
-  if (pct >= 90) return { label: "Xuất sắc!", color: "#00B4A0" };
-  if (pct >= 70) return { label: "Tuyệt vời", color: "#00B4A0" };
-  if (pct >= 50) return { label: "Khá tốt", color: "#F59E0B" };
-  return { label: "Cần cố gắng", color: "#EF4444" };
+  if (pct >= 90)
+    return { label: t("quiz.result.scoreLabels.excellent"), color: "#00B4A0" };
+  if (pct >= 70)
+    return { label: t("quiz.result.scoreLabels.great"), color: "#00B4A0" };
+  if (pct >= 50)
+    return { label: t("quiz.result.scoreLabels.good"), color: "#F59E0B" };
+  return { label: t("quiz.result.scoreLabels.needsEffort"), color: "#EF4444" };
 };
 
 const ResultPage: React.FC = () => {
@@ -47,7 +51,7 @@ const ResultPage: React.FC = () => {
       {/* Header */}
       <div ref={headerRef}>
         <PageHeader
-          title="Kết quả bài kiểm tra"
+          title={t("quiz.result.title")}
           showBackIcon
           onBackClick={() => navigate(-1)}
           backgroundColor="#EEF5FA"

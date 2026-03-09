@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Box, Sheet, Text } from "zmp-ui";
 import { SlidersHorizontal } from "lucide-react";
 import CustomButton from "@/components/drawer/CustomButton";
+import { t } from "@/i18n";
 
 export type SortFilter = "default" | "latest" | "oldest";
 export type StatusFilter = "all" | "completed" | "not_started";
@@ -12,18 +13,6 @@ interface ExamFilterProps {
   statusFilter: StatusFilter;
   onStatusChange: (status: StatusFilter) => void;
 }
-
-const SORT_OPTIONS: { key: SortFilter; label: string }[] = [
-  { key: "default", label: "Mặc định" },
-  { key: "latest", label: "Mới nhất" },
-  { key: "oldest", label: "Cũ nhất" },
-];
-
-const STATUS_OPTIONS: { key: StatusFilter; label: string }[] = [
-  { key: "all", label: "Tất cả" },
-  { key: "not_started", label: "Chưa làm" },
-  { key: "completed", label: "Đã làm" },
-];
 
 export const ExamFilter: React.FC<ExamFilterProps> = ({
   sortBy,
@@ -60,12 +49,24 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
     setPendingStatus("all");
   };
 
+  const sortOptions: { key: SortFilter; label: string }[] = [
+    { key: "default", label: t("exams.filter.sort.default") },
+    { key: "latest", label: t("exams.filter.sort.latest") },
+    { key: "oldest", label: t("exams.filter.sort.oldest") },
+  ];
+
+  const statusOptions: { key: StatusFilter; label: string }[] = [
+    { key: "all", label: t("exams.filter.status.all") },
+    { key: "not_started", label: t("exams.filter.status.not_started") },
+    { key: "completed", label: t("exams.filter.status.completed") },
+  ];
+
   return (
     <>
       {/* Trigger Row */}
       <Box className="flex justify-between items-center mb-3">
         <Box className="text-sm font-semibold text-gray-900">
-          Tất cả đề kiểm tra
+          {t("exams.filter.all")}
         </Box>
 
         <button
@@ -79,7 +80,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
           }}
         >
           <SlidersHorizontal size={13} />
-          Bộ lọc
+          {t("exams.filter.trigger")}
           {activeCount > 0 && (
             <span
               className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
@@ -103,7 +104,9 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
         <Box className="px-4 pt-2 pb-8">
           {/* Sheet Header */}
           <Box className="flex justify-between items-center py-3 mb-2 border-b border-gray-100">
-            <Text className="font-bold text-base">Bộ lọc</Text>
+            <Text className="font-bold text-base">
+              {t("exams.filter.sheetTitle")}
+            </Text>
             <button
               onClick={handleReset}
               className="text-sm"
@@ -114,17 +117,17 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
                 cursor: "pointer",
               }}
             >
-              Đặt lại
+              {t("exams.filter.reset")}
             </button>
           </Box>
 
           {/* Sort Section */}
           <Box className="mb-5">
             <Text className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 block">
-              Sắp xếp
+              {t("exams.filter.sortHeader")}
             </Text>
             <Box className="flex flex-wrap gap-2">
-              {SORT_OPTIONS.map((opt) => {
+              {sortOptions.map((opt) => {
                 const isActive = pendingSort === opt.key;
                 return (
                   <button
@@ -150,10 +153,10 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
           {/* Status Section */}
           <Box className="mb-6">
             <Text className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 block">
-              Trạng thái
+              {t("exams.filter.statusHeader")}
             </Text>
             <Box className="flex flex-wrap gap-2">
-              {STATUS_OPTIONS.map((opt) => {
+              {statusOptions.map((opt) => {
                 const isActive = pendingStatus === opt.key;
                 return (
                   <button
@@ -177,7 +180,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
           </Box>
 
           {/* Apply Button */}
-          <CustomButton label="Áp dụng" onClick={handleApply} />
+          <CustomButton label={t("exams.filter.apply")} onClick={handleApply} />
         </Box>
       </Sheet>
     </>

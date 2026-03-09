@@ -1,6 +1,7 @@
 import React from "react";
 import { Box } from "zmp-ui";
 import { IExamListItem } from "@/types/Exam";
+import { t } from "@/i18n";
 
 interface ExamCardProps {
   exam: IExamListItem;
@@ -9,7 +10,12 @@ interface ExamCardProps {
   onMouseEnter?: () => void;
 }
 
-export const ExamCard: React.FC<ExamCardProps> = ({ exam, index, onClick, onMouseEnter }) => {
+export const ExamCard: React.FC<ExamCardProps> = ({
+  exam,
+  index,
+  onClick,
+  onMouseEnter,
+}) => {
   return (
     <Box
       className="relative overflow-hidden rounded-xl p-4 flex items-center gap-3 cursor-pointer transition-all active:scale-98"
@@ -38,7 +44,8 @@ export const ExamCard: React.FC<ExamCardProps> = ({ exam, index, onClick, onMous
           {exam.name}
         </Box>
         <Box className="text-xs text-gray-500">
-          {exam.questionCount} câu hỏi • {Math.floor(exam.durationSeconds / 60)} phút
+          {exam.questionCount} {t("common.question")} •{" "}
+          {Math.floor(exam.durationSeconds / 60)} {t("common.minutes")}
         </Box>
       </Box>
 
@@ -51,7 +58,7 @@ export const ExamCard: React.FC<ExamCardProps> = ({ exam, index, onClick, onMous
           borderColor: exam.category === "CO_SO" ? "#BBDEFB" : "#E1BEE7",
         }}
       >
-        {exam.category === "CO_SO" ? "Cơ sở" : "Chuyên môn"}
+        {t(`exams.tabs.${exam.category}`)}
       </Box>
 
       {/* Status Badge */}
@@ -62,7 +69,9 @@ export const ExamCard: React.FC<ExamCardProps> = ({ exam, index, onClick, onMous
           color: exam.isCompleted ? "#1E3A5F" : "#FFFFFF",
         }}
       >
-        {exam.isCompleted ? "Đã làm" : "Chưa làm"}
+        {exam.isCompleted
+          ? t("exams.filter.status.completed")
+          : t("exams.filter.status.not_started")}
       </Box>
     </Box>
   );

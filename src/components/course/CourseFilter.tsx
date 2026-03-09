@@ -3,6 +3,7 @@ import { Sheet, Box, Text, Radio, Checkbox } from "zmp-ui";
 import { IoCloseOutline } from "react-icons/io5";
 import { CustomButton } from "@/components/drawer";
 import { FilterSection } from "@/components/common";
+import { t } from "@/i18n";
 
 export interface FilterState {
   source: string;
@@ -91,18 +92,18 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
             <Box onClick={onClose} className="cursor-pointer">
               <IoCloseOutline size={24} className="text-gray-500" />
             </Box>
-            <Text.Title size="large">Bộ Lọc</Text.Title>
+            <Text.Title size="large">{t("courses.filter.title")}</Text.Title>
           </Box>
           <Text className="text-[#4A708B] font-medium" onClick={handleReset}>
-            Thiết lập lại
+            {t("courses.filter.reset")}
           </Text>
         </Box>
 
         <Box className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar">
           {/* Provider Section */}
-          <FilterSection title="Nhà cung cấp">
+          <FilterSection title={t("courses.filter.provider")}>
             <Radio
-              label="Tất cả"
+              label={t("courses.filter.all")}
               value="All"
               checked={filters.source === "All"}
               onChange={() => handleSourceChange("All")}
@@ -122,9 +123,9 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
           </FilterSection>
 
           {/* Price Section */}
-          <FilterSection title="Học phí">
+          <FilterSection title={t("courses.filter.price")}>
             <Checkbox
-              label="Miễn phí"
+              label={t("courses.filter.free")}
               value="Free"
               checked={filters.price.includes("Free")}
               onChange={(e: any) =>
@@ -132,7 +133,7 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
               }
             />
             <Checkbox
-              label="Trả phí"
+              label={t("courses.filter.paid")}
               value="Paid"
               checked={filters.price.includes("Paid")}
               onChange={(e: any) =>
@@ -143,14 +144,14 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
 
           {/* Level Section */}
           <FilterSection
-            title="Cấp độ"
+            title={t("courses.filter.level")}
             contentClassName="grid grid-cols-2 gap-2"
           >
             {["Cơ bản", "Trung cấp", "Nâng cao", "Professional", "Seminar"].map(
               (level) => (
                 <Checkbox
                   key={level}
-                  label={level}
+                  label={t(`courses.filter.levels.${level}`)}
                   value={level}
                   checked={filters.level.includes(level)}
                   onChange={(e: any) =>
@@ -162,11 +163,11 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
           </FilterSection>
 
           {/* Learning Mode Section */}
-          <FilterSection title="Hình thức học">
+          <FilterSection title={t("courses.filter.mode")}>
             {["Online", "Offline", "Hybrid"].map((mode) => (
               <Checkbox
                 key={mode}
-                label={mode}
+                label={t(`courses.filter.modes.${mode}`)}
                 value={mode}
                 checked={filters.mode.includes(mode)}
                 onChange={(e: any) =>
@@ -177,11 +178,11 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
           </FilterSection>
 
           {/* Language Section */}
-          <FilterSection title="Ngôn ngữ">
-            {["Vietnamese", "English", "ThaiLand"].map((lang) => (
+          <FilterSection title={t("courses.filter.language")}>
+            {["Vietnamese", "English", "Thai"].map((lang) => (
               <Checkbox
                 key={lang}
-                label={lang}
+                label={t(`courses.filter.languages.${lang}`)}
                 value={lang}
                 checked={filters.language.includes(lang)}
                 onChange={(e: any) =>
@@ -195,7 +196,7 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
         {/* Footer Actions */}
         <Box className="absolute bottom-0 left-0 right-0 px-4 pb-8 pt-4 bg-white border-t border-gray-100 shadow-lg">
           <CustomButton
-            label="Áp dụng bộ lọc"
+            label={t("courses.filter.apply")}
             onClick={handleApply}
             className="bg-[#C8D9E6] text-[#202244]"
           />
