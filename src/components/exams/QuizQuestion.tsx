@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Box, Text } from "zmp-ui";
 import { IQuestion } from "@/types/Exam";
+import { t } from "@/i18n";
 
 interface QuestionCardProps {
   question: IQuestion;
@@ -15,7 +16,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
     <Box className="w-full">
       {/* Question Label */}
       <Text className="text-xl font-bold text-black mb-2">
-        Câu hỏi {questionNumber}:
+        {t("quiz.question")} {questionNumber}:
       </Text>
 
       {/* Question Card */}
@@ -44,7 +45,6 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
   onSelectAnswer,
   isFinished,
 }) => {
-  console.log("question", question);
   const answerOptions = useMemo(() => {
     return [
       { key: "A", text: question.answers.A },

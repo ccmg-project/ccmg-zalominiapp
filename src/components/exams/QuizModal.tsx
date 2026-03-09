@@ -1,5 +1,6 @@
 import React from "react";
 import { Box, Text, Modal } from "zmp-ui";
+import { t } from "@/i18n";
 
 export type ModalType = "none" | "incomplete" | "early" | "timeup" | "exit";
 
@@ -21,13 +22,13 @@ export const QuizModal: React.FC<QuizModalProps> = ({
   const getTitle = () => {
     switch (modalType) {
       case "incomplete":
-        return "Chưa hoàn thành";
+        return t("quiz.modals.incomplete.title");
       case "early":
-        return "Nộp bài sớm";
+        return t("quiz.modals.early.title");
       case "timeup":
-        return "Hết thời gian";
+        return t("quiz.modals.timeup.title");
       case "exit":
-        return "Thoát bài thi";
+        return t("quiz.modals.exit.title");
       default:
         return "";
     }
@@ -36,13 +37,13 @@ export const QuizModal: React.FC<QuizModalProps> = ({
   const getMessage = () => {
     switch (modalType) {
       case "incomplete":
-        return "Bạn vẫn chưa hoàn thành toàn bộ câu hỏi. Bạn có muốn nộp bài luôn không?";
+        return t("quiz.modals.incomplete.message");
       case "early":
-        return "Vẫn còn thời gian kiểm tra. Bạn có muốn nộp bài luôn không ?";
+        return t("quiz.modals.early.message");
       case "timeup":
-        return "Thời gian làm bài đã kết thúc. Hãy nộp bài của bạn ngay bây giờ.";
+        return t("quiz.modals.timeup.message");
       case "exit":
-        return "Tiến độ làm bài của bạn sẽ không được lưu nếu bạn thoát bây giờ. Bạn có chắc chắn muốn dừng lại không ?";
+        return t("quiz.modals.exit.message");
       default:
         return "";
     }
@@ -52,11 +53,11 @@ export const QuizModal: React.FC<QuizModalProps> = ({
     if (modalType === "exit") {
       return [
         {
-          text: "Hủy",
+          text: t("common.cancel"),
           close: true,
         },
         {
-          text: "Thoát",
+          text: t("quiz.modals.exitAction"),
           danger: true,
           onClick: onConfirmExit,
         },
@@ -66,7 +67,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
     if (modalType === "timeup") {
       return [
         {
-          text: "Nộp bài ngay",
+          text: t("quiz.submitNow"),
           highLight: true,
           onClick: onSubmit,
         },
@@ -75,11 +76,11 @@ export const QuizModal: React.FC<QuizModalProps> = ({
 
     return [
       {
-        text: "Làm tiếp",
+        text: t("quiz.modals.continue"),
         close: true,
       },
       {
-        text: "Nộp bài",
+        text: t("common.submit"),
         highLight: true,
         onClick: onSubmit,
       },
@@ -99,7 +100,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       <Box className="px-2 pt-4 pb-2">
         <Text size="normal" className="text-center text-gray-600">
           {getMessage()}
-        </Text> 
+        </Text>
       </Box>
     </Modal>
   );

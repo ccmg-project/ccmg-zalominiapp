@@ -71,7 +71,7 @@ const SupportChannelList: React.FC<SupportChannelListProps> = ({
   onLinkPhone,
 }) => {
   return (
-    <Box >
+    <Box>
       <Text.Title className="text-[#202244] font-bold text-base mb-4">
         {t("support.main_channels")}
       </Text.Title>
@@ -93,8 +93,8 @@ const SupportChannelList: React.FC<SupportChannelListProps> = ({
       {onLinkPhone && (
         <SupportAction
           icon={<IoCallOutline />}
-          label="Liên kết số điện thoại"
-          subLabel="Để nhận thông báo lịch thi quan trọng"
+          label={t("support.link_phone")}
+          subLabel={t("support.link_phone_desc")}
           onClick={onLinkPhone}
         />
       )}

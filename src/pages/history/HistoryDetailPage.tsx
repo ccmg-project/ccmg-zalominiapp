@@ -4,6 +4,7 @@ import { Page, Text } from "zmp-ui";
 import { examApi, IExamHistoryDetailData } from "@/api/examApi";
 import { HistoryDetailUI } from "@/components/history/HistoryDetailUI";
 import { Loading } from "@/components/common";
+import { t } from "@/i18n";
 
 const HistoryDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -26,11 +27,11 @@ const HistoryDetailPage = () => {
         if (result) {
           setData(result);
         } else {
-          setError("Không tìm thấy chi tiết lịch sử làm bài.");
+          setError(t("history.errorNotFound"));
         }
       } catch (err) {
         console.error("Error fetching history detail:", err);
-        setError("Đã xảy ra lỗi khi tải dữ liệu.");
+        setError(t("history.errorLoadFailed"));
       } finally {
         setLoading(false);
       }
@@ -50,12 +51,12 @@ const HistoryDetailPage = () => {
   if (error || !data) {
     return (
       <Page className="bg-slate-50 flex flex-col items-center justify-center">
-        <Text className="text-red-500 mb-4">{error || "Không có dữ liệu"}</Text>
+        <Text className="text-red-500 mb-4">{error || t("common.noData")}</Text>
         <button
           onClick={() => navigate(-1)}
           className="px-6 py-2 bg-blue-500 text-white rounded-full font-medium"
         >
-          Quay lại
+          {t("common.back")}
         </button>
       </Page>
     );

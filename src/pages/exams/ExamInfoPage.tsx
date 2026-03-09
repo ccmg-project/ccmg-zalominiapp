@@ -8,6 +8,7 @@ import { HistorySection } from "@/components/exams";
 import CustomButton from "@/components/drawer/CustomButton";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { Loading } from "@/components/common";
+import { t, getCurrentLanguage } from "@/i18n";
 
 const ExamInfoPage = () => {
   const { examId } = useParams();
@@ -15,6 +16,7 @@ const ExamInfoPage = () => {
   const location = useLocation();
   const { backendUser, loading: authLoading } = useZaloUser();
   const courseId = location.state?.courseId || "default-course";
+  const currentLang = getCurrentLanguage();
 
   const [exam, setExam] = useState<IExam | null>(null);
   const [historyData, setHistoryData] = useState<any[]>([]);
@@ -24,7 +26,7 @@ const ExamInfoPage = () => {
   useEffect(() => {
     const fetchExamDetail = async () => {
       if (!examId) {
-        setError("Thiếu thông tin đề thi");
+        setError(t("quiz.info.errors.missingId"));
         setIsLoading(false);
         return;
       }
@@ -54,7 +56,7 @@ const ExamInfoPage = () => {
                 id: item.id || item._id,
                 date: new Date(
                   item.submittedAt || item.createdAt,
-                ).toLocaleDateString("vi-VN"),
+                ).toLocaleDateString(currentLang === "vi" ? "vi-VN" : "en-US"),
                 score: item.correctQuestions,
                 totalScore: item.totalQuestions,
                 result: percentage >= 70 ? "pass" : "fail",
@@ -63,18 +65,18 @@ const ExamInfoPage = () => {
             setHistoryData(mappedHistory);
           }
         } else {
-          setError("Không tìm thấy đề thi");
+          setError(t("quiz.info.errors.notFound"));
         }
       } catch (err) {
         console.error("Failed to load exam info:", err);
-        setError("Không thể tải thông tin đề thi");
+        setError(t("quiz.info.errors.loadFailed"));
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchExamDetail();
-  }, [examId, courseId]);
+  }, [examId, courseId, currentLang]);
 
   const handleStartExam = () => {
     if (examId) {
@@ -91,7 +93,7 @@ const ExamInfoPage = () => {
   if (isLoading) {
     return (
       <Page className="flex flex-col bg-slate-50">
-        <Header title="Thông tin bài kiểm tra" showBackIcon={true} />
+        <Header title={t("quiz.info.title")} showBackIcon={true} />
         <Box className="flex-1 flex flex-col items-center justify-center p-6 text-center">
           <Loading />
         </Box>
@@ -103,14 +105,14 @@ const ExamInfoPage = () => {
   if (error || !exam) {
     return (
       <Page className="flex flex-col bg-slate-50">
-        <Header title="Thông tin bài kiểm tra" showBackIcon={true} />
+        <Header title={t("quiz.info.title")} showBackIcon={true} />
         <Box className="flex-1 flex flex-col items-center justify-center p-6 text-center">
           <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
           <Text className="text-gray-800 font-medium mb-2">
-            Đã có lỗi xảy ra
+            {t("quiz.info.errors.generic")}
           </Text>
           <Text className="text-gray-500 text-sm">
-            {error || "Không tìm thấy dữ liệu"}
+            {error || t("quiz.info.errors.noData")}
           </Text>
           <Button
             className="mt-6"
@@ -118,7 +120,7 @@ const ExamInfoPage = () => {
             variant="secondary"
             onClick={() => navigate(-1)}
           >
-            Quay lại
+            {t("quiz.info.back")}
           </Button>
         </Box>
       </Page>
@@ -130,7 +132,7 @@ const ExamInfoPage = () => {
 
   return (
     <Page className="flex flex-col bg-slate-50 relative">
-      <Header title="Thông tin bài kiểm tra" showBackIcon={true} />
+      <Header title={t("quiz.info.title")} showBackIcon={true} />
 
       <Box className="flex-1 overflow-y-auto pb-6 pt-24 no-scrollbar">
         {/* Banner Image */}
@@ -163,10 +165,11 @@ const ExamInfoPage = () => {
               </Box>
               <Box>
                 <Text className="text-xs text-gray-500 font-medium uppercase">
-                  Thời gian
+                  {t("quiz.info.duration")}
                 </Text>
                 <Text className="text-sm font-semibold text-gray-800">
-                  {Math.floor(exam.durationSeconds / 60)} phút
+                  {Math.floor(exam.durationSeconds / 60)}{" "}
+                  {t("quiz.info.minutes")}
                 </Text>
               </Box>
             </Box>
@@ -178,10 +181,10 @@ const ExamInfoPage = () => {
               </Box>
               <Box>
                 <Text className="text-xs text-gray-500 font-medium uppercase">
-                  Số lượng câu hỏi
+                  {t("quiz.info.questionCount")}
                 </Text>
                 <Text className="text-sm font-semibold text-gray-800">
-                  {questionCount} câu hỏi
+                  {questionCount} {t("quiz.info.questions")}
                 </Text>
               </Box>
             </Box>
@@ -200,9 +203,15 @@ const ExamInfoPage = () => {
       {/* Footer Action */}
       <Box className="bg-white p-4 border-t border-gray-100 pb-safe-area mt-auto shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10">
         {authLoading ? (
-          <CustomButton label="Đang xác thực..." onClick={() => {}} />
+          <CustomButton
+            label={t("quiz.info.authenticating")}
+            onClick={() => {}}
+          />
         ) : (
-          <CustomButton label="Bắt đầu làm bài" onClick={handleStartExam} />
+          <CustomButton
+            label={t("quiz.info.start")}
+            onClick={handleStartExam}
+          />
         )}
       </Box>
     </Page>

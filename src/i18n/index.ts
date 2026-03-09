@@ -2,7 +2,7 @@
  * i18n Configuration
  * Simple internationalization setup
  */
-
+import { useState, useEffect } from "react";
 import viTranslations from "./vi.json";
 import enTranslations from "./en.json";
 
@@ -14,7 +14,7 @@ const translations: Record<Language, Translations> = {
   vi: viTranslations,
   en: enTranslations,
 };
-
+const listeners = new Set<() => void>();
 let currentLanguage: Language = "vi";
 
 /**
@@ -28,8 +28,8 @@ export const getCurrentLanguage = (): Language => currentLanguage;
 export const setLanguage = (lang: Language): void => {
   currentLanguage = lang;
   localStorage.setItem("language", lang);
+  listeners.forEach((listener) => listener()); // Thông báo cho React re-render
 };
-
 /**
  * Get translation by key
  * Supports nested keys with dot notation: "common.loading"
@@ -48,6 +48,16 @@ export const t = (key: string): string => {
   }
 
   return typeof value === "string" ? value : key;
+};
+
+export const useTranslation = () => {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const handler = () => setTick((t) => t + 1);
+    listeners.add(handler);
+    return () => { listeners.delete(handler); };
+  }, []);
+  return { t, currentLanguage };
 };
 
 /**

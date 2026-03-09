@@ -5,6 +5,7 @@ import CourseCard from "@/components/course/CourseCard";
 import { mockCourses } from "@/mock/data";
 import { IoFilterOutline } from "react-icons/io5";
 import CourseFilter, { FilterState } from "@/components/course/CourseFilter";
+import { t } from "@/i18n";
 
 interface CourseSectionProps {
   onViewAll?: () => void;
@@ -51,7 +52,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
   // Create tabs
   const tabs: Tab[] = sources.map((src) => ({
     key: src,
-    label: src,
+    label: src === "All" ? t("courses.filter.all") : src,
   }));
 
   // MAIN FILTERING LOGIC
@@ -96,7 +97,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
     <Box className="mt-6 px-4 pb-10">
       {/* Header with Filter Icon */}
       <SectionHeader
-        title="Khóa Học Của Tôi"
+        title={t("courses.title")}
         rightElement={
           <div
             onClick={() => setFilterVisible(true)}
@@ -128,7 +129,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
         ) : (
           <Box className="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-300">
             <Text className="text-gray-400 mb-2">
-              Không tìm thấy khóa học phù hợp
+              {t("courses.noCoursesFound")}
             </Text>
             <Text
               className="text-blue-500 text-sm font-medium cursor-pointer"
@@ -143,7 +144,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
                 if (sources.length > 0) setActiveTab(sources[0]);
               }}
             >
-              Xóa bộ lọc
+              {t("courses.clearFilters")}
             </Text>
           </Box>
         )}

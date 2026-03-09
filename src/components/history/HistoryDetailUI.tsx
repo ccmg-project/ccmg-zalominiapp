@@ -12,6 +12,7 @@ import HistoryHeader from "./HistoryHeader";
 import { IExamHistoryDetailData, IHistoryDetailOption } from "@/api/examApi";
 import { QuestionReviewSheet } from "@/components/common";
 import { IQuestion } from "@/types/Exam";
+import { t } from "@/i18n";
 
 interface HistoryDetailUIProps {
   data: IExamHistoryDetailData;
@@ -108,7 +109,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   return (
     <Page className="bg-slate-50 relative flex flex-col h-[70vh]">
       <HistoryHeader
-        title=""
+        title={t("history.detailTitle")}
         showBack={true}
         right={
           data.details[currentIndex]?.explanation ? (
@@ -121,7 +122,11 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
               }`}
             >
               {showExplanation ? <EyeOff size={14} /> : <Lightbulb size={14} />}
-              <span>{showExplanation ? "ẨN GIẢI THÍCH" : "GIẢI THÍCH"}</span>
+              <span>
+                {showExplanation
+                  ? t("history.hideExplanation")
+                  : t("history.showExplanation")}
+              </span>
             </button>
           ) : null
         }
@@ -130,7 +135,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
       {/* Question Content */}
       <Box className="px-4 py-4 flex-1 overflow-y-auto no-scrollbar">
         <Text className="font-bold text-lg mt-6 mb-6">
-          Câu hỏi {currentIndex + 1} :
+          {t("history.questionPrefix")} {currentIndex + 1} :
         </Text>
 
         <Box className="bg-white rounded-xl p-5 shadow-sm mb-6 border border-gray-100">
@@ -142,7 +147,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         {currentQ.explanation && showExplanation && (
           <Box className="mb-6 p-4 bg-orange-50 border border-orange-200 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300">
             <Text className="text-gray-500 text-xs mb-2 font-black uppercase tracking-wider">
-              GIẢI THÍCH CHI TIẾT:
+              {t("history.explanationTitle")}
             </Text>
             <Text className="text-gray-700 text-sm whitespace-pre-line leading-relaxed italic">
               {currentQ.explanation}
@@ -188,7 +193,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
           className="flex-1 mx-4 bg-[#C8D9E6] py-3 rounded-full flex items-center justify-center font-bold text-[#1F2937] shadow-sm"
         >
           <List className="mr-2" size={20} />
-          Xem lại câu trả lời
+          {t("history.reviewAnswers")}
         </button>
 
         <button

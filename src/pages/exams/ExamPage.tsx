@@ -16,6 +16,7 @@ import type { StatusFilter } from "@/components/exams/ExamFilter";
 import type { SortFilter } from "@/components/exams/ExamFilter";
 import { Loading, SearchBar } from "@/components/common";
 import { completedExamIdsAtom } from "@/state/userState";
+import { t } from "@/i18n";
 
 /**
  * ExamPage Component
@@ -51,7 +52,7 @@ const ExamsPage = () => {
         // Seed atom — giữ các ID đã có (từ submit trong session) + merge API
         setCompletedIds((prev) => new Set([...prev, ...apiCompletedIds]));
       } catch (err: any) {
-        setError(err.message || "Không thể tải danh sách đề thi");
+        setError(err.message || t("exams.fetchError"));
       } finally {
         setIsLoading(false);
       }
@@ -133,7 +134,7 @@ const ExamsPage = () => {
         className="relative flex flex-col h-screen"
         style={{ backgroundColor: "#F4F5F6" }}
       >
-        <ExamHeader title="Bộ đề tổng hợp" />
+        <ExamHeader title={t("exams.title")} />
         <Loading />
       </Page>
     );
@@ -146,11 +147,11 @@ const ExamsPage = () => {
         className="relative flex flex-col h-screen"
         style={{ backgroundColor: "#F4F5F6" }}
       >
-        <ExamHeader title="Bộ đề tổng hợp" />
+        <ExamHeader title={t("exams.title")} />
         <Box className="flex-1 flex items-center justify-center px-6">
           <Box className="text-center">
             <Text className="text-red-600 font-semibold mb-2">
-              Lỗi tải dữ liệu
+              {t("exams.errorLoading")}
             </Text>
             <Text className="text-sm text-gray-600">{error}</Text>
           </Box>
@@ -164,7 +165,7 @@ const ExamsPage = () => {
       className="relative flex flex-col h-screen"
       style={{ backgroundColor: "#F4F5F6" }}
     >
-      <ExamHeader title="Bộ đề tổng hợp" />
+      <ExamHeader title={t("exams.title")} />
 
       {/* Tab Bar — Cơ sở / Chuyên môn */}
       <ExamTabBar
@@ -184,7 +185,7 @@ const ExamsPage = () => {
           <SearchBar
             value={searchTerm}
             onChange={setSearchTerm}
-            placeholder="Tìm theo tên đề thi..."
+            placeholder={t("exams.searchPlaceholder")}
           />
         </Box>
 

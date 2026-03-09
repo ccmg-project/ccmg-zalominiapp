@@ -5,6 +5,7 @@ import EssayCard from "@/components/sections/EssayCard";
 import { useEssayService } from "@/hooks/useEssayService";
 import { EssayGroup } from "@/types/Essay";
 import { Loading } from "@/components/common";
+import { t } from "@/i18n";
 
 const EssayPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -43,7 +44,7 @@ const EssayPage = () => {
         ) : error ? (
           <Box className="text-center py-8">
             <p className="text-red-500 mb-2">❌ {error}</p>
-            <p className="text-gray-500 text-sm">Vui lòng thử lại sau</p>
+            <p className="text-gray-500 text-sm">{t("essay.tryAgain")}</p>
           </Box>
         ) : filteredEssays.length > 0 ? (
           filteredEssays.map((essay, index) => (
@@ -55,7 +56,7 @@ const EssayPage = () => {
           ))
         ) : (
           <Box className="text-center py-8">
-            <p className="text-gray-500">Không tìm thấy câu hỏi nào</p>
+            <p className="text-gray-500">{t("essay.noQuestions")}</p>
           </Box>
         )}
       </Box>

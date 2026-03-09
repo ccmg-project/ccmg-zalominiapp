@@ -6,6 +6,7 @@ import {
   IoShieldCheckmarkOutline,
 } from "react-icons/io5";
 import { CustomButton } from "../drawer";
+import { t } from "@/i18n";
 
 interface PhoneRequestModalProps {
   visible: boolean;
@@ -25,25 +26,22 @@ const PhoneRequestModal: React.FC<PhoneRequestModalProps> = ({
     {
       id: "notification",
       icon: IoNotificationsOutline,
-      title: "Thông báo lịch thi",
-      description:
-        "Nhận thông báo tự động về lịch thi, ca thi và địa điểm thi để không bỏ lỡ.",
+      title: t("phone_request.reasons.notification.title"),
+      description: t("phone_request.reasons.notification.desc"),
       color: "#9C27B0", // Purple
     },
     {
       id: "exam_history",
       icon: IoTimeOutline,
-      title: "Lưu kết quả thi",
-      description:
-        "Hệ thống tự động lưu điểm số và gửi kết quả làm bài đến tin nhắn",
+      title: t("phone_request.reasons.exam_history.title"),
+      description: t("phone_request.reasons.exam_history.desc"),
       color: "#00D68F", // Green
     },
     {
       id: "security",
       icon: IoShieldCheckmarkOutline,
-      title: "Bảo vệ tài khoản",
-      description:
-        "Xác thực chính chủ giúp khôi phục khóa học khi đổi thiết bị.",
+      title: t("phone_request.reasons.security.title"),
+      description: t("phone_request.reasons.security.desc"),
       color: "#2196F3", // Blue
     },
   ];
@@ -63,11 +61,10 @@ const PhoneRequestModal: React.FC<PhoneRequestModalProps> = ({
         </Box>
 
         <Text.Title size="large" className="font-bold text-center mb-2">
-          Đăng ký nhận lịch thi
+          {t("phone_request.title")}
         </Text.Title>
         <Text size="normal" className="text-gray-500 text-center mb-6">
-          Liên kết số điện thoại để hệ thống gửi thông báo nhắc lịch thi và kết
-          quả thi cho bạn.
+          {t("phone_request.description")}
         </Text>
 
         <Box className="w-full space-y-4 mb-8">
@@ -95,7 +92,7 @@ const PhoneRequestModal: React.FC<PhoneRequestModalProps> = ({
         </Box>
 
         <CustomButton
-          label="Liên kết số điện thoại ngay"
+          label={t("phone_request.submit")}
           onClick={onRequest}
           loading={loading}
         />
@@ -104,7 +101,7 @@ const PhoneRequestModal: React.FC<PhoneRequestModalProps> = ({
           className="mt-4 text-gray-400 text-sm font-medium cursor-pointer"
           onClick={onClose}
         >
-          Để sau
+          {t("phone_request.later")}
         </Box>
       </Box>
     </Sheet>

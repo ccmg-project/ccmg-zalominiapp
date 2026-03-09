@@ -15,8 +15,20 @@
     "viewMore": "View more",
     "back": "Back",
     "viewNow": "View now",
+    "reload": "Reload",
+    "tryAgain": "Please try again later",
     "loadingTopics": "Loading topics...",
-    "noTopicsFound": "No suitable topics found"
+    "noTopicsFound": "No suitable topics found",
+    "question": "question",
+    "minutes": "minutes",
+    "score": "Score",
+    "pass": "Pass",
+    "fail": "Fail",
+    "all": "All",
+    "noData": "No data available",
+    "notFound": "Not found",
+    "loadError": "Unable to load data",
+    "submit": "Submit"
   },
   "home": {
     "greeting": "Hi",
@@ -117,7 +129,15 @@
     "oa_id_not_configured": "OA ID not configured",
     "default_chat_message": "Hello, I need support!",
     "error_open_chat": "Failed to open chat",
-    "follow_success": "Followed OA successfully"
+    "follow_success": "Followed OA successfully",
+    "chatAccount": "I need support with my account",
+    "chatTech": "I need support with a technical issue",
+    "loginToLinkPhone": "Please login to link your phone number.",
+    "linkPhoneSuccess": "Phone number linked successfully!",
+    "linkPhoneError": "Unable to get phone number. Please try again.",
+    "errorTryAgain": "An error occurred. Please try again later.",
+    "link_phone": "Link Phone Number",
+    "link_phone_desc": "To receive important exam notifications"
   },
   "invite_friend": {
     "title": "Invite Friends",
@@ -147,6 +167,190 @@
     "empty": "No exam history yet.",
     "total": "Total Exams",
     "average": "Average",
-    "passRate": "Pass Rate"
+    "passRate": "Pass Rate",
+    "hideExplanation": "HIDE EXPLANATION",
+    "showExplanation": "EXPLANATION",
+    "questionPrefix": "Question",
+    "explanationTitle": "DETAILED EXPLANATION:",
+    "reviewAnswers": "Review Answers",
+    "errorNotFound": "Exam history detail not found.",
+    "errorLoadFailed": "An error occurred while loading data."
+  },
+  "courses": {
+    "title": "My Courses",
+    "noCoursesFound": "No matching courses found",
+    "clearFilters": "Clear filters",
+    "filter": {
+      "title": "Filters",
+      "reset": "Reset",
+      "provider": "Provider",
+      "all": "All",
+      "price": "Tuition",
+      "free": "Free",
+      "paid": "Paid",
+      "level": "Level",
+      "mode": "Learning Mode",
+      "language": "Language",
+      "apply": "Apply Filters",
+      "levels": {
+        "Cơ bản": "Basic",
+        "Trung cấp": "Intermediate",
+        "Nâng cao": "Advanced",
+        "Professional": "Professional",
+        "Seminar": "Seminar"
+      },
+      "modes": {
+        "Online": "Online",
+        "Offline": "Offline",
+        "Hybrid": "Hybrid"
+      },
+      "languages": {
+        "Vietnamese": "Vietnamese",
+        "English": "English",
+        "Thai": "Thai"
+      }
+    }
+  },
+  "comming-soon": {
+    "title": "Coming soon",
+    "description": "We are working hard to complete this feature. Please come back later!"
+  },
+  "exams": {
+    "title": "Comprehensive Exam",
+    "searchPlaceholder": "Search by exam name...",
+    "noExams": "No exams found",
+    "tabs": {
+      "CO_SO": "Basic",
+      "CHUYEN_MON": "Professional"
+    },
+    "statistics": {
+      "total": "Total Exams",
+      "completed": "Completed"
+    },
+    "filter": {
+      "all": "All Exams",
+      "trigger": "Filter",
+      "sheetTitle": "Filters",
+      "reset": "Reset",
+      "apply": "Apply",
+      "sortHeader": "Sort By",
+      "statusHeader": "Status",
+      "sort": {
+        "default": "Default",
+        "latest": "Latest",
+        "oldest": "Oldest"
+      },
+      "status": {
+        "all": "All",
+        "not_started": "Not Started",
+        "completed": "Completed"
+      }
+    }
+  },
+  "essay": {
+    "title": "Essay Review",
+    "searchPlaceholder": "Search category or content...",
+    "noQuestions": "No questions found",
+    "detailTitle": "Question Details",
+    "notFound": "Question not found",
+    "suggestions": "Suggestions",
+    "nextQuestion": "Next Question",
+    "finish": "Finish",
+    "tabs": {
+      "basic": "Basic Knowledge",
+      "professional": "Professional Knowledge"
+    }
+  },
+  "phone_request": {
+    "title": "Register for Exam Schedule",
+    "description": "Link your phone number to receive automatic exam notifications and results.",
+    "reasons": {
+      "notification": {
+        "title": "Exam Schedule Notification",
+        "desc": "Receive automatic alerts for exam schedules, sessions, and locations to stay informed."
+      },
+      "exam_history": {
+        "title": "Save Exam Results",
+        "desc": "The system automatically saves scores and sends your results to your messages."
+      },
+      "security": {
+        "title": "Account Protection",
+        "desc": "Official verification helps you restore courses when switching devices."
+      }
+    },
+    "submit": "Link Phone Number Now",
+    "later": "Later"
+  },
+  "quiz": {
+    "title": "Take Quiz",
+    "notFound": "Exam not found",
+    "backToList": "Back to Exam List",
+    "question": "Question",
+    "questionLabel": "Q",
+    "submitNow": "Submit Now",
+    "submit": "Submit",
+    "viewReview": "Review",
+    "modals": {
+      "incomplete": {
+        "title": "Incomplete",
+        "message": "You haven't completed all questions. Do you want to submit anyway?"
+      },
+      "early": {
+        "title": "Early Submission",
+        "message": "There is still time left. Do you want to submit anyway ?"
+      },
+      "timeup": {
+        "title": "Time's Up",
+        "message": "Exam time has ended. Please submit your exam now."
+      },
+      "exit": {
+        "title": "Exit Exam",
+        "message": "Your progress will not be saved if you exit now. Are you sure you want to stop ?"
+      },
+      "cancel": "Cancel",
+      "exitAction": "Exit",
+      "continue": "Continue"
+    },
+    "review": {
+      "close": "CLOSE",
+      "backToQuiz": "BACK TO QUIZ"
+    },
+    "result": {
+      "title": "Exam Result",
+      "scoreLabels": {
+        "excellent": "Excellent!",
+        "great": "Great",
+        "good": "Good",
+        "needsEffort": "Needs Effort"
+      },
+      "messages": {
+        "excellent": "You got an excellent result! Keep it up!",
+        "great": "You did a great job! Try even harder!",
+        "good": "Good result! Practice more to improve!",
+        "needsEffort": "Please study more and try again! You can do it!"
+      },
+      "stats": {
+        "correct": "Correct",
+        "wrong": "Wrong",
+        "time": "Time"
+      },
+      "actions": {
+        "viewReview": "Review Answers",
+        "retry": "Retry"
+      }
+    },
+    "info": {
+      "title": "Exam Information",
+      "duration": "Duration",
+      "minutes": "minutes",
+      "questionCount": "Number of Questions",
+      "questions": "questions",
+      "authenticating": "Authenticating...",
+      "start": "Start Exam",
+      "errors": {
+        "missingId": "Missing exam info",
+        "loadFailed": "Failed to load exam info"
+      }
+    }
   }
 }

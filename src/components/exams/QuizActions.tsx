@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Icon, Text } from "zmp-ui";
 import { Bookmark, BookmarkCheck } from "lucide-react";
+import {t} from '@/i18n'
 
 interface QuizActionsProps {
   onPrev: () => void;
@@ -48,7 +49,7 @@ export const QuizActions: React.FC<QuizActionsProps> = ({
         className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-[#C8D9E6] cursor-pointer active:scale-95"
       >
         <Icon icon="zi-list-1" size={18} style={{ color: "black" }} />
-        <Text className="font-bold text-sm text-gray-900">Xem lại</Text>
+        <Text className="font-bold text-sm text-gray-900">{t('quiz.viewReview')}</Text>
       </div>
 
       {/* Flag / Bookmark Button */}

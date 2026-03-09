@@ -13,9 +13,9 @@ import { SearchBar, TabBar } from "@/components/common";
 type HistoryStatusFilter = "all" | "pass" | "fail";
 
 const HISTORY_TABS = [
-  { key: "all", label: "Tất cả" },
-  { key: "pass", label: "Đạt" },
-  { key: "fail", label: "Chưa đạt" },
+  { key: "all", label: t("common.all") },
+  { key: "pass", label: t("common.pass") },
+  { key: "fail", label: t("common.fail") },
 ];
 
 const HistoryPage = () => {

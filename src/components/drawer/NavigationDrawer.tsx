@@ -1,11 +1,11 @@
 import React from "react";
 import { Sheet, Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
-import { NAVIGATION_MENU_ITEMS } from "@/constants/navigationMenuItems";
+import { getNavigationMenuItems } from "@/constants/navigationMenuItems";
 import { MenuItem } from "@/types/MenuItem";
 import DrawerHeader from "./DrawerHeader";
 import DrawerMenuItem from "./DrawerMenuItem";
-import { t } from "@/i18n";
+import { useTranslation } from "@/i18n";
 
 interface NavigationDrawerProps {
   visible: boolean;
@@ -18,9 +18,11 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   visible,
   onClose,
   userName = "Bạn",
-  menuItems = NAVIGATION_MENU_ITEMS,
+  // menuItems = NAVIGATION_MENU_ITEMS,
 }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const menuItems = getNavigationMenuItems();
 
   const handleMenuClick = (path: string) => {
     navigate(path);

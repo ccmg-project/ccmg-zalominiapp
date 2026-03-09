@@ -11,8 +11,8 @@ import {
   QuizModal,
   TImer,
 } from "@/components/exams";
-import { QuestionReviewSheet } from "@/components/common";
-import { Loading } from "@/components/common";
+import { QuestionReviewSheet, Loading } from "@/components/common";
+import { t } from "@/i18n";
 
 /**
  * QuizPage Component
@@ -124,10 +124,10 @@ const QuizPage: React.FC = () => {
       <Page className="flex items-center justify-center h-screen bg-[#F4F7F9]">
         <Box className="text-center px-6">
           <Text className="text-lg font-semibold text-red-600 mb-4">
-            {error || "Không tìm thấy đề thi"}
+            {error || t("common.notFound")}
           </Text>
           <Button onClick={() => navigate("/exam")} type="highlight">
-            Quay lại danh sách đề thi
+            {t("quiz.backToList")}
           </Button>
         </Box>
       </Page>
@@ -171,7 +171,7 @@ const QuizPage: React.FC = () => {
   return (
     <Page className="relative flex flex-col h-screen bg-[#F4F7F9]">
       <div ref={headerRef}>
-        <QuizHeader title="Làm bài kiểm tra" onBack={handleExit} />
+        <QuizHeader title={t("quiz.title")} onBack={handleExit} />
       </div>
 
       {/* Fixed Content: Timer, Progress, Question Text */}
