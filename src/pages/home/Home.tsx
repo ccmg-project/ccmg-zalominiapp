@@ -6,6 +6,8 @@ import { BannerSection, CourseSection } from "@/components/sections";
 import { MOCK_BANNERS } from "@/constants/mockData";
 import { useAnnouncements } from "@/hooks/useAnnouncements";
 import { t } from "@/i18n";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
+
 // Import cả Hook và Component để đảm bảo tính năng hoạt động
 import {
   useDevModal,
@@ -15,6 +17,7 @@ import {
 const HomePage = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const { announcements } = useAnnouncements();
+  const { scrollContainerRef, handleScroll } = useScrollToTop(300);
 
   // SỬA TẠI ĐÂY: Lấy đúng các thuộc tính mà Hook trả về
   const { visible, showDevModal, hideDevModal } = useDevModal();
@@ -26,7 +29,11 @@ const HomePage = () => {
       <AnnouncementBar data={announcements} />
 
       {/* Scrollable Content Area */}
-      <Box className="flex-1 overflow-y-auto pb-32 no-scrollbar">
+      <Box
+        ref={scrollContainerRef as any}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-auto pb-32 no-scrollbar"
+      >
         {/* Quick Actions Grid */}
         <QuickActions />
 

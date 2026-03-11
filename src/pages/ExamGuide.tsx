@@ -3,6 +3,7 @@ import { Page, Box, Text, useNavigate } from "zmp-ui";
 import { PageHeader } from "@/components/common";
 import { t } from "@/i18n";
 import { IoBook, IoCheckmarkCircle, IoTime, IoTrophy } from "react-icons/io5";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
 
 const GuideStep = ({
   icon,
@@ -44,6 +45,7 @@ const GuideStep = ({
 
 const ExamGuide = () => {
   const navigate = useNavigate();
+  const { scrollContainerRef, handleScroll } = useScrollToTop(200);
 
   return (
     <Page className="bg-[#EEF5FA] relative flex flex-col h-screen">
@@ -53,7 +55,11 @@ const ExamGuide = () => {
         onBackClick={() => navigate(-1)}
       />
 
-      <Box className="flex-1 overflow-y-auto px-4 py-20 no-scrollbar">
+      <Box
+        ref={scrollContainerRef as any}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-auto px-4 py-20 no-scrollbar"
+      >
         {/* Intro */}
         <Box className="mb-6 text-center">
           <Text.Title className="text-[#202244] font-bold text-lg mb-2">

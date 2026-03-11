@@ -18,6 +18,7 @@ import { Loading, SearchBar } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { completedExamIdsAtom } from "@/state/userState";
 import { t } from "@/i18n";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
 
 /**
  * ExamPage Component
@@ -25,6 +26,7 @@ import { t } from "@/i18n";
  */
 const ExamsPage = () => {
   const navigate = useNavigate();
+  const { scrollContainerRef, handleScroll } = useScrollToTop(300);
   // rawExams: danh sách gốc từ API (không có isCompleted)
   const [rawExams, setRawExams] = useState<
     Omit<IExamListItem, "isCompleted">[]
@@ -183,7 +185,11 @@ const ExamsPage = () => {
       />
 
       {/* Content */}
-      <Box className="flex-1 overflow-y-auto pb-36 px-4 pt-4 no-scrollbar">
+      <Box
+        ref={scrollContainerRef as any}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-auto pb-36 px-4 pt-4 no-scrollbar"
+      >
         <ExamStatistics
           totalExams={totalExams}
           completedExams={completedExams}

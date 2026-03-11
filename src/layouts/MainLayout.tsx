@@ -5,18 +5,13 @@ import {
   App,
   Route,
   ZMPRouter,
-  Box,
-  Text,
-  Button,
-  Icon,
   useNavigate,
   Modal,
 } from "zmp-ui";
 import SnackbarProvider from "zmp-ui/snackbar-provider";
-import { useAtom } from "jotai";
-import { userErrorAtom } from "@/state/userState";
 
 import { BottomNav } from "@/components/navigation";
+import { ScrollTopFAB } from "@/components/common";
 import { shouldShowBottomNav } from "@/constants/navConfig";
 import { AuthProvider } from "@/contexts";
 import HomePage from "@/pages/home/Home";
@@ -146,6 +141,8 @@ const AppContent = () => {
         onChange={setActiveTab}
         visible={shouldShowBottomNav(location.pathname)}
       />
+
+      <ScrollTopFAB />
 
       <Modal
         visible={sessionModalVisible}
