@@ -1,12 +1,11 @@
 import React, { useState } from "react";
-import { Page, Box, Text } from "zmp-ui";
+import { Page, Box, Text, Icon } from "zmp-ui";
 import {
-  ChevronLeft,
-  ChevronRight,
   List,
   EyeOff,
   Lightbulb,
 } from "lucide-react";
+import CustomButton from "@/components/drawer/CustomButton";
 import HistoryHeader from "./HistoryHeader";
 
 import { IExamHistoryDetailData, IHistoryDetailOption } from "@/api/examApi";
@@ -179,30 +178,58 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
       </Box>
 
       {/* Bottom Navigation */}
-      <Box className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 flex items-center justify-between pb-8 pt-4 z-10">
-        <button
-          onClick={handlePrev}
-          disabled={currentIndex === 0}
-          className="w-10 h-10 rounded-full bg-[#C8D9E6] flex items-center justify-center disabled:opacity-50"
-        >
-          <ChevronLeft className="text-[#1F2937]" size={24} />
-        </button>
+      <Box className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 flex items-center justify-between gap-3 pb-8 pt-4 z-10">
+        <div className="flex-1">
+          <CustomButton
+            label="Prev"
+            onClick={handlePrev}
+            disabled={currentIndex === 0}
+            iconPosition="start"
+            className={`!h-12 !rounded-xl !shadow-sm ${
+              currentIndex === 0
+                ? "opacity-30"
+                : "!bg-[#C8D9E6] !text-[#202244]"
+            }`}
+            icon={
+              <Icon
+                icon="zi-arrow-left"
+                size={24}
+                className="mr-2"
+                style={{ color: currentIndex === 0 ? "#9CA3AF" : "#202244" }}
+              />
+            }
+          />
+        </div>
 
         <button
           onClick={() => setSheetVisible(true)}
-          className="flex-1 mx-4 bg-[#C8D9E6] py-3 rounded-full flex items-center justify-center font-bold text-[#1F2937] shadow-sm"
+          className="w-12 h-12 rounded-xl flex items-center justify-center bg-[#C8D9E6] cursor-pointer active:scale-95 shadow-sm"
+          title={t("history.reviewAnswers")}
         >
-          <List className="mr-2" size={20} />
-          {t("history.reviewAnswers")}
+          <List size={22} style={{ color: "#1F2937" }} />
         </button>
 
-        <button
-          onClick={handleNext}
-          disabled={currentIndex === data.details.length - 1}
-          className="w-10 h-10 rounded-full bg-[#C8D9E6] flex items-center justify-center disabled:opacity-50"
-        >
-          <ChevronRight className="text-[#1F2937]" size={24} />
-        </button>
+        <div className="flex-1">
+          <CustomButton
+            label="Next"
+            onClick={handleNext}
+            disabled={currentIndex === data.details.length - 1}
+            iconPosition="end"
+            className={`!h-12 !rounded-xl !shadow-sm ${
+              currentIndex === data.details.length - 1
+                ? "opacity-30"
+                : "!bg-[#C8D9E6] !text-[#202244]"
+            }`}
+            icon={
+              <Icon
+                icon="zi-arrow-right"
+                size={24}
+                className="ml-2"
+                style={{ color: currentIndex === data.details.length - 1 ? "#9CA3AF" : "#202244" }}
+              />
+            }
+          />
+        </div>
       </Box>
 
       {/* Unified Bottom Sheet for Answers Review */}

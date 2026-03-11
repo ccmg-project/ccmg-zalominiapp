@@ -1,4 +1,4 @@
-import { Page, Box, useNavigate, useSnackbar } from "zmp-ui";
+import { Page, Box, useNavigate } from "zmp-ui";
 import { IoMdShare } from "react-icons/io";
 
 import { t } from "@/i18n";
@@ -8,7 +8,6 @@ import { CustomButton } from "@/components/drawer";
 import { HeroSection, ReferralBox, BenefitList } from "@/components/account";
 import { useZaloOA } from "@/hooks/useZaloOA";
 import { copyToClipboard } from "@/utils";
-import useElementHeight from "@/hooks/useElementHeight";
 
 const InviteFriend = () => {
   const navigate = useNavigate();
@@ -16,21 +15,20 @@ const InviteFriend = () => {
   const { handleShare } = useZaloOA();
 
   const referralCode = zaloUser?.id || "";
-  const [headerRef, headerHeight] = useElementHeight();
 
   return (
     <Page className="bg-transparent relative flex flex-col h-screen">
-      <div ref={headerRef}>
-        <PageHeader
-          title={t("invite_friend.title")}
-          showBackIcon
-          onBackClick={() => navigate(-1)}
-        />
-      </div>
+      <PageHeader
+        title={t("invite_friend.title")}
+        showBackIcon
+        onBackClick={() => navigate(-1)}
+      />
 
       <Box
         className="bg-[#EEF5FA] flex-1 overflow-y-auto pb-24 px-4 no-scrollbar"
-        style={{ paddingTop: headerHeight }}
+        style={{
+          paddingTop: "calc(var(--zaui-safe-area-inset-top) + 44px + 16px)",
+        }}
       >
         {/* Hero Section */}
         <HeroSection />

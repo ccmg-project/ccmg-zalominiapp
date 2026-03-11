@@ -71,7 +71,7 @@ export const BOTTOM_NAV_STYLES = {
  */
 export const NO_BOTTOM_NAV_ROUTES = [
   "/quiz",
-  "/history",
+  "/history/",
   "/dictionary",
   "/info",
 ];
