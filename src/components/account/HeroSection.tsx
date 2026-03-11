@@ -1,4 +1,5 @@
 import { Box, Text } from "zmp-ui";
+import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import HeroBackground from "@/assets/images/hero-background.jpg";
 
@@ -15,12 +16,16 @@ const HeroSection = () => {
 
       <Text.Title
         size="xLarge"
-        className="font-bold text-[#202244] mb-3 text-center"
+        className="font-bold mb-3 text-center"
+        style={{ color: designSystem.colors.brand.primary }}
       >
         {t("invite_friend.hero_title")}
       </Text.Title>
 
-      <Text className="text-[#545454] text-center text-sm px-4 leading-relaxed">
+      <Text
+        className="text-center text-sm px-4 leading-relaxed"
+        style={{ color: designSystem.colors.text.secondary }}
+      >
         {t("invite_friend.hero_desc")}
       </Text>
     </Box>

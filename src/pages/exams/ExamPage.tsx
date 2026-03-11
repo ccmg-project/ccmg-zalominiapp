@@ -15,6 +15,7 @@ import type { ExamCategory } from "@/components/exams";
 import type { StatusFilter } from "@/components/exams/ExamFilter";
 import type { SortFilter } from "@/components/exams/ExamFilter";
 import { Loading, SearchBar } from "@/components/common";
+import { designSystem } from "@/constants/designSystem";
 import { completedExamIdsAtom } from "@/state/userState";
 import { t } from "@/i18n";
 
@@ -132,7 +133,7 @@ const ExamsPage = () => {
     return (
       <Page
         className="relative flex flex-col h-screen"
-        style={{ backgroundColor: "#F4F5F6" }}
+        style={{ backgroundColor: designSystem.colors.brand.background }}
       >
         <ExamHeader title={t("exams.title")} />
         <Loading />
@@ -145,15 +146,23 @@ const ExamsPage = () => {
     return (
       <Page
         className="relative flex flex-col h-screen"
-        style={{ backgroundColor: "#F4F5F6" }}
+        style={{ backgroundColor: designSystem.colors.brand.background }}
       >
         <ExamHeader title={t("exams.title")} />
         <Box className="flex-1 flex items-center justify-center px-6">
           <Box className="text-center">
-            <Text className="text-red-600 font-semibold mb-2">
+            <Text
+              className="font-semibold mb-2"
+              style={{ color: designSystem.colors.error }}
+            >
               {t("exams.errorLoading")}
             </Text>
-            <Text className="text-sm text-gray-600">{error}</Text>
+            <Text
+              className="text-sm"
+              style={{ color: designSystem.colors.text.secondary }}
+            >
+              {error}
+            </Text>
           </Box>
         </Box>
       </Page>
@@ -163,7 +172,7 @@ const ExamsPage = () => {
   return (
     <Page
       className="relative flex flex-col h-screen"
-      style={{ backgroundColor: "#F4F5F6" }}
+      style={{ backgroundColor: designSystem.colors.brand.background }}
     >
       <ExamHeader title={t("exams.title")} />
 

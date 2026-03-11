@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Box, Text, Icon } from "zmp-ui";
+import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 
 interface FAQItemProps {
@@ -16,14 +17,18 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
       onClick={() => setExpanded(!expanded)}
     >
       <Box className="flex items-center justify-between">
-        <Text className="font-medium text-[#202244] text-[15px] font-lexend">
+        <Text
+          className="font-medium text-[15px] font-lexend"
+          style={{ color: designSystem.colors.brand.primary }}
+        >
           {question}
         </Text>
         <Icon
           icon={expanded ? "zi-chevron-up" : "zi-chevron-down"}
-          className={`text-[#2F5D8A] transition-transform duration-300 ${
+          className={`transition-transform duration-300 ${
             expanded ? "rotate-180" : ""
           }`}
+          style={{ color: designSystem.colors.bottomNav.selectedIcon }}
         />
       </Box>
 
@@ -32,8 +37,14 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
           expanded ? "max-h-96 opacity-100 mt-3" : "max-h-0 opacity-0"
         }`}
       >
-        <Box className="pt-3 border-t border-gray-100">
-          <Text className="text-gray-500 text-sm leading-relaxed text-justify font-lexend">
+        <Box
+          className="pt-3 border-t"
+          style={{ borderColor: designSystem.colors.gray[100] }}
+        >
+          <Text
+            className="text-sm leading-relaxed text-justify font-lexend"
+            style={{ color: designSystem.colors.text.secondary }}
+          >
             {answer}
           </Text>
         </Box>
@@ -45,7 +56,10 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
 const FAQList = () => {
   return (
     <Box className="mt-8">
-      <Text.Title className="text-[#202244] font-bold text-base mb-4">
+      <Text.Title
+        className="font-bold text-base mb-4 font-lexend"
+        style={{ color: designSystem.colors.brand.primary }}
+      >
         {t("support.faq")}
       </Text.Title>
       <Box className="space-y-3">

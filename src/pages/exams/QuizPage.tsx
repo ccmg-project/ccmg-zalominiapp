@@ -12,6 +12,7 @@ import {
   TImer,
 } from "@/components/exams";
 import { QuestionReviewSheet, Loading } from "@/components/common";
+import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 
 /**
@@ -112,7 +113,10 @@ const QuizPage: React.FC = () => {
   // Loading state
   if (isLoading) {
     return (
-      <Page className="flex items-center justify-center h-screen bg-[#F4F7F9]">
+      <Page
+        className="flex items-center justify-center h-screen"
+        style={{ backgroundColor: designSystem.colors.brand.background }}
+      >
         <Loading />
       </Page>
     );
@@ -121,9 +125,15 @@ const QuizPage: React.FC = () => {
   // Error state
   if (error || !exam) {
     return (
-      <Page className="flex items-center justify-center h-screen bg-[#F4F7F9]">
+      <Page
+        className="flex items-center justify-center h-screen"
+        style={{ backgroundColor: designSystem.colors.brand.background }}
+      >
         <Box className="text-center px-6">
-          <Text className="text-lg font-semibold text-red-600 mb-4">
+          <Text
+            className="text-lg font-semibold mb-4"
+            style={{ color: designSystem.colors.error }}
+          >
             {error || t("common.notFound")}
           </Text>
           <Button onClick={() => navigate("/exam")} type="highlight">
@@ -169,15 +179,21 @@ const QuizPage: React.FC = () => {
   };
 
   return (
-    <Page className="relative flex flex-col h-screen bg-[#F4F7F9]">
+    <Page
+      className="relative flex flex-col h-screen"
+      style={{ backgroundColor: designSystem.colors.brand.background }}
+    >
       <div ref={headerRef}>
         <QuizHeader title={t("quiz.title")} onBack={handleExit} />
       </div>
 
       {/* Fixed Content: Timer, Progress, Question Text */}
       <Box
-        className="flex-none px-4 bg-[#F4F7F9] z-10 shadow-sm relative"
-        style={{ paddingTop: `${headerHeight}px` }}
+        className="flex-none px-4 z-10 shadow-sm relative"
+        style={{
+          paddingTop: `${headerHeight}px`,
+          backgroundColor: designSystem.colors.brand.background,
+        }}
       >
         {/* Progress & Timer Section */}
         <TImer

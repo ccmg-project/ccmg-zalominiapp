@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Icon, Text, useNavigate } from "zmp-ui";
 import { IconType } from "react-icons";
+import { designSystem } from "@/constants/designSystem";
 
 interface MenuItem {
   label: string;
@@ -24,13 +25,26 @@ const AccountMenu: React.FC<{ items: MenuItem[] }> = ({ items }) => {
               }
             }}
           >
-            <Box className="w-12 h-12 rounded-full bg-[#C8D9E6] flex items-center justify-center mr-3">
-              <IconComponent className="text-[#000]" size={22} />
+            <Box
+              className="w-12 h-12 rounded-full flex items-center justify-center mr-3"
+              style={{ backgroundColor: designSystem.colors.brand.accent }}
+            >
+              <IconComponent
+                style={{ color: designSystem.colors.text.primary }}
+                size={22}
+              />
             </Box>
-            <Text.Title className="text-gray-800 font-medium flex-1">
+            <Text.Title
+              className="font-medium flex-1 text-base font-lexend"
+              style={{ color: designSystem.colors.text.primary }}
+            >
               {item.label}
             </Text.Title>
-            <Icon icon="zi-chevron-right" className="text-gray-400" size={20} />
+            <Icon
+              icon="zi-chevron-right"
+              style={{ color: designSystem.colors.gray[400] }}
+              size={20}
+            />
           </Box>
         );
       })}

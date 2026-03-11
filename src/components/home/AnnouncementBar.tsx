@@ -6,6 +6,7 @@ import { Announcement } from "@/types/Announcement";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, FreeMode } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
+import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 
 interface AnnouncementBarProps {
@@ -34,12 +35,26 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
   };
 
   return (
-    <Box className="bg-[#FFF0D6] flex items-center shadow-sm h-[40px] mx-4 my-2 rounded-lg overflow-hidden border border-orange-100">
+    <Box
+      className="flex items-center shadow-sm h-[40px] mx-4 my-2 overflow-hidden border"
+      style={{
+        backgroundColor: designSystem.colors.brand.announcement.background,
+        borderColor: designSystem.colors.brand.announcement.border,
+        borderRadius: designSystem.borderRadius.sm,
+      }}
+    >
       {/* Fixed Icon on the left */}
-      <div className="shrink-0 h-full px-3 flex items-center border-r border-orange-200 z-10 bg-[#FFF0D6]">
+      <div
+        className="shrink-0 h-full px-3 flex items-center border-r z-10"
+        style={{
+          backgroundColor: designSystem.colors.brand.announcement.background,
+          borderColor: designSystem.colors.brand.announcement.border,
+        }}
+      >
         <AiFillNotification
           size={18}
-          className="text-orange-600 animate-pulse"
+          className="animate-pulse"
+          style={{ color: designSystem.colors.brand.announcement.icon }}
         />
       </div>
 
@@ -75,7 +90,10 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
               style={{ width: "auto" }}
             >
               <span className="inline-flex items-center h-full px-6">
-                <Text className="text-[13px] text-gray-800 whitespace-nowrap">
+                <Text
+                  className="text-[13px] whitespace-nowrap"
+                  style={{ color: designSystem.colors.brand.announcement.text }}
+                >
                   {item.title}
                   {(item.actionText || item.targetUrl) && (
                     <span

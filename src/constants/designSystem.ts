@@ -54,14 +54,45 @@ export const designSystem = {
       itemBackgroundHover: "#F8FAFC",
     },
 
-    // General
+    // Brand Tokens
+    brand: {
+      primary: "#202244", // Deep Navy (Title, Primary Text)
+      secondary: "#4A708B", // Steel Blue (Caption, Secondary)
+      accent: "#C8D9E6", // Sky Blue (Icon BG, Border)
+      background: "#EEF5FA", // App Background
+
+      // Component Specific (Premium Vibe)
+      card: {
+        background: "#FFFFFF",
+        numberBg: "#E8F1F8",
+        numberText: "#5B8DB8",
+        shadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+      },
+      answer: {
+        unselectedBg: "#FFFFFF",
+        unselectedBorder: "#F1F5F9",
+        unselectedCircle: "#C8D9E6",
+        selectedBg: "#EEF5FA",
+        selectedBorder: "#1E3A8A",
+        selectedText: "#1E3A8A",
+        selectedCircle: "#1E3A8A",
+      },
+      announcement: {
+        background: "#FFF0D6",
+        border: "#FFEDD5", // orange-100
+        icon: "#EA580C", // orange-600
+        text: "#431407", // orange-950
+      },
+    },
+
+    // General Semantic Colors
     primary: "#006AF5",
     secondary: "#00D68F",
     success: "#00D68F",
     error: "#EF4444",
     warning: "#F59E0B",
 
-    // Grays
+    // Grays (Slate Scale)
     gray: {
       50: "#F8FAFC",
       100: "#F1F5F9",
@@ -78,8 +109,17 @@ export const designSystem = {
     // Backgrounds
     background: {
       primary: "#FFFFFF",
-      secondary: "#F8FAFC",
-      tertiary: "#F1F5F9",
+      secondary: "#EEF5FA",
+      tertiary: "#F8FAFC",
+    },
+
+    // Text
+    text: {
+      primary: "#202244",
+      secondary: "#545454",
+      tertiary: "#4A708B",
+      muted: "#94A3B8",
+      white: "#FFFFFF",
     },
   },
 
