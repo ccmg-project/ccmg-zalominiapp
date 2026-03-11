@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts";
 import HistoryItem from "@/components/history/HistoryItem";
 import { t } from "@/i18n";
 import { SearchBar, TabBar } from "@/components/common";
+import { designSystem } from "@/constants/designSystem";
 
 type HistoryStatusFilter = "all" | "pass" | "fail";
 
@@ -80,8 +81,11 @@ const HistoryPage = () => {
 
   return (
     <Page
-      className="bg-[#F4F5F6] min-h-screen"
-      style={{ scrollbarGutter: "stable" }}
+      className="min-h-screen"
+      style={{
+        scrollbarGutter: "stable",
+        backgroundColor: designSystem.colors.brand.background,
+      }}
     >
       <HistoryHeader title={t("history.title")} showBack={true} />
 
@@ -116,14 +120,20 @@ const HistoryPage = () => {
               {t("history.detailTitle")}
             </Text>
             {filteredHistory.length > 0 && (
-              <Text className="text-gray-400 text-sm">
+              <Text
+                className="text-sm"
+                style={{ color: designSystem.colors.text.muted }}
+              >
                 ({filteredHistory.length})
               </Text>
             )}
           </Box>
 
           {loading ? (
-            <Text className="text-center text-gray-400 py-8">
+            <Text
+              className="text-center py-8"
+              style={{ color: designSystem.colors.text.muted }}
+            >
               {t("history.loading")}
             </Text>
           ) : filteredHistory.length > 0 ? (
@@ -137,8 +147,17 @@ const HistoryPage = () => {
               />
             ))
           ) : (
-            <Box className="bg-white rounded-xl p-8 text-center border border-gray-100">
-              <Text className="text-gray-400 italic">
+            <Box
+              className="bg-white p-8 text-center border"
+              style={{
+                borderRadius: designSystem.borderRadius.md,
+                borderColor: designSystem.colors.gray[100],
+              }}
+            >
+              <Text
+                className="italic"
+                style={{ color: designSystem.colors.text.muted }}
+              >
                 {searchTerm || statusFilter !== "all"
                   ? "Không tìm thấy lịch sử phù hợp"
                   : t("history.empty")}

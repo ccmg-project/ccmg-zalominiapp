@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Box, Text } from "zmp-ui";
+import { designSystem } from "@/constants/designSystem";
 import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
 
@@ -15,16 +16,26 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   return (
     <Box className="w-full">
       {/* Question Label */}
-      <Text className="text-xl font-bold text-black mb-2">
+      <Text
+        className="text-xl font-bold mb-2"
+        style={{ color: designSystem.colors.text.primary }}
+      >
         {t("quiz.question")} {questionNumber}:
       </Text>
 
       {/* Question Card */}
       <Box
-        className="bg-white rounded-3xl p-6 mb-4 shadow-sm overflow-y-auto no-scrollbar"
-        style={{ maxHeight: "30vh" }}
+        className="bg-white p-6 mb-4 overflow-y-auto no-scrollbar"
+        style={{
+          maxHeight: "30vh",
+          borderRadius: designSystem.borderRadius.lg,
+          boxShadow: designSystem.elevation.md,
+        }}
       >
-        <Text className="text-lg font-semibold text-gray-900 leading-relaxed">
+        <Text
+          className="text-lg font-semibold leading-relaxed"
+          style={{ color: designSystem.colors.text.primary }}
+        >
           {question.content}
         </Text>
       </Box>
@@ -65,32 +76,55 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
       {answerOptions.map((option) => {
         const isSelected = selectedAnswer === option.key;
 
-        let containerClass = "bg-white border-2 border-transparent";
-        let circleClass = "bg-[#BFDBFE] text-black";
-        let textClass = "text-gray-900 font-bold";
+        let containerClass =
+          "flex items-center p-3 rounded-2xl cursor-pointer transition-all active:scale-98 shadow-sm border";
+        let containerStyle: React.CSSProperties = { minHeight: "60px" };
+        let circleStyle: React.CSSProperties = {};
+        let textStyle: React.CSSProperties = {
+          color: designSystem.colors.text.primary,
+        };
 
         if (isSelected) {
-          containerClass = "bg-[#EEF5FA] border border-[#1E3A8A]";
-          circleClass = "bg-[#1E3A8A] text-white";
-          textClass = "text-[#1E3A8A] font-bold";
+          containerStyle = {
+            ...containerStyle,
+            backgroundColor: designSystem.colors.brand.answer.selectedBg,
+            borderColor: designSystem.colors.brand.answer.selectedBorder,
+          };
+          circleStyle = {
+            backgroundColor: designSystem.colors.brand.answer.selectedCircle,
+            color: designSystem.colors.text.white,
+          };
+          textStyle = {
+            color: designSystem.colors.brand.answer.selectedText,
+          };
         } else {
-          containerClass = "bg-white border border-gray-100";
-          circleClass = "bg-[#C8D9E6] text-black";
+          containerStyle = {
+            ...containerStyle,
+            backgroundColor: designSystem.colors.brand.answer.unselectedBg,
+            borderColor: designSystem.colors.brand.answer.unselectedBorder,
+          };
+          circleStyle = {
+            backgroundColor: designSystem.colors.brand.answer.unselectedCircle,
+            color: designSystem.colors.brand.primary,
+          };
         }
 
         return (
           <div
             key={option.key}
             onClick={() => handleSelect(option.key)}
-            className={`flex items-center p-3 rounded-2xl cursor-pointer transition-all active:scale-98 ${containerClass} shadow-sm`}
-            style={{ minHeight: "60px" }}
+            className={containerClass}
+            style={containerStyle}
           >
             <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold mr-4 flex-shrink-0 ${circleClass}`}
+              className="w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold mr-4 flex-shrink-0"
+              style={circleStyle}
             >
               {option.key}
             </div>
-            <div className={`${textClass} text-base flex-1`}>{option.text}</div>
+            <div className="text-base flex-1 font-bold" style={textStyle}>
+              {option.text}
+            </div>
           </div>
         );
       })}

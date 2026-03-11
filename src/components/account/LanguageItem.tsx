@@ -1,6 +1,7 @@
 import React from "react";
 import { Avatar, Box, Text } from "zmp-ui";
 import { FaCheck } from "react-icons/fa6";
+import { designSystem } from "@/constants/designSystem";
 
 interface LanguageItemProps {
   flag: string;
@@ -16,19 +17,23 @@ const LanguageItem: React.FC<LanguageItemProps> = ({
   onClick,
 }) => (
   <Box
-    className="flex items-center justify-between p-4 bg-white active:bg-gray-50 transition-colors cursor-pointer border-b border-gray last:border-0"
+    className="flex items-center justify-between p-4 bg-white active:bg-gray-50 transition-colors cursor-pointer border-b last:border-0"
+    style={{ borderColor: designSystem.colors.gray[100] }}
     onClick={onClick}
   >
     <Box className="flex items-center">
       <Avatar className="mr-4" src={flag} />
       <Text.Title
         size="small"
-        className="text-base font-semibold text-[#202244]"
+        className="text-base font-semibold"
+        style={{ color: designSystem.colors.brand.primary }}
       >
         {name}
       </Text.Title>
     </Box>
-    {isSelected && <FaCheck size={24} color="#4A708B" />}
+    {isSelected && (
+      <FaCheck size={24} color={designSystem.colors.brand.secondary} />
+    )}
   </Box>
 );
 

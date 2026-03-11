@@ -1,5 +1,6 @@
 import React from "react";
 import { Box, Text } from "zmp-ui";
+import { designSystem } from "@/constants/designSystem";
 import { IoPerson, IoBook, IoHammer, IoGift } from "react-icons/io5";
 import { t } from "@/i18n";
 
@@ -14,12 +15,19 @@ const TopicItem: React.FC<TopicItemProps> = ({ icon, label, onClick }) => (
     className="bg-white rounded-2xl flex flex-col items-center justify-center px-4 py-6 shadow-sm active:opacity-70 transition-opacity cursor-pointer h-full"
     onClick={onClick}
   >
-    <Box className="w-12 h-12 rounded-2xl bg-[#EEF4F7] flex items-center justify-center mb-3 text-[#4A708B] text-[24px]">
+    <Box
+      className="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 text-[24px]"
+      style={{
+        backgroundColor: designSystem.colors.brand.accent,
+        color: designSystem.colors.brand.secondary,
+      }}
+    >
       {icon}
     </Box>
     <Text.Title
       size="small"
-      className="font-semibold text-[#202244] text-center"
+      className="font-semibold text-center font-lexend"
+      style={{ color: designSystem.colors.brand.primary }}
     >
       {label}
     </Text.Title>
@@ -41,7 +49,10 @@ const TopicList: React.FC<TopicListProps> = ({
 }) => {
   return (
     <Box className="mt-6">
-      <Text.Title className="text-[#202244] font-bold text-base mb-4 font-lexend">
+      <Text.Title
+        className="font-bold text-base mb-4 font-lexend"
+        style={{ color: designSystem.colors.brand.primary }}
+      >
         {t("support.popular_topics")}
       </Text.Title>
       <Box className="grid grid-cols-2 gap-3">

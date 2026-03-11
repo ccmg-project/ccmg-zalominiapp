@@ -1,5 +1,5 @@
-import React from "react";
 import { Box } from "zmp-ui";
+import { designSystem } from "@/constants/designSystem";
 import { IExamListItem } from "@/types/Exam";
 import { t } from "@/i18n";
 
@@ -18,20 +18,25 @@ export const ExamCard: React.FC<ExamCardProps> = ({
 }) => {
   return (
     <Box
-      className="relative overflow-hidden rounded-xl p-4 flex items-center gap-3 cursor-pointer transition-all active:scale-98"
-      style={{ backgroundColor: "#FFFFFF" }}
+      className="relative overflow-hidden p-4 flex items-center gap-3 cursor-pointer transition-all active:scale-98"
+      style={{
+        backgroundColor: designSystem.colors.brand.card.background,
+        borderRadius: designSystem.borderRadius.md,
+        boxShadow: designSystem.elevation.sm,
+      }}
       onClick={onClick}
       onMouseEnter={onMouseEnter}
     >
       {/* Exam Number */}
       <Box
-        className="flex-shrink-0 flex items-center justify-center rounded-lg"
+        className="flex-shrink-0 flex items-center justify-center"
         style={{
           width: "48px",
           height: "48px",
-          backgroundColor: "#E8F1F8",
-          color: "#5B8DB8",
-          fontSize: "18px",
+          backgroundColor: designSystem.colors.brand.card.numberBg,
+          color: designSystem.colors.brand.card.numberText,
+          borderRadius: designSystem.borderRadius.sm,
+          fontSize: designSystem.typography.heading.fontSize,
           fontWeight: "bold",
         }}
       >
@@ -40,10 +45,16 @@ export const ExamCard: React.FC<ExamCardProps> = ({
 
       {/* Exam Info */}
       <Box className="flex-1">
-        <Box className="text-sm font-semibold text-gray-900 mb-1">
+        <Box
+          className="text-sm font-semibold mb-1"
+          style={{ color: designSystem.colors.text.primary }}
+        >
           {exam.name}
         </Box>
-        <Box className="text-xs text-gray-500">
+        <Box
+          className="text-xs"
+          style={{ color: designSystem.colors.text.secondary }}
+        >
           {exam.questionCount} {t("common.question")} •{" "}
           {Math.floor(exam.durationSeconds / 60)} {t("common.minutes")}
         </Box>

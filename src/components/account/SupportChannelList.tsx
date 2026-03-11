@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Text, Icon } from "zmp-ui";
 import { IoChatbubbles, IoNotifications, IoCallOutline } from "react-icons/io5";
+import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 
 interface SupportActionProps {
@@ -19,31 +20,53 @@ const SupportAction: React.FC<SupportActionProps> = ({
   primary = false,
 }) => (
   <Box
-    className={`rounded-2xl p-4 flex items-center justify-between mb-3 cursor-pointer shadow-sm active:opacity-90 transition-all ${
-      primary ? "bg-[#2F5D8A] text-white" : "bg-white text-gray-800"
-    }`}
+    className="rounded-2xl p-4 flex items-center justify-between mb-3 cursor-pointer shadow-sm active:opacity-90 transition-all border"
+    style={{
+      backgroundColor: primary
+        ? designSystem.colors.bottomNav.selectedIcon
+        : designSystem.colors.text.white,
+      borderColor: primary
+        ? designSystem.colors.bottomNav.selectedIcon
+        : designSystem.colors.gray[100],
+    }}
     onClick={onClick}
   >
     <Box className="flex items-center">
       <Box
-        className={`w-12 h-12 rounded-full flex items-center justify-center mr-4 ${
-          primary ? "bg-white/20" : "bg-blue-50 text-[#2F5D8A]"
-        }`}
-        style={{ fontSize: "24px" }}
+        className="w-12 h-12 rounded-full flex items-center justify-center mr-4"
+        style={{
+          fontSize: "24px",
+          backgroundColor: primary
+            ? "rgba(255, 255, 255, 0.2)"
+            : "rgba(47, 93, 138, 0.1)",
+          color: primary
+            ? designSystem.colors.text.white
+            : designSystem.colors.bottomNav.selectedIcon,
+        }}
       >
         {icon}
       </Box>
       <Box>
         <Text.Title
           size="small"
-          className={`font-bold ${primary ? "text-white" : "text-gray-800"}`}
+          className="font-bold font-lexend"
+          style={{
+            color: primary
+              ? designSystem.colors.text.white
+              : designSystem.colors.text.primary,
+          }}
         >
           {label}
         </Text.Title>
         {subLabel && (
           <Text
             size="xSmall"
-            className={`mt-1 ${primary ? "text-blue-100" : "text-gray-500"}`}
+            className="mt-1 font-lexend"
+            style={{
+              color: primary
+                ? "rgba(255, 255, 255, 0.8)"
+                : designSystem.colors.text.secondary,
+            }}
           >
             {subLabel}
           </Text>
@@ -52,7 +75,11 @@ const SupportAction: React.FC<SupportActionProps> = ({
     </Box>
     <Icon
       icon="zi-chevron-right"
-      className={primary ? "text-white" : "text-gray-400"}
+      style={{
+        color: primary
+          ? designSystem.colors.text.white
+          : designSystem.colors.gray[400],
+      }}
     />
   </Box>
 );
@@ -72,7 +99,10 @@ const SupportChannelList: React.FC<SupportChannelListProps> = ({
 }) => {
   return (
     <Box>
-      <Text.Title className="text-[#202244] font-bold text-base mb-4">
+      <Text.Title
+        className="font-bold text-base mb-4 font-lexend"
+        style={{ color: designSystem.colors.brand.primary }}
+      >
         {t("support.main_channels")}
       </Text.Title>
       <SupportAction

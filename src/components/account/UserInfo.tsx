@@ -35,10 +35,14 @@ const UserInfo: React.FC<UserinfoProps> = ({
             style={{
               width: 125,
               height: 125,
-              backgroundColor: "#C8D9E6",
+              backgroundColor: designSystem.colors.brand.accent,
             }}
           >
-            <Icon icon="zi-user" size={56} style={{ color: "#4A708B" }} />
+            <Icon
+              icon="zi-user"
+              size={56}
+              style={{ color: designSystem.colors.brand.secondary }}
+            />
           </Box>
         )}
       </Box>
