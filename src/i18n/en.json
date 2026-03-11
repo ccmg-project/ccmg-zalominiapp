@@ -39,7 +39,15 @@
     "announcements": "Announcements",
     "topics": "Topics",
     "basicCourse": "Basic",
-    "advancedCourse": "Advanced"
+    "advancedCourse": "Advanced",
+    "newsTitle": "News & Events",
+    "coursesTitle": "Courses for You",
+    "quickActions": {
+      "exam": "Exam Prep",
+      "essay": "Essay",
+      "history": "History",
+      "support": "Support"
+    }
   },
   "auth": {
     "login": "Login",

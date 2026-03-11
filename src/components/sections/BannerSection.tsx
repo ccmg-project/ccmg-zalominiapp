@@ -1,9 +1,9 @@
-import React from 'react';
-import { Box } from 'zmp-ui';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Pagination } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/pagination';
+import React from "react";
+import { Box } from "zmp-ui";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay, Pagination } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/pagination";
 
 export interface Banner {
   id: string | number;
@@ -20,13 +20,13 @@ interface BannerSectionProps {
   onActionClick?: (banner: Banner) => void;
 }
 
-const BannerSection: React.FC<BannerSectionProps> = ({ 
-  data = [], 
-  onActionClick 
+const BannerSection: React.FC<BannerSectionProps> = ({
+  data = [],
+  onActionClick,
 }) => {
   // 1. Kiểm tra: Nếu không có dữ liệu thì không render gì cả (hoặc render Skeleton)
   if (!data || data.length === 0) {
-    return null; 
+    return null;
   }
 
   return (
@@ -47,9 +47,9 @@ const BannerSection: React.FC<BannerSectionProps> = ({
         {data.map((banner) => (
           <SwiperSlide key={banner.id}>
             <div className="relative w-full h-full">
-              <img 
-                src={banner.imageUrl} 
-                alt={banner.title || 'Banner'} 
+              <img
+                src={banner.imageUrl}
+                alt={banner.title || "Banner"}
                 className="absolute inset-0 w-full h-full object-cover"
                 onClick={() => onActionClick?.(banner)}
               />
