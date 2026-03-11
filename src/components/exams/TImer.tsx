@@ -59,7 +59,7 @@ export const TImer: React.FC<TImerProps> = ({
           <CustomButton
             label={t("common.submit")}
             onClick={onSubmit}
-            className="bg-[#BFDBFE] !max-h-[36px] hover:!brightness-110 "
+            className="!bg-[#1E3A8A] !text-white !max-h-[36px] hover:!brightness-110 !font-bold"
           />
         </div>
       </Box>

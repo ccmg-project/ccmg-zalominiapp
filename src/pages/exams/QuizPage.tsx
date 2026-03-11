@@ -2,7 +2,6 @@ import React from "react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuiz } from "@/hooks/useQuiz";
-import useElementHeight from "@/hooks/useElementHeight";
 import {
   QuizHeader,
   QuestionCard,
@@ -42,7 +41,6 @@ const QuizPage: React.FC = () => {
   const [flaggedQuestions, setFlaggedQuestions] = React.useState<Set<string>>(
     new Set(),
   );
-  const [headerRef, headerHeight] = useElementHeight();
 
   // Modal State
   const [modalType, setModalType] = React.useState<
@@ -183,15 +181,14 @@ const QuizPage: React.FC = () => {
       className="relative flex flex-col h-screen"
       style={{ backgroundColor: designSystem.colors.brand.background }}
     >
-      <div ref={headerRef}>
-        <QuizHeader title={t("quiz.title")} onBack={handleExit} />
-      </div>
+      <QuizHeader title={t("quiz.title")} onBack={handleExit} />
 
       {/* Fixed Content: Timer, Progress, Question Text */}
       <Box
         className="flex-none px-4 z-10 shadow-sm relative"
         style={{
-          paddingTop: `${headerHeight}px`,
+          paddingTop:
+            "calc(var(--zaui-safe-area-inset-top) + 44px + 16px)",
           backgroundColor: designSystem.colors.brand.background,
         }}
       >

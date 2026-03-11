@@ -8,6 +8,7 @@ interface HistoryHeaderProps {
   showBack?: boolean;
   right?: React.ReactNode;
   onBack?: () => void;
+  paddingTop?: string;
 }
 
 const HistoryHeader: React.FC<HistoryHeaderProps> = ({
@@ -15,6 +16,7 @@ const HistoryHeader: React.FC<HistoryHeaderProps> = ({
   showBack = true,
   right,
   onBack,
+  paddingTop,
 }) => {
   const navigate = useNavigate();
 
@@ -29,7 +31,7 @@ const HistoryHeader: React.FC<HistoryHeaderProps> = ({
   return (
     <header className="w-full">
       <Box
-        className="sticky top-0 left-0 right-0 bg-white z-[999] flex items-end border-b border-gray-100"
+        className="sticky top-0 left-0 right-0 bg-white z-[999] flex items-center border-b border-gray-100"
         style={{
           // Tổng chiều cao bao gồm Safe Area + khoảng cách bạn muốn kéo xuống
           height: "calc(env(safe-area-inset-top) + 130px)",

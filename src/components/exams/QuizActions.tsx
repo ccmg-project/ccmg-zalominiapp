@@ -1,7 +1,8 @@
 import React from "react";
-import { Box, Icon, Text } from "zmp-ui";
+import { Box, Icon } from "zmp-ui";
 import { Bookmark, BookmarkCheck } from "lucide-react";
-import {t} from '@/i18n'
+import { t } from "@/i18n";
+import CustomButton from "@/components/drawer/CustomButton";
 
 interface QuizActionsProps {
   onPrev: () => void;
@@ -24,58 +25,83 @@ export const QuizActions: React.FC<QuizActionsProps> = ({
 }) => {
   return (
     <Box
-      className="fixed bottom-0 left-0 right-0 py-3 px-4 bg-[#F4F7F9] flex items-center justify-between gap-2"
+      className="fixed bottom-0 left-0 right-0 py-3 px-2 bg-[#F4F7F9] flex items-center justify-between gap-1.5"
       style={{
-        paddingBottom: "calc(12px + env(safe-area-inset-bottom))",
-        boxShadow: "0 -2px 8px rgba(0,0,0,0.05)",
+        paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
+        boxShadow: "0 -4px 12px rgba(0,0,0,0.08)",
         zIndex: 100,
+        borderTop: "1px solid #E5E7EB",
       }}
     >
-      {/* Previous Button */}
-      <div
-        onClick={() => !isFirst && onPrev()}
-        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all flex-shrink-0 ${
-          isFirst
-            ? "opacity-30 cursor-not-allowed bg-gray-200"
-            : "bg-[#C8D9E6] cursor-pointer active:scale-95"
-        }`}
-      >
-        <Icon icon="zi-arrow-left" size={20} style={{ color: "#000" }} />
+      {/* Previous Button - CustomButton */}
+      <div className="flex-1 min-w-0">
+        <CustomButton
+          label="Prev"
+          onClick={onPrev}
+          disabled={isFirst}
+          iconPosition="start"
+          className={`!h-11 !px-2 !rounded-xl !shadow-sm ${
+            isFirst ? "opacity-30" : "!bg-[#C8D9E6] !text-[#202244]"
+          }`}
+          icon={
+            <Icon
+              icon="zi-arrow-left"
+              size={20}
+              className="mr-1.5"
+              style={{ color: isFirst ? "#9CA3AF" : "#202244" }}
+            />
+          }
+        >
+          <span className="text-sm font-bold truncate">Prev</span>
+        </CustomButton>
       </div>
 
-      {/* Review Button */}
-      <div
-        onClick={onReview}
-        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-[#C8D9E6] cursor-pointer active:scale-95"
-      >
-        <Icon icon="zi-list-1" size={18} style={{ color: "black" }} />
-        <Text className="font-bold text-sm text-gray-900">{t('quiz.viewReview')}</Text>
+      {/* Secondary Actions Group */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        {/* Review Button - Compact */}
+        <div
+          onClick={onReview}
+          className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#C8D9E6] cursor-pointer active:scale-95 shadow-sm"
+          title={t("quiz.viewReview")}
+        >
+          <Icon icon="zi-list-1" size={20} style={{ color: "#202244" }} />
+        </div>
+
+        {/* Flag / Bookmark Button - Compact */}
+        <div
+          onClick={onFlag}
+          className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-sm ${
+            isFlagged ? "bg-amber-100 border border-amber-200" : "bg-[#C8D9E6]"
+          }`}
+        >
+          {isFlagged ? (
+            <BookmarkCheck size={18} color="#D97706" />
+          ) : (
+            <Bookmark size={18} color="#202244" />
+          )}
+        </div>
       </div>
 
-      {/* Flag / Bookmark Button */}
-      <div
-        onClick={onFlag}
-        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all flex-shrink-0 cursor-pointer active:scale-95 ${
-          isFlagged ? "bg-amber-100" : "bg-[#C8D9E6]"
-        }`}
-      >
-        {isFlagged ? (
-          <BookmarkCheck size={18} color="#D97706" />
-        ) : (
-          <Bookmark size={18} color="#000" />
-        )}
-      </div>
-
-      {/* Next Button */}
-      <div
-        onClick={() => !isLast && onNext()}
-        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all flex-shrink-0 ${
-          isLast
-            ? "opacity-30 cursor-not-allowed bg-gray-200"
-            : "bg-[#C8D9E6] cursor-pointer active:scale-95"
-        }`}
-      >
-        <Icon icon="zi-arrow-right" size={20} style={{ color: "#1E3A8A" }} />
+      {/* Next Button - CustomButton */}
+      <div className="flex-1 min-w-0">
+        <CustomButton
+          label="Next"
+          onClick={onNext}
+          disabled={isLast}
+          className={`!h-11 !px-2 !rounded-xl !shadow-sm ${
+            isLast ? "opacity-30" : "!bg-[#C8D9E6] !text-[#202244]"
+          }`}
+          icon={
+            <Icon
+              icon="zi-arrow-right"
+              size={20}
+              className="ml-1.5"
+              style={{ color: isLast ? "#9CA3AF" : "#202244" }}
+            />
+          }
+        >
+          <span className="text-sm font-bold truncate">Next</span>
+        </CustomButton>
       </div>
     </Box>
   );

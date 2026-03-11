@@ -7,6 +7,9 @@ interface CustomButtonProps {
   label: string;
   icon?: React.ReactNode;
   loading?: boolean;
+  disabled?: boolean;
+  iconPosition?: "start" | "end";
+  children?: React.ReactNode;
 }
 
 const CustomButton: React.FC<CustomButtonProps> = ({
@@ -15,6 +18,9 @@ const CustomButton: React.FC<CustomButtonProps> = ({
   onClick,
   className,
   loading = false,
+  disabled = false,
+  iconPosition = "end",
+  children,
   ...props
 }) => {
   return (
@@ -24,13 +30,16 @@ const CustomButton: React.FC<CustomButtonProps> = ({
                   hover:brightness-95 active:bg-[#C8D9E6] active:scale-[0.98] transition-all duration-200 
                   flex items-center justify-center font-lexend ${className}`}
       onClick={onClick}
-      disabled={loading}
+      disabled={loading || disabled}
       {...props}
     >
-      <span className="font-bold text-base">
-        {loading ? "..." : label}
-      </span>
-      {!loading && icon}
+      {!loading && icon && iconPosition === "start" && icon}
+      {children ? (
+        children
+      ) : (
+        <span className="font-bold text-base">{loading ? "..." : label}</span>
+      )}
+      {!loading && icon && iconPosition === "end" && icon}
     </Button>
   );
 };

@@ -4,7 +4,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { serviceContainer } from "@/services/ServiceContainer";
 import { Essay } from "@/types/Essay";
 import { Loading } from "@/components/common";
-import useElementHeight from "@/hooks/useElementHeight";
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
 
@@ -14,8 +13,6 @@ const EssayDetailPage = () => {
   const [essay, setEssay] = useState<Essay | null>(null);
   const [loading, setLoading] = useState(true);
   const [allEssays, setAllEssays] = useState<Essay[]>([]);
-  const [headerRef, headerHeight] = useElementHeight();
-  console.log(headerHeight);
 
   useEffect(() => {
     const fetchEssay = async () => {
@@ -87,20 +84,20 @@ const EssayDetailPage = () => {
       className="flex flex-col h-screen"
       style={{ backgroundColor: "#EEF5FA" }}
     >
-      <div ref={headerRef}>
-        <PageHeader
-          title={t("essay.detailTitle")}
-          showBackIcon={true}
-          onBackClick={() => navigate(-1)}
-          backgroundColor="#FFFFFF"
-          className="essay-detail-header pb-4"
-          style={{ borderBottom: "1px solid #E5E7EB" }}
-        />
-      </div>
+      <PageHeader
+        title={t("essay.detailTitle")}
+        showBackIcon={true}
+        onBackClick={() => navigate(-1)}
+        backgroundColor="#FFFFFF"
+        className="essay-detail-header pb-4"
+        style={{ borderBottom: "1px solid #E5E7EB" }}
+      />
 
       <Box
         className="flex-1 overflow-y-auto pb-24 px-4 no-scrollbar"
-        style={{ paddingTop: headerHeight }}
+        style={{
+          paddingTop: "calc(var(--zaui-safe-area-inset-top) + 44px + 16px)",
+        }}
       >
         {/* Category Header */}
         <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
