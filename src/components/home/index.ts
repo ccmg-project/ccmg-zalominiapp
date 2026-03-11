@@ -1,2 +1,3 @@
-export { default as HomeHeader } from './HomeHeader';
-export { default as AnnouncementBar } from './AnnouncementBar';
+export { default as HomeHeader } from "./HomeHeader";
+export { default as AnnouncementBar } from "./AnnouncementBar";
+export * from "./QuickActions";

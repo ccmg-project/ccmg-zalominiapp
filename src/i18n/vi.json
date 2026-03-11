@@ -39,7 +39,15 @@
     "announcements": "Thông báo",
     "topics": "Chủ đề",
     "basicCourse": "Cơ sở",
-    "advancedCourse": "Chuyên Môn"
+    "advancedCourse": "Chuyên Môn",
+    "newsTitle": "Tin tức & Sự kiện",
+    "coursesTitle": "Khóa học dành cho bạn",
+    "quickActions": {
+      "exam": "Luyện thi",
+      "essay": "Tự luận",
+      "history": "Lịch sử",
+      "support": "Hỗ trợ"
+    }
   },
   "auth": {
     "login": "Đăng nhập",
