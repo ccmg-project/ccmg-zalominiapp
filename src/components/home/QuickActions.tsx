@@ -19,45 +19,44 @@ interface QuickActionItem {
   iconColor: string;
 }
 
-const { t } = useTranslation();
-
-const QUICK_ACTIONS: QuickActionItem[] = [
-  {
-    id: "exam",
-    label: t("home.quickActions.exam"),
-    icon: PiPencilSimpleLine,
-    path: "/exam",
-    bgColor: "#E0F2FE", // Sky 100
-    iconColor: "#0369A1", // Sky 700
-  },
-  {
-    id: "essay",
-    label: t("home.quickActions.essay"),
-    icon: IoDocumentTextOutline,
-    path: "/essay",
-    bgColor: "#F0FDF4", // Green 100
-    iconColor: "#15803D", // Green 700
-  },
-  {
-    id: "history",
-    label: t("home.quickActions.history"),
-    icon: IoTimeOutline,
-    path: "/history",
-    bgColor: "#FEF3C7", // Amber 100
-    iconColor: "#B45309", // Amber 700
-  },
-  {
-    id: "support",
-    label: t("home.quickActions.support"),
-    icon: IoHeadsetOutline,
-    path: "/account/support",
-    bgColor: "#F5F3FF", // Violet 100
-    iconColor: "#6D28D9", // Violet 700
-  },
-];
-
 export const QuickActions: React.FC = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+
+  const QUICK_ACTIONS: QuickActionItem[] = [
+    {
+      id: "exam",
+      label: t("home.quickActions.exam"),
+      icon: PiPencilSimpleLine,
+      path: "/exam",
+      bgColor: "#E0F2FE", // Sky 100
+      iconColor: "#0369A1", // Sky 700
+    },
+    {
+      id: "essay",
+      label: t("home.quickActions.essay"),
+      icon: IoDocumentTextOutline,
+      path: "/essay",
+      bgColor: "#F0FDF4", // Green 100
+      iconColor: "#15803D", // Green 700
+    },
+    {
+      id: "history",
+      label: t("home.quickActions.history"),
+      icon: IoTimeOutline,
+      path: "/history",
+      bgColor: "#FEF3C7", // Amber 100
+      iconColor: "#B45309", // Amber 700
+    },
+    {
+      id: "support",
+      label: t("home.quickActions.support"),
+      icon: IoHeadsetOutline,
+      path: "/account/support",
+      bgColor: "#F5F3FF", // Violet 100
+      iconColor: "#6D28D9", // Violet 700
+    },
+  ];
 
   return (
     <Box className="px-4 py-6">

@@ -6,10 +6,12 @@ import { useEssayService } from "@/hooks/useEssayService";
 import { EssayGroup } from "@/types/Essay";
 import { Loading } from "@/components/common";
 import { t } from "@/i18n";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
 
 const EssayPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<EssayGroup>("Kiến thức cơ sở");
+  const { scrollContainerRef, handleScroll } = useScrollToTop(300);
 
   // Fetch essays from Firebase based on active tab
   const { essays, loading, error } = useEssayService(activeTab);
@@ -38,7 +40,11 @@ const EssayPage = () => {
       />
 
       {/* Content */}
-      <Box className="flex-1 overflow-y-auto pb-20 px-4 pt-4 no-scrollbar">
+      <Box
+        ref={scrollContainerRef as any}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-auto pb-20 px-4 pt-4 no-scrollbar"
+      >
         {loading ? (
           <Loading />
         ) : error ? (

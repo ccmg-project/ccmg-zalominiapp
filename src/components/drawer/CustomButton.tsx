@@ -10,6 +10,7 @@ interface CustomButtonProps {
   disabled?: boolean;
   iconPosition?: "start" | "end";
   children?: React.ReactNode;
+  style?: React.CSSProperties;
 }
 
 const CustomButton: React.FC<CustomButtonProps> = ({
@@ -21,11 +22,13 @@ const CustomButton: React.FC<CustomButtonProps> = ({
   disabled = false,
   iconPosition = "end",
   children,
+  style,
   ...props
 }) => {
   return (
     <Button
       fullWidth
+      style={style}
       className={`w-full max-h-[62px] rounded-full bg-[#C8D9E6] text-[#202244] shadow-none 
                   hover:brightness-95 active:bg-[#C8D9E6] active:scale-[0.98] transition-all duration-200 
                   flex items-center justify-center font-lexend ${className}`}

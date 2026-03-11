@@ -12,8 +12,11 @@ import {
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { useZaloOA } from "@/hooks/useZaloOA";
 import { serviceContainer } from "@/services/ServiceContainer";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
+
 const CustomerSupport = () => {
   const navigate = useNavigate();
+  const { scrollContainerRef, handleScroll } = useScrollToTop(300);
   const { openSnackbar } = useSnackbar();
   const { zaloUser, requestPhoneNumber, hasPhone } = useZaloUser();
   const { handleChatOA, handleFollowOA } = useZaloOA();
@@ -100,6 +103,8 @@ const CustomerSupport = () => {
       />
 
       <Box
+        ref={scrollContainerRef as any}
+        onScroll={handleScroll}
         className="bg-[#EEF5FA] flex-1 overflow-y-auto pb-24 px-4 no-scrollbar"
         style={{
           paddingTop: "calc(var(--zaui-safe-area-inset-top) + 44px + 16px)",

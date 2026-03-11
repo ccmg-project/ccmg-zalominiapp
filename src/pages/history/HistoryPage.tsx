@@ -10,6 +10,7 @@ import HistoryItem from "@/components/history/HistoryItem";
 import { t } from "@/i18n";
 import { SearchBar, TabBar } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
 
 type HistoryStatusFilter = "all" | "pass" | "fail";
 
@@ -21,6 +22,7 @@ const HISTORY_TABS = [
 
 const HistoryPage = () => {
   const navigate = useNavigate();
+  const { scrollContainerRef, handleScroll } = useScrollToTop(300);
   const { user, isAuthenticated } = useAuth();
   const [stats, setStats] = useState<IExamHistoryStatistics>({
     totalExams: 0,
@@ -89,7 +91,11 @@ const HistoryPage = () => {
     >
       <HistoryHeader title={t("history.title")} showBack={true} />
 
-      <Box className="p-4 pb-24">
+      <Box
+        ref={scrollContainerRef as any}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar"
+      >
         {/* 1. Phần thống kê tổng quát */}
         <ExamHistoryStatistics
           totalExams={stats.totalExams}
