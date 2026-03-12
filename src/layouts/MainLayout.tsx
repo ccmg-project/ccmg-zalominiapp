@@ -11,7 +11,11 @@ import {
 import SnackbarProvider from "zmp-ui/snackbar-provider";
 
 import { BottomNav } from "@/components/navigation";
-import { ScrollTopFAB, ChatbotToggle, ChatbotPanel } from "@/components/common";
+import {
+  ScrollTopFAB,
+  ChatbotToggle,
+  ChatbotPanel,
+} from "@/components/common";
 import { shouldShowBottomNav } from "@/constants/navConfig";
 import { AuthProvider } from "@/contexts";
 import HomePage from "@/pages/home/Home";
@@ -44,7 +48,8 @@ const AppContent = () => {
   // const { zaloUser } = useZaloUser();
   const location = useLocation();
   const navigate = useNavigate();
-  const [sessionModalVisible, setSessionModalVisible] = useState(false);
+  const [sessionModalVisible, setSessionModalVisible] =
+    useState(false);
 
   // Routes yêu cầu đăng nhập → show modal khi session hết hạn
   const ROUTES_REQUIRING_AUTH = ["/history"];
@@ -111,9 +116,15 @@ const AppContent = () => {
 
         {/* === EXAMS === */}
         <Route path="/exam" element={<ExamPage />} />
-        <Route path="/exams/:examId/info" element={<ExamInfoPage />} />
+        <Route
+          path="/exams/:examId/info"
+          element={<ExamInfoPage />}
+        />
         <Route path="/exams/:examId/quiz" element={<QuizPage />} />
-        <Route path="/exams/:examId/result" element={<ResultPage />} />
+        <Route
+          path="/exams/:examId/result"
+          element={<ResultPage />}
+        />
 
         {/* === HISTORY === */}
         <Route path="/history" element={<HistoryPage />} />
@@ -126,7 +137,10 @@ const AppContent = () => {
         {/* === ACCOUNT === */}
         <Route path="/account" element={<Account />} />
         <Route path="/account/term-of-use" element={<TermOfUse />} />
-        <Route path="/account/support" element={<CustomerSupport />} />
+        <Route
+          path="/account/support"
+          element={<CustomerSupport />}
+        />
         <Route path="/account/invite" element={<InviteFriend />} />
         <Route path="/account/languages" element={<Languages />} />
         <Route path="/account/exam-guide" element={<ExamGuide />} />
@@ -137,7 +151,10 @@ const AppContent = () => {
         <Route path="/flashcard" element={<CommingSoonPage />} />
         <Route path="/dictionary" element={<CommingSoonPage />} />
         <Route path="/bookmarks" element={<CommingSoonPage />} />
-        <Route path="/wrong-questions" element={<CommingSoonPage />} />
+        <Route
+          path="/wrong-questions"
+          element={<CommingSoonPage />}
+        />
       </AnimationRoutes>
 
       <BottomNav
@@ -147,8 +164,8 @@ const AppContent = () => {
       />
 
       <ScrollTopFAB />
-      {/* <ChatbotToggle />
-      <ChatbotPanel /> */}
+      <ChatbotToggle />
+      <ChatbotPanel />
 
       <Modal
         visible={sessionModalVisible}

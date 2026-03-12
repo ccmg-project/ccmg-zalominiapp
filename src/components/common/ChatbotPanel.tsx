@@ -1,12 +1,54 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useAtom } from "jotai";
 import { Box, Text } from "zmp-ui";
-import { chatbotStateAtom, Message } from "@/state/chatbotState";
-import { IoClose, IoSend, IoTerminal } from "react-icons/io5";
+import { chatbotStateAtom } from "@/state/chatbotState";
+import { ChatMessage } from "@/types/Chat";
+import { IoClose, IoSend } from "react-icons/io5";
+import { ChatMessageItem } from "./ChatMessageItem";
+import { useZaloUser } from "@/hooks/useZaloUser";
+import { designSystem } from "@/constants/designSystem";
+import chatbotLogo from "@/assets/images/logo_chatbot_ccmg_icon_v2.png";
 
 export const ChatbotPanel = () => {
   const [state, setState] = useAtom(chatbotStateAtom);
   const [inputValue, setInputValue] = useState("");
+  const endOfMessagesRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const { zaloUser, backendUser } = useZaloUser();
+  const userId = backendUser?.uid || zaloUser?.id || "";
+
+  // Track visual viewport to handle soft keyboard resize on mobile
+  const [viewportHeight, setViewportHeight] = useState<number>(
+    () => window.visualViewport?.height ?? window.innerHeight
+  );
+  const [viewportOffsetTop, setViewportOffsetTop] = useState<number>(
+    () => window.visualViewport?.offsetTop ?? 0
+  );
+
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => {
+      setViewportHeight(vv.height);
+      setViewportOffsetTop(vv.offsetTop);
+      // Scroll to bottom after keyboard animation settles
+      setTimeout(() => {
+        endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
+      }, 150);
+    };
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  // Auto scroll to bottom on new messages
+  useEffect(() => {
+    endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [state.messages, state.isLoading]);
 
   if (!state.isOpen) return null;
 
@@ -15,9 +57,9 @@ export const ChatbotPanel = () => {
   };
 
   const handleSend = () => {
-    if (!inputValue.trim()) return;
+    if (!inputValue.trim() || state.isLoading) return;
 
-    const newUserMsg: Message = {
+    const newUserMsg: ChatMessage = {
       id: Date.now().toString(),
       role: "user",
       content: inputValue,
@@ -27,120 +69,290 @@ export const ChatbotPanel = () => {
     setState((prev) => ({
       ...prev,
       messages: [...prev.messages, newUserMsg],
+      isLoading: true,
     }));
     setInputValue("");
+    // Keep keyboard open by re-focusing input after send
+    requestAnimationFrame(() => inputRef.current?.focus());
 
-    // Mock AI reply
+    // Simulate API Call - To be replaced with actual API later
+    console.log("SENDING API PAYLOAD:", {
+      query: newUserMsg.content,
+      user_id: userId,
+      session_id: state.sessionId,
+      filters: null,
+    });
+
     setTimeout(() => {
-      const aiReply: Message = {
+      const aiReply: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: `Đang phân tích yêu cầu: "${inputValue}"... Dữ liệu pháp luật cho thấy điều này thuộc Chương 2, Mục 4 của Luật Kinh doanh BĐS.`,
+        content: `Chào bạn, tôi đã nhận được câu hỏi từ user \`${userId}\`.\n\nĐây là câu trả lời thử nghiệm.\n> "Tôi có thể giúp gì cho bạn hôm nay?"`,
         timestamp: Date.now(),
       };
+
       setState((prev) => ({
         ...prev,
         messages: [...prev.messages, aiReply],
+        sessionId: state.sessionId || "mock-session-123",
+        isLoading: false,
       }));
-    }, 1000);
+    }, 1500);
   };
+
+  // Determine transform origin based on the toggle's position
+  const toggleX = state.toggleRect?.x || window.innerWidth;
+  const toggleY = state.toggleRect?.y || window.innerHeight;
+  const originX = toggleX < window.innerWidth / 2 ? "left" : "right";
+  const originY = toggleY < window.innerHeight / 2 ? "top" : "bottom";
+  const transformOrigin = `${originX} ${originY}`;
+
+  // Max natural height when keyboard is closed (compact feel)
+  const NATURAL_MAX_HEIGHT = 560;
+  // Hard ceiling: viewport minus 16px top+bottom padding
+  const PANEL_PADDING = 32;
+  const modalHeight = Math.min(viewportHeight - PANEL_PADDING, NATURAL_MAX_HEIGHT);
 
   return (
     <Box
-      className="fixed inset-0 z-[1000] flex justify-end"
-      style={{ pointerEvents: "none" }}
+      className="z-[1000] flex flex-col items-center justify-center p-4 sm:p-6"
+      style={{
+        pointerEvents: "none",
+        position: "fixed",
+        left: 0,
+        right: 0,
+        top: viewportOffsetTop,
+        height: viewportHeight,
+      }}
     >
       {/* Backdrop */}
       <Box
-        className="absolute inset-0 bg-black/20 backdrop-blur-[2px]"
+        className="absolute inset-0 transition-opacity"
         onClick={handleClose}
-        style={{ pointerEvents: "auto" }}
+        style={{
+          pointerEvents: "auto",
+          backgroundColor: "rgba(32, 34, 68, 0.4)",
+          backdropFilter: "blur(2px)",
+        }}
       />
 
-      {/* Panel */}
+      {/* Modal Chat Panel */}
       <Box
-        className="relative w-[85%] h-full bg-[#FFFFFF] border-l-[3px] border-[#EA580C] shadow-2xl flex flex-col animate-slide-in-right"
-        style={{ pointerEvents: "auto", borderRadius: "0" }}
+        className="relative w-full max-w-[500px] flex flex-col animate-modal-pop overflow-hidden shadow-2xl"
+        style={{
+          height: modalHeight,
+          pointerEvents: "auto",
+          backgroundColor: designSystem.colors.background.secondary,
+          borderRadius: designSystem.borderRadius.xl,
+          transformOrigin: transformOrigin,
+        }}
       >
         {/* Header */}
-        <Box className="p-4 bg-[#202244] text-white flex justify-between items-center">
-          <Box className="flex items-center gap-2">
-            <IoTerminal className="text-[#EA580C]" />
-            <Text className="font-mono font-bold text-sm tracking-tighter">
-              AI_ASSISTANT_V1.0
-            </Text>
+        <Box
+          className="p-4 flex justify-between items-center border-b"
+          style={{
+            backgroundColor: designSystem.colors.background.primary,
+            borderColor: designSystem.colors.gray[200],
+          }}
+        >
+          <Box className="flex items-center gap-3">
+            <Box
+              className="w-10 h-10 rounded-full flex items-center justify-center shadow-sm overflow-hidden"
+              style={{
+                border: `1px solid ${designSystem.colors.gray[200]}`,
+              }}
+            >
+              <img
+                src={chatbotLogo}
+                alt="CCMG Assistant"
+                className="w-full h-full object-cover"
+              />
+            </Box>
+            <Box className="flex flex-col">
+              <Text
+                className="font-[700] text-[17px] leading-tight"
+                style={{ color: designSystem.colors.brand.primary }}
+              >
+                CCMG Assistant
+              </Text>
+              <Text
+                className="text-xs font-[500] flex items-center gap-1"
+                style={{ color: designSystem.colors.primary }}
+              >
+                <span
+                  className="w-2 h-2 rounded-full animate-pulse"
+                  style={{
+                    backgroundColor: designSystem.colors.primary,
+                  }}
+                ></span>
+                Trợ lý trực tuyến
+              </Text>
+            </Box>
           </Box>
-          <IoClose size={24} onClick={handleClose} className="cursor-pointer" />
+          <Box
+            onClick={handleClose}
+            className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+            style={{ backgroundColor: designSystem.colors.gray[100] }}
+          >
+            <IoClose
+              size={20}
+              style={{ color: designSystem.colors.gray[600] }}
+            />
+          </Box>
         </Box>
 
         {/* Message List */}
-        <Box className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 no-scrollbar bg-[#F8FAFC]">
-          {state.messages.map((msg, index) => (
-            <Box
-              key={msg.id}
-              className={`max-w-[90%] p-3 border animate-reveal-vertical ${
-                msg.role === "assistant"
-                  ? "self-start bg-white border-gray-200 text-[#202244]"
-                  : "self-end bg-[#EEF5FA] border-[#2F5D8A]/30 text-[#202244]"
-              }`}
-              style={{
-                borderRadius: "2px",
-                animationDelay: `${index * 0.1}s`,
-              }}
-            >
+        <Box className="flex-1 overflow-y-auto p-4 flex flex-col gap-2 no-scrollbar">
+          {state.messages.length === 0 && (
+            <Box className="flex-1 flex flex-col items-center justify-center opacity-70 px-6 text-center">
+              <img
+                src={chatbotLogo}
+                alt="AI"
+                className="w-16 h-16 rounded-full mb-4 opacity-50 grayscale"
+              />
               <Text
-                className={`${msg.role === "assistant" ? "font-mono text-xs leading-relaxed" : "text-sm"}`}
+                className="font-semibold mb-2 text-lg"
+                style={{ color: designSystem.colors.brand.primary }}
               >
-                {msg.role === "assistant" && (
-                  <span className="text-[#EA580C] mr-1 font-bold">[AI]:</span>
-                )}
-                {msg.content}
+                Hỏi tôi bất kỳ điều gì
+              </Text>
+              <Text
+                className="text-sm"
+                style={{ color: designSystem.colors.gray[600] }}
+              >
+                Tôi có thể giải đáp các kiến thức pháp luật và Chứng
+                chỉ Môi giới Bất động sản.
               </Text>
             </Box>
+          )}
+
+          {state.messages.map((msg) => (
+            <ChatMessageItem key={msg.id} msg={msg} />
           ))}
+
+          {/* Typing Indicator */}
+          {state.isLoading && (
+            <Box
+              className="self-start max-w-[90%] p-4 rounded-xl rounded-tl-sm shadow-sm flex gap-1 items-center animate-reveal-vertical"
+              style={{
+                backgroundColor:
+                  designSystem.colors.background.primary,
+              }}
+            >
+              <div
+                className="w-2 h-2 rounded-full animate-bounce"
+                style={{
+                  backgroundColor: designSystem.colors.brand.accent,
+                  animationDelay: "0ms",
+                }}
+              ></div>
+              <div
+                className="w-2 h-2 rounded-full animate-bounce"
+                style={{
+                  backgroundColor: designSystem.colors.brand.accent,
+                  animationDelay: "150ms",
+                }}
+              ></div>
+              <div
+                className="w-2 h-2 rounded-full animate-bounce"
+                style={{
+                  backgroundColor: designSystem.colors.brand.accent,
+                  animationDelay: "300ms",
+                }}
+              ></div>
+            </Box>
+          )}
+
+          <div ref={endOfMessagesRef} />
         </Box>
 
         {/* Input Area */}
-        <Box className="p-4 border-t border-gray-100 bg-white">
-          <Box className="flex gap-2 items-center border-[2px] border-[#EA580C]/20 p-1 focus-within:border-[#EA580C] transition-all">
+        <Box
+          className="p-3 sm:p-4 border-t"
+          style={{
+            backgroundColor: designSystem.colors.background.primary,
+            borderColor: designSystem.colors.gray[200],
+          }}
+        >
+          <Box
+            className="flex gap-2 items-center p-1 pr-1 pl-4 rounded-[16px] transition-all"
+            style={{
+              backgroundColor:
+                designSystem.colors.background.tertiary,
+              border: `1px solid ${designSystem.colors.gray[200]}`,
+            }}
+          >
             <input
+              ref={inputRef}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              onKeyPress={(e) => e.key === "Enter" && handleSend()}
-              placeholder="Nhập mã lệnh hoặc câu hỏi..."
-              className="flex-1 bg-transparent border-none outline-none px-2 py-2 text-sm font-mono"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
+              onFocus={() => {
+                setTimeout(() => {
+                  endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
+                }, 300);
+              }}
+              placeholder="Nhập câu hỏi của bạn..."
+              className="flex-1 bg-transparent border-none outline-none py-2 text-[15px]"
+              style={{ color: designSystem.colors.brand.primary }}
+              disabled={state.isLoading}
             />
             <Box
               onClick={handleSend}
-              className="w-10 h-10 bg-[#EA580C] text-white flex items-center justify-center cursor-pointer active:scale-90 transition-transform"
+              className="w-10 h-10 rounded-[12px] flex items-center justify-center cursor-pointer transition-all active:scale-90"
+              style={
+                inputValue.trim() && !state.isLoading
+                  ? {
+                      backgroundColor: designSystem.colors.primary,
+                      color: designSystem.colors.text.white,
+                      boxShadow: designSystem.elevation.sm,
+                    }
+                  : {
+                      backgroundColor: designSystem.colors.gray[200],
+                      color: designSystem.colors.gray[400],
+                    }
+              }
             >
-              <IoSend size={18} />
+              <IoSend
+                size={18}
+                className={
+                  inputValue.trim() && !state.isLoading
+                    ? "translate-x-[1px] translate-y-[-1px]"
+                    : ""
+                }
+              />
             </Box>
           </Box>
-        </Box>
-
-        {/* HUD Decorations */}
-        <Box className="absolute bottom-2 left-2 pointer-events-none opacity-20">
-          <Text className="font-mono text-[8px] text-[#EA580C]">
-            SECURE_CONNECTION_ESTABLISHED
-          </Text>
+          <Box className="text-center mt-1 sm:mt-2 hidden sm:block">
+            <Text
+              className="text-[10px]"
+              style={{ color: designSystem.colors.gray[400] }}
+            >
+              AI có thể cung cấp thông tin không chính xác.
+            </Text>
+          </Box>
         </Box>
       </Box>
 
       <style>{`
-        @keyframes slide-in-right {
-          from { transform: translateX(100%); }
-          to { transform: translateX(0); }
+        @keyframes modal-pop {
+          0% { opacity: 0; transform: scale(0.1); border-radius: 50%; }
+          100% { opacity: 1; transform: scale(1); border-radius: ${designSystem.borderRadius.xl}; }
         }
-        .animate-slide-in-right {
-          animation: slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        .animate-modal-pop {
+          animation: modal-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         @keyframes reveal-vertical {
           from { opacity: 0; transform: translateY(10px); }
           to { opacity: 1; transform: translateY(0); }
         }
         .animate-reveal-vertical {
-          animation: reveal-vertical 0.3s ease-out forwards;
+          animation: reveal-vertical 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
       `}</style>
     </Box>
