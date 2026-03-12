@@ -52,14 +52,14 @@
       "bookmarks": "Bookmarks"
     },
     "donate": {
-      "announcement": "☕ Support app development and server maintenance",
+      "announcement": "☕ Support app development",
       "action": "Donate Now",
       "modalTitle": "Support Application",
       "thanks": "Your contribution motivates us to further improve the application. Thank you very much!",
       "bankInfo": "Transfer Information",
-      "bankName": "Bank: MB Bank",
-      "accountName": "Account Name: NGUYEN VAN A",
-      "accountNumber": "1234567890",
+      "bankName": "Bank:",
+      "accountName": "Account Name:",
+      "accountNumber": "Account Number",
       "copySuccess": "Account number copied"
     }
   },
@@ -302,6 +302,7 @@
     "suggestions": "Suggestions",
     "nextQuestion": "Next Question",
     "finish": "Finish",
+    "questionIndex": "Question {{current}} / {{total}}",
     "tabs": {
       "basic": "Basic Knowledge",
       "professional": "Professional Knowledge"
@@ -344,6 +345,10 @@
       "early": {
         "title": "Early Submission",
         "message": "There is still time left. Do you want to submit anyway ?"
+      },
+      "submit": {
+        "title": "Confirm Submission",
+        "message": "Are you sure you want to submit your exam now?"
       },
       "timeup": {
         "title": "Time's Up",

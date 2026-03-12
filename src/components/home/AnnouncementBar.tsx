@@ -33,8 +33,21 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
     endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // Using Date object
   };
 
-  const baseData = [donationAnnouncement, ...data];
-  const slides = baseData.length < 5 ? [...baseData, ...baseData, ...baseData] : baseData;
+  // Create interleaved data: [Announcement, Donation, Announcement, Donation, ...]
+  const baseData: Announcement[] = [];
+  if (data.length > 0) {
+    data.forEach((item, index) => {
+      baseData.push(item);
+      baseData.push({ ...donationAnnouncement, id: `donation-slide-${index}` });
+    });
+  } else {
+    baseData.push(donationAnnouncement);
+  }
+
+  const slides =
+    baseData.length < 5
+      ? [...baseData, ...baseData, ...baseData]
+      : baseData;
 
   const handleAction = (item: Announcement) => {
     if (item.targetUrl === "internal://donate") {

@@ -34,7 +34,7 @@ export const setLanguage = (lang: Language): void => {
  * Get translation by key
  * Supports nested keys with dot notation: "common.loading"
  */
-export const t = (key: string): string => {
+export const t = (key: string, variables?: Record<string, any>): string => {
   const keys = key.split(".");
   let value: any = translations[currentLanguage];
 
@@ -47,7 +47,16 @@ export const t = (key: string): string => {
     }
   }
 
-  return typeof value === "string" ? value : key;
+  let translation = typeof value === "string" ? value : key;
+
+  if (variables) {
+    Object.keys(variables).forEach((variable) => {
+      const placeholder = `{{${variable}}}`;
+      translation = translation.replace(new RegExp(placeholder, "g"), variables[variable]);
+    });
+  }
+
+  return translation;
 };
 
 export const useTranslation = () => {
