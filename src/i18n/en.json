@@ -28,7 +28,8 @@
     "noData": "No data available",
     "notFound": "Not found",
     "loadError": "Unable to load data",
-    "submit": "Submit"
+    "submit": "Submit",
+    "unknown": "Unknown"
   },
   "home": {
     "greeting": "Hi",
@@ -46,7 +47,20 @@
       "exam": "Exam Prep",
       "essay": "Essay",
       "history": "History",
-      "support": "Support"
+      "support": "Support",
+      "wrongQuestions": "Mistakes",
+      "bookmarks": "Bookmarks"
+    },
+    "donate": {
+      "announcement": "☕ Support app development and server maintenance",
+      "action": "Donate Now",
+      "modalTitle": "Support Application",
+      "thanks": "Your contribution motivates us to further improve the application. Thank you very much!",
+      "bankInfo": "Transfer Information",
+      "bankName": "Bank: MB Bank",
+      "accountName": "Account Name: NGUYEN VAN A",
+      "accountNumber": "1234567890",
+      "copySuccess": "Account number copied"
     }
   },
   "auth": {
@@ -92,6 +106,8 @@
     "terms": "Terms of Use",
     "support": "Customer Support",
     "invite": "Invite Friends",
+    "examGuide": "Exam Guide",
+    "contribution": "App Feedback",
     "loading_info": "Loading information...",
     "default_user": "Zalo User",
     "unknown_id": "Unknown",
@@ -103,7 +119,7 @@
     "last_updated": "Last updated:",
     "main_title": "Terms and Conditions",
     "intro": "Welcome to ÔnThiCCHNMôiGiớiBĐS - the real estate broker practicing certificate exam preparation application by AUTOMATION LAND Co., Ltd.\n\nPlease read these Terms of Use (“Terms”) carefully before installing and/or using the Application or Platform. Your installation and/or access and/or use of the Application and/or access to the Platform and/or use of the Services (as defined below) through the Application and/or Platform implies that you have read, understood, and agreed to these Terms. These Terms and the Policies of AUTOMATION LAND constitute a digital legal agreement between You and AUTOMATION LAND (“Agreement”). The Agreement applies to your use of the Services provided by AUTOMATION LAND. If you do not agree with the Terms, please do not use or continue using the Application or Service or Platform.\n\nAUTOMATION LAND may adjust the Agreement at any time and will notify you via the Application and/or your registered email address. Updated versions will be published on the website [Automation Land Company](https://automationland.vn) and/or on the Application. You are responsible for regularly checking the Terms. Continued use of the Application and/or Service after any changes to the Terms and/or Agreement will be deemed as your acceptance and agreement to be bound by the Terms and those changes. If you are a Customer/User who does not agree with the adjustments/changes to the Agreement, you have the right to unilaterally terminate the Agreement.\n\nAUTOMATION LAND continuously changes and improves its Services. Therefore, based on its plans and decisions, it will perform regular upgrades, updates of versions, add or remove features/characteristics of the Service without requiring prior consent from the User. AUTOMATION LAND may also suspend or stop part or all of the Service; in this case, AUTOMATION LAND will provide prior notice to the User according to this Agreement or legal regulations.",
-    "section_1_title": "1. DEFINITIONS",
+    "section_1_title": "1. Definitions",
     "section_1_content": "“AUTOMATION LAND” refers to AUTOMATION LAND Company Limited.\n“ÔnThiCCHNMôiGiớiBĐS” is a technology solution assisting users in practicing and systematizing legal knowledge and professional expertise for the real estate broker practicing certificate examination and is a technology solution for practicing for the practicing certificate.",
     "section_2_title": "2. Violations",
     "section_2_content": "When using the Service, Users are strictly prohibited from performing, requesting, directing, or influencing any third party to perform certain acts including but not limited to:\n2.1. Copying, modifying, reproducing, creating new products or derivative versions of the Service.\n2.2. Selling, transferring, sub-licensing, disclosing, or other forms of transfer or providing part or all of the constituent data of the Service to any third party except for data portions of which the User is the legal owner.\n2.3. Removing, deleting, altering any legitimate notice or sign of the Service (including but not limited to copyright statements).\n2.4. Reverse engineering, compiling, disassembling, modifying, or reversing the design of the Service.\n2.5. Altering or canceling the original state of the Service.\n2.6. Taking advantage of the Service to perform any action harmful to information safety or network security of Us, including but not limited to using data or accessing system servers or accounts without permission; accessing the network system to delete, modify, and add information; spreading malicious programs, viruses, or performing any other action aimed at harming or destroying the network system.\n2.7. Logging in and using the Service using compatible third-party software or systems not developed, licensed, or approved by Us.\n2.8. Using, selling, lending, copying, modifying, connecting to, translating, publishing, or announcing information related to the Service, building copy websites/fake websites to announce this information or to develop derivative products, works, or Services.\n2.9. Taking advantage of the Service to upload, transfer, transmit, or store information violating the Law, violating national fine customs; racial discrimination and division; insulting or harming the legal interests of individuals or organizations.\n2.10. Taking advantage of the Service to use, upload, transfer, transmit, or store any content violating intellectual property rights, trade secrets, or legal rights of third parties;\n2.11. Taking advantage of the Service or other Services provided by Us in any form of violation of the Law, for any illegal purpose and/or harassing, negatively impacting the experience of other Users.\n2.12. Taking advantage of products created from AI artificial intelligence implemented by the Company to edit or change for purposes violating legal regulations, or contrary to ethics and fine customs.\n2.13. Violating Community Policies and other forms and acts of legal violation.",
@@ -190,6 +206,11 @@
     "detailTitle": "Exam Details",
     "loading": "Loading data...",
     "empty": "No exam history yet.",
+    "tabs": {
+      "all": "All",
+      "pass": "Pass",
+      "fail": "Fail"
+    },
     "total": "Total Exams",
     "average": "Average",
     "passRate": "Pass Rate",
@@ -376,6 +397,24 @@
         "missingId": "Missing exam info",
         "loadFailed": "Failed to load exam info"
       }
+    }
+  },
+  "feedback": {
+    "title": "App Feedback",
+    "description": "Your feedback helps us improve the app.",
+    "category": "Category",
+    "rating": "Rate the app",
+    "message": "Your message",
+    "placeholder": "Type your feedback here...",
+    "submit": "Submit Feedback",
+    "success": "Thank you for your feedback!",
+    "error": "Something went wrong, please try again later.",
+    "categories": {
+      "bug": "Bug Report",
+      "feature": "Feature Request",
+      "content": "Content Feedback",
+      "uiux": "UI/UX Feedback",
+      "other": "Other"
     }
   }
 }

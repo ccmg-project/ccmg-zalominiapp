@@ -7,6 +7,8 @@ import {
   IoDocumentTextOutline,
   IoTimeOutline,
   IoHeadsetOutline,
+  IoCloseCircleOutline,
+  IoBookmarkOutline,
 } from "react-icons/io5";
 import { useTranslation } from "@/i18n";
 
@@ -56,17 +58,33 @@ export const QuickActions: React.FC = () => {
       bgColor: "#F5F3FF", // Violet 100
       iconColor: "#6D28D9", // Violet 700
     },
+    {
+      id: "wrongQuestions",
+      label: t("home.quickActions.wrongQuestions"),
+      icon: IoCloseCircleOutline,
+      path: "/wrong-questions",
+      bgColor: "#FFF1F2", // Rose 50
+      iconColor: "#E11D48", // Rose 600
+    },
+    {
+      id: "bookmarks",
+      label: t("home.quickActions.bookmarks"),
+      icon: IoBookmarkOutline,
+      path: "/bookmarks",
+      bgColor: "#F0F9FF", // Sky 50
+      iconColor: "#0284C7", // Sky 600
+    },
   ];
 
   return (
     <Box className="px-4 py-6">
-      <Box className="grid grid-cols-2 gap-4">
+      <Box className="grid grid-cols-3 gap-3">
         {QUICK_ACTIONS.map((action) => {
           const IconComponent = action.icon;
           return (
             <Box
               key={action.id}
-              className="flex flex-col items-center justify-center p-4 rounded-2xl active:scale-95 transition-transform"
+              className="flex flex-col items-center justify-center p-3 rounded-2xl active:scale-95 transition-transform"
               style={{
                 backgroundColor: designSystem.colors.brand.card.background,
                 boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)",
@@ -75,12 +93,12 @@ export const QuickActions: React.FC = () => {
               onClick={() => navigate(action.path)}
             >
               <Box
-                className="w-12 h-12 rounded-xl flex items-center justify-center mb-3"
+                className="w-10 h-10 rounded-xl flex items-center justify-center mb-2"
                 style={{ backgroundColor: action.bgColor }}
               >
-                <IconComponent size={28} style={{ color: action.iconColor }} />
+                <IconComponent size={24} style={{ color: action.iconColor }} />
               </Box>
-              <Text className="font-bold text-[#202244] text-[15px]">
+              <Text className="font-bold text-[#202244] text-[13px] text-center line-clamp-1">
                 {action.label}
               </Text>
             </Box>

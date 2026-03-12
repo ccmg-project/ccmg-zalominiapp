@@ -34,16 +34,10 @@ const HomePage = () => {
         onScroll={handleScroll}
         className="flex-1 overflow-y-auto pb-32 no-scrollbar"
       >
-        {/* Quick Actions Grid */}
-        <QuickActions />
-
         {/* Informational Banners */}
-        <Box className="px-4 mb-2">
-          <Text className="font-bold text-[#202244] text-[18px] mb-4">
-            {t("home.newsTitle")}
-          </Text>
-        </Box>
         <BannerSection data={MOCK_BANNERS} />
+
+        <QuickActions />
         {/* SỬA TẠI ĐÂY: Dùng showDevModal thay cho showComingSoon */}
         {/* <TopicSection onTopicClick={showDevModal} /> */}
         <CourseSection onCourseClick={showDevModal} />

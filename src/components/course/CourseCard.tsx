@@ -4,7 +4,7 @@ import { IoLocationOutline } from "react-icons/io5";
 
 // Interface matches data structure
 export interface Course {
-  source?: "GRESA" | "TREBS";
+  source?: "GRESA" | "TREBS" | "AutomationLand";
   category?: string;
   title: string;
   price: string;

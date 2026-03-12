@@ -7,20 +7,20 @@ import { examApi } from "@/api/examApi";
 import { IExamHistoryStatistics, IExamHistory } from "@/types/Exam";
 import { useAuth } from "@/contexts";
 import HistoryItem from "@/components/history/HistoryItem";
-import { t } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { SearchBar, TabBar } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 
 type HistoryStatusFilter = "all" | "pass" | "fail";
 
-const HISTORY_TABS = [
-  { key: "all", label: t("common.all") },
-  { key: "pass", label: t("common.pass") },
-  { key: "fail", label: t("common.fail") },
-];
-
 const HistoryPage = () => {
+  const { t } = useTranslation();
+  const HISTORY_TABS = [
+    { key: "all", label: t("history.tabs.all") },
+    { key: "pass", label: t("history.tabs.pass") },
+    { key: "fail", label: t("history.tabs.fail") },
+  ];
   const navigate = useNavigate();
   const { scrollContainerRef, handleScroll } = useScrollToTop(300);
   const { user, isAuthenticated } = useAuth();

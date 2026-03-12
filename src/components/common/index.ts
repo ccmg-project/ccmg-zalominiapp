@@ -7,6 +7,8 @@ export { default as SearchBar } from "./SearchBar";
 export { default as EmptyState } from "./EmptyState";
 export { default as PageHeader } from "./PageHeader";
 export * from "./ScrollTopFAB";
+export * from "./ChatbotToggle";
+export * from "./ChatbotPanel";
 export { default as PhoneRequestModal } from "./PhoneRequestModal";
 export { default as FilterSection } from "./FilterSection";
 export { default as Loading } from "./Loading";
