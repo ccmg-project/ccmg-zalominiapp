@@ -44,12 +44,13 @@ const QuizPage: React.FC = () => {
 
   // Modal State
   const [modalType, setModalType] = React.useState<
-    "none" | "incomplete" | "early" | "timeup" | "exit"
+    "none" | "incomplete" | "early" | "submit" | "timeup" | "exit"
   >("none");
 
   // Validate and show appropriate submission modal
   const handlePreSubmit = () => {
     if (!exam) return;
+    
     // 1. Check for incomplete questions
     if (progress.answered < questions.length) {
       setModalType("incomplete");
@@ -57,14 +58,13 @@ const QuizPage: React.FC = () => {
     }
 
     // 2. Check for extra time (e.g., > 50% left)
-    const totalTime = exam.durationSeconds;
-    if (timeLeft > totalTime / 2) {
+    const totalTime = exam.durationSeconds || 3600;
+    if (timeLeft > totalTime * 0.5) {
       setModalType("early");
-      return;
+    } else {
+      // 3. Show standard confirmation modal
+      setModalType("submit");
     }
-
-    // 3. Otherwise, just submit
-    handleSubmit();
   };
 
   const handleSubmit = async () => {

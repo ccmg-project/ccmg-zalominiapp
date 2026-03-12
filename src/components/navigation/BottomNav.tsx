@@ -106,6 +106,7 @@ const BottomNav: React.FC<BottomNavProps> = ({
               />
             }
             style={getItemStyle(item.key)}
+            onClick={() => handleNavChange(item.key)}
           />
         );
       })}

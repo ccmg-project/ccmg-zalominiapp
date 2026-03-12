@@ -52,14 +52,14 @@
       "bookmarks": "Đánh dấu"
     },
     "donate": {
-      "announcement": "☕ Ủng hộ phát triển ứng dụng duy trì server",
+      "announcement": "☕ Ủng hộ phát triển ứng dụng",
       "action": "Ủng hộ ngay",
       "modalTitle": "Ủng hộ ứng dụng",
       "thanks": "Sự đóng góp của bạn là động lực để chúng tôi hoàn thiện ứng dụng hơn nữa. Xin chân thành cảm ơn!",
       "bankInfo": "Thông tin chuyển khoản",
-      "bankName": "Ngân hàng: MB Bank",
-      "accountName": "Chủ tài khoản: NGUYEN VAN A",
-      "accountNumber": "1234567890",
+      "bankName": "Ngân hàng: ",
+      "accountName": "Chủ tài khoản: ",
+      "accountNumber": "Số tài khoản",
       "copySuccess": "Đã sao chép số tài khoản"
     }
   },
@@ -301,6 +301,7 @@
     "suggestions": "Gợi ý",
     "nextQuestion": "Qua câu tiếp theo",
     "finish": "Hoàn thành",
+    "questionIndex": "Câu {{current}} / {{total}}",
     "tabs": {
       "basic": "Kiến thức cơ sở",
       "professional": "Kiến thức chuyên môn"
@@ -343,6 +344,10 @@
       "early": {
         "title": "Nộp bài sớm",
         "message": "Vẫn còn thời gian kiểm tra. Bạn có muốn nộp bài luôn không ?"
+      },
+      "submit": {
+        "title": "Xác nhận nộp bài",
+        "message": "Bạn có chắc chắn muốn nộp bài thi ngay bây giờ?"
       },
       "timeup": {
         "title": "Hết thời gian",
