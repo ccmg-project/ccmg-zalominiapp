@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { Page, Box } from "zmp-ui";
 import EssayHeader from "@/components/layout/EssayHeader";
 import EssayCard from "@/components/sections/EssayCard";
@@ -7,14 +7,40 @@ import { EssayGroup } from "@/types/Essay";
 import { Loading } from "@/components/common";
 import { t } from "@/i18n";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
+import { useScrollRestoration } from "@/hooks/useScrollRestoration";
+import { useAtom } from "jotai";
+import { essayPageStateAtom } from "@/state/scrollState";
 
 const EssayPage = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<EssayGroup>("Kiến thức cơ sở");
-  const { scrollContainerRef, handleScroll } = useScrollToTop(300);
+  const [pageState, setPageState] = useAtom(essayPageStateAtom);
+  const { scrollContainerRef, handleScroll: internalHandleScroll } =
+    useScrollToTop(300);
 
   // Fetch essays from Firebase based on active tab
-  const { essays, loading, error } = useEssayService(activeTab);
+  const { essays, loading, error } = useEssayService(pageState.activeTab);
+
+  // Restore scroll position
+  const { savePosition } = useScrollRestoration(
+    "essay-page",
+    scrollContainerRef as any,
+    !loading,
+  );
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    internalHandleScroll(e);
+    // Debounce or just save on scroll
+    savePosition();
+  };
+
+  const setSearchQuery = (query: string) => {
+    setPageState((prev) => ({ ...prev, searchQuery: query }));
+  };
+
+  const setActiveTab = (tab: EssayGroup) => {
+    setPageState((prev) => ({ ...prev, activeTab: tab }));
+  };
+
+  const { searchQuery, activeTab } = pageState;
 
   // Filter essays based on search query
   const filteredEssays = useMemo(() => {

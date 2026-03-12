@@ -1,10 +1,6 @@
 import React, { useState } from "react";
 import { Page, Box, Text, Icon } from "zmp-ui";
-import {
-  List,
-  EyeOff,
-  Lightbulb,
-} from "lucide-react";
+import { List, EyeOff, Lightbulb } from "lucide-react";
 import CustomButton from "@/components/drawer/CustomButton";
 import HistoryHeader from "./HistoryHeader";
 
@@ -225,7 +221,12 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                 icon="zi-arrow-right"
                 size={24}
                 className="ml-2"
-                style={{ color: currentIndex === data.details.length - 1 ? "#9CA3AF" : "#202244" }}
+                style={{
+                  color:
+                    currentIndex === data.details.length - 1
+                      ? "#9CA3AF"
+                      : "#202244",
+                }}
               />
             }
           />

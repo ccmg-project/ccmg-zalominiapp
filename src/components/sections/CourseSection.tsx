@@ -27,10 +27,9 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
 
   // Get unique sources for Tabs
   const sources = useMemo(() => {
-    const uniqueSources = Array.from(
+    return Array.from(
       new Set(mockCourses.map((c) => c.source).filter(Boolean)),
     ) as string[];
-    return uniqueSources.length > 0 ? uniqueSources : ["All"];
   }, []);
 
   // Sync active source tab with filter state

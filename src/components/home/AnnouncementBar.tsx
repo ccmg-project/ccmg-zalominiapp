@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { Box, Text } from "zmp-ui";
 import { AiFillNotification } from "react-icons/ai";
 import api from "zmp-sdk";
@@ -8,6 +8,7 @@ import { Autoplay, FreeMode } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
+import DonationModal from "./DonationModal";
 
 interface AnnouncementBarProps {
   data: Announcement[];
@@ -15,12 +16,32 @@ interface AnnouncementBarProps {
 
 const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
   const swiperRef = useRef<SwiperType | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
 
-  if (data.length === 0) return null;
+  if (data.length === 0 && !t("home.donate.announcement")) return null;
 
-  const slides = data.length < 5 ? [...data, ...data, ...data] : data;
+  // Inject Donation slide
+  const donationAnnouncement: Announcement = {
+    id: "donation-slide",
+    title: t("home.donate.announcement"),
+    actionText: t("home.donate.action"),
+    isActive: true,
+    priority: 999,
+    targetUrl: "internal://donate",
+    type: "news", // Added missing property
+    startDate: new Date(), // Using Date object
+    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // Using Date object
+  };
+
+  const baseData = [donationAnnouncement, ...data];
+  const slides = baseData.length < 5 ? [...baseData, ...baseData, ...baseData] : baseData;
 
   const handleAction = (item: Announcement) => {
+    if (item.targetUrl === "internal://donate") {
+      setModalVisible(true);
+      return;
+    }
+    
     if (item.onActionClick) {
       item.onActionClick();
     } else if (item.targetUrl) {
@@ -113,6 +134,7 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
           ))}
         </Swiper>
       </div>
+      <DonationModal visible={modalVisible} onClose={() => setModalVisible(false)} />
     </Box>
   );
 };

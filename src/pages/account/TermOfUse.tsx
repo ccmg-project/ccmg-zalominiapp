@@ -33,7 +33,7 @@ const TermOfUse = () => {
             {/* Last Updated */}
             <Text
               size="small"
-              className="mb-2 font-medium"
+              className="mb-2 font-medium font-secondary"
               style={{ color: designSystem.colors.brand.secondary }}
             >
               {t("term_of_use.last_updated")} 11/03/2026
@@ -42,7 +42,7 @@ const TermOfUse = () => {
             {/* Main Title */}
             <Text.Title
               size="xLarge"
-              className="font-bold mb-2"
+              className="font-bold mb-2 font-secondary"
               style={{ color: designSystem.colors.brand.primary }}
             >
               {t("term_of_use.main_title")}
@@ -54,7 +54,7 @@ const TermOfUse = () => {
           </Box>
 
           <Box className="mb-8">
-            <Text className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">
+            <Text className="font-secondary text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">
               {t("term_of_use.intro")}
             </Text>
           </Box>
@@ -94,7 +94,7 @@ const TermOfUse = () => {
           </Box>
 
           <Box className="mt-12 pt-8 border-t border-slate-50 text-center">
-            <Text className="text-[11px] text-slate-400 font-medium uppercase tracking-widest leading-loose">
+            <Text className="font-secondary text-[11px] text-slate-400 font-medium tracking-widest leading-loose">
               {t("term_of_use.footer")}
             </Text>
           </Box>

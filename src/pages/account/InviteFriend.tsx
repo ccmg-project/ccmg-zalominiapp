@@ -34,13 +34,13 @@ const InviteFriend = () => {
         <HeroSection />
 
         {/* Referral Code Section — Always visible due to silent auth */}
-        <ReferralBox
+        {/* <ReferralBox
           code={referralCode || "..."}
           onClick={async () => await copyToClipboard(referralCode)}
-        />
+        /> */}
 
         {/* Share Button Footer */}
-        <Box className="w-full pb-4">
+        <Box className="w-full pb-4 mt-4">
           <CustomButton
             label={t("invite_friend.share_now")}
             icon={<IoMdShare size={22} />}
@@ -50,7 +50,7 @@ const InviteFriend = () => {
         </Box>
 
         {/* Benefits Section — always visible */}
-        <BenefitList />
+        {/* <BenefitList /> */}
       </Box>
     </Page>
   );

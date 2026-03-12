@@ -21,6 +21,19 @@ export const mockUser: UserModel = {
 };
 
 export const mockCourses: Course[] = [
+  // ===== AutomationLand Specialties =====
+  ...Array.from({ length: 14 }, (_, i) => ({
+    source: "AutomationLand",
+    category: "Chuyên đề đào tạo",
+    title: `Chuyên đề ${i + 1}`,
+    price: "0đ",
+    level: "Cơ bản",
+    lessons: 1,
+    learningMode: "Online",
+    language: "Vietnamese",
+    thumbnail: courseImage,
+  })) as Course[],
+
   // ===== GRESA =====
   {
     source: "GRESA",

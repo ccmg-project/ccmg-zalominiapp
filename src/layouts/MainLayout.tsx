@@ -11,7 +11,7 @@ import {
 import SnackbarProvider from "zmp-ui/snackbar-provider";
 
 import { BottomNav } from "@/components/navigation";
-import { ScrollTopFAB } from "@/components/common";
+import { ScrollTopFAB, ChatbotToggle, ChatbotPanel } from "@/components/common";
 import { shouldShowBottomNav } from "@/constants/navConfig";
 import { AuthProvider } from "@/contexts";
 import HomePage from "@/pages/home/Home";
@@ -22,6 +22,7 @@ import {
   InviteFriend,
   Languages,
 } from "@/pages/account";
+import AppFeedback from "@/pages/account/AppFeedback";
 // import { useZaloUser } from "@/hooks/useZaloUser";
 
 // ----- Pages -----
@@ -129,11 +130,14 @@ const AppContent = () => {
         <Route path="/account/invite" element={<InviteFriend />} />
         <Route path="/account/languages" element={<Languages />} />
         <Route path="/account/exam-guide" element={<ExamGuide />} />
+        <Route path="/account/feedback" element={<AppFeedback />} />
 
         {/* === COMING SOON (Features in development) === */}
         <Route path="/courses" element={<CommingSoonPage />} />
         <Route path="/flashcard" element={<CommingSoonPage />} />
         <Route path="/dictionary" element={<CommingSoonPage />} />
+        <Route path="/bookmarks" element={<CommingSoonPage />} />
+        <Route path="/wrong-questions" element={<CommingSoonPage />} />
       </AnimationRoutes>
 
       <BottomNav
@@ -143,6 +147,8 @@ const AppContent = () => {
       />
 
       <ScrollTopFAB />
+      {/* <ChatbotToggle />
+      <ChatbotPanel /> */}
 
       <Modal
         visible={sessionModalVisible}

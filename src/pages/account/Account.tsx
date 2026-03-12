@@ -4,6 +4,7 @@ import {
   IoDocumentTextSharp,
   IoHeadsetSharp,
   IoPeopleSharp,
+  IoBulbSharp,
 } from "react-icons/io5";
 import { IconType } from "react-icons";
 import { t } from "@/i18n";
@@ -44,6 +45,11 @@ const Account = () => {
       label: t("account.invite"),
       icon: IoPeopleSharp,
       path: "/account/invite",
+    },
+    {
+      label: t("account.contribution"),
+      icon: IoBulbSharp,
+      path: "/account/feedback",
     },
   ];
 
