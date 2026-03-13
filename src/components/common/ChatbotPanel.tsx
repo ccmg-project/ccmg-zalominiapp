@@ -3,7 +3,7 @@ import { useAtom } from "jotai";
 import { Box, Text } from "zmp-ui";
 import { chatbotStateAtom } from "@/state/chatbotState";
 import { ChatMessage } from "@/types/Chat";
-import { IoClose, IoSend } from "react-icons/io5";
+import { IoClose, IoSend, IoExpand, IoContract } from "react-icons/io5";
 import { ChatMessageItem } from "./ChatMessageItem";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { designSystem } from "@/constants/designSystem";
@@ -13,6 +13,7 @@ import { sendChatMessage } from "@/api/chatApi";
 export const ChatbotPanel = () => {
   const [state, setState] = useAtom(chatbotStateAtom);
   const [inputValue, setInputValue] = useState("");
+  const [isExpanded, setIsExpanded] = useState(false);
   const endOfMessagesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -128,15 +129,16 @@ export const ChatbotPanel = () => {
   const originY = toggleY < window.innerHeight / 2 ? "top" : "bottom";
   const transformOrigin = `${originX} ${originY}`;
 
-  // Max natural height when keyboard is closed (compact feel)
   const NATURAL_MAX_HEIGHT = 560;
-  // Hard ceiling: viewport minus 16px top+bottom padding
-  const PANEL_PADDING = 32;
-  const modalHeight = Math.min(viewportHeight - PANEL_PADDING, NATURAL_MAX_HEIGHT);
+  const ZALO_HEADER_HEIGHT = 50;
+  const PANEL_PADDING = isExpanded ? 16 : 32;
+  const modalHeight = isExpanded
+    ? viewportHeight - PANEL_PADDING - ZALO_HEADER_HEIGHT
+    : Math.min(viewportHeight - PANEL_PADDING, NATURAL_MAX_HEIGHT);
 
   return (
     <Box
-      className="z-[1000] flex flex-col items-center justify-center p-4 sm:p-6"
+      className={`z-[1000] flex flex-col items-center ${isExpanded ? "justify-end pb-2 pt-0" : "justify-center"} ${isExpanded ? "px-1" : "p-4 sm:p-6"}`}
       style={{
         pointerEvents: "none",
         position: "fixed",
@@ -159,12 +161,12 @@ export const ChatbotPanel = () => {
 
       {/* Modal Chat Panel */}
       <Box
-        className="relative w-full max-w-[500px] flex flex-col animate-modal-pop overflow-hidden shadow-2xl"
+        className={`relative w-full flex flex-col animate-modal-pop overflow-hidden shadow-2xl transition-all duration-300 ease-out ${isExpanded ? "max-w-full" : "max-w-[500px]"}`}
         style={{
           height: modalHeight,
           pointerEvents: "auto",
           backgroundColor: designSystem.colors.background.secondary,
-          borderRadius: designSystem.borderRadius.xl,
+          borderRadius: isExpanded ? designSystem.borderRadius.md : designSystem.borderRadius.xl,
           transformOrigin: transformOrigin,
         }}
       >
@@ -207,18 +209,40 @@ export const ChatbotPanel = () => {
                   }}
                 ></span>
                 Trợ lý trực tuyến
+                <span
+                  className="ml-1 px-1.5 py-[1px] rounded text-[10px] font-bold leading-none"
+                  style={{
+                    backgroundColor: "#ef4444",
+                    color: "#fff",
+                  }}
+                >
+                  Beta
+                </span>
               </Text>
             </Box>
           </Box>
-          <Box
-            onClick={handleClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-all"
-            style={{ backgroundColor: designSystem.colors.gray[100] }}
-          >
-            <IoClose
-              size={20}
-              style={{ color: designSystem.colors.gray[600] }}
-            />
+          <Box className="flex items-center gap-1.5">
+            <Box
+              onClick={() => setIsExpanded((prev) => !prev)}
+              className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+              style={{ backgroundColor: designSystem.colors.gray[100] }}
+            >
+              {isExpanded ? (
+                <IoContract size={18} style={{ color: designSystem.colors.gray[600] }} />
+              ) : (
+                <IoExpand size={18} style={{ color: designSystem.colors.gray[600] }} />
+              )}
+            </Box>
+            <Box
+              onClick={handleClose}
+              className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+              style={{ backgroundColor: designSystem.colors.gray[100] }}
+            >
+              <IoClose
+                size={20}
+                style={{ color: designSystem.colors.gray[600] }}
+              />
+            </Box>
           </Box>
         </Box>
 
