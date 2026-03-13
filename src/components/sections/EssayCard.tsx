@@ -2,6 +2,7 @@ import React from "react";
 import { Box } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { Essay } from "@/types/Essay";
+import { t } from "@/i18n";
 
 interface EssayCardProps {
   essay: Essay;
@@ -37,13 +38,15 @@ const EssayCard: React.FC<EssayCardProps> = ({ essay, questionNumber }) => {
             {questionNumber}
           </div>
           <span
-            className="text-xs font-medium px-2 py-1 rounded-full"
+            className="text-[10px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider border"
             style={{
-              backgroundColor: "#F3F4F6",
-              color: "#6B7280",
+              backgroundColor:
+                essay.category === "CO_SO" ? "#E3F2FD" : "#F3E5F5",
+              color: essay.category === "CO_SO" ? "#1565C0" : "#7B1FA2",
+              borderColor: essay.category === "CO_SO" ? "#BBDEFB" : "#E1BEE7",
             }}
           >
-            {essay.category}
+            {t(`exams.tabs.${essay.category}`)}
           </span>
         </div>
 

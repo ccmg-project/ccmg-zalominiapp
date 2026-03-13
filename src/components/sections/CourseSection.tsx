@@ -16,28 +16,27 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
   // Filter visibility state
   const [filterVisible, setFilterVisible] = useState(false);
 
-  // Advanced Filter State
-  const [filters, setFilters] = useState<FilterState>({
-    source: "All",
-    price: [],
-    level: [],
-    mode: [],
-    language: [],
-  });
-
-  // Get unique sources for Tabs
+  // Get unique sources for Tabs - Move up to use for initialization
   const sources = useMemo(() => {
     return Array.from(
       new Set(mockCourses.map((c) => c.source).filter(Boolean)),
     ) as string[];
   }, []);
 
-  // Sync active source tab with filter state
-  const [activeTab, setActiveTab] = useState<string>(sources[0] || "All");
+  const [activeTab, setActiveTab] = useState<string>(sources[0] || "");
+
+  // Advanced Filter State
+  const [filters, setFilters] = useState<FilterState>({
+    source: sources[0] || "",
+    price: [],
+    level: [],
+    mode: [],
+    language: [],
+  });
 
   // If filter source changes, update tab
   useEffect(() => {
-    if (filters.source !== "All" && sources.includes(filters.source)) {
+    if (sources.includes(filters.source)) {
       setActiveTab(filters.source);
     }
   }, [filters.source, sources]);
@@ -134,7 +133,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
               className="text-blue-500 text-sm font-medium cursor-pointer"
               onClick={() => {
                 setFilters({
-                  source: "All",
+                  source: sources[0] || "",
                   price: [],
                   level: [],
                   mode: [],
@@ -159,7 +158,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
         }}
         onReset={() => {
           setFilters({
-            source: "All",
+            source: sources[0] || "",
             price: [],
             level: [],
             mode: [],

@@ -44,16 +44,16 @@ const BannerSection: React.FC<BannerSectionProps> = ({
         className="h-48 w-full"
       >
         {/* 2. Map trực tiếp từ props 'data' */}
-        {data.map((banner) => (
+        {data.map((banner, index) => (
           <SwiperSlide key={banner.id}>
-            <div className="relative w-full h-full">
+            <div className="relative w-full h-full bg-gray-100">
               <img
                 src={banner.imageUrl}
                 alt={banner.title || "Banner"}
                 className="absolute inset-0 w-full h-full object-cover"
+                loading={index === 0 ? "eager" : "lazy"}
                 onClick={() => onActionClick?.(banner)}
               />
-              {/* Nếu bạn muốn hiển thị text đè lên ảnh thì thêm logic ở đây */}
             </div>
           </SwiperSlide>
         ))}

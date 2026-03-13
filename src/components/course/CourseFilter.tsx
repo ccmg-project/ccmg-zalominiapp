@@ -30,7 +30,7 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
 }) => {
   const [filters, setFilters] = useState<FilterState>(
     initialFilters || {
-      source: "All",
+      source: "",
       price: [],
       level: [],
       mode: [],
@@ -67,7 +67,7 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
 
   const handleReset = () => {
     const defaultFilters = {
-      source: "All",
+      source: "",
       price: [],
       level: [],
       mode: [],
@@ -102,12 +102,6 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
         <Box className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar">
           {/* Provider Section */}
           <FilterSection title={t("courses.filter.provider")}>
-            <Radio
-              label={t("courses.filter.all")}
-              value="All"
-              checked={filters.source === "All"}
-              onChange={() => handleSourceChange("All")}
-            />
             <Radio
               label="GRESA"
               value="GRESA"

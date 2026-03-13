@@ -2,8 +2,11 @@ export interface Essay {
   id?: string;
   category: string;
   content: string;
-  createdAt: any;
-  group: string;
+  tag?: string;
+  isLawUpdating?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  group?: string;
   isVerified: boolean;
   keywords: string[];
 }
