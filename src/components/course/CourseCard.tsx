@@ -1,19 +1,8 @@
 import React from "react";
 import { Box, Text } from "zmp-ui";
 import { IoLocationOutline } from "react-icons/io5";
-
-// Interface matches data structure
-export interface Course {
-  source?: "GRESA" | "TREBS" | "AutomationLand";
-  category?: string;
-  title: string;
-  price: string;
-  level?: string;
-  lessons?: number | null;
-  learningMode?: "Online" | "Offline" | "Hybrid" | string;
-  language?: "Vietnamese" | "English" | "Thai";
-  thumbnail: string;
-}
+import api from "zmp-sdk";
+import { Course } from "@/types/Course";
 
 interface CourseCardProps {
   course: Course;
@@ -21,9 +10,20 @@ interface CourseCardProps {
 }
 
 const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
+  const handleCardClick = () => {
+    if (course.link) {
+      api.openWebview({
+        url: course.link,
+        config: { style: "bottomSheet" },
+      });
+    } else if (onClick) {
+      onClick();
+    }
+  };
+
   return (
     <Box
-      onClick={onClick}
+      onClick={handleCardClick}
       className="relative w-full aspect-[2/1] rounded-2xl overflow-hidden shadow-lg cursor-pointer group"
     >
       {/* Background Image */}
@@ -61,21 +61,45 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
         <Box className="flex items-center justify-between mt-1">
           <Box className="flex items-center gap-3 text-gray-300 text-[11px]">
             {/* Mode */}
-            <Box className="flex items-center gap-1">
-              <IoLocationOutline size={12} />
-              <span>{course.learningMode}</span>
-            </Box>
+            {course.learningMode && (
+              <Box className="flex items-center gap-1">
+                <IoLocationOutline size={12} />
+                <span>{course.learningMode}</span>
+              </Box>
+            )}
             {/* Level */}
             {course.level && (
               <Box className="flex items-center gap-1">
-                <span className="w-1 h-1 rounded-full bg-gray-400"></span>
+                {course.learningMode && (
+                  <span className="w-1 h-1 rounded-full bg-gray-400"></span>
+                )}
                 <span>{course.level}</span>
               </Box>
             )}
+            {/* Lessons */}
+            {course.lessons && (
+              <Box className="flex items-center gap-1">
+                {(course.learningMode || course.level) && (
+                  <span className="w-1 h-1 rounded-full bg-gray-400"></span>
+                )}
+                <span>{course.lessons} bài học</span>
+              </Box>
+            )}
+            {/* Language */}
+            {course.language && (
+              <Box className="flex items-center gap-1">
+                {(course.learningMode || course.level || course.lessons) && (
+                  <span className="w-1 h-1 rounded-full bg-gray-400"></span>
+                )}
+                <span>{course.language}</span>
+              </Box>
+            )}
           </Box>
-          <Text className="text-[#C8D9E6] font-bold text-[14px] bg-white/10 px-2 py-1 rounded-lg backdrop-blur-sm">
-            {course.price}
-          </Text>
+          {course.price && (
+            <Text className="text-[#C8D9E6] font-bold text-[14px] bg-white/10 px-2 py-1 rounded-lg backdrop-blur-sm">
+              {course.price}
+            </Text>
+          )}
         </Box>
       </Box>
     </Box>

@@ -44,7 +44,7 @@
     "newsTitle": "News & Events",
     "coursesTitle": "Courses for You",
     "quickActions": {
-      "exam": "Exam Prep",
+      "exam": "Quiz",
       "essay": "Essay",
       "history": "History",
       "support": "Support",
@@ -73,7 +73,7 @@
   "navigation": {
     "home": "Home",
     "courses": "Courses",
-    "exam": "Exam",
+    "exam": "Quiz",
     "essay": "Essay",
     "account": "Account",
     "profile": "Profile",
@@ -150,16 +150,16 @@
     "chat_oa": "Chat with Zalo OA",
     "chat_oa_desc": "Get fastest response from admin",
     "follow_oa": "Follow Zalo OA",
-    "follow_oa_desc": "Receive exam notifications & updates",
+    "follow_oa_desc": "Receive quiz notifications & updates",
     "account": "Account",
     "exam_guide": "Exam Guide",
     "tech_issue": "Technical Issue",
     "oa_benefit": "OA Benefits",
     "faq": "FAQ",
     "faq_1_question": "How to view exam history?",
-    "faq_1_answer": "You can review your exam history in the 'History' tab on the bottom navigation. It displays detailed scores and timestamps.",
+    "faq_1_answer": "You can review your quiz history in the 'History' tab on the bottom navigation. It displays detailed scores and timestamps.",
     "faq_2_question": "Can I retake exams?",
-    "faq_2_answer": "Yes, you can retake exams multiple times to improve score. System saves best or latest result depending on config.",
+    "faq_2_answer": "Yes, you can retake quizzes multiple times to improve score. System saves best or latest result depending on config.",
     "faq_3_question": "Is the app free?",
     "faq_3_answer": "Currently the app is completely free. You can practice freely without any fees.",
     "oa_benefits_title": "Benefits of Following OA",
@@ -202,8 +202,8 @@
     "version": "Version"
   },
   "history": {
-    "title": "Exam History",
-    "detailTitle": "Exam Details",
+    "title": "Quiz History",
+    "detailTitle": "Quiz Details",
     "loading": "Loading data...",
     "empty": "No exam history yet.",
     "tabs": {
@@ -211,7 +211,7 @@
       "pass": "Pass",
       "fail": "Fail"
     },
-    "total": "Total Exams",
+    "total": "Total Quizzes",
     "average": "Average",
     "passRate": "Pass Rate",
     "hideExplanation": "HIDE EXPLANATION",
@@ -348,14 +348,14 @@
       },
       "submit": {
         "title": "Confirm Submission",
-        "message": "Are you sure you want to submit your exam now?"
+        "message": "Are you sure you want to submit your quiz now?"
       },
       "timeup": {
         "title": "Time's Up",
         "message": "Exam time has ended. Please submit your exam now."
       },
       "exit": {
-        "title": "Exit Exam",
+        "title": "Exit Quiz",
         "message": "Your progress will not be saved if you exit now. Are you sure you want to stop ?"
       },
       "cancel": "Cancel",
@@ -367,7 +367,7 @@
       "backToQuiz": "BACK TO QUIZ"
     },
     "result": {
-      "title": "Exam Result",
+      "title": "Quiz Result",
       "scoreLabels": {
         "excellent": "Excellent!",
         "great": "Great",
@@ -391,7 +391,7 @@
       }
     },
     "info": {
-      "title": "Exam Information",
+      "title": "Quiz Information",
       "duration": "Duration",
       "minutes": "minutes",
       "questionCount": "Number of Questions",
@@ -420,6 +420,28 @@
       "content": "Content Feedback",
       "uiux": "UI/UX Feedback",
       "other": "Other"
+    }
+  },
+  "exam_guide": {
+    "process_title": "Quiz Process",
+    "process_desc": "4 simple steps to complete your quiz effectively",
+    "steps": {
+      "step1": {
+        "title": "Select Quiz",
+        "desc": "Access the 'Quiz' section to select a set of questions that fits your study needs."
+      },
+      "step2": {
+        "title": "Examination",
+        "desc": "Answer the questions within the specified time. You can bookmark difficult questions to review later."
+      },
+      "step3": {
+        "title": "Submission",
+        "desc": "Check your answers carefully before clicking 'Submit'. The system will automatically grade your work."
+      },
+      "step4": {
+        "title": "View Results & Notifications",
+        "desc": "See your score immediately on the app and receive a summary via Zalo. Don't forget to 'Follow OA' to enable automatic messages!"
+      }
     }
   }
 }

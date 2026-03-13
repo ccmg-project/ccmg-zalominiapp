@@ -4,61 +4,81 @@
  */
 
 export const API_ENDPOINTS = {
-    // Users
-    USERS: {
-        BASE: '/users',
-        BY_ID: (id: string) => `/users/${id}`,
-        BY_ZALO_ID: (zaloId: string) => `/users/zalo/${zaloId}`,
-        CREATE: '/users',
-        UPDATE: (id: string) => `/users/${id}`,
-        DELETE: (id: string) => `/users/${id}`,
-    },
+  // Authentication
+  AUTH: {
+    LOGIN: "/auth/login",
+    HEALTH: "/auth/health",
+  },
 
-    // Courses
-    COURSES: {
-        BASE: '/courses',
-        BY_ID: (id: string) => `/courses/${id}`,
-        TOPICS: (courseId: string) => `/courses/${courseId}/topics`,
-    },
+  // Users
+  USERS: {
+    BASE: "/users",
+    PROFILE: "/users/profile",
+    BY_ID: (id: string) => `/users/${id}`,
+    BY_ZALO_ID: (zaloId: string) => `/users/zalo/${zaloId}`,
+    UPDATE: (id: string) => `/users/${id}`,
+    DELETE: (id: string) => `/users/${id}`,
+  },
 
-    // Topics
-    TOPICS: {
-        BASE: '/topics',
-        BY_ID: (id: string) => `/topics/${id}`,
-        LESSONS: (topicId: string) => `/topics/${topicId}/lessons`,
-    },
+  // Courses
+  COURSES: {
+    BASE: "/courses",
+    BY_ID: (id: string) => `/courses/${id}`,
+    TOPICS: (courseId: string) => `/courses/${courseId}/topics`,
+  },
 
-    // Exams
-    EXAMS: {
-        BASE: '/exams',
-        BY_ID: (id: string) => `/exams/${id}`,
-        SUBMIT: (examId: string) => `/exams/${examId}/submit`,
-    },
+  // Topics
+  TOPICS: {
+    BASE: "/topics",
+    BY_ID: (id: string) => `/topics/${id}`,
+    LESSONS: (topicId: string) => `/topics/${topicId}/lessons`,
+  },
 
-    // Exam History
-    EXAM_HISTORY: {
-        BASE: '/exam-history',
-        BY_USER: (userId: string) => `/exam-history/user/${userId}`,
-    },
+  // Questions (MongoDB)
+  QUESTIONS: {
+    BASE: "/questions",
+    BY_ID: (id: string) => `/questions/${id}`,
+    BY_CATEGORY: (category: string) =>
+      `/questions?category=${category}`,
+  },
 
-    // Flashcards
-    FLASHCARDS: {
-        SETS: '/flashcard-sets',
-        SET_BY_ID: (setId: string) => `/flashcard-sets/${setId}`,
-        CARDS: (setId: string) => `/flashcard-sets/${setId}/cards`,
-    },
+  // Exams
+  EXAMS: {
+    BASE: "/exams",
+    BY_ID: (id: string) => `/exams/${id}`,
+    SUBMIT: "/exams/submit",
+    STATISTICS: "/exams/statistics",
+    HISTORY: "/exams/history",
+    HISTORY_BY_EXAM: (examId: string) => `/exams/${examId}/history`,
+    HISTORY_DETAIL: (historyId: string) =>
+      `/exams/history/${historyId}`,
+  },
 
-    // Dictionary
-    DICTIONARY: {
-        BASE: '/dictionary',
-        SEARCH: '/dictionary/search',
-        BY_ID: (termId: string) => `/dictionary/${termId}`,
-    },
+  // Flashcards
+  FLASHCARDS: {
+    SETS: "/flashcard-sets",
+    SET_BY_ID: (setId: string) => `/flashcard-sets/${setId}`,
+    CARDS: (setId: string) => `/flashcard-sets/${setId}/cards`,
+  },
 
-    // AI Chatbot
-    CHAT: {
-        SEND: '/chat/',
-    },
+  // Dictionary
+  DICTIONARY: {
+    BASE: "/dictionary",
+    SEARCH: "/dictionary/search",
+    BY_ID: (termId: string) => `/dictionary/${termId}`,
+  },
+
+  // AI Chatbot
+  CHAT: {
+    SEND: "/chat/",
+  },
+
+  // Essays
+  ESSAYS: {
+    BASE: "/essays",
+    BY_ID: (id: string) => `/essays/${id}`,
+    BY_CATEGORY: (category: string) => `/essays?category=${category}`,
+  },
 } as const;
 
 export default API_ENDPOINTS;

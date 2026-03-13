@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Page, Box, Text } from "zmp-ui";
 import { NavigationDrawer } from "@/components/drawer";
 import { HomeHeader, AnnouncementBar, QuickActions } from "@/components/home";
 import { BannerSection, CourseSection } from "@/components/sections";
-import { MOCK_BANNERS } from "@/constants/mockData";
+import { mockBanners } from "@/mock/data";
 import { useAnnouncements } from "@/hooks/useAnnouncements";
 import { t } from "@/i18n";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
@@ -18,6 +18,14 @@ const HomePage = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const { announcements } = useAnnouncements();
   const { scrollContainerRef, handleScroll } = useScrollToTop(300);
+
+  // Preload banners
+  useEffect(() => {
+    mockBanners.forEach((banner) => {
+      const img = new Image();
+      img.src = banner.imageUrl;
+    });
+  }, []);
 
   // SỬA TẠI ĐÂY: Lấy đúng các thuộc tính mà Hook trả về
   const { visible, showDevModal, hideDevModal } = useDevModal();
@@ -35,7 +43,7 @@ const HomePage = () => {
         className="flex-1 overflow-y-auto pb-32 no-scrollbar"
       >
         {/* Informational Banners */}
-        <BannerSection data={MOCK_BANNERS} />
+        <BannerSection data={mockBanners as any} />
 
         <QuickActions />
         {/* SỬA TẠI ĐÂY: Dùng showDevModal thay cho showComingSoon */}
