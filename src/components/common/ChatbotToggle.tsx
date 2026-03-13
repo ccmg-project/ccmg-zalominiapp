@@ -6,29 +6,31 @@ import {
   animate,
   useMotionValue,
   PanInfo,
+  AnimatePresence,
 } from "framer-motion";
 import chatbotLogo from "@/assets/images/logo_chatbot_ccmg_icon_v2.png";
 import { designSystem } from "@/constants/designSystem";
+import { IoClose } from "react-icons/io5";
+
+const DISMISS_ZONE_RADIUS = 56; // px — distance to trigger dismiss
+const DISMISS_ZONE_BOTTOM = 80; // px from bottom of screen
 
 export const ChatbotToggle = () => {
   const [state, setState] = useAtom(chatbotStateAtom);
   const [isInactive, setIsInactive] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [showDismissZone, setShowDismissZone] = useState(false);
+  const [isOverDismissZone, setIsOverDismissZone] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const dragRef = useRef<HTMLDivElement>(null);
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
-  // Set timeout to dim the chat head after 3 seconds of inactivity
   const resetDimTimer = () => {
     setIsInactive(false);
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-    timeoutRef.current = setTimeout(() => {
-      setIsInactive(true);
-    }, 500);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => setIsInactive(true), 500);
   };
 
   useEffect(() => {
@@ -38,38 +40,71 @@ export const ChatbotToggle = () => {
     };
   }, []);
 
+  const getDismissZoneCenter = () => ({
+    x: window.innerWidth / 2,
+    y: window.innerHeight - DISMISS_ZONE_BOTTOM,
+  });
+
+  const checkOverDismissZone = (): boolean => {
+    const rect = dragRef.current?.getBoundingClientRect();
+    if (!rect) return false;
+    const btnCX = rect.left + rect.width / 2;
+    const btnCY = rect.top + rect.height / 2;
+    const zone = getDismissZoneCenter();
+    const dist = Math.sqrt((btnCX - zone.x) ** 2 + (btnCY - zone.y) ** 2);
+    return dist < DISMISS_ZONE_RADIUS;
+  };
+
   const toggleChat = () => {
     if (isDragging) return;
-
     if (!state.isOpen) {
       const rect = dragRef.current?.getBoundingClientRect();
       setState((prev) => ({
         ...prev,
         isOpen: true,
         toggleRect: rect
-          ? {
-              x: rect.left,
-              y: rect.top,
-              width: rect.width,
-              height: rect.height,
-            }
+          ? { x: rect.left, y: rect.top, width: rect.width, height: rect.height }
           : undefined,
       }));
-      setIsInactive(false); // Wake up when clicked
+      setIsInactive(false);
     }
   };
 
   const handleDragStart = () => {
     setIsDragging(true);
+    setShowDismissZone(true);
     resetDimTimer();
   };
 
-  const handleDragEnd = (event: any, info: PanInfo) => {
+  const handleDrag = () => {
     resetDimTimer();
-    // Use a short delay before clearing the dragging state to prevent triggering click
-    setTimeout(() => {
-      setIsDragging(false);
-    }, 150);
+    setIsOverDismissZone(checkOverDismissZone());
+  };
+
+  const handleDragEnd = (_event: any, _info: PanInfo) => {
+    setShowDismissZone(false);
+    setIsOverDismissZone(false);
+
+    if (checkOverDismissZone()) {
+      // Snap to dismiss zone center then hide
+      const zone = getDismissZoneCenter();
+      const rect = dragRef.current?.getBoundingClientRect();
+      if (rect) {
+        const btnCX = rect.left + rect.width / 2;
+        const btnCY = rect.top + rect.height / 2;
+        animate(x, x.get() + (zone.x - btnCX), { duration: 0.2 });
+        animate(y, y.get() + (zone.y - btnCY), { duration: 0.2 });
+      }
+      setTimeout(() => {
+        setState((prev) => ({ ...prev, isHidden: true }));
+        x.set(0);
+        y.set(0);
+      }, 220);
+      setTimeout(() => setIsDragging(false), 300);
+      return;
+    }
+
+    setTimeout(() => setIsDragging(false), 150);
 
     const rect = dragRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -78,7 +113,7 @@ export const ChatbotToggle = () => {
     const screenHeight = window.innerHeight;
     const centerX = rect.left + rect.width / 2;
 
-    // Vertical boundary enforcement (soft snap)
+    // Vertical boundary enforcement
     let newY = y.get();
     if (rect.top < 16) {
       newY = y.get() - rect.top + 16;
@@ -86,70 +121,138 @@ export const ChatbotToggle = () => {
       newY = y.get() - (rect.bottom - screenHeight + 16);
     }
     if (newY !== y.get()) {
-      animate(y, newY, {
-        type: "spring",
-        stiffness: 300,
-        damping: 20,
-      });
+      animate(y, newY, { type: "spring", stiffness: 300, damping: 20 });
     }
 
-    // Horizontal snapping to closest edge (like Messenger chat heads)
+    // Horizontal snap to closest edge
     if (centerX < screenWidth / 2) {
-      // Snap to Left Edge
-      animate(x, x.get() - rect.left + 16, {
-        type: "spring",
-        stiffness: 300,
-        damping: 20,
-      });
+      animate(x, x.get() - rect.left + 16, { type: "spring", stiffness: 300, damping: 20 });
     } else {
-      // Snap to Right Edge
-      animate(x, x.get() + (screenWidth - rect.right - 16), {
-        type: "spring",
-        stiffness: 300,
-        damping: 20,
-      });
+      animate(x, x.get() + (screenWidth - rect.right - 16), { type: "spring", stiffness: 300, damping: 20 });
     }
+
+    resetDimTimer();
+  };
+
+  const handleRestore = () => {
+    // Open chat panel directly, unhide icon only after panel closes
+    setState((prev) => ({
+      ...prev,
+      isHidden: false,
+      isOpen: true,
+      toggleRect: undefined,
+    }));
   };
 
   return (
-    <motion.div
-      ref={dragRef}
-      drag
-      dragMomentum={false}
-      style={{
-        x,
-        y,
-        opacity: state.isOpen ? 0 : isInactive ? 0.4 : 1,
-        pointerEvents: state.isOpen ? "none" : "auto",
-        touchAction: "none",
-        boxShadow: `0 8px 24px ${designSystem.colors.primary}40`,
-        border: `2px solid ${designSystem.colors.background.primary}`,
-      }}
-      onDragStart={handleDragStart}
-      onDrag={resetDimTimer}
-      onDragEnd={handleDragEnd}
-      onClick={toggleChat}
-      className="fixed bottom-24 right-4 w-16 h-16 rounded-full flex items-center justify-center cursor-pointer z-[60] transition-opacity duration-500 overflow-hidden bg-white"
-      whileTap={{ scale: 0.95 }}
-      whileHover={{ scale: 1.05 }}
-    >
-      <img
-        src={chatbotLogo}
-        alt="CCMG Chatbot"
-        className="w-full h-full object-cover"
-      />
+    <>
+      {/* Dismiss zone — fixed bottom center, no conflicting transform */}
+      <AnimatePresence>
+        {showDismissZone && (
+          <motion.div
+            key="dismiss-zone"
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.7 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-x-0 z-[59] flex flex-col items-center gap-1 pointer-events-none"
+            style={{ bottom: DISMISS_ZONE_BOTTOM - 28 }}
+          >
+            <motion.div
+              animate={{ scale: isOverDismissZone ? 1.2 : 1 }}
+              transition={{ duration: 0.15 }}
+              className="w-14 h-14 rounded-full flex items-center justify-center"
+              style={{
+                backgroundColor: isOverDismissZone ? "#ef4444" : "rgba(32,34,68,0.6)",
+                boxShadow: isOverDismissZone ? "0 0 0 8px rgba(239,68,68,0.2)" : "none",
+              }}
+            >
+              <IoClose size={24} color="white" />
+            </motion.div>
+            <span
+              className="text-[11px] font-medium px-2 py-0.5 rounded-full"
+              style={{ backgroundColor: "rgba(32,34,68,0.6)", color: "white" }}
+            >
+              Thả để ẩn
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Pulse effect rings - only show when not dragging and active */}
-      {!isInactive && !isDragging && (
-        <div
-          className="absolute inset-0 rounded-full border-2 animate-ping"
-          style={{
-            borderColor: designSystem.colors.primary,
-            opacity: 0.3,
-            animationDuration: "3s",
-          }}
-        ></div>
-      )}
-    </motion.div>
+      {/* Restore side tab — right edge, won't overlap bottom nav */}
+      <AnimatePresence>
+        {state.isHidden && !state.isOpen && (
+          <motion.button
+            key="restore-tab"
+            initial={{ opacity: 0, x: 48 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 48 }}
+            transition={{ type: "spring", stiffness: 300, damping: 24 }}
+            onClick={handleRestore}
+            className="fixed right-0 z-[60] flex items-center justify-center cursor-pointer active:scale-95 p-2"
+            style={{
+              top: "40%",
+              backgroundColor: designSystem.colors.background.primary,
+              borderRadius: "10px 0 0 10px",
+              border: `1.5px solid ${designSystem.colors.gray[200]}`,
+              borderRight: "none",
+              boxShadow: `-3px 0 12px ${designSystem.colors.primary}20`,
+              width: 36,
+              height: 36,
+            }}
+          >
+            <img src={chatbotLogo} alt="Chatbot" className="w-6 h-6 rounded-full object-cover" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* Main draggable toggle */}
+      <AnimatePresence>
+        {!state.isHidden && (
+          <motion.div
+            key="chatbot-toggle"
+            ref={dragRef}
+            drag
+            dragMomentum={false}
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: state.isOpen ? 0 : isInactive ? 0.4 : 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.3 }}
+            transition={{ duration: 0.25 }}
+            style={{
+              x,
+              y,
+              pointerEvents: state.isOpen ? "none" : "auto",
+              touchAction: "none",
+              boxShadow: `0 8px 24px ${designSystem.colors.primary}40`,
+              border: `2px solid ${designSystem.colors.background.primary}`,
+              scale: isOverDismissZone ? 0.75 : 1,
+            }}
+            onDragStart={handleDragStart}
+            onDrag={handleDrag}
+            onDragEnd={handleDragEnd}
+            onClick={toggleChat}
+            className="fixed bottom-24 right-4 w-16 h-16 rounded-full flex items-center justify-center cursor-pointer z-[60] overflow-hidden bg-white"
+            whileTap={{ scale: 0.95 }}
+            whileHover={{ scale: 1.05 }}
+          >
+            <img
+              src={chatbotLogo}
+              alt="CCMG Chatbot"
+              className="w-full h-full object-cover"
+            />
+            {!isInactive && !isDragging && (
+              <div
+                className="absolute inset-0 rounded-full border-2 animate-ping"
+                style={{
+                  borderColor: designSystem.colors.primary,
+                  opacity: 0.3,
+                  animationDuration: "3s",
+                }}
+              />
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
