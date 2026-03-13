@@ -25,7 +25,7 @@ const EssayHeader: React.FC<EssayHeaderProps> = ({
   ];
 
   return (
-    <Box className="bg-white sticky top-0 z-50 shadow-sm pt-safe-4">
+    <Box className="bg-white sticky top-0 z-50 shadow-sm ">
       {/* Title */}
       <PageHeader
         title={t("essay.title")}
@@ -33,6 +33,7 @@ const EssayHeader: React.FC<EssayHeaderProps> = ({
         showBackIcon={false}
         backgroundColor="#FFFFFF"
         textColor="#1F2937"
+        sticky={false}
       />
 
       {/* Search Bar */}

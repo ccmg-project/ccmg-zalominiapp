@@ -102,29 +102,12 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   };
 
   return (
-    <Page className="bg-slate-50 relative flex flex-col h-[70vh]">
+    <Page className="bg-slate-50 relative flex flex-col h-screen">
       <HistoryHeader
         title={t("history.detailTitle")}
         showBack={true}
-        right={
-          data.details[currentIndex]?.explanation ? (
-            <button
-              onClick={() => setShowExplanation(!showExplanation)}
-              className={`flex items-center space-x-1 px-3 py-1.5 rounded-full font-bold text-xs transition-all shadow-sm ${
-                showExplanation
-                  ? "bg-orange-500 text-white hover:bg-orange-600"
-                  : "bg-orange-100 text-orange-600 hover:bg-orange-200"
-              }`}
-            >
-              {showExplanation ? <EyeOff size={14} /> : <Lightbulb size={14} />}
-              <span>
-                {showExplanation
-                  ? t("history.hideExplanation")
-                  : t("history.showExplanation")}
-              </span>
-            </button>
-          ) : null
-        }
+        titleAlign="left"
+        titleSize="normal"
       />
 
       {/* Question Content */}
@@ -133,8 +116,22 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
           {t("history.questionPrefix")} {currentIndex + 1} :
         </Text>
 
-        <Box className="bg-white rounded-xl p-5 shadow-sm mb-6 border border-gray-100">
-          <Text className="font-bold text-base leading-relaxed">
+        <Box className="bg-white rounded-xl p-5 shadow-sm mb-6 border border-gray-100 relative">
+          {/* Explanation Toggle Button (Relocated inside card) */}
+          {currentQ.explanation && (
+            <button
+              onClick={() => setShowExplanation(!showExplanation)}
+              className={`absolute top-3 right-3 flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-sm z-10 ${
+                showExplanation
+                  ? "bg-orange-500 text-white hover:bg-orange-600"
+                  : "bg-orange-100 text-orange-600 hover:bg-orange-200"
+              }`}
+            >
+              {showExplanation ? <EyeOff size={20} /> : <Lightbulb size={20} />}
+            </button>
+          )}
+
+          <Text className="font-bold text-base leading-relaxed pr-8">
             {currentQ.content}
           </Text>
         </Box>

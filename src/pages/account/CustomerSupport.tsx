@@ -107,7 +107,7 @@ const CustomerSupport = () => {
         onScroll={handleScroll}
         className="bg-[#EEF5FA] flex-1 overflow-y-auto pb-24 px-4 no-scrollbar"
         style={{
-          paddingTop: "calc(var(--zaui-safe-area-inset-top) + 44px + 16px)",
+          paddingTop: "16px",
         }}
       >
         {/* Main Actions */}

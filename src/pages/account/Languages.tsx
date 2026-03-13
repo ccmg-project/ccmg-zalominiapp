@@ -34,10 +34,7 @@ const Languages = () => {
       />
 
       <Box
-        className="bg-[#EEF5FA] flex-1 overflow-y-auto px-4 pb-4 no-scrollbar"
-        style={{
-          paddingTop: "calc(var(--zaui-safe-area-inset-top) + 44px + 16px)",
-        }}
+        className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-4 px-4 pb-4 no-scrollbar"
       >
         <Box className="bg-white rounded-2xl overflow-hidden shadow-sm">
           {languages.map((lang) => (

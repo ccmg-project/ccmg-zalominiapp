@@ -24,7 +24,7 @@ const TermOfUse = () => {
         onScroll={handleScroll}
         className="flex-1 overflow-y-auto px-4 pb-24 no-scrollbar"
         style={{
-          paddingTop: "calc(var(--zaui-safe-area-inset-top) + 44px + 16px)",
+          paddingTop: "16px",
           backgroundColor: designSystem.colors.brand.background,
         }}
       >

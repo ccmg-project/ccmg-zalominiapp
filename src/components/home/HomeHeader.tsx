@@ -34,7 +34,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick }) => {
         <Box className="flex-1 min-w-0">
           <Text.Title
             size="large"
-            className="font-bold text-xl leading-tight mb-1 w-[250px] line-clamp-2"
+            className="font-bold text-xl leading-tight mb-1 w-[220px] line-clamp-2"
           >
             {isLoggedIn && isRealName(zaloUser?.name)
               ? `${t("home.greeting")}, ${zaloUser!.name}`
