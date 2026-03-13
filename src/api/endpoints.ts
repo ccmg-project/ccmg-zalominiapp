@@ -68,7 +68,7 @@ export const API_ENDPOINTS = {
 
     // AI Chatbot
     CHAT: {
-        SEND: '/chat',
+        SEND: '/chat/',
     },
 
     // Essays
