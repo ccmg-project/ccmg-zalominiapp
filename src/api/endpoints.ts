@@ -54,6 +54,11 @@ export const API_ENDPOINTS = {
         SEARCH: '/dictionary/search',
         BY_ID: (termId: string) => `/dictionary/${termId}`,
     },
+
+    // AI Chatbot
+    CHAT: {
+        SEND: '/chat',
+    },
 } as const;
 
 export default API_ENDPOINTS;

@@ -8,6 +8,7 @@ import { ChatMessageItem } from "./ChatMessageItem";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { designSystem } from "@/constants/designSystem";
 import chatbotLogo from "@/assets/images/logo_chatbot_ccmg_icon_v2.png";
+import { sendChatMessage } from "@/api/chatApi";
 
 export const ChatbotPanel = () => {
   const [state, setState] = useAtom(chatbotStateAtom);
@@ -72,32 +73,52 @@ export const ChatbotPanel = () => {
       isLoading: true,
     }));
     setInputValue("");
-    // Keep keyboard open by re-focusing input after send
-    requestAnimationFrame(() => inputRef.current?.focus());
 
-    // Simulate API Call - To be replaced with actual API later
-    console.log("SENDING API PAYLOAD:", {
+    sendChatMessage({
       query: newUserMsg.content,
-      user_id: userId,
+      user_id: userId || undefined,
       session_id: state.sessionId,
       filters: null,
-    });
-
-    setTimeout(() => {
-      const aiReply: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: `Chào bạn, tôi đã nhận được câu hỏi từ user \`${userId}\`.\n\nĐây là câu trả lời thử nghiệm.\n> "Tôi có thể giúp gì cho bạn hôm nay?"`,
-        timestamp: Date.now(),
-      };
-
-      setState((prev) => ({
-        ...prev,
-        messages: [...prev.messages, aiReply],
-        sessionId: state.sessionId || "mock-session-123",
-        isLoading: false,
-      }));
-    }, 1500);
+    })
+      .then((res) => {
+        const aiReply: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          role: "assistant",
+          content: res.answer,
+          sources: res.sources,
+          timestamp: Date.now(),
+        };
+        setState((prev) => ({
+          ...prev,
+          messages: [...prev.messages, aiReply],
+          sessionId: res.session_id || prev.sessionId,
+          isLoading: false,
+        }));
+      })
+      .catch((err) => {
+        const status = err?.response?.status;
+        const isNetwork = !err?.response;
+        console.error("[ChatbotPanel] API error:", {
+          status,
+          message: err?.message,
+          url: err?.config?.url,
+          baseURL: err?.config?.baseURL,
+        });
+        const errorContent = isNetwork
+          ? "Không thể kết nối tới máy chủ AI. Vui lòng kiểm tra kết nối mạng hoặc domain chưa được cấp phép."
+          : `Lỗi ${status ?? "không xác định"}: ${err?.response?.data?.detail ?? err?.message ?? "Vui lòng thử lại sau."}`;
+        const errorReply: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          role: "assistant",
+          content: errorContent,
+          timestamp: Date.now(),
+        };
+        setState((prev) => ({
+          ...prev,
+          messages: [...prev.messages, errorReply],
+          isLoading: false,
+        }));
+      });
   };
 
   // Determine transform origin based on the toggle's position
@@ -173,7 +194,7 @@ export const ChatbotPanel = () => {
                 className="font-[700] text-[17px] leading-tight"
                 style={{ color: designSystem.colors.brand.primary }}
               >
-                CCMG Assistant
+                Broker Certificate Assistant
               </Text>
               <Text
                 className="text-xs font-[500] flex items-center gap-1"
@@ -299,10 +320,16 @@ export const ChatbotPanel = () => {
               }}
               placeholder="Nhập câu hỏi của bạn..."
               className="flex-1 bg-transparent border-none outline-none py-2 text-[15px]"
-              style={{ color: designSystem.colors.brand.primary }}
-              disabled={state.isLoading}
+              style={{
+                color: designSystem.colors.brand.primary,
+                opacity: state.isLoading ? 0.5 : 1,
+              }}
             />
             <Box
+              // Prevent input from losing focus (which closes keyboard) when tapping send
+              onMouseDown={(e) => e.preventDefault()}
+              onTouchStart={(e) => e.preventDefault()}
+              onTouchEnd={(e) => { e.preventDefault(); handleSend(); }}
               onClick={handleSend}
               className="w-10 h-10 rounded-[12px] flex items-center justify-center cursor-pointer transition-all active:scale-90"
               style={
