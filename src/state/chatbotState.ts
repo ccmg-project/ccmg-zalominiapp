@@ -1,21 +1,17 @@
 import { atom } from "jotai";
+import { ChatMessage } from "@/types/Chat";
 
-export interface Message {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  timestamp: number;
+export interface ChatbotState {
+  isOpen: boolean;
+  messages: ChatMessage[];
+  sessionId?: string;
+  isLoading: boolean;
+  toggleRect?: { x: number; y: number; width: number; height: number };
 }
 
-export const chatbotStateAtom = atom({
+export const chatbotStateAtom = atom<ChatbotState>({
   isOpen: false,
-  messages: [
-    {
-      id: "1",
-      role: "assistant",
-      content:
-        "Xin chào! Tôi là Trợ lý AI pháp luật. Tôi có thể giúp gì cho bạn trong việc ôn thi môi giới BĐS?",
-      timestamp: Date.now(),
-    },
-  ] as Message[],
+  messages: [],
+  sessionId: undefined,
+  isLoading: false,
 });

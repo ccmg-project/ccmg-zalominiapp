@@ -8,6 +8,7 @@ export { default as EmptyState } from "./EmptyState";
 export { default as PageHeader } from "./PageHeader";
 export * from "./ScrollTopFAB";
 export * from "./ChatbotToggle";
+export * from "./ChatMessageItem";
 export * from "./ChatbotPanel";
 export { default as PhoneRequestModal } from "./PhoneRequestModal";
 export { default as FilterSection } from "./FilterSection";
