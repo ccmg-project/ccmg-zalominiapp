@@ -74,51 +74,21 @@ export const ChatbotPanel = () => {
     }));
     setInputValue("");
 
-    sendChatMessage({
-      query: newUserMsg.content,
-      user_id: userId || undefined,
-      session_id: state.sessionId,
-      filters: null,
-    })
-      .then((res) => {
-        const aiReply: ChatMessage = {
-          id: (Date.now() + 1).toString(),
-          role: "assistant",
-          content: res.answer,
-          sources: res.sources,
-          timestamp: Date.now(),
-        };
-        setState((prev) => ({
-          ...prev,
-          messages: [...prev.messages, aiReply],
-          sessionId: res.session_id || prev.sessionId,
-          isLoading: false,
-        }));
-      })
-      .catch((err) => {
-        const status = err?.response?.status;
-        const isNetwork = !err?.response;
-        console.error("[ChatbotPanel] API error:", {
-          status,
-          message: err?.message,
-          url: err?.config?.url,
-          baseURL: err?.config?.baseURL,
-        });
-        const errorContent = isNetwork
-          ? "Không thể kết nối tới máy chủ AI. Vui lòng kiểm tra kết nối mạng hoặc domain chưa được cấp phép."
-          : `Lỗi ${status ?? "không xác định"}: ${err?.response?.data?.detail ?? err?.message ?? "Vui lòng thử lại sau."}`;
-        const errorReply: ChatMessage = {
-          id: (Date.now() + 1).toString(),
-          role: "assistant",
-          content: errorContent,
-          timestamp: Date.now(),
-        };
-        setState((prev) => ({
-          ...prev,
-          messages: [...prev.messages, errorReply],
-          isLoading: false,
-        }));
-      });
+    // [DEMO MODE] — API chưa sẵn sàng, trả lời cố định
+    setTimeout(() => {
+      const demoReply: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        role: "assistant",
+        content:
+          "Xin chào! Đây là **phiên bản Demo** của Broker Certificate Assistant.\n\nTính năng trợ lý AI đang trong quá trình hoàn thiện và sẽ được tích hợp đầy đủ trong thời gian tới. Cảm ơn bạn đã quan tâm! 🙏",
+        timestamp: Date.now(),
+      };
+      setState((prev) => ({
+        ...prev,
+        messages: [...prev.messages, demoReply],
+        isLoading: false,
+      }));
+    }, 800);
   };
 
   // Determine transform origin based on the toggle's position
@@ -355,12 +325,12 @@ export const ChatbotPanel = () => {
               />
             </Box>
           </Box>
-          <Box className="text-center mt-1 sm:mt-2 hidden sm:block">
+          <Box className="text-center mt-1">
             <Text
               className="text-[10px]"
               style={{ color: designSystem.colors.gray[400] }}
             >
-              AI có thể cung cấp thông tin không chính xác.
+              Trợ lý AI chỉ mang tính chất hỗ trợ tham khảo, không thay thế tư vấn chuyên môn.
             </Text>
           </Box>
         </Box>
