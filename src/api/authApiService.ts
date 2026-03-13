@@ -1,5 +1,6 @@
 import { ZaloAuthData } from "@/services/providers/IZaloAuthProvider";
 import apiClient from "./client";
+import { API_ENDPOINTS } from "./endpoints";
 
 /**
  * Login Request Interface
@@ -62,7 +63,7 @@ export class AuthApiService {
 
       // Gọi API bằng apiClient để tự động handle headers và baseUrl
       const response = await apiClient.post<LoginResponse>(
-        "/auth/login",
+        API_ENDPOINTS.AUTH.LOGIN,
         request,
         {
           headers: {
@@ -130,7 +131,7 @@ export class AuthApiService {
 
   async healthCheck(): Promise<boolean> {
     try {
-      const response = await apiClient.get("/health");
+      const response = await apiClient.get(API_ENDPOINTS.AUTH.HEALTH);
       return response.status === 200;
     } catch (error) {
       console.error("❌ Backend health check failed:", error);

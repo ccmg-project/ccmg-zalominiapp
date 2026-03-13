@@ -1,65 +1,63 @@
-import {
-  collection,
-  getDocs,
-  query,
-  where,
-  QuerySnapshot,
-  DocumentData,
-  doc,
-  getDoc
-} from "firebase/firestore";
-import { db } from "@/firebase-config";
 import { Essay } from "@/types/Essay";
+import { apiRequest } from "@/api/client";
+import { API_ENDPOINTS } from "@/api/endpoints";
+
 export class EssayService {
-  private readonly essaysColRef = collection(db, "essays");
+  constructor() { }
+
+  private mapEssay(data: any): Essay {
+    return {
+      ...data,
+      id: data._id || data.id,
+    };
+  }
 
   async getAll(): Promise<Essay[]> {
-    const querySnapshot: QuerySnapshot<DocumentData> = await getDocs(this.essaysColRef);
-    return querySnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Essay));
+    try {
+      const response = await apiRequest<any[]>({
+        url: API_ENDPOINTS.ESSAYS.BASE,
+        method: 'GET'
+      });
+      return (response || []).map(item => this.mapEssay(item));
+    } catch (error) {
+      console.error("Error fetching all essays:", error);
+      return [];
+    }
   }
 
   async getByCategory(categoryName: string): Promise<Essay[]> {
     try {
-      // Khởi tạo query với điều kiện lọc
-      const q = query(this.essaysColRef, where("category", "==", categoryName));
-
-      const querySnapshot: QuerySnapshot<DocumentData> = await getDocs(q);
-
-      return querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      } as Essay));
+      const response = await apiRequest<any[]>({
+        url: API_ENDPOINTS.ESSAYS.BY_CATEGORY(categoryName),
+        method: 'GET'
+      });
+      return (response || []).map(item => this.mapEssay(item));
     } catch (error) {
       console.error("Error fetching essays by category:", error);
-      throw error;
+      return [];
     }
   }
 
   async getByGroup(group: string): Promise<Essay[]> {
-    try {
-      const q = query(this.essaysColRef, where("group", "==", group));
-      const querySnapshot: QuerySnapshot<DocumentData> = await getDocs(q);
-
-      return querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      } as Essay));
-    } catch (error) {
-      console.error("Error fetching essays by group:", error);
-      throw error;
-    }
+    // Map group name to category value for API
+    const categoryMap: Record<string, string> = {
+      "Kiến thức cơ sở": "CO_SO",
+      "Kiến thức chuyên môn": "CHUYEN_MON"
+    };
+    const category = categoryMap[group] || group;
+    return this.getByCategory(category);
   }
 
   async getById(id: string): Promise<Essay | null> {
-    const docRef = doc(db, "essays", id);
-    const docSnap = await getDoc(docRef);
-
-    if (docSnap.exists()) {
-      return { id: docSnap.id, ...docSnap.data() } as Essay;
+    try {
+      const response = await apiRequest<any>({
+        url: API_ENDPOINTS.ESSAYS.BY_ID(id),
+        method: 'GET'
+      });
+      return response ? this.mapEssay(response) : null;
+    } catch (error) {
+      console.error("Error fetching essay by ID:", error);
+      return null;
     }
-    return null;
   }
 }

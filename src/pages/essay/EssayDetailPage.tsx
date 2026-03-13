@@ -33,8 +33,9 @@ const EssayDetailPage = () => {
 
         if (essayData) {
           setEssay(essayData);
-          const groupEssays = await serviceContainer.essayService.getByGroup(
-            essayData.group,
+          // Fetch based on category instead of group for better compatibility with MongoDB structure
+          const groupEssays = await serviceContainer.essayService.getByCategory(
+            essayData.category,
           );
           setAllEssays(groupEssays);
 
@@ -150,45 +151,64 @@ const EssayDetailPage = () => {
                 >
                   <Box className="h-full overflow-y-auto pb-24 px-4 no-scrollbar">
                     {/* Category Header */}
-                    <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
+                    <Box className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
                       <Box className="flex items-center gap-2 mb-3">
                         <span
-                          className="text-xs font-bold px-3 py-1.5 rounded-lg uppercase tracking-wide"
+                          className="text-[10px] font-bold px-3 py-1 rounded-lg uppercase tracking-wider border"
                           style={{
-                            backgroundColor: "#EEF5FA",
-                            color: "#7A9AB5",
+                            backgroundColor:
+                              item.category === "CO_SO" ? "#E3F2FD" : "#F3E5F5",
+                            color:
+                              item.category === "CO_SO" ? "#1565C0" : "#7B1FA2",
+                            borderColor:
+                              item.category === "CO_SO" ? "#BBDEFB" : "#E1BEE7",
                           }}
                         >
-                          {item.category}
+                          {t(`exams.tabs.${item.category}`)}
                         </span>
                       </Box>
                       <p className="text-gray-900 text-base font-medium leading-relaxed">
-                        {item.content}
+                        {item.content.replace(/^[-\s•]+/, "").trim()}
                       </p>
                     </Box>
 
                     {/* Key Points Section */}
                     {item.keywords && item.keywords.length > 0 && (
-                      <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
+                      <Box className="bg-white rounded-2xl p-3 mb-4 shadow-sm">
                         <h3 className="text-gray-800 font-bold mb-4 flex items-center gap-2">
                           <span className="text-xl">💡</span>{" "}
                           {t("essay.suggestions")}
                         </h3>
-                        <ul className="space-y-3">
-                          {item.keywords.map((keyword, index) => (
-                            <li
-                              key={index}
-                              className="flex items-start gap-3 p-3 rounded-xl hover:bg-[#F9FAFB] transition-colors"
-                            >
-                              <span
-                                className="flex-shrink-0 w-2 h-2 rounded-full mt-2"
-                                style={{ backgroundColor: "#7A9AB5" }}
-                              />
-                              <span className="text-gray-700 leading-relaxed">
-                                {keyword}
-                              </span>
-                            </li>
-                          ))}
+                        <ul className="">
+                          {item.keywords.map((keyword, index) => {
+                            const cleanedKeyword = keyword
+                              .replace(/^[-\s•]+/, "")
+                              .trim();
+                            const isHeader = cleanedKeyword.endsWith(":");
+
+                            return (
+                              <li
+                                key={index}
+                                className={`flex items-start gap-3 p-3 rounded-xl transition-colors ${
+                                  isHeader
+                                    ? "mt-2 first:mt-0"
+                                    : "hover:bg-[#F9FAFB]"
+                                }`}
+                              >
+                                {!isHeader && (
+                                  <span
+                                    className="flex-shrink-0 w-2 h-2 rounded-full mt-2"
+                                    style={{ backgroundColor: "#7A9AB5" }}
+                                  />
+                                )}
+                                <span
+                                  className={`text-gray-700 leading-relaxed`}
+                                >
+                                  {cleanedKeyword}
+                                </span>
+                              </li>
+                            );
+                          })}
                         </ul>
                       </Box>
                     )}

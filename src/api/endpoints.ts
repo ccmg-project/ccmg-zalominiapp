@@ -4,12 +4,18 @@
  */
 
 export const API_ENDPOINTS = {
+    // Authentication
+    AUTH: {
+        LOGIN: '/auth/login',
+        HEALTH: '/auth/health',
+    },
+
     // Users
     USERS: {
         BASE: '/users',
+        PROFILE: '/users/profile',
         BY_ID: (id: string) => `/users/${id}`,
         BY_ZALO_ID: (zaloId: string) => `/users/zalo/${zaloId}`,
-        CREATE: '/users',
         UPDATE: (id: string) => `/users/${id}`,
         DELETE: (id: string) => `/users/${id}`,
     },
@@ -28,17 +34,22 @@ export const API_ENDPOINTS = {
         LESSONS: (topicId: string) => `/topics/${topicId}/lessons`,
     },
 
+    // Questions (MongoDB)
+    QUESTIONS: {
+        BASE: '/questions',
+        BY_ID: (id: string) => `/questions/${id}`,
+        BY_CATEGORY: (category: string) => `/questions?category=${category}`,
+    },
+
     // Exams
     EXAMS: {
         BASE: '/exams',
         BY_ID: (id: string) => `/exams/${id}`,
-        SUBMIT: (examId: string) => `/exams/${examId}/submit`,
-    },
-
-    // Exam History
-    EXAM_HISTORY: {
-        BASE: '/exam-history',
-        BY_USER: (userId: string) => `/exam-history/user/${userId}`,
+        SUBMIT: '/exams/submit',
+        STATISTICS: '/exams/statistics',
+        HISTORY: '/exams/history',
+        HISTORY_BY_EXAM: (examId: string) => `/exams/${examId}/history`,
+        HISTORY_DETAIL: (historyId: string) => `/exams/history/${historyId}`,
     },
 
     // Flashcards
@@ -58,6 +69,13 @@ export const API_ENDPOINTS = {
     // AI Chatbot
     CHAT: {
         SEND: '/chat',
+    },
+
+    // Essays
+    ESSAYS: {
+        BASE: '/essays',
+        BY_ID: (id: string) => `/essays/${id}`,
+        BY_CATEGORY: (category: string) => `/essays?category=${category}`,
     },
 } as const;
 

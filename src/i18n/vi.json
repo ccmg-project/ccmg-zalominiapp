@@ -44,7 +44,7 @@
     "newsTitle": "Tin tức & Sự kiện",
     "coursesTitle": "Khóa học dành cho bạn",
     "quickActions": {
-      "exam": "Luyện thi",
+      "exam": "Trắc nghiệm",
       "essay": "Tự luận",
       "history": "Lịch sử",
       "support": "Hỗ trợ",
@@ -73,7 +73,7 @@
   "navigation": {
     "home": "Trang chủ",
     "courses": "Bài học",
-    "exam": "Kiểm tra",
+    "exam": "Trắc nghiệm",
     "essay": "Tự luận",
     "account": "Tài khoản",
     "profile": "Hồ sơ",
@@ -149,7 +149,7 @@
     "chat_oa": "Chat với Zalo OA",
     "chat_oa_desc": "Nhận phản hồi nhanh nhất từ admin",
     "follow_oa": "Quan tâm Zalo OA",
-    "follow_oa_desc": "Nhận thông báo bài thi & cập nhật mới",
+    "follow_oa_desc": "Nhận thông báo trắc nghiệm & cập nhật mới",
     "account": "Tài khoản",
     "exam_guide": "Hướng dẫn thi",
     "tech_issue": "Lỗi kỹ thuật",
@@ -157,8 +157,8 @@
     "faq": "Câu hỏi thường gặp",
     "faq_1_question": "Làm sao để xem lịch sử làm bài?",
     "faq_1_answer": "Bạn có thể xem lại lịch sử làm bài trong mục 'Lịch sử' (History) trên thanh điều hướng dưới cùng. Tại đó sẽ hiển thị chi tiết điểm số và thời gian làm bài của bạn.",
-    "faq_2_question": "Tôi có thể làm lại bài thi không?",
-    "faq_2_answer": "Có, bạn có thể làm lại bài thi nhiều lần để cải thiện điểm số. Hệ thống sẽ lưu lại kết quả của lần thi tốt nhất hoặc lần thi gần nhất tùy theo cấu hình bài thi.",
+    "faq_2_question": "Tôi có thể làm lại trắc nghiệm không?",
+    "faq_2_answer": "Có, bạn có thể làm lại trắc nghiệm nhiều lần để cải thiện điểm số. Hệ thống sẽ lưu lại kết quả của lần làm tốt nhất hoặc gần nhất tùy theo cấu hình.",
     "faq_3_question": "Ứng dụng có mất phí không?",
     "faq_3_answer": "Hiện tại ứng dụng hoàn toàn miễn phí cho người dùng. Bạn có thể thoải mái ôn luyện mà không cần trả bất kỳ khoản phí nào.",
     "oa_benefits_title": "Quyền lợi khi quan tâm OA",
@@ -202,7 +202,7 @@
   },
   "history": {
     "title": "Lịch sử làm bài",
-    "detailTitle": "Chi tiết bài thi",
+    "detailTitle": "Chi tiết trắc nghiệm",
     "loading": "Đang tải dữ liệu...",
     "empty": "Chưa có lịch sử làm bài chi tiết.",
     "tabs": {
@@ -347,14 +347,14 @@
       },
       "submit": {
         "title": "Xác nhận nộp bài",
-        "message": "Bạn có chắc chắn muốn nộp bài thi ngay bây giờ?"
+        "message": "Bạn có chắc chắn muốn nộp bài trắc nghiệm ngay bây giờ?"
       },
       "timeup": {
         "title": "Hết thời gian",
         "message": "Thời gian làm bài đã kết thúc. Hãy nộp bài của bạn ngay bây giờ."
       },
       "exit": {
-        "title": "Thoát bài thi",
+        "title": "Thoát trắc nghiệm",
         "message": "Tiến độ làm bài của bạn sẽ không được lưu nếu bạn thoát bây giờ. Bạn có chắc chắn muốn dừng lại không ?"
       },
       "cancel": "Hủy",
@@ -366,7 +366,7 @@
       "backToQuiz": "QUAY LẠI LÀM BÀI"
     },
     "result": {
-      "title": "Kết quả bài kiểm tra",
+      "title": "Kết quả trắc nghiệm",
       "scoreLabels": {
         "excellent": "Xuất sắc!",
         "great": "Tuyệt vời",
@@ -377,7 +377,7 @@
         "excellent": "Bạn đã đạt kết quả xuất sắc! Tiếp tục phát huy nhé!",
         "great": "Bạn đã làm bài rất tốt! Hãy cố gắng thêm nữa nhé!",
         "good": "Kết quả khá tốt! Ôn luyện thêm để cải thiện nhé!",
-        "needsEffort": "Hãy ôn tập thêm và thử lại nhé! Bạn làm được!"
+        "needsEffort": "Hãy ôn tập thêm và thử lại nhé! Bạn sẽ làm được!"
       },
       "stats": {
         "correct": "Đúng",
@@ -390,7 +390,7 @@
       }
     },
     "info": {
-      "title": "Thông tin bài kiểm tra",
+      "title": "Thông tin trắc nghiệm",
       "duration": "Thời gian",
       "minutes": "phút",
       "questionCount": "Số lượng câu hỏi",
@@ -419,6 +419,28 @@
       "content": "Góp ý nội dung",
       "uiux": "Giao diện & Trải nghiệm",
       "other": "Khác"
+    }
+  },
+  "exam_guide": {
+    "process_title": "Quy trình làm bài trắc nghiệm",
+    "process_desc": "4 bước đơn giản để hoàn thành bài trắc nghiệm hiệu quả",
+    "steps": {
+      "step1": {
+        "title": "Chọn Đề Thi",
+        "desc": "Truy cập mục 'Trắc nghiệm' hoặc 'Ngân hàng câu hỏi' để chọn bộ đề phù hợp với nhu cầu ôn luyện của bạn."
+      },
+      "step2": {
+        "title": "Làm Bài",
+        "desc": "Trả lời các câu hỏi trong thời gian quy định. Bạn có thể đánh dấu các câu hỏi khó để xem lại sau."
+      },
+      "step3": {
+        "title": "Nộp Bài",
+        "desc": "Kiểm tra kỹ lại các đáp án trước khi nhấn nút 'Nộp bài'. Hệ thống sẽ tự động chấm điểm."
+      },
+      "step4": {
+        "title": "Xem Kết Quả & Nhận Thông Báo",
+        "desc": "Xem điểm ngay trên App và nhận bản tóm tắt kết quả qua tin nhắn Zalo. Đừng quên 'Quan tâm OA' để kích hoạt tính năng gửi tin nhắn tự động này nhé!"
+      }
     }
   }
 }

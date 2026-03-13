@@ -67,6 +67,7 @@ const AppFeedback: React.FC = () => {
         className="flex-1 overflow-y-auto px-4 py-6"
         style={{
           paddingTop: "calc(var(--zaui-safe-area-inset-top) + 44px + 16px)",
+          paddingBottom: "calc(var(--zaui-safe-area-inset-bottom) + 44px + 60px)",
         }}
       >
         <Text className="text-gray-500 mb-6 text-center">

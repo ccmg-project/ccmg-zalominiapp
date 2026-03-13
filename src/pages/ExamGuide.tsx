@@ -63,10 +63,10 @@ const ExamGuide = () => {
         {/* Intro */}
         <Box className="mb-6 text-center">
           <Text.Title className="text-[#202244] font-bold text-lg mb-2">
-            Quy trình làm bài thi
+            {t("exam_guide.process_title")}
           </Text.Title>
           <Text className="text-gray-500 text-sm">
-            4 bước đơn giản để hoàn thành bài thi hiệu quả
+            {t("exam_guide.process_desc")}
           </Text>
         </Box>
 
@@ -75,26 +75,26 @@ const ExamGuide = () => {
           <GuideStep
             step={1}
             icon={<IoBook />}
-            title="Chọn Đề Thi"
-            description="Truy cập mục 'Bài thi' hoặc 'Ngân hàng câu hỏi' để chọn bộ đề phù hợp với nhu cầu ôn luyện của bạn."
+            title={t("exam_guide.steps.step1.title")}
+            description={t("exam_guide.steps.step1.desc")}
           />
           <GuideStep
             step={2}
             icon={<IoTime />}
-            title="Làm Bài"
-            description="Trả lời các câu hỏi trong thời gian quy định. Bạn có thể đánh dấu các câu hỏi khó để xem lại sau."
+            title={t("exam_guide.steps.step2.title")}
+            description={t("exam_guide.steps.step2.desc")}
           />
           <GuideStep
             step={3}
             icon={<IoCheckmarkCircle />}
-            title="Nộp Bài"
-            description="Kiểm tra kỹ lại các đáp án trước khi nhấn nút 'Nộp bài'. Hệ thống sẽ tự động chấm điểm."
+            title={t("exam_guide.steps.step3.title")}
+            description={t("exam_guide.steps.step3.desc")}
           />
           <GuideStep
-            step={3}
+            step={4}
             icon={<IoTrophy />}
-            title="Xem Kết Quả & Nhận Thông Báo"
-            description="Xem điểm ngay trên App và nhận bản tóm tắt kết quả qua tin nhắn Zalo. Đừng quên 'Quan tâm OA' để kích hoạt tính năng gửi tin nhắn tự động này nhé!"
+            title={t("exam_guide.steps.step4.title")}
+            description={t("exam_guide.steps.step4.desc")}
             isLast
           />
         </Box>
