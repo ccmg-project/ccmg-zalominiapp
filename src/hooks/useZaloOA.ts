@@ -1,7 +1,7 @@
 import { openChat, followOA } from "zmp-sdk";
 import { useSnackbar } from "zmp-ui";
 import { openShareSheet } from "zmp-sdk";
-
+import { getAppInfo } from "zmp-sdk/apis";
 import { t } from "@/i18n";
 
 export const useZaloOA = () => {
@@ -45,6 +45,7 @@ export const useZaloOA = () => {
 
   // share app
   const handleShare = async () => {
+    const { appUrl } = await getAppInfo({});
     try {
       await openShareSheet({
         type: "zmp_deep_link",
@@ -52,7 +53,7 @@ export const useZaloOA = () => {
           title: "My Zalo Mini App - HomePage",
           description: "Home page",
           thumbnail: "https://automationland.vn/pictures/logo.png",
-          path: `https://zalo.me/s/${APP_ID}`,
+          path: `${appUrl}`,
         },
       });
     } catch (error) {

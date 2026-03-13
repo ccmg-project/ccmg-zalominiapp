@@ -1,11 +1,12 @@
-import { Header, Box, Text } from "zmp-ui";
+import { Header, Box, Text, Icon } from "zmp-ui";
+import React from "react";
 
 interface PageHeaderProps {
-  title: string;
+  title: string | React.ReactNode;
   showBackIcon?: boolean;
   className?: string;
   onBackClick?: () => void;
-  variant?: "default" | "centered";
+  variant?: "default" | "centered" | "custom";
   backgroundColor?: string;
   textColor?: string;
   style?: React.CSSProperties;
@@ -37,6 +38,27 @@ const PageHeader = ({
         >
           {title}
         </Text.Title>
+      </Box>
+    );
+  }
+
+  if (typeof title !== "string") {
+    return (
+      <Box 
+        className={`flex items-center px-4 py-3 ${className}`}
+        style={{ 
+          backgroundColor: backgroundColor || "#FFFFFF",
+          ...style 
+        }}
+      >
+        {showBackIcon && (
+          <Box onClick={onBackClick} className="mr-3">
+            <Icon icon="zi-arrow-left" style={{ color: textColor }} />
+          </Box>
+        )}
+        <Box className="flex-1">
+          {title}
+        </Box>
       </Box>
     );
   }

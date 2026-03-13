@@ -2,7 +2,7 @@ import React from "react";
 import { Box, Text, Modal } from "zmp-ui";
 import { t } from "@/i18n";
 
-export type ModalType = "none" | "incomplete" | "early" | "timeup" | "exit";
+export type ModalType = "none" | "incomplete" | "early" | "submit" | "timeup" | "exit";
 
 interface QuizModalProps {
   modalType: ModalType;
@@ -25,6 +25,8 @@ export const QuizModal: React.FC<QuizModalProps> = ({
         return t("quiz.modals.incomplete.title");
       case "early":
         return t("quiz.modals.early.title");
+      case "submit":
+        return t("quiz.modals.submit.title");
       case "timeup":
         return t("quiz.modals.timeup.title");
       case "exit":
@@ -40,6 +42,8 @@ export const QuizModal: React.FC<QuizModalProps> = ({
         return t("quiz.modals.incomplete.message");
       case "early":
         return t("quiz.modals.early.message");
+      case "submit":
+        return t("quiz.modals.submit.message");
       case "timeup":
         return t("quiz.modals.timeup.message");
       case "exit":
