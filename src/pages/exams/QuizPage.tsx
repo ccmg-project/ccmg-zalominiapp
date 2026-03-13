@@ -187,8 +187,6 @@ const QuizPage: React.FC = () => {
       <Box
         className="flex-none px-4 z-10 shadow-sm relative"
         style={{
-          paddingTop:
-            "calc(var(--zaui-safe-area-inset-top) + 44px + 16px)",
           backgroundColor: designSystem.colors.brand.background,
         }}
       >

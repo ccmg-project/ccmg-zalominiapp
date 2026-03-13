@@ -1,5 +1,3 @@
-import React from "react";
-import { Box, Text, Icon } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 
 interface ExamHeaderProps {
@@ -8,9 +6,11 @@ interface ExamHeaderProps {
   onBack?: () => void;
 }
 
+import PageHeader from "@/components/common/PageHeader";
+
 /**
  * ExamHeader Component
- * Simple header for exam pages, optionally with a back button
+ * Standard header for exam pages using unified PageHeader
  */
 export const ExamHeader: React.FC<ExamHeaderProps> = ({
   title,
@@ -28,18 +28,11 @@ export const ExamHeader: React.FC<ExamHeaderProps> = ({
   };
 
   return (
-    <Box className="sticky top-0 left-0 right-0 bg-white z-[999] flex items-center justify-center px-4 py-3 border-b border-gray-200 pt-safe-10">
-      {showBack && (
-        <Box
-          className="absolute left-4 cursor-pointer p-2 -ml-2"
-          onClick={handleBack}
-        >
-          <Icon icon="zi-arrow-left" className="text-2xl text-gray-800" />
-        </Box>
-      )}
-      <Text className="font-bold text-xl text-center truncate px-8">
-        {title}
-      </Text>
-    </Box>
+    <PageHeader
+      title={title}
+      showBackIcon={showBack}
+      onBackClick={handleBack}
+      className="border-b border-gray-200"
+    />
   );
 };

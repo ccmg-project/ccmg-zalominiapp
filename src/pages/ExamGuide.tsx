@@ -58,7 +58,7 @@ const ExamGuide = () => {
       <Box
         ref={scrollContainerRef as any}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto px-4 py-20 no-scrollbar"
+        className="flex-1 overflow-y-auto px-4 pt-4 pb-20 no-scrollbar"
       >
         {/* Intro */}
         <Box className="mb-6 text-center">
