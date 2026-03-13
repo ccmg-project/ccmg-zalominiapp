@@ -3,7 +3,12 @@ import { useAtom } from "jotai";
 import { Box, Text } from "zmp-ui";
 import { chatbotStateAtom } from "@/state/chatbotState";
 import { ChatMessage } from "@/types/Chat";
-import { IoClose, IoSend, IoExpand, IoContract } from "react-icons/io5";
+import {
+  IoClose,
+  IoSend,
+  IoExpand,
+  IoContract,
+} from "react-icons/io5";
 import { ChatMessageItem } from "./ChatMessageItem";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { designSystem } from "@/constants/designSystem";
@@ -22,10 +27,10 @@ export const ChatbotPanel = () => {
 
   // Track visual viewport to handle soft keyboard resize on mobile
   const [viewportHeight, setViewportHeight] = useState<number>(
-    () => window.visualViewport?.height ?? window.innerHeight
+    () => window.visualViewport?.height ?? window.innerHeight,
   );
   const [viewportOffsetTop, setViewportOffsetTop] = useState<number>(
-    () => window.visualViewport?.offsetTop ?? 0
+    () => window.visualViewport?.offsetTop ?? 0,
   );
 
   useEffect(() => {
@@ -36,7 +41,9 @@ export const ChatbotPanel = () => {
       setViewportOffsetTop(vv.offsetTop);
       // Scroll to bottom after keyboard animation settles
       setTimeout(() => {
-        endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
+        endOfMessagesRef.current?.scrollIntoView({
+          behavior: "smooth",
+        });
       }, 150);
     };
     vv.addEventListener("resize", update);
@@ -46,6 +53,18 @@ export const ChatbotPanel = () => {
       vv.removeEventListener("scroll", update);
     };
   }, []);
+
+  // Scroll to bottom when panel opens (instant, no animation)
+  useEffect(() => {
+    if (!state.isOpen) return;
+    // Wait for DOM to fully render messages before scrolling
+    const raf = requestAnimationFrame(() => {
+      setTimeout(() => {
+        endOfMessagesRef.current?.scrollIntoView({ behavior: "instant" });
+      }, 50);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [state.isOpen, isExpanded]);
 
   // Auto scroll to bottom on new messages
   useEffect(() => {
@@ -166,7 +185,9 @@ export const ChatbotPanel = () => {
           height: modalHeight,
           pointerEvents: "auto",
           backgroundColor: designSystem.colors.background.secondary,
-          borderRadius: isExpanded ? designSystem.borderRadius.md : designSystem.borderRadius.xl,
+          borderRadius: isExpanded
+            ? designSystem.borderRadius.md
+            : designSystem.borderRadius.xl,
           transformOrigin: transformOrigin,
         }}
       >
@@ -225,18 +246,28 @@ export const ChatbotPanel = () => {
             <Box
               onClick={() => setIsExpanded((prev) => !prev)}
               className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-all"
-              style={{ backgroundColor: designSystem.colors.gray[100] }}
+              style={{
+                backgroundColor: designSystem.colors.gray[100],
+              }}
             >
               {isExpanded ? (
-                <IoContract size={18} style={{ color: designSystem.colors.gray[600] }} />
+                <IoContract
+                  size={18}
+                  style={{ color: designSystem.colors.gray[600] }}
+                />
               ) : (
-                <IoExpand size={18} style={{ color: designSystem.colors.gray[600] }} />
+                <IoExpand
+                  size={18}
+                  style={{ color: designSystem.colors.gray[600] }}
+                />
               )}
             </Box>
             <Box
               onClick={handleClose}
               className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-all"
-              style={{ backgroundColor: designSystem.colors.gray[100] }}
+              style={{
+                backgroundColor: designSystem.colors.gray[100],
+              }}
             >
               <IoClose
                 size={20}
@@ -248,28 +279,67 @@ export const ChatbotPanel = () => {
 
         {/* Message List */}
         <Box className="flex-1 overflow-y-auto p-4 flex flex-col gap-2 no-scrollbar">
-          {state.messages.length === 0 && (
-            <Box className="flex-1 flex flex-col items-center justify-center opacity-70 px-6 text-center">
+          {/* Welcome message — always shown first */}
+          <Box
+            className="self-start max-w-[90%] p-4 rounded-xl rounded-tl-sm shadow-sm flex flex-col gap-2"
+            style={{
+              backgroundColor: designSystem.colors.background.primary,
+            }}
+          >
+            <Box className="flex items-center gap-1.5 mb-1">
               <img
                 src={chatbotLogo}
                 alt="AI"
-                className="w-16 h-16 rounded-full mb-4 opacity-50 grayscale"
+                className="w-4 h-4 rounded-full object-cover opacity-70"
               />
               <Text
-                className="font-semibold mb-2 text-lg"
-                style={{ color: designSystem.colors.brand.primary }}
+                className="text-[11px] font-semibold"
+                style={{ color: designSystem.colors.gray[500] }}
               >
-                Hỏi tôi bất kỳ điều gì
-              </Text>
-              <Text
-                className="text-sm"
-                style={{ color: designSystem.colors.gray[600] }}
-              >
-                Tôi có thể giải đáp các kiến thức pháp luật và Chứng
-                chỉ Môi giới Bất động sản.
+                Assistant
               </Text>
             </Box>
-          )}
+            <Text
+              className="text-[14px] leading-relaxed"
+              style={{ color: designSystem.colors.brand.primary }}
+            >
+              Chào bạn! Mình là{" "}
+              <strong>Trợ lý Ôn thi Chứng chỉ Môi giới</strong>,
+              chuyên hỗ trợ các bạn ôn thi sát hạch Chứng chỉ Hành
+              nghề Môi giới Bất động sản tại Việt Nam. Mình có thể
+              giúp bạn với những nội dung sau:
+            </Text>
+            <Box className="flex flex-col gap-1 pl-1">
+              {[
+                "Giải thích câu hỏi trắc nghiệm từ bộ đề thi sát hạch.",
+                "Tra cứu và giải thích các quy định pháp luật liên quan đến bất động sản.",
+                "Giải thích thuật ngữ chuyên ngành bất động sản một cách dễ hiểu.",
+              ].map((item, i) => (
+                <Box key={i} className="flex items-start gap-1.5">
+                  <span
+                    className="mt-[5px] w-1.5 h-1.5 rounded-full flex-shrink-0"
+                    style={{
+                      backgroundColor: designSystem.colors.primary,
+                    }}
+                  />
+                  <Text
+                    className="text-[13px] leading-relaxed"
+                    style={{
+                      color: designSystem.colors.brand.primary,
+                    }}
+                  >
+                    {item}
+                  </Text>
+                </Box>
+              ))}
+            </Box>
+            <Text
+              className="text-[13px] leading-relaxed mt-1"
+              style={{ color: designSystem.colors.brand.primary }}
+            >
+              Nếu bạn có câu hỏi cụ thể nào, hãy cho mình biết nhé!
+            </Text>
+          </Box>
 
           {state.messages.map((msg) => (
             <ChatMessageItem key={msg.id} msg={msg} />
@@ -339,7 +409,9 @@ export const ChatbotPanel = () => {
               }}
               onFocus={() => {
                 setTimeout(() => {
-                  endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
+                  endOfMessagesRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                  });
                 }, 300);
               }}
               placeholder="Nhập câu hỏi của bạn..."
@@ -353,7 +425,10 @@ export const ChatbotPanel = () => {
               // Prevent input from losing focus (which closes keyboard) when tapping send
               onMouseDown={(e) => e.preventDefault()}
               onTouchStart={(e) => e.preventDefault()}
-              onTouchEnd={(e) => { e.preventDefault(); handleSend(); }}
+              onTouchEnd={(e) => {
+                e.preventDefault();
+                handleSend();
+              }}
               onClick={handleSend}
               className="w-10 h-10 rounded-[12px] flex items-center justify-center cursor-pointer transition-all active:scale-90"
               style={
@@ -384,7 +459,8 @@ export const ChatbotPanel = () => {
               className="text-[10px]"
               style={{ color: designSystem.colors.gray[400] }}
             >
-              Trợ lý AI chỉ mang tính chất hỗ trợ tham khảo, không thay thế tư vấn chuyên môn.
+              Trợ lý AI chỉ mang tính chất hỗ trợ tham khảo, không
+              thay thế tư vấn chuyên môn.
             </Text>
           </Box>
         </Box>
