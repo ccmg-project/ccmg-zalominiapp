@@ -399,6 +399,19 @@ export const ChatbotPanel = () => {
                 opacity: state.isLoading ? 0.5 : 1,
               }}
             />
+            {inputValue && (
+              <Box
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setInputValue("");
+                  inputRef.current?.focus();
+                }}
+                className="w-6 h-6 rounded-full flex items-center justify-center cursor-pointer flex-shrink-0"
+                style={{ backgroundColor: designSystem.colors.gray[200] }}
+              >
+                <IoClose size={14} style={{ color: designSystem.colors.gray[500] }} />
+              </Box>
+            )}
             <Box
               // Prevent input from losing focus (which closes keyboard) when tapping send
               onMouseDown={(e) => e.preventDefault()}

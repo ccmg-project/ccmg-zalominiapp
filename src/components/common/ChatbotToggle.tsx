@@ -146,6 +146,11 @@ export const ChatbotToggle = () => {
 
   return (
     <>
+      {/* Transparent overlay blocks all pointer events on the page while dragging */}
+      {isDragging && (
+        <div className="fixed inset-0 z-[58]" style={{ touchAction: "none" }} />
+      )}
+
       {/* Dismiss zone — fixed bottom center, no conflicting transform */}
       <AnimatePresence>
         {showDismissZone && (
