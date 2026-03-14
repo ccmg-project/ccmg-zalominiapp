@@ -8,7 +8,7 @@ import {
   PanInfo,
   AnimatePresence,
 } from "framer-motion";
-import chatbotLogo from "@/assets/images/logo_chatbot_ccmg_icon_v2.png";
+import chatbotLogo from "@/assets/images/BOT_Final.png";
 import { designSystem } from "@/constants/designSystem";
 import { IoClose } from "react-icons/io5";
 
@@ -201,7 +201,7 @@ export const ChatbotToggle = () => {
               height: 36,
             }}
           >
-            <img src={chatbotLogo} alt="Chatbot" className="w-6 h-6 rounded-full object-cover" />
+            <img src={chatbotLogo} alt="Chatbot" className="w-6 h-6 object-contain" />
           </motion.button>
         )}
       </AnimatePresence>
@@ -223,33 +223,21 @@ export const ChatbotToggle = () => {
               y,
               pointerEvents: state.isOpen ? "none" : "auto",
               touchAction: "none",
-              boxShadow: `0 8px 24px ${designSystem.colors.primary}40`,
-              border: `2px solid ${designSystem.colors.background.primary}`,
               scale: isOverDismissZone ? 0.75 : 1,
             }}
             onDragStart={handleDragStart}
             onDrag={handleDrag}
             onDragEnd={handleDragEnd}
             onClick={toggleChat}
-            className="fixed bottom-24 right-4 w-16 h-16 rounded-full flex items-center justify-center cursor-pointer z-[60] overflow-hidden bg-white"
+            className="fixed bottom-36 right-4 w-[84px] h-[84px] flex items-center justify-center cursor-pointer z-[60]"
             whileTap={{ scale: 0.95 }}
             whileHover={{ scale: 1.05 }}
           >
             <img
               src={chatbotLogo}
               alt="CCMG Chatbot"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain drop-shadow-lg"
             />
-            {!isInactive && !isDragging && (
-              <div
-                className="absolute inset-0 rounded-full border-2 animate-ping"
-                style={{
-                  borderColor: designSystem.colors.primary,
-                  opacity: 0.3,
-                  animationDuration: "3s",
-                }}
-              />
-            )}
           </motion.div>
         )}
       </AnimatePresence>

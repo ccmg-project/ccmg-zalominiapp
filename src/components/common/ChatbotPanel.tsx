@@ -12,7 +12,7 @@ import {
 import { ChatMessageItem } from "./ChatMessageItem";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { designSystem } from "@/constants/designSystem";
-import chatbotLogo from "@/assets/images/logo_chatbot_ccmg_icon_v2.png";
+import chatbotLogo from "@/assets/images/BOT_Final.png";
 import { sendChatMessage } from "@/api/chatApi";
 
 export const ChatbotPanel = () => {
@@ -191,89 +191,67 @@ export const ChatbotPanel = () => {
           transformOrigin: transformOrigin,
         }}
       >
-        {/* Header */}
+        {/* Header — close on left to avoid Zalo's top-right buttons */}
         <Box
-          className="p-4 flex justify-between items-center border-b"
+          className="border-b"
           style={{
             backgroundColor: designSystem.colors.background.primary,
             borderColor: designSystem.colors.gray[200],
           }}
         >
-          <Box className="flex items-center gap-3">
+          <Box className="px-3 pt-3 pb-2 flex items-center gap-2">
             <Box
-              className="w-10 h-10 rounded-full flex items-center justify-center shadow-sm overflow-hidden"
-              style={{
-                border: `1px solid ${designSystem.colors.gray[200]}`,
-              }}
+              onClick={handleClose}
+              className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-all flex-shrink-0"
+              style={{ backgroundColor: designSystem.colors.gray[100] }}
             >
-              <img
-                src={chatbotLogo}
-                alt="CCMG Assistant"
-                className="w-full h-full object-cover"
-              />
+              <IoClose size={20} style={{ color: designSystem.colors.gray[600] }} />
             </Box>
-            <Box className="flex flex-col">
+            <Box
+              className="w-9 h-9 rounded-full flex items-center justify-center shadow-sm overflow-hidden flex-shrink-0"
+              style={{ border: `1px solid ${designSystem.colors.gray[200]}` }}
+            >
+              <img src={chatbotLogo} alt="CCMG Assistant" className="w-[85%] h-[85%] object-contain" />
+            </Box>
+            <Box className="flex flex-col flex-1 min-w-0">
               <Text
-                className="font-[700] text-[17px] leading-tight"
+                className="font-[700] text-[15px] leading-tight truncate"
                 style={{ color: designSystem.colors.brand.primary }}
               >
                 Broker Certificate Assistant
               </Text>
               <Text
-                className="text-xs font-[500] flex items-center gap-1"
+                className="text-[11px] font-[500] flex items-center gap-1"
                 style={{ color: designSystem.colors.primary }}
               >
                 <span
-                  className="w-2 h-2 rounded-full animate-pulse"
-                  style={{
-                    backgroundColor: designSystem.colors.primary,
-                  }}
+                  className="w-1.5 h-1.5 rounded-full animate-pulse flex-shrink-0"
+                  style={{ backgroundColor: designSystem.colors.primary }}
                 ></span>
                 Trợ lý trực tuyến
                 <span
-                  className="ml-1 px-1.5 py-[1px] rounded text-[10px] font-bold leading-none"
-                  style={{
-                    backgroundColor: "#ef4444",
-                    color: "#fff",
-                  }}
+                  className="ml-1 px-1.5 py-[1px] rounded text-[9px] font-bold leading-none"
+                  style={{ backgroundColor: "#ef4444", color: "#fff" }}
                 >
                   Beta
                 </span>
               </Text>
             </Box>
           </Box>
-          <Box className="flex items-center gap-1.5">
-            <Box
-              onClick={() => setIsExpanded((prev) => !prev)}
-              className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-all"
-              style={{
-                backgroundColor: designSystem.colors.gray[100],
-              }}
-            >
-              {isExpanded ? (
-                <IoContract
-                  size={18}
-                  style={{ color: designSystem.colors.gray[600] }}
-                />
-              ) : (
-                <IoExpand
-                  size={18}
-                  style={{ color: designSystem.colors.gray[600] }}
-                />
-              )}
-            </Box>
-            <Box
-              onClick={handleClose}
-              className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-all"
-              style={{
-                backgroundColor: designSystem.colors.gray[100],
-              }}
-            >
-              <IoClose
-                size={20}
-                style={{ color: designSystem.colors.gray[600] }}
-              />
-            </Box>
+          {/* Expand/Collapse strip — below title, safe from Zalo buttons */}
+          <Box
+            onClick={() => setIsExpanded((prev) => !prev)}
+            className="flex items-center justify-center gap-1.5 py-1.5 cursor-pointer active:opacity-70 transition-opacity"
+            style={{ backgroundColor: designSystem.colors.gray[50] }}
+          >
+            {isExpanded ? (
+              <IoContract size={13} style={{ color: designSystem.colors.gray[500] }} />
+            ) : (
+              <IoExpand size={13} style={{ color: designSystem.colors.gray[500] }} />
+            )}
+            <Text className="text-[11px] font-medium" style={{ color: designSystem.colors.gray[500] }}>
+              {isExpanded ? "Thu nhỏ" : "Phóng to"}
+            </Text>
           </Box>
         </Box>
 
