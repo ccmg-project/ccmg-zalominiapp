@@ -79,6 +79,11 @@ export const API_ENDPOINTS = {
     BY_ID: (id: string) => `/essays/${id}`,
     BY_CATEGORY: (category: string) => `/essays?category=${category}`,
   },
+
+  // Announcements
+  ANNOUNCEMENTS: {
+    ACTIVE: "/announcements/active",
+  },
 } as const;
 
 export default API_ENDPOINTS;
