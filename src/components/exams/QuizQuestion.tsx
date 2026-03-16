@@ -59,9 +59,11 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
   const answerOptions = useMemo(() => {
     // If displayOrder exists, map using it; otherwise fallback to A, B, C, D
     const order = question.displayOrder || ["A", "B", "C", "D"];
+    const labels = ["A", "B", "C", "D"];
     
-    return order.map(key => ({
-      key,
+    return order.map((key, index) => ({
+      key, // The original key for submission/validation
+      label: labels[index] || labels[labels.length - 1], // The A, B, C, D shown to the user
       text: (question.answers as any)[key]
     })).filter((opt) => opt.text && opt.text.toString().trim() !== ""); // chỉ render option có nội dung
   }, [question.answers, question.displayOrder]);
@@ -121,7 +123,7 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
               className="w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold mr-4 flex-shrink-0"
               style={circleStyle}
             >
-              {option.key}
+              {option.label}
             </div>
             <div className="text-base flex-1 font-bold" style={textStyle}>
               {option.text}

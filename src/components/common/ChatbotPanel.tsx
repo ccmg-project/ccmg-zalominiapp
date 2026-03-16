@@ -289,7 +289,7 @@ export const ChatbotPanel = () => {
             </Text>
             <Box className="flex flex-col gap-1 pl-1">
               {[
-                "Giải thích câu hỏi trắc nghiệm từ bộ đề thi sát hạch.",
+                "Trả lời, giải thích câu hỏi trắc nghiệm từ bộ đề thi sát hạch.",
                 "Tra cứu và giải thích các quy định pháp luật liên quan đến bất động sản.",
                 "Giải thích thuật ngữ chuyên ngành bất động sản một cách dễ hiểu.",
               ].map((item, i) => (

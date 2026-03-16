@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Page, Box, Text, Input, Select, useSnackbar } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { IoStar, IoStarOutline } from "react-icons/io5";
@@ -22,6 +22,26 @@ const AppFeedback: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const categories = ["bug", "feature", "content", "uiux", "other"];
+
+  // Handle virtual keyboard overlap when user opens the keyboard
+  useEffect(() => {
+    const handleResize = () => {
+      setTimeout(() => {
+        if (
+          document.activeElement?.tagName === "TEXTAREA" ||
+          document.activeElement?.tagName === "INPUT"
+        ) {
+          document.activeElement.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+        }
+      }, 300);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const handleSubmit = async () => {
     if (!message.trim()) return;
@@ -126,6 +146,18 @@ const AppFeedback: React.FC = () => {
             placeholder={t("feedback.placeholder")}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
+            onFocus={(e) => {
+              // Scroll the textarea into view so the virtual keyboard doesn't hide it
+              setTimeout(() => {
+                e.target.scrollIntoView({ behavior: "smooth", block: "center" });
+              }, 300);
+            }}
+            onClick={(e) => {
+              // Scroll even if already focused and the user taps the input again
+              setTimeout(() => {
+                (e.target as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
+              }, 300);
+            }}
             className="!border-none !bg-gray-50 !rounded-xl p-3 min-h-[150px]"
           />
         </Box>
