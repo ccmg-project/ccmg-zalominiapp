@@ -7,7 +7,7 @@ import { Clock, HelpCircle, AlertCircle } from "lucide-react";
 import { HistorySection } from "@/components/exams";
 import CustomButton from "@/components/drawer/CustomButton";
 import { useZaloUser } from "@/hooks/useZaloUser";
-import { Loading } from "@/components/common";
+import { Loading, PageHeader } from "@/components/common";
 import { t, getCurrentLanguage } from "@/i18n";
 
 const ExamInfoPage = () => {
@@ -132,9 +132,9 @@ const ExamInfoPage = () => {
 
   return (
     <Page className="flex flex-col bg-slate-50 relative">
-      <Header title={t("quiz.info.title")} showBackIcon={true} />
+      <PageHeader title={t("quiz.info.title")} showBackIcon={true} />
 
-      <Box className="flex-1 overflow-y-auto pb-6 pt-24 no-scrollbar">
+      <Box className="flex-1 overflow-y-auto pb-6 pt-2 no-scrollbar">
         {/* Banner Image */}
         <Box className="p-4">
           <Box className="w-full aspect-[2/1] rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center relative overflow-hidden shadow-sm">

@@ -26,6 +26,7 @@ const QuizPage: React.FC = () => {
 
   const {
     exam,
+    questions,
     answers,
     timeLeft,
     isFinished,
@@ -49,8 +50,8 @@ const QuizPage: React.FC = () => {
 
   // Validate and show appropriate submission modal
   const handlePreSubmit = () => {
-    if (!exam) return;
-    
+    if (!exam || !questions || questions.length === 0) return;
+
     // 1. Check for incomplete questions
     if (progress.answered < questions.length) {
       setModalType("incomplete");
@@ -142,7 +143,6 @@ const QuizPage: React.FC = () => {
     );
   }
 
-  const questions = Object.values(exam.questions || {});
   const currentQuestion = questions[currentQuestionIndex];
   const isLastQuestion = currentQuestionIndex === questions.length - 1;
   const isFirstQuestion = currentQuestionIndex === 0;
