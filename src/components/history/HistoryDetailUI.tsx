@@ -3,6 +3,7 @@ import { Page, Box, Text, Icon } from "zmp-ui";
 import { List, EyeOff, Lightbulb } from "lucide-react";
 import CustomButton from "@/components/drawer/CustomButton";
 import HistoryHeader from "./HistoryHeader";
+import AdModal from "@/components/common/AdModal";
 
 import { IExamHistoryDetailData, IHistoryDetailOption } from "@/api/examApi";
 import { QuestionReviewSheet } from "@/components/common";
@@ -17,6 +18,8 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [sheetVisible, setSheetVisible] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
+  const [unlockedExplanations, setUnlockedExplanations] = useState<string[]>([]);
+  const [showAdModal, setShowAdModal] = useState(false);
 
   const sortedDetails = useMemo(() => {
     if (!data.questionOrder || data.questionOrder.length === 0) {
@@ -74,6 +77,31 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
 
   const handlePrev = () => {
     if (currentIndex > 0) setCurrentIndex(currentIndex - 1);
+  };
+
+  const currentQuestionId = currentQ.questionId;
+  const isExplanationUnlocked = unlockedExplanations.includes(currentQuestionId);
+
+  const handleExplanationClick = () => {
+    if (showExplanation) {
+      // If already showing, just hide it
+      setShowExplanation(false);
+    } else {
+      // If not showing, verify if it's unlocked
+      if (isExplanationUnlocked) {
+        setShowExplanation(true);
+      } else {
+        // Not unlocked yet, show Ad Modal
+        setShowAdModal(true);
+      }
+    }
+  };
+
+  const handleAdFinished = () => {
+    // Unlock the explanation for the current question
+    setUnlockedExplanations((prev) => [...prev, currentQuestionId]);
+    // Automatically show the explanation after the ad finishes
+    setShowExplanation(true);
   };
 
   const getOptionStyles = (option: IHistoryDetailOption) => {
@@ -135,11 +163,13 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
           {/* Explanation Toggle Button (Relocated inside card) */}
           {currentQ.explanation && (
             <button
-              onClick={() => setShowExplanation(!showExplanation)}
+              onClick={handleExplanationClick}
               className={`absolute top-3 right-3 flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-sm z-10 ${
                 showExplanation
                   ? "bg-orange-500 text-white hover:bg-orange-600"
-                  : "bg-orange-100 text-orange-600 hover:bg-orange-200"
+                  : isExplanationUnlocked 
+                    ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
+                    : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse" // Call-to-action color if locked
               }`}
             >
               {showExplanation ? <EyeOff size={20} /> : <Lightbulb size={20} />}
@@ -151,7 +181,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
           </Text>
         </Box>
 
-        {currentQ.explanation && showExplanation && (
+        {currentQ.explanation && showExplanation && isExplanationUnlocked && (
           <Box className="mb-6 p-4 bg-orange-50 border border-orange-200 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300">
             <Text className="text-gray-500 text-xs mb-2 font-black uppercase tracking-wider">
               {t("history.explanationTitle")}
@@ -171,8 +201,11 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                   .filter(Boolean) as IHistoryDetailOption[])
               : currentQ.options;
 
-            return optionsToRender.map((opt) => {
+            return optionsToRender.map((opt, index) => {
               const styles = getOptionStyles(opt);
+              const labels = ["A", "B", "C", "D", "E", "F"];
+              const displayLabel = labels[index] || opt.key;
+
               return (
                 <div
                   key={opt.key}
@@ -181,7 +214,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                   <div
                     className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold mr-4 ${styles.circle}`}
                   >
-                    {opt.key}
+                    {displayLabel}
                   </div>
                   <Text className={`font-medium ${styles.text} flex-1`}>
                     {opt.text}
@@ -267,6 +300,13 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         }}
         mode="history"
       />
+
+      {/* Ad Modal */}
+      {/* <AdModal
+        visible={showAdModal}
+        onClose={() => setShowAdModal(false)}
+        onAdFinished={handleAdFinished}
+      /> */}
     </Page>
   );
 };

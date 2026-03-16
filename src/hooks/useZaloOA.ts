@@ -45,15 +45,14 @@ export const useZaloOA = () => {
 
   // share app
   const handleShare = async () => {
-    const { appUrl } = await getAppInfo({});
     try {
       await openShareSheet({
         type: "zmp_deep_link",
         data: {
-          title: "My Zalo Mini App - HomePage",
-          description: "Home page",
+          title: "Ôn Thi CCHN Bất Động Sản",
+          description: "Luyện thi chứng chỉ hành nghề môi giới bất động sản",
           thumbnail: "https://automationland.vn/pictures/logo.png",
-          path: `${appUrl}`,
+          path: "/",
         },
       });
     } catch (error) {
