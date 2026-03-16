@@ -61,6 +61,10 @@
       "accountName": "Account Name:",
       "accountNumber": "Account Number",
       "copySuccess": "Account number copied"
+    },
+    "examSchedule": {
+      "announcement": "Notice: Official exam schedule (Mar 20)",
+      "action": "View details"
     }
   },
   "auth": {

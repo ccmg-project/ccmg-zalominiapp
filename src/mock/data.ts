@@ -31,6 +31,7 @@ const ALTOPICS = [
 ];
 
 export const BANNERIMAGES = [
+  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773462049/Hoithao_VARS_Photobooth_v3_fzh7pt.jpg",
   banner1,
   "https://res.cloudinary.com/djmeybzjk/image/upload/v1773386551/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o.png",
   "https://res.cloudinary.com/djmeybzjk/image/upload/v1773377093/banner2_g3qufr.jpg",
@@ -54,15 +55,31 @@ export const mockUser: UserModel = {
 
 export const mockCourses: Course[] = [
   // ===== AutomationLand Specialties =====
-  ...(Array.from({ length: 16 }, (_, i) => ({
+  ...([
+    "Chuyên đề 1: Các quy định pháp luật về kinh doanh bất động sản",
+    "Chuyên đề 2: Các quy định pháp luật về nhà ở liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 3: Các quy định pháp luật về đất đai liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 4: Các quy định pháp luật về đầu tư liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 5: Các quy định pháp luật về dân sự liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 6: Các quy định pháp luật về công chứng liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 7: Các quy định pháp luật về doanh nghiệp liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 8: Các quy định pháp luật về thuế, phí, lệ phí liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 10: Các quy định pháp luật về xử lý vi phạm hành chính liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 11: Tổng quan chung về thị trường bất động sản",
+    "Chuyên đề 12: Nguyên lý hình giá bất động sản và tư vấn giá bất động sản",
+    "Chuyên đề 13: Tổng quan về dịch vụ môi giới bất động sản",
+    "Chuyên đề 14: Quy trình và kỹ năng môi giới bất động sản",
+    "Chuyên đề 15: Tổ chức điều hành sàn giao dịch bất động sản",
+    "Chuyên đề 16: Quy trình và kỹ năng điều hành sàn giao dịch bất động sản",
+  ].map((title, i) => ({
     source: "AutomationLand",
     category: "Chuyên đề đào tạo",
-    title: `Chuyên đề ${i + 1}`,
+    title: title,
     price: "FREE",
     level: "Cơ bản",
     learningMode: "Online",
     language: "Vietnamese",
-    thumbnail: ALTOPICS[i],
+    thumbnail: ALTOPICS[i] || ALTOPICS[ALTOPICS.length - 1], // Xử lý nếu dư mảng so với số ảnh
   })) as Course[]),
 
   // ===== GRESA =====
@@ -93,7 +110,7 @@ export const mockCourses: Course[] = [
   {
     source: "GRESA",
     // category: "Sale & Marketing BĐS",
-    title: "KHOÁ HỌC MÔI GIỚI KIỀU BÀO 1",
+    title: "KHOÁ HỌC MÔI GIỚI KIỀU BÀO",
     price: "Liên Hệ",
     level: "Cơ bản",
     // lessons: 1,
@@ -105,7 +122,7 @@ export const mockCourses: Course[] = [
   {
     source: "GRESA",
     // category: "Kiến Thức Cơ Bản",
-    title: "KHOÁ HỌC MÔI GIỚI KIỀU BÀO 2",
+    title: "KHOÁ HỌC MARKETING BĐS",
     price: "Liên Hệ",
     level: "Cơ bản",
     // lessons: 45,
