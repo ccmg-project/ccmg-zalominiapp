@@ -1,26 +1,16 @@
-import { collection, query, where, orderBy, getDocs, CollectionReference, DocumentData } from "firebase/firestore";
-import { db } from "@/firebase-config";
 import { Announcement } from "@/types/Announcement";
+import { apiClient } from "@/api/client";
+import { API_ENDPOINTS } from "@/api/endpoints";
 
 export class AnnouncementService {
-    // 1. Khởi tạo reference ngay tại đây
-    private readonly announcementsColRef = collection(db, "announcements") as CollectionReference<Announcement, DocumentData>;
-
     async getActiveAnnouncements(): Promise<Announcement[]> {
         try {
-            // 2. Sử dụng trực tiếp reference đã tạo, không dùng hàm collection() ở đây nữa
-            const q = query(
-                this.announcementsColRef,
-                where("isActive", "==", true),
-                orderBy("priority", "desc")
-            );
-
-            const querySnapshot = await getDocs(q);
+            const response = await apiClient.get<Announcement[]>(API_ENDPOINTS.ANNOUNCEMENTS.ACTIVE);
             
-            // 3. Map dữ liệu trả về
-            return querySnapshot.docs.map(doc => ({
-                ...doc.data(),
-                id: doc.id,
+            // Map data if needed (MongoDB _id to id)
+            return (response.data || []).map((doc: any) => ({
+                ...doc,
+                id: doc._id?.toString() || doc.id,
             }));
         } catch (error) {
             console.error("Error fetching announcements:", error);
