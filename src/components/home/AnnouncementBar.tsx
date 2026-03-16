@@ -37,8 +37,8 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
   const baseData: Announcement[] = [];
   if (data.length > 0) {
     data.forEach((item, index) => {
-      baseData.push(item);
       baseData.push({ ...donationAnnouncement, id: `donation-slide-${index}` });
+      baseData.push(item);
     });
   } else {
     baseData.push(donationAnnouncement);
@@ -46,7 +46,7 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
 
   const slides =
     baseData.length < 5
-      ? [...baseData, ...baseData, ...baseData]
+      ? [...baseData, ...baseData, ...baseData, ...baseData, ...baseData]
       : baseData;
 
   const handleAction = (item: Announcement) => {
@@ -54,7 +54,7 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
       setModalVisible(true);
       return;
     }
-    
+
     if (item.onActionClick) {
       item.onActionClick();
     } else if (item.targetUrl) {
@@ -147,7 +147,10 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
           ))}
         </Swiper>
       </div>
-      <DonationModal visible={modalVisible} onClose={() => setModalVisible(false)} />
+      <DonationModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+      />
     </Box>
   );
 };

@@ -61,6 +61,10 @@
       "accountName": "Chủ tài khoản: ",
       "accountNumber": "Số tài khoản",
       "copySuccess": "Đã sao chép số tài khoản"
+    },
+    "examSchedule": {
+      "announcement": "Thông báo: Lịch thi của sở (20/3)",
+      "action": "Xem chi tiết"
     }
   },
   "auth": {
