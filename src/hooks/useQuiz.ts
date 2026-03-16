@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAtom } from "jotai";
 import { examApi } from "@/api/examApi";
-import { IExam, IExamResult } from "@/types/Exam";
+import { IExam, IExamResult, IQuestion } from "@/types/Exam";
 import { useAuth } from "@/contexts";
 import { completedExamIdsAtom } from "@/state/userState";
 
@@ -15,6 +15,7 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
   const { user } = useAuth();
   const [, setCompletedIds] = useAtom(completedExamIdsAtom);
   const [exam, setExam] = useState<IExam | null>(null);
+  const [questions, setQuestions] = useState<IQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [timeLeft, setTimeLeft] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
@@ -38,6 +39,11 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
 
         if (data) {
           setExam(data);
+
+          // Shuffle questions on load
+          const originalQuestions = Object.values(data.questions || {});
+          setQuestions([...originalQuestions].sort(() => Math.random() - 0.5));
+
           // Calculate end time based on current time + duration
           // Note: In a real app, strict start time should come from server
           // Calculate end time based on duration (durationSeconds)
@@ -115,11 +121,24 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
       console.log("   - Answers:", Object.keys(answers).length);
       console.log("   - Time taken:", timeTaken, "seconds");
 
+      // Bundle displayOrder to the submission
+      const formattedAnswers = Object.entries(answers).map(([qId, option]) => {
+        const q = exam.questions[qId];
+        return {
+          questionId: qId,
+          chosenOption: option,
+          displayOrder: q?.displayOrder,
+        };
+      });
+
+      const questionOrder = questions.map((q) => q.id);
+
       const result = await examApi.submit(
         {
           examId,
-          answers,
+          answers: formattedAnswers,
           timeTaken,
+          questionOrder,
         },
         user.id,
         courseId,
@@ -230,6 +249,7 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
 
   return {
     exam,
+    questions,
     answers,
     timeLeft,
     isFinished,

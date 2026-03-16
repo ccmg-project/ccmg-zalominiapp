@@ -57,13 +57,14 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
   isFinished,
 }) => {
   const answerOptions = useMemo(() => {
-    return [
-      { key: "A", text: question.answers.A },
-      { key: "B", text: question.answers.B },
-      { key: "C", text: question.answers.C },
-      { key: "D", text: question.answers.D },
-    ].filter((opt) => opt.text && opt.text.toString().trim() !== ""); // chỉ render option có nội dung
-  }, [question.answers]);
+    // If displayOrder exists, map using it; otherwise fallback to A, B, C, D
+    const order = question.displayOrder || ["A", "B", "C", "D"];
+    
+    return order.map(key => ({
+      key,
+      text: (question.answers as any)[key]
+    })).filter((opt) => opt.text && opt.text.toString().trim() !== ""); // chỉ render option có nội dung
+  }, [question.answers, question.displayOrder]);
 
   const handleSelect = (optionKey: string) => {
     if (!isFinished) {

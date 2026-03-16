@@ -18,6 +18,7 @@ export interface IQuestion {
   correctIndex: string; // "A", "B", "C", or "D"
   explanation?: string;
   youtubeLink?: string;
+  displayOrder?: string[]; // Used for shuffling answers locally
 }
 
 /**
@@ -38,8 +39,13 @@ export interface IExamListItem {
  */
 export interface IExamSubmission {
   examId: string; // Added to support submission context
-  answers: Record<string, string>; // questionId -> selected answer (A, B, C, or D)
+  answers: Array<{
+    questionId: string;
+    chosenOption: string;
+    displayOrder?: string[];
+  }>;
   timeTaken: number; // in seconds
+  questionOrder?: string[];
 }
 
 /**

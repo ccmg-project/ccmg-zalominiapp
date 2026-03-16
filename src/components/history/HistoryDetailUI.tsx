@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Page, Box, Text, Icon } from "zmp-ui";
 import { List, EyeOff, Lightbulb } from "lucide-react";
 import CustomButton from "@/components/drawer/CustomButton";
@@ -18,8 +18,22 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [sheetVisible, setSheetVisible] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
 
+  const sortedDetails = useMemo(() => {
+    if (!data.questionOrder || data.questionOrder.length === 0) {
+      return data.details;
+    }
+    const orderMap = new Map(
+      data.questionOrder.map((id, index) => [id, index]),
+    );
+    return [...data.details].sort((a, b) => {
+      const indexA = orderMap.get(a.questionId) ?? Infinity;
+      const indexB = orderMap.get(b.questionId) ?? Infinity;
+      return indexA - indexB;
+    });
+  }, [data.details, data.questionOrder]);
+
   // Transform data for common QuestionReviewSheet
-  const questions: IQuestion[] = data.details.map((q) => ({
+  const questions: IQuestion[] = sortedDetails.map((q) => ({
     id: q.questionId,
     content: q.content,
     answers: q.options.reduce(
@@ -28,9 +42,10 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
     ),
     correctIndex: q.options.find((o) => o.isCorrect)?.key || "",
     explanation: q.explanation,
+    displayOrder: q.displayOrder,
   }));
 
-  const answers: Record<string, string> = data.details.reduce(
+  const answers: Record<string, string> = sortedDetails.reduce(
     (acc, q) => ({
       ...acc,
       [q.questionId]: q.chosenOption || "",
@@ -38,7 +53,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
     {},
   );
 
-  const correctAnswers: Record<string, string> = data.details.reduce(
+  const correctAnswers: Record<string, string> = sortedDetails.reduce(
     (acc, q) => ({
       ...acc,
       [q.questionId]: q.options.find((o) => o.isCorrect)?.key || "",
@@ -50,10 +65,10 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
     setShowExplanation(false);
   }, [currentIndex]);
 
-  const currentQ = data.details[currentIndex];
+  const currentQ = sortedDetails[currentIndex];
 
   const handleNext = () => {
-    if (currentIndex < data.details.length - 1)
+    if (currentIndex < sortedDetails.length - 1)
       setCurrentIndex(currentIndex + 1);
   };
 
@@ -149,24 +164,32 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
 
         {/* Options */}
         <div className="space-y-4 mb-20">
-          {currentQ.options.map((opt) => {
-            const styles = getOptionStyles(opt);
-            return (
-              <div
-                key={opt.key}
-                className={`flex items-center p-3 rounded-xl border-2 transition-all ${styles.container}`}
-              >
+          {(() => {
+            const optionsToRender = currentQ.displayOrder
+              ? (currentQ.displayOrder
+                  .map((key) => currentQ.options.find((o) => o.key === key))
+                  .filter(Boolean) as IHistoryDetailOption[])
+              : currentQ.options;
+
+            return optionsToRender.map((opt) => {
+              const styles = getOptionStyles(opt);
+              return (
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold mr-4 ${styles.circle}`}
+                  key={opt.key}
+                  className={`flex items-center p-3 rounded-xl border-2 transition-all ${styles.container}`}
                 >
-                  {opt.key}
+                  <div
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold mr-4 ${styles.circle}`}
+                  >
+                    {opt.key}
+                  </div>
+                  <Text className={`font-medium ${styles.text} flex-1`}>
+                    {opt.text}
+                  </Text>
                 </div>
-                <Text className={`font-medium ${styles.text} flex-1`}>
-                  {opt.text}
-                </Text>
-              </div>
-            );
-          })}
+              );
+            });
+          })()}
         </div>
       </Box>
 
@@ -206,10 +229,10 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
           <CustomButton
             label="Next"
             onClick={handleNext}
-            disabled={currentIndex === data.details.length - 1}
+            disabled={currentIndex === sortedDetails.length - 1}
             iconPosition="end"
             className={`!h-12 !rounded-xl !shadow-sm ${
-              currentIndex === data.details.length - 1
+              currentIndex === sortedDetails.length - 1
                 ? "opacity-30"
                 : "!bg-[#C8D9E6] !text-[#202244]"
             }`}
@@ -220,7 +243,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                 className="ml-2"
                 style={{
                   color:
-                    currentIndex === data.details.length - 1
+                    currentIndex === sortedDetails.length - 1
                       ? "#9CA3AF"
                       : "#202244",
                 }}
