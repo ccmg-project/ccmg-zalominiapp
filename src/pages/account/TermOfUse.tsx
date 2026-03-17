@@ -54,7 +54,13 @@ const TermOfUse = () => {
           </Box>
 
           <Box className="mb-8">
-            <Text className="font-secondary text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">
+            <Text
+              className="font-secondary leading-relaxed whitespace-pre-wrap"
+              style={{
+                fontSize: designSystem.typography.bodySm.fontSize,
+                color: designSystem.colors.gray[700],
+              }}
+            >
               {t("term_of_use.intro")}
             </Text>
           </Box>
@@ -84,8 +90,11 @@ const TermOfUse = () => {
                   </Text.Title>
                 </Box>
                 <Text
-                  className="font-secondary text-sm text-left whitespace-pre-wrap leading-relaxed"
-                  style={{ color: designSystem.colors.text.secondary }}
+                  className="font-secondary text-left whitespace-pre-wrap leading-relaxed"
+                  style={{
+                    fontSize: designSystem.typography.bodySm.fontSize,
+                    color: designSystem.colors.text.secondary,
+                  }}
                 >
                   {t(`term_of_use.section_${num}_content`)}
                 </Text>
@@ -93,8 +102,17 @@ const TermOfUse = () => {
             ))}
           </Box>
 
-          <Box className="mt-12 pt-8 border-t border-slate-50 text-center">
-            <Text className="font-secondary text-[11px] text-slate-400 font-medium tracking-widest leading-loose">
+          <Box
+            className="mt-12 pt-8 border-t text-center"
+            style={{ borderColor: designSystem.colors.gray[50] }}
+          >
+            <Text
+              className="font-secondary font-medium tracking-widest leading-loose"
+              style={{
+                fontSize: designSystem.typography.bottomNavLabel.fontSize,
+                color: designSystem.colors.gray[400],
+              }}
+            >
               {t("term_of_use.footer")}
             </Text>
           </Box>

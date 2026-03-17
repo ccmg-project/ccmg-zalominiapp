@@ -3,6 +3,7 @@ import React from "react";
 import { Box, Text } from "zmp-ui";
 import { CustomButton } from "../drawer";
 import { t } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 
 interface TImerProps {
   minutes: number;
@@ -13,7 +14,12 @@ interface TImerProps {
 }
 
 const Divider = () => {
-  return <div className="w-px h-6 bg-gray-300" />;
+  return (
+    <div
+      className="w-px h-6"
+      style={{ backgroundColor: designSystem.colors.gray[300] }}
+    />
+  );
 };
 
 export const TImer: React.FC<TImerProps> = ({
@@ -31,11 +37,11 @@ export const TImer: React.FC<TImerProps> = ({
       {/* Timer — Left */}
       <Box className="flex items-center gap-1.5">
         <span className="text-base">
-          <Timer size={18} color="#000" />
+          <Timer size={18} color={designSystem.colors.text.primary} />
         </span>
         <Text
           className="text-xl font-bold tracking-widest"
-          style={{ color: "#000" }}
+          style={{ color: designSystem.colors.text.primary }}
         >
           {mm}:{ss}
         </Text>
@@ -45,8 +51,16 @@ export const TImer: React.FC<TImerProps> = ({
 
       {/* Progress — Center */}
       <Box className="flex items-center gap-1">
-        <Text className="text-base font-bold text-gray-800">{answered}</Text>
-        <Text className="text-sm text-gray-400">
+        <Text
+          className="text-base font-bold"
+          style={{ color: designSystem.colors.gray[800] }}
+        >
+          {answered}
+        </Text>
+        <Text
+          className="text-sm"
+          style={{ color: designSystem.colors.gray[400] }}
+        >
           / {total} {t("common.question")}
         </Text>
       </Box>
@@ -59,7 +73,11 @@ export const TImer: React.FC<TImerProps> = ({
           <CustomButton
             label={t("common.submit")}
             onClick={onSubmit}
-            className="!bg-[#1E3A8A] !text-white !max-h-[36px] hover:!brightness-110 !font-bold"
+            className="!text-white !max-h-[36px] hover:!brightness-110 !font-bold"
+            style={{
+              backgroundColor: designSystem.colors.brand.answer.selectedBorder,
+              borderRadius: designSystem.borderRadius.md,
+            }}
           />
         </div>
       </Box>

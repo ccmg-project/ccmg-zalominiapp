@@ -35,10 +35,10 @@ const SupportAction: React.FC<SupportActionProps> = ({
       <Box
         className="w-12 h-12 rounded-full flex items-center justify-center mr-4"
         style={{
-          fontSize: "24px",
+          fontSize: designSystem.icon.medium,
           backgroundColor: primary
             ? "rgba(255, 255, 255, 0.2)"
-            : "rgba(47, 93, 138, 0.1)",
+            : `${designSystem.colors.bottomNav.selectedIcon}1A`, // 1A is 10% alpha
           color: primary
             ? designSystem.colors.text.white
             : designSystem.colors.bottomNav.selectedIcon,

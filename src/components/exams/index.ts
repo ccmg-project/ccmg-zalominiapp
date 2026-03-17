@@ -14,6 +14,7 @@ export { QuizQuestion, QuestionCard, AnswerOptions } from "./QuizQuestion";
 export { QuizActions } from "./QuizActions";
 export { QuizModal } from "./QuizModal";
 export { TImer } from "./TImer";
+export { default as ShareCard } from "./ShareCard";
 
 // Result Page Components
 export { ResultActions } from "./ResultActions";

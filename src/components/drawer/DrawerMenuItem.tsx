@@ -30,7 +30,7 @@ const DrawerMenuItem: React.FC<DrawerMenuItemProps> = ({ item, onClick }) => {
                 <Text
                     className="font-medium text-center"
                     style={{
-                        fontSize: '14px',
+                        fontSize: designSystem.typography.bodySm.fontSize,
                         color: designSystem.colors.gray[700]
                     }}
                 >

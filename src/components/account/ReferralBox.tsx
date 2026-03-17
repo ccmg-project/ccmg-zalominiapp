@@ -14,8 +14,11 @@ const ReferralBox: React.FC<{ code: string; onClick: () => void }> = ({
       style={{ borderColor: designSystem.colors.text.white }}
     >
       <Text
-        className="font-semibold text-xs mb-3"
-        style={{ color: designSystem.colors.brand.secondary }}
+        className="font-semibold mb-3"
+        style={{
+          fontSize: designSystem.typography.bodyXs.fontSize,
+          color: designSystem.colors.brand.secondary,
+        }}
       >
         {t("invite_friend.referral_code_label")}
       </Text>
@@ -36,11 +39,14 @@ const ReferralBox: React.FC<{ code: string; onClick: () => void }> = ({
           <Icon
             icon="zi-copy"
             size={20}
-            style={{ color: designSystem.colors.primary }}
+            style={{ color: designSystem.colors.brand.secondary }}
           />
           <Text
-            className="font-semibold text-[15px]"
-            style={{ color: designSystem.colors.primary }}
+            className="font-semibold"
+            style={{
+              fontSize: designSystem.typography.body.fontSize,
+              color: designSystem.colors.brand.secondary,
+            }}
           >
             {t("invite_friend.copy")}
           </Text>

@@ -53,6 +53,7 @@ export interface IExamSubmission {
  */
 export interface IExamResult {
   examId: string;
+  examName?: string;
   historyId?: string;
   score: number;
   totalQuestions: number;

@@ -64,20 +64,32 @@ export const ExamCard: React.FC<ExamCardProps> = ({
       <Box
         className="absolute top-0 right-0 px-3 py-1 rounded-bl-xl rounded-tr-xl text-[10px] font-bold uppercase tracking-wider border-b border-l"
         style={{
-          backgroundColor: exam.category === "CO_SO" ? "#E3F2FD" : "#F3E5F5",
-          color: exam.category === "CO_SO" ? "#1565C0" : "#7B1FA2",
-          borderColor: exam.category === "CO_SO" ? "#BBDEFB" : "#E1BEE7",
+          backgroundColor:
+            exam.category === "CO_SO"
+              ? designSystem.colors.brand.categories.co_so.bg
+              : designSystem.colors.brand.categories.professional.bg,
+          color:
+            exam.category === "CO_SO"
+              ? designSystem.colors.brand.categories.co_so.text
+              : designSystem.colors.brand.categories.professional.text,
+          borderColor:
+            exam.category === "CO_SO"
+              ? designSystem.colors.brand.categories.co_so.border
+              : designSystem.colors.brand.categories.professional.border,
         }}
       >
         {t(`exams.tabs.${exam.category}`)}
       </Box>
 
-      {/* Status Badge */}
       <Box
         className="flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium ml-2"
         style={{
-          backgroundColor: exam.isCompleted ? "#B8D4E6" : "#6B7280",
-          color: exam.isCompleted ? "#1E3A5F" : "#FFFFFF",
+          backgroundColor: exam.isCompleted
+            ? designSystem.colors.brand.status.completed.bg
+            : designSystem.colors.brand.status.notStarted.bg,
+          color: exam.isCompleted
+            ? designSystem.colors.brand.status.completed.text
+            : designSystem.colors.brand.status.notStarted.text,
         }}
       >
         {exam.isCompleted

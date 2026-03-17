@@ -2,6 +2,7 @@ import React from "react";
 import { Box, Text } from "zmp-ui";
 import { PieChart, Pie, Cell } from "recharts";
 import { t } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 
 const getMessage = (pct: number) => {
   if (pct >= 90) return t("quiz.result.messages.excellent");
@@ -40,8 +41,8 @@ export const ResultChart: React.FC<ResultChartProps> = ({
             dataKey="value"
             strokeWidth={0}
           >
-            <Cell fill="#1E3A8A" />
-            <Cell fill="#C8D9E6" />
+            <Cell fill={designSystem.colors.brand.answer.selectedBorder} />
+            <Cell fill={designSystem.colors.brand.accent} />
           </Pie>
         </PieChart>
 
@@ -49,14 +50,24 @@ export const ResultChart: React.FC<ResultChartProps> = ({
         <Box className="absolute flex flex-col items-center">
           <Text
             className="font-bold leading-none"
-            style={{ fontSize: "32px", color: "#1F2937" }}
+            style={{
+              fontSize: "32px",
+              color: designSystem.colors.text.primary,
+            }}
           >
             {scoreOutOf10}
-            <span style={{ fontSize: "18px", color: "#6B7280" }}>/10</span>
+            <span
+              style={{
+                fontSize: designSystem.typography.heading.fontSize,
+                color: designSystem.colors.text.muted,
+              }}
+            >
+              /10
+            </span>
           </Text>
           <Text
             className="font-semibold mt-1"
-            style={{ fontSize: "15px", color }}
+            style={{ fontSize: designSystem.typography.body.fontSize, color }}
           >
             {label}
           </Text>
@@ -66,7 +77,11 @@ export const ResultChart: React.FC<ResultChartProps> = ({
       {/* Motivational message */}
       <Text
         className="text-center mt-3"
-        style={{ fontSize: "14px", color: "#6B7280", maxWidth: "260px" }}
+        style={{
+          fontSize: designSystem.typography.bodySm.fontSize,
+          color: designSystem.colors.text.muted,
+          maxWidth: "260px",
+        }}
       >
         {getMessage(percentage)}
       </Text>

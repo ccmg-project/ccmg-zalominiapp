@@ -131,7 +131,7 @@ const QuizPage: React.FC = () => {
         <Box className="text-center px-6">
           <Text
             className="text-lg font-semibold mb-4"
-            style={{ color: designSystem.colors.error }}
+            style={{ color: designSystem.colors.text.error }}
           >
             {error || t("common.notFound")}
           </Text>

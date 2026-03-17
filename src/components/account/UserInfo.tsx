@@ -48,7 +48,11 @@ const UserInfo: React.FC<UserinfoProps> = ({
       </Box>
       {isLoggedIn ? (
         <>
-          <Text.Title size="xLarge" className="font-bold text-gray-800">
+          <Text.Title
+            size="xLarge"
+            className="font-bold"
+            style={{ color: designSystem.colors.gray[800] }}
+          >
             {user.name && hasProfile ? user.name : t("auth.guest")}
           </Text.Title>
 
@@ -102,7 +106,10 @@ const UserInfo: React.FC<UserinfoProps> = ({
       ) : (
         <Text
           className="font-semibold"
-          style={{ fontSize: "15px", color: designSystem.colors.gray[400] }}
+          style={{
+            fontSize: designSystem.typography.body.fontSize,
+            color: designSystem.colors.gray[400],
+          }}
         >
           {t("common.loading")}
         </Text>

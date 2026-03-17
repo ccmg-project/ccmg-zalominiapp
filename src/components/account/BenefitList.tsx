@@ -24,14 +24,20 @@ const BenefitItem: React.FC<BenefitItemProps> = ({ icon, title, desc }) => (
     </Box>
     <Box>
       <Text.Title
-        className="font-bold text-[15px] mb-1 font-lexend"
-        style={{ color: designSystem.colors.brand.primary }}
+        className="font-bold mb-1 font-lexend"
+        style={{
+          fontSize: designSystem.typography.body.fontSize,
+          color: designSystem.colors.brand.primary,
+        }}
       >
         {title}
       </Text.Title>
       <Text
-        className="text-xs leading-relaxed font-lexend"
-        style={{ color: designSystem.colors.text.muted }}
+        className="leading-relaxed font-lexend"
+        style={{
+          fontSize: designSystem.typography.bodyXs.fontSize,
+          color: designSystem.colors.text.muted,
+        }}
       >
         {desc}
       </Text>

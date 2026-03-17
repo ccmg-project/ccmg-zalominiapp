@@ -7,6 +7,7 @@ interface ExamHeaderProps {
 }
 
 import PageHeader from "@/components/common/PageHeader";
+import { designSystem } from "@/constants/designSystem";
 
 /**
  * ExamHeader Component
@@ -32,7 +33,7 @@ export const ExamHeader: React.FC<ExamHeaderProps> = ({
       title={title}
       showBackIcon={showBack}
       onBackClick={handleBack}
-      className="border-b border-gray-200"
+      style={{ borderBottom: `1px solid ${designSystem.colors.gray[200]}` }}
     />
   );
 };

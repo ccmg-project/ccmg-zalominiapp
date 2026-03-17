@@ -16,8 +16,9 @@ const TopicItem: React.FC<TopicItemProps> = ({ icon, label, onClick }) => (
     onClick={onClick}
   >
     <Box
-      className="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 text-[24px]"
+      className="w-12 h-12 rounded-2xl flex items-center justify-center mb-3"
       style={{
+        fontSize: designSystem.icon.medium,
         backgroundColor: designSystem.colors.brand.accent,
         color: designSystem.colors.brand.secondary,
       }}

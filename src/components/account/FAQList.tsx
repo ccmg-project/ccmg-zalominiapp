@@ -18,8 +18,11 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
     >
       <Box className="flex items-center justify-between">
         <Text
-          className="font-medium text-[15px] font-lexend"
-          style={{ color: designSystem.colors.brand.primary }}
+          className="font-medium font-lexend"
+          style={{
+            fontSize: designSystem.typography.body.fontSize,
+            color: designSystem.colors.brand.primary,
+          }}
         >
           {question}
         </Text>
@@ -42,8 +45,11 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
           style={{ borderColor: designSystem.colors.gray[100] }}
         >
           <Text
-            className="text-sm leading-relaxed text-justify font-lexend"
-            style={{ color: designSystem.colors.text.secondary }}
+            className="leading-relaxed text-justify font-lexend"
+            style={{
+              fontSize: designSystem.typography.bodySm.fontSize,
+              color: designSystem.colors.text.secondary,
+            }}
           >
             {answer}
           </Text>

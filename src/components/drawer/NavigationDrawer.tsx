@@ -6,6 +6,7 @@ import { MenuItem } from "@/types/MenuItem";
 import DrawerHeader from "./DrawerHeader";
 import DrawerMenuItem from "./DrawerMenuItem";
 import { useTranslation } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 
 interface NavigationDrawerProps {
   visible: boolean;
@@ -37,7 +38,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
       maskClosable
       swipeToClose
       height="100%" // Dùng 100% thay vì 100vh để khớp chính xác Viewport
-      style={{ backgroundColor: "#F8FAFC" }}
+      style={{ backgroundColor: designSystem.colors.background.tertiary }}
     >
       <Box
         className="flex flex-col h-full"
@@ -64,7 +65,10 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
         <Box className="flex-none px-4 pb-6">
           <Text
             className="text-center block"
-            style={{ fontSize: "12px", color: "#9CA3AF" }}
+            style={{
+              fontSize: designSystem.typography.bodyXs.fontSize,
+              color: designSystem.colors.gray[400],
+            }}
           >
             {t("drawer.version")} 1.0.0
           </Text>

@@ -1,8 +1,8 @@
 import { openChat, followOA } from "zmp-sdk";
 import { useSnackbar } from "zmp-ui";
-import { openShareSheet } from "zmp-sdk";
-import { getAppInfo } from "zmp-sdk/apis";
+import { openShareSheet, openPostFeed } from "zmp-sdk";
 import { t } from "@/i18n";
+import testImage from "@/assets/images/hero-background.jpg";
 
 export const useZaloOA = () => {
   const { openSnackbar } = useSnackbar();
@@ -65,5 +65,28 @@ export const useZaloOA = () => {
       });
     }
   };
-  return { handleChatOA, handleFollowOA, handleShare, OA_ID, APP_ID };
+
+  // share to feed
+  const handleShareToFeed = async (examName: string, score: string, thumb?: string) => {
+    try {
+      // Use image type exclusively as requested for maximum visibility on wall
+      await openPostFeed({
+        type: "image",
+        data: {
+          imageUrl: thumb || testImage,
+        },
+      });
+    } catch (error) {
+      console.error("Share move feed error:", error);
+    }
+  };
+
+  return {
+    handleChatOA,
+    handleFollowOA,
+    handleShare,
+    handleShareToFeed,
+    OA_ID,
+    APP_ID,
+  };
 };

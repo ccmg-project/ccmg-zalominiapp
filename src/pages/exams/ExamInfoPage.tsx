@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Page, Box, Text, Button, Header } from "zmp-ui";
+import { Page, Box, Text, Button } from "zmp-ui";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { examApi } from "@/api/examApi";
 import { IExam } from "@/types/Exam";
@@ -9,6 +9,7 @@ import CustomButton from "@/components/drawer/CustomButton";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { Loading, PageHeader } from "@/components/common";
 import { t, getCurrentLanguage } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 
 const ExamInfoPage = () => {
   const { examId } = useParams();
@@ -92,8 +93,11 @@ const ExamInfoPage = () => {
   // Loading State
   if (isLoading) {
     return (
-      <Page className="flex flex-col bg-slate-50">
-        <Header title={t("quiz.info.title")} showBackIcon={true} />
+      <Page
+        className="flex flex-col"
+        style={{ backgroundColor: designSystem.colors.background.secondary }}
+      >
+        <PageHeader title={t("quiz.info.title")} showBackIcon={true} />
         <Box className="flex-1 flex flex-col items-center justify-center p-6 text-center">
           <Loading />
         </Box>
@@ -104,14 +108,26 @@ const ExamInfoPage = () => {
   // Error State
   if (error || !exam) {
     return (
-      <Page className="flex flex-col bg-slate-50">
-        <Header title={t("quiz.info.title")} showBackIcon={true} />
+      <Page
+        className="flex flex-col"
+        style={{ backgroundColor: designSystem.colors.background.secondary }}
+      >
+        <PageHeader title={t("quiz.info.title")} showBackIcon={true} />
         <Box className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-          <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
-          <Text className="text-gray-800 font-medium mb-2">
+          <AlertCircle
+            className="w-12 h-12 mb-4"
+            style={{ color: designSystem.colors.brand.status.error.fill }}
+          />
+          <Text
+            className="font-medium mb-2"
+            style={{ color: designSystem.colors.text.primary }}
+          >
             {t("quiz.info.errors.generic")}
           </Text>
-          <Text className="text-gray-500 text-sm">
+          <Text
+            className="text-sm"
+            style={{ color: designSystem.colors.text.muted }}
+          >
             {error || t("quiz.info.errors.noData")}
           </Text>
           <Button
@@ -131,13 +147,22 @@ const ExamInfoPage = () => {
   const questionCount = Object.keys(exam.questions || {}).length;
 
   return (
-    <Page className="flex flex-col bg-slate-50 relative">
+  
+    <Page
+      className="flex flex-col relative"
+      style={{ backgroundColor: designSystem.colors.background.secondary }}
+    >
       <PageHeader title={t("quiz.info.title")} showBackIcon={true} />
 
       <Box className="flex-1 overflow-y-auto pb-6 pt-2 no-scrollbar">
         {/* Banner Image */}
         <Box className="p-4">
-          <Box className="w-full aspect-[2/1] rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center relative overflow-hidden shadow-sm">
+          <Box
+            className="w-full aspect-[2/1] rounded-2xl flex items-center justify-center relative overflow-hidden shadow-sm"
+            style={{
+              background: `linear-gradient(135deg, ${designSystem.colors.brand.info.blue.bg} 0%, ${designSystem.colors.background.secondary} 100%)`,
+            }}
+          >
             <img
               src="https://img.freepik.com/free-vector/online-test-concept-illustration_114360-5473.jpg" // Placeholder image
               alt="Exam Banner"
@@ -147,27 +172,49 @@ const ExamInfoPage = () => {
               }}
             />
             {/* Fallback pattern if image fails or loading */}
-            <div className="absolute inset-0 bg-blue-500/5" />
+            <div
+              className="absolute inset-0"
+              style={{ backgroundColor: `${designSystem.colors.brand.info.blue.icon}0D` }}
+            />
           </Box>
         </Box>
 
         {/* Exam Title & Stats */}
         <Box className="px-4 mb-6">
-          <Text.Title className="text-xl font-bold text-slate-800 mb-4">
+          <Text.Title
+            className="text-xl font-bold mb-4"
+            style={{ color: designSystem.colors.text.primary }}
+          >
             {exam.name}
           </Text.Title>
 
           <Box className="space-y-3">
             {/* Time */}
-            <Box className="bg-blue-50 rounded-lg p-3 flex items-center gap-3">
-              <Box className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-blue-500">
+            {/* Time */}
+            <Box
+              className="rounded-xl p-3 flex items-center gap-3"
+              style={{ backgroundColor: designSystem.colors.brand.info.blue.bg }}
+            >
+              <Box
+                className="w-8 h-8 rounded-full flex items-center justify-center"
+                style={{
+                  backgroundColor: designSystem.colors.background.primary,
+                  color: designSystem.colors.brand.info.blue.icon,
+                }}
+              >
                 <Clock size={16} />
               </Box>
               <Box>
-                <Text className="text-xs text-gray-500 font-medium uppercase">
+                <Text
+                  className="text-xs font-medium uppercase"
+                  style={{ color: designSystem.colors.text.muted }}
+                >
                   {t("quiz.info.duration")}
                 </Text>
-                <Text className="text-sm font-semibold text-gray-800">
+                <Text
+                  className="text-sm font-semibold"
+                  style={{ color: designSystem.colors.text.primary }}
+                >
                   {Math.floor(exam.durationSeconds / 60)}{" "}
                   {t("quiz.info.minutes")}
                 </Text>
@@ -175,15 +222,31 @@ const ExamInfoPage = () => {
             </Box>
 
             {/* Questions */}
-            <Box className="bg-purple-50 rounded-lg p-3 flex items-center gap-3">
-              <Box className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-purple-500">
+            {/* Questions */}
+            <Box
+              className="rounded-xl p-3 flex items-center gap-3"
+              style={{ backgroundColor: designSystem.colors.brand.info.purple.bg }}
+            >
+              <Box
+                className="w-8 h-8 rounded-full flex items-center justify-center"
+                style={{
+                  backgroundColor: designSystem.colors.background.primary,
+                  color: designSystem.colors.brand.info.purple.icon,
+                }}
+              >
                 <HelpCircle size={16} />
               </Box>
               <Box>
-                <Text className="text-xs text-gray-500 font-medium uppercase">
+                <Text
+                  className="text-xs font-medium uppercase"
+                  style={{ color: designSystem.colors.text.muted }}
+                >
                   {t("quiz.info.questionCount")}
                 </Text>
-                <Text className="text-sm font-semibold text-gray-800">
+                <Text
+                  className="text-sm font-semibold"
+                  style={{ color: designSystem.colors.text.primary }}
+                >
                   {questionCount} {t("quiz.info.questions")}
                 </Text>
               </Box>
@@ -201,7 +264,15 @@ const ExamInfoPage = () => {
       </Box>
 
       {/* Footer Action */}
-      <Box className="bg-white p-4 border-t border-gray-100 pb-safe-area mt-auto shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10">
+      {/* Footer Action */}
+      <Box
+        className="p-4 pb-safe-area mt-auto z-10"
+        style={{
+          backgroundColor: designSystem.colors.background.primary,
+          borderTop: `1px solid ${designSystem.colors.gray[100]}`,
+          boxShadow: "0 -4px 6px -1px rgba(0,0,0,0.05)",
+        }}
+      >
         {authLoading ? (
           <CustomButton
             label={t("quiz.info.authenticating")}

@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Text, Modal } from "zmp-ui";
 import { t } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 
 export type ModalType = "none" | "incomplete" | "early" | "submit" | "timeup" | "exit";
 
@@ -102,7 +103,11 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       maskClosable={modalType !== "timeup" && modalType !== "exit"}
     >
       <Box className="px-2 pt-4 pb-2">
-        <Text size="normal" className="text-center text-gray-600">
+        <Text
+          size="normal"
+          className="text-center"
+          style={{ color: designSystem.colors.text.secondary }}
+        >
           {getMessage()}
         </Text>
       </Box>

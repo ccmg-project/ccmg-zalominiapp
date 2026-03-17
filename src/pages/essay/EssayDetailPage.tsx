@@ -8,6 +8,7 @@ import { Essay } from "@/types/Essay";
 import { Loading } from "@/components/common";
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 
 const EssayDetailPage = () => {
   const { id: initialId } = useParams<{ id: string }>();
@@ -77,7 +78,7 @@ const EssayDetailPage = () => {
   return (
     <Page
       className="flex flex-col h-screen !overflow-hidden"
-      style={{ backgroundColor: "#EEF5FA" }}
+      style={{ backgroundColor: designSystem.colors.brand.background }}
     >
       {/* Fixed Header Container */}
       <Box className="flex-none z-[1000] relative bg-white pt-6">
@@ -99,17 +100,18 @@ const EssayDetailPage = () => {
           }
           showBackIcon={true}
           onBackClick={() => navigate("/essay")}
-          backgroundColor="#FFFFFF"
+          backgroundColor={designSystem.colors.background.primary}
           className="essay-detail-header"
           style={{ borderBottom: "none" }}
         />
 
         {/* Option 1: Slim Progress Bar */}
         {allEssays.length > 0 && (
-          <Box className="h-[3px] w-full bg-gray-50 overflow-hidden">
+          <Box className="h-[3px] w-full overflow-hidden" style={{ backgroundColor: designSystem.colors.gray[50] }}>
             <Box
-              className="h-full bg-[#7A9AB5] transition-all duration-300 ease-out"
+              className="h-full transition-all duration-300 ease-out"
               style={{
+                backgroundColor: designSystem.colors.brand.interactive,
                 width: `${((currentIndex + 1) / allEssays.length) * 100}%`,
               }}
             />
@@ -120,12 +122,17 @@ const EssayDetailPage = () => {
       {/* Main Content Area */}
       <Box className="flex-1 overflow-hidden relative">
         {loading && allEssays.length === 0 ? (
-          <Box className="absolute inset-0 z-50 flex justify-center items-center bg-[#EEF5FA]">
+          <Box
+            className="absolute inset-0 z-50 flex justify-center items-center"
+            style={{ backgroundColor: designSystem.colors.brand.background }}
+          >
             <Loading />
           </Box>
         ) : !essay && allEssays.length === 0 ? (
           <Box className="flex-1 flex justify-center items-center">
-            <p className="text-red-500">{t("essay.notFound")}</p>
+            <p style={{ color: designSystem.colors.text.error }}>
+              {t("essay.notFound")}
+            </p>
           </Box>
         ) : (
           <>
@@ -157,17 +164,26 @@ const EssayDetailPage = () => {
                           className="text-[10px] font-bold px-3 py-1 rounded-lg uppercase tracking-wider border"
                           style={{
                             backgroundColor:
-                              item.category === "CO_SO" ? "#E3F2FD" : "#F3E5F5",
+                              item.category === "CO_SO"
+                                ? designSystem.colors.brand.categories.co_so.bg
+                                : designSystem.colors.brand.categories.professional.bg,
                             color:
-                              item.category === "CO_SO" ? "#1565C0" : "#7B1FA2",
+                              item.category === "CO_SO"
+                                ? designSystem.colors.brand.categories.co_so.text
+                                : designSystem.colors.brand.categories.professional.text,
                             borderColor:
-                              item.category === "CO_SO" ? "#BBDEFB" : "#E1BEE7",
+                              item.category === "CO_SO"
+                                ? designSystem.colors.brand.categories.co_so.border
+                                : designSystem.colors.brand.categories.professional.border,
                           }}
                         >
                           {t(`exams.tabs.${item.category}`)}
                         </span>
                       </Box>
-                      <p className="text-gray-900 text-base font-medium leading-relaxed">
+                      <p
+                        className="text-base font-medium leading-relaxed"
+                        style={{ color: designSystem.colors.gray[900] }}
+                      >
                         {item.content.replace(/^[-\s•]+/, "").trim()}
                       </p>
                     </Box>
@@ -175,7 +191,10 @@ const EssayDetailPage = () => {
                     {/* Key Points Section */}
                     {item.keywords && item.keywords.length > 0 && (
                       <Box className="bg-white rounded-2xl p-3 mb-4 shadow-sm">
-                        <h3 className="text-gray-800 font-bold mb-4 flex items-center gap-2">
+                        <h3
+                          className="font-bold mb-4 flex items-center gap-2"
+                          style={{ color: designSystem.colors.gray[800] }}
+                        >
                           <span className="text-xl">💡</span>{" "}
                           {t("essay.suggestions")}
                         </h3>
@@ -190,19 +209,38 @@ const EssayDetailPage = () => {
                               <li
                                 key={index}
                                 className={`flex items-start gap-3 p-3 rounded-xl transition-colors ${
-                                  isHeader
-                                    ? "mt-2 first:mt-0"
-                                    : "hover:bg-[#F9FAFB]"
+                                  isHeader ? "mt-2 first:mt-0" : ""
                                 }`}
+                                style={
+                                  !isHeader
+                                    ? {
+                                        backgroundColor: "transparent",
+                                      }
+                                    : undefined
+                                }
+                                onMouseEnter={(e) => {
+                                  if (!isHeader)
+                                    e.currentTarget.style.backgroundColor =
+                                      designSystem.colors.gray[50];
+                                }}
+                                onMouseLeave={(e) => {
+                                  if (!isHeader)
+                                    e.currentTarget.style.backgroundColor =
+                                      "transparent";
+                                }}
                               >
                                 {!isHeader && (
                                   <span
                                     className="flex-shrink-0 w-2 h-2 rounded-full mt-2"
-                                    style={{ backgroundColor: "#7A9AB5" }}
+                                    style={{
+                                      backgroundColor:
+                                        designSystem.colors.brand.interactive,
+                                    }}
                                   />
                                 )}
                                 <span
-                                  className={`text-gray-700 leading-relaxed`}
+                                  className="leading-relaxed"
+                                  style={{ color: designSystem.colors.gray[700] }}
                                 >
                                   {cleanedKeyword}
                                 </span>
@@ -220,17 +258,20 @@ const EssayDetailPage = () => {
             {/* Fixed Next Button */}
             {allEssays.length > 0 && (
               <Box
-                className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 z-50"
-                style={{ height: "min-content" }}
+                className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t z-50"
+                style={{
+                  height: "min-content",
+                  borderColor: designSystem.colors.gray[100],
+                }}
               >
                 <Button
                   fullWidth
                   onClick={handleNextQuestion}
                   style={{
-                    backgroundColor: "#7A9AB5",
-                    borderRadius: "12px",
+                    backgroundColor: designSystem.colors.brand.interactive,
+                    borderRadius: designSystem.borderRadius.md,
                     padding: "14px",
-                    fontSize: "16px",
+                    fontSize: designSystem.typography.heading.fontSize,
                     fontWeight: 600,
                   }}
                 >

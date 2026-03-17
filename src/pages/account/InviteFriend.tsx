@@ -8,6 +8,7 @@ import { CustomButton } from "@/components/drawer";
 import { HeroSection, ReferralBox, BenefitList } from "@/components/account";
 import { useZaloOA } from "@/hooks/useZaloOA";
 import { copyToClipboard } from "@/utils";
+import { designSystem } from "@/constants/designSystem";
 
 const InviteFriend = () => {
   const navigate = useNavigate();
@@ -25,9 +26,10 @@ const InviteFriend = () => {
       />
 
       <Box
-        className="bg-[#EEF5FA] flex-1 overflow-y-auto pb-24 px-4 no-scrollbar"
+        className="flex-1 overflow-y-auto pb-24 px-4 no-scrollbar"
         style={{
           paddingTop: "16px",
+          backgroundColor: designSystem.colors.brand.background,
         }}
       >
         {/* Hero Section */}

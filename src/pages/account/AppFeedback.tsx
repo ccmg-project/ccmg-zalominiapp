@@ -74,7 +74,10 @@ const AppFeedback: React.FC = () => {
   };
 
   return (
-    <Page className="bg-[#F4F7F9] flex flex-col h-screen">
+    <Page
+      className="flex flex-col h-screen"
+      style={{ backgroundColor: designSystem.colors.brand.background }}
+    >
       {/* Header */}
       <PageHeader
         title={t("feedback.title")}
@@ -84,14 +87,21 @@ const AppFeedback: React.FC = () => {
       />
 
       <Box className="flex-1 overflow-y-auto px-4 pt-4 pb-12 no-scrollbar">
-        <Text className="text-gray-500 mb-6 text-center">
+        <Text
+          className="mb-6 text-center"
+          style={{
+            fontSize: designSystem.typography.body.fontSize,
+            color: designSystem.colors.gray[500],
+          }}
+        >
           {t("feedback.description")}
         </Text>
         {/* Category Selection */}
         <Box className="mb-6 bg-white p-4 rounded-2xl shadow-sm">
           <Text
             size="small"
-            className="font-bold text-gray-400 mb-2 block uppercase tracking-wider"
+            className="font-bold mb-2 block uppercase tracking-wider"
+            style={{ color: designSystem.colors.gray[400] }}
           >
             {t("feedback.category")}
           </Text>
@@ -114,7 +124,8 @@ const AppFeedback: React.FC = () => {
         <Box className="mb-6 bg-white p-4 rounded-2xl shadow-sm">
           <Text
             size="small"
-            className="font-bold text-gray-400 mb-2 block uppercase tracking-wider"
+            className="font-bold mb-2 block uppercase tracking-wider"
+            style={{ color: designSystem.colors.gray[400] }}
           >
             {t("feedback.rating")}
           </Text>
@@ -126,9 +137,12 @@ const AppFeedback: React.FC = () => {
                 className="cursor-pointer transition-transform active:scale-90"
               >
                 {star <= rating ? (
-                  <IoStar size={36} color="#FBBF24" />
+                  <IoStar size={36} color={designSystem.colors.brand.star} />
                 ) : (
-                  <IoStarOutline size={36} color="#D1D5DB" />
+                  <IoStarOutline
+                    size={36}
+                    color={designSystem.colors.gray[300]}
+                  />
                 )}
               </Box>
             ))}
@@ -138,7 +152,8 @@ const AppFeedback: React.FC = () => {
         <Box className="mb-8 bg-white p-4 rounded-2xl shadow-sm">
           <Text
             size="small"
-            className="font-bold text-gray-400 mb-2 block uppercase tracking-wider"
+            className="font-bold mb-2 block uppercase tracking-wider"
+            style={{ color: designSystem.colors.gray[400] }}
           >
             {t("feedback.message")}
           </Text>
@@ -155,10 +170,14 @@ const AppFeedback: React.FC = () => {
             onClick={(e) => {
               // Scroll even if already focused and the user taps the input again
               setTimeout(() => {
-                (e.target as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
+                (e.target as HTMLElement).scrollIntoView({
+                  behavior: "smooth",
+                  block: "center",
+                });
               }, 300);
             }}
-            className="!border-none !bg-gray-50 !rounded-xl p-3 min-h-[150px]"
+            className="!border-none !rounded-xl p-3 min-h-[150px]"
+            style={{ backgroundColor: designSystem.colors.gray[50] }}
           />
         </Box>
         {/* Submit Button */}
