@@ -1,6 +1,6 @@
-import React from "react";
 import { Box, Text } from "zmp-ui";
 import { Check, X } from "lucide-react";
+import { designSystem } from "@/constants/designSystem";
 
 interface HistoryItemProps {
   id: string; // Tích hợp id để dẫn tới trang chi tiết
@@ -24,31 +24,53 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
 
   return (
     <Box
-      className="bg-white p-4 rounded-xl flex items-center justify-between mb-4 last:mb-0 shadow-sm border border-gray-100 cursor-pointer active:bg-gray-50 transition-colors"
+      className="p-4 rounded-xl flex items-center justify-between mb-4 last:mb-0 border cursor-pointer transition-colors"
+      style={{
+        backgroundColor: designSystem.colors.background.primary,
+        boxShadow: designSystem.elevation.sm,
+        borderColor: designSystem.colors.gray[100],
+      }}
       onClick={() => onClick && onClick(id)}
     >
       <Box className="flex items-center gap-4">
         {/* Icon Box */}
         <div
-          className={`w-12 h-12 rounded-xl flex items-center justify-center ${isPass ? "bg-green-100" : "bg-red-100"
-            }`}
+          className="w-12 h-12 rounded-xl flex items-center justify-center"
+          style={{
+            backgroundColor: isPass
+              ? designSystem.colors.brand.status.success.bg
+              : designSystem.colors.brand.status.error.bg,
+          }}
         >
           <div
-            className={`w-8 h-8 rounded-full flex items-center justify-center ${isPass ? "bg-green-500" : "bg-red-500"
-              }`}
+            className="w-8 h-8 rounded-full flex items-center justify-center"
+            style={{
+              backgroundColor: isPass
+                ? designSystem.colors.brand.status.success.fill
+                : designSystem.colors.brand.status.error.fill,
+            }}
           >
             {isPass ? (
-              <Check size={20} className="text-white" strokeWidth={3} />
+              <Check size={20} style={{ color: designSystem.colors.text.white }} strokeWidth={3} />
             ) : (
-              <X size={20} className="text-white" strokeWidth={3} />
+              <X size={20} style={{ color: designSystem.colors.text.white }} strokeWidth={3} />
             )}
           </div>
         </div>
 
         {/* Info */}
         <Box>
-          <Text className="text-gray-500 font-medium text-sm mb-1">{date}</Text>
-          <Text.Title size="small" className="font-bold text-slate-800">
+          <Text
+            className="font-medium text-sm mb-1"
+            style={{ color: designSystem.colors.text.muted }}
+          >
+            {date}
+          </Text>
+          <Text.Title
+            size="small"
+            className="font-bold"
+            style={{ color: designSystem.colors.text.primary }}
+          >
             Điểm : {score}/{totalScore}
           </Text.Title>
         </Box>
@@ -66,19 +88,33 @@ const HistorySection: React.FC<HistorySectionProps> = ({ historyData, onItemClic
   if (!historyData || historyData.length === 0) {
     return (
       <Box className="px-4">
-        <Text.Title size="small" className="font-bold text-slate-800 mb-3">
-          Lịch sử làm bài
-        </Text.Title>
-        <Box className="bg-white p-4 rounded-xl flex items-center justify-center text-gray-400">
-          <Text>Chưa có lịch sử làm bài</Text>
-        </Box>
+      <Text.Title
+        size="small"
+        className="font-bold mb-3"
+        style={{ color: designSystem.colors.text.primary }}
+      >
+        Lịch sử làm bài
+      </Text.Title>
+      <Box
+        className="p-4 rounded-xl flex items-center justify-center"
+        style={{
+          backgroundColor: designSystem.colors.background.primary,
+          color: designSystem.colors.text.muted,
+        }}
+      >
+        <Text>Chưa có lịch sử làm bài</Text>
+      </Box>
       </Box>
     );
   }
 
   return (
     <Box className="px-4">
-      <Text.Title size="small" className="font-bold text-slate-800 mb-3">
+      <Text.Title
+        size="small"
+        className="font-bold mb-3"
+        style={{ color: designSystem.colors.text.primary }}
+      >
         Lịch sử làm bài
       </Text.Title>
       <Box>

@@ -18,7 +18,10 @@ const AccountMenu: React.FC<{ items: MenuItem[] }> = ({ items }) => {
         return (
           <Box
             key={index}
-            className="bg-white rounded-full py-2 pr-4 pl-2 flex items-center justify-between shadow-sm active:bg-gray-50 transition-colors"
+            className="bg-white rounded-full py-2 pr-4 pl-2 flex items-center justify-between shadow-sm transition-colors"
+            style={{
+              cursor: "pointer",
+            }}
             onClick={() => {
               if (item.path) {
                 navigate(item.path);

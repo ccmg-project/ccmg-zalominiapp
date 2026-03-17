@@ -1,9 +1,11 @@
 import React, { useState, useMemo } from "react";
-import { Page, Box, Text, Icon } from "zmp-ui";
+import { Page, Box, Text, Icon, useSnackbar } from "zmp-ui";
 import { List, EyeOff, Lightbulb } from "lucide-react";
 import CustomButton from "@/components/drawer/CustomButton";
 import HistoryHeader from "./HistoryHeader";
-import AdModal from "@/components/common/AdModal";
+import { PhoneRequestModal2 } from "@/components/common";
+import { useZaloUser } from "@/hooks/useZaloUser";
+import { serviceContainer } from "@/services/ServiceContainer";
 
 import { IExamHistoryDetailData, IHistoryDetailOption } from "@/api/examApi";
 import { QuestionReviewSheet } from "@/components/common";
@@ -19,7 +21,10 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [sheetVisible, setSheetVisible] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [unlockedExplanations, setUnlockedExplanations] = useState<string[]>([]);
-  const [showAdModal, setShowAdModal] = useState(false);
+  const [showPhoneModal, setShowPhoneModal] = useState(false);
+  const [isRequesting, setIsRequesting] = useState(false);
+  const { hasPhone, requestPhoneNumber } = useZaloUser();
+  const { openSnackbar } = useSnackbar();
 
   const sortedDetails = useMemo(() => {
     if (!data.questionOrder || data.questionOrder.length === 0) {
@@ -87,21 +92,65 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
       // If already showing, just hide it
       setShowExplanation(false);
     } else {
-      // If not showing, verify if it's unlocked
+      // If not showing, verify if they have phone number first
+      if (!hasPhone) {
+        // Check if user is authenticated before showing modal
+        const isAuthenticated = serviceContainer.authService.isAuthenticated();
+
+        if (isAuthenticated) {
+          setShowPhoneModal(true);
+        } else {
+          openSnackbar({
+            text: t("support.loginToLinkPhone"),
+            type: "warning",
+            duration: 3000,
+          });
+        }
+        return;
+      }
+
+      // Verify if it's unlocked for this session/question
       if (isExplanationUnlocked) {
         setShowExplanation(true);
       } else {
-        // Not unlocked yet, show Ad Modal
-        setShowAdModal(true);
+        // Unlock it immediately since we're using Option 1 (freemium phone wall only)
+        // If we want ads later, we can re-enable showAdModal here
+        setUnlockedExplanations((prev) => [...prev, currentQuestionId]);
+        setShowExplanation(true);
       }
     }
   };
 
-  const handleAdFinished = () => {
-    // Unlock the explanation for the current question
-    setUnlockedExplanations((prev) => [...prev, currentQuestionId]);
-    // Automatically show the explanation after the ad finishes
-    setShowExplanation(true);
+  const handlePhoneRequest = async () => {
+    setIsRequesting(true);
+    try {
+      const success = await requestPhoneNumber();
+      if (success) {
+        setShowPhoneModal(false);
+        // Auto unlock and show explanation after success
+        setUnlockedExplanations((prev) => [...prev, currentQuestionId]);
+        setShowExplanation(true);
+        openSnackbar({
+          text: t("support.linkPhoneSuccess"),
+          type: "success",
+          duration: 3000,
+        });
+      } else {
+        openSnackbar({
+          text: t("support.linkPhoneError"),
+          type: "warning",
+          duration: 3000,
+        });
+      }
+    } catch (error) {
+      openSnackbar({
+        text: t("support.errorTryAgain"),
+        type: "error",
+        duration: 3000,
+      });
+    } finally {
+      setIsRequesting(false);
+    }
   };
 
   const getOptionStyles = (option: IHistoryDetailOption) => {
@@ -301,12 +350,12 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         mode="history"
       />
 
-      {/* Ad Modal */}
-      {/* <AdModal
-        visible={showAdModal}
-        onClose={() => setShowAdModal(false)}
-        onAdFinished={handleAdFinished}
-      /> */}
+      <PhoneRequestModal2
+        visible={showPhoneModal}
+        onClose={() => setShowPhoneModal(false)}
+        onRequest={handlePhoneRequest}
+        loading={isRequesting}
+      />
     </Page>
   );
 };

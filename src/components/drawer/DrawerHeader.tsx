@@ -41,12 +41,16 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
       <Box className="flex flex-col items-center">
         <Box
           className="w-20 h-20 rounded-full flex items-center justify-center mb-3 border-2 border-white shadow-sm"
-          style={{ backgroundColor: "#C8D9E6" }}
+          style={{ backgroundColor: designSystem.colors.brand.accent }}
         >
           {isLoggedIn && userAvatar ? (
             <Avatar src={userAvatar} className="w-full h-full object-cover" />
           ) : (
-            <Icon icon="zi-user" size={32} style={{ color: "#4A708B" }} />
+            <Icon
+              icon="zi-user"
+              size={32}
+              style={{ color: designSystem.colors.brand.secondary }}
+            />
           )}
         </Box>
 
@@ -55,8 +59,8 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
           <Text
             className="font-semibold"
             style={{
-              fontSize: "15px",
-              color: designSystem.colors.primary,
+              fontSize: designSystem.typography.body.fontSize,
+              color: designSystem.colors.brand.primary,
             }}
           >
             {isRealName(zaloUser?.name)
@@ -67,7 +71,10 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
           /* Not logged-in — silent auth is in progress or user is guest */
           <Text
             className="font-semibold"
-            style={{ fontSize: "15px", color: designSystem.colors.gray[500] }}
+            style={{
+              fontSize: designSystem.typography.body.fontSize,
+              color: designSystem.colors.gray[500],
+            }}
           >
             {displayUserName}
           </Text>

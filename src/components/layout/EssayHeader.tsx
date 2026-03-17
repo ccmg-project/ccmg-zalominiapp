@@ -5,6 +5,7 @@ import PageHeader from "@/components/common/PageHeader";
 import TabBar, { TabItem } from "@/components/common/TabBar";
 import SearchBar from "@/components/common/SearchBar";
 import { t } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 
 interface EssayHeaderProps {
   searchQuery: string;
@@ -31,8 +32,8 @@ const EssayHeader: React.FC<EssayHeaderProps> = ({
         title={t("essay.title")}
         variant="centered"
         showBackIcon={false}
-        backgroundColor="#FFFFFF"
-        textColor="#1F2937"
+        backgroundColor={designSystem.colors.background.primary}
+        textColor={designSystem.colors.text.primary}
         sticky={false}
       />
 

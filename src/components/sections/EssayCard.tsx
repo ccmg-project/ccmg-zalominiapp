@@ -3,6 +3,7 @@ import { Box } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { Essay } from "@/types/Essay";
 import { t } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 
 interface EssayCardProps {
   essay: Essay;
@@ -19,11 +20,15 @@ const EssayCard: React.FC<EssayCardProps> = ({ essay, questionNumber }) => {
   return (
     <Box
       onClick={handleClick}
-      className="bg-white rounded-2xl p-5 mb-3 border border-transparent hover:border-[#C8D9E6] transition-all duration-200"
+      className="bg-white rounded-2xl p-5 mb-3 border border-transparent transition-all duration-200"
       style={{
         cursor: "pointer",
-        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+        boxShadow: designSystem.colors.brand.card.shadow,
       }}
+      onMouseEnter={(e) =>
+        (e.currentTarget.style.borderColor = designSystem.colors.brand.accent)
+      }
+      onMouseLeave={(e) => (e.currentTarget.style.borderColor = "transparent")}
     >
       <div className="flex flex-col gap-3">
         {/* Header: Badge & Category */}
@@ -31,8 +36,8 @@ const EssayCard: React.FC<EssayCardProps> = ({ essay, questionNumber }) => {
           <div
             className="flex items-center justify-center w-8 h-8 rounded-lg font-bold text-sm"
             style={{
-              backgroundColor: "#C8D9E6",
-              color: "#1F2937",
+              backgroundColor: designSystem.colors.brand.accent,
+              color: designSystem.colors.brand.primary,
             }}
           >
             {questionNumber}
@@ -41,9 +46,17 @@ const EssayCard: React.FC<EssayCardProps> = ({ essay, questionNumber }) => {
             className="text-[10px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider border"
             style={{
               backgroundColor:
-                essay.category === "CO_SO" ? "#E3F2FD" : "#F3E5F5",
-              color: essay.category === "CO_SO" ? "#1565C0" : "#7B1FA2",
-              borderColor: essay.category === "CO_SO" ? "#BBDEFB" : "#E1BEE7",
+                essay.category === "CO_SO"
+                  ? designSystem.colors.brand.categories.co_so.bg
+                  : designSystem.colors.brand.categories.professional.bg,
+              color:
+                essay.category === "CO_SO"
+                  ? designSystem.colors.brand.categories.co_so.text
+                  : designSystem.colors.brand.categories.professional.text,
+              borderColor:
+                essay.category === "CO_SO"
+                  ? designSystem.colors.brand.categories.co_so.border
+                  : designSystem.colors.brand.categories.professional.border,
             }}
           >
             {t(`exams.tabs.${essay.category}`)}
@@ -51,7 +64,13 @@ const EssayCard: React.FC<EssayCardProps> = ({ essay, questionNumber }) => {
         </div>
 
         {/* Question Content */}
-        <p className="text-gray-800 text-sm font-medium leading-relaxed line-clamp-3">
+        <p
+          className="font-medium leading-relaxed line-clamp-3"
+          style={{
+            color: designSystem.colors.gray[800],
+            fontSize: designSystem.typography.bodySm.fontSize,
+          }}
+        >
           {essay.content}
         </p>
       </div>

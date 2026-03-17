@@ -28,6 +28,14 @@ export const designSystem = {
       fontSize: "15px",
       fontWeight: 400,
     },
+    bodySm: {
+      fontSize: "14px",
+      fontWeight: 400,
+    },
+    bodyXs: {
+      fontSize: "12px",
+      fontWeight: 400,
+    },
     caption: {
       fontSize: "13px",
       fontWeight: 400,
@@ -60,6 +68,8 @@ export const designSystem = {
       secondary: "#4A708B", // Steel Blue (Caption, Secondary)
       accent: "#C8D9E6", // Sky Blue (Icon BG, Border)
       background: "#EEF5FA", // App Background
+      star: "#FBBF24", // Gold/Amber for ratings
+      interactive: "#7A9AB5", // Action Blue for buttons, tabs, etc.
 
       // Component Specific (Premium Vibe)
       card: {
@@ -83,14 +93,52 @@ export const designSystem = {
         icon: "#EA580C", // orange-600
         text: "#431407", // orange-950
       },
+      categories: {
+        co_so: {
+          bg: "#E3F2FD",
+          text: "#1565C0",
+          border: "#BBDEFB",
+        },
+        professional: {
+          bg: "#F3E5F5",
+          text: "#7B1FA2",
+          border: "#E1BEE7",
+        },
+      },
+      info: {
+        blue: {
+          bg: "#EFF6FF", // blue-50
+          icon: "#3B82F6", // blue-500
+        },
+        purple: {
+          bg: "#FAF5FF", // purple-50
+          icon: "#A855F7", // purple-500
+        },
+      },
+      status: {
+        completed: {
+          bg: "#B8D4E6",
+          text: "#1E3A5F",
+        },
+        notStarted: {
+          bg: "#6B7280",
+          text: "#FFFFFF",
+        },
+        success: {
+          bg: "#DCFCE7", // green-100
+          text: "#15803D", // green-700
+          fill: "#22C55E", // green-500
+        },
+        error: {
+          bg: "#FEE2E2", // red-100
+          text: "#B91C1C", // red-700
+          fill: "#EF4444", // red-500
+        },
+      },
+      gradients: {
+        primary: "linear-gradient(135deg, #1A56DB 0%, #1E429F 100%)",
+      },
     },
-
-    // General Semantic Colors
-    primary: "#006AF5",
-    secondary: "#00D68F",
-    success: "#00D68F",
-    error: "#EF4444",
-    warning: "#F59E0B",
 
     // Grays (Slate Scale)
     gray: {
@@ -109,8 +157,9 @@ export const designSystem = {
     // Backgrounds
     background: {
       primary: "#FFFFFF",
-      secondary: "#EEF5FA",
+      secondary: "#F8FAFC", // slate-50 (Updated to match original style)
       tertiary: "#F8FAFC",
+      navy: "#202244",
     },
 
     // Text
@@ -120,6 +169,9 @@ export const designSystem = {
       tertiary: "#4A708B",
       muted: "#94A3B8",
       white: "#FFFFFF",
+      error: "#EF4444",
+      success: "#10B981",
+      warning: "#F59E0B",
     },
   },
 
@@ -149,22 +201,6 @@ export const designSystem = {
     lg: "16px",
     xl: "20px",
     full: "9999px",
-  },
-
-  // Status Colors (for learning progress)
-  status: {
-    learning: {
-      bg: "#E3F2FD",
-      text: "#2196F3",
-    },
-    completed: {
-      bg: "#E8F5E9",
-      text: "#4CAF50",
-    },
-    notStarted: {
-      bg: "#FFEBEE",
-      text: "#F44336",
-    },
   },
 
   // Font Families

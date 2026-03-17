@@ -391,7 +391,8 @@
       },
       "actions": {
         "viewReview": "Review Answers",
-        "retry": "Retry"
+        "retry": "Retry",
+        "share": "Share achievement"
       }
     },
     "info": {
@@ -447,5 +448,33 @@
         "desc": "See your score immediately on the app and receive a summary via Zalo. Don't forget to 'Follow OA' to enable automatic messages!"
       }
     }
+  },
+  "phone_request2": {
+    "title": "Unlock Detailed Explanations",
+    "description": "Please link your phone number to view this question's explanation and support us developing more features.",
+    "reasons": {
+      "unlock": {
+        "title": "View Detailed Explanations",
+        "desc": "Understand exactly why each answer is correct to improve your score."
+      },
+      "notification": {
+        "title": "Exam Notifications",
+        "desc": "Receive official announcements about exam schedules and locations directly via Zalo."
+      }
+    },
+    "submit": "Link Phone Number",
+    "later": "Not now"
+  },
+  "share_card": {
+    "school_name_en": "GLOBAL REAL ESTATE STRATEGY ACADEMY",
+    "school_name_vi": "GLOBAL REAL ESTATE STRATEGY ACADEMY (VN)",
+    "potential_broker": "Prospective Real Estate Broker",
+    "quiz_achievement": "Quiz Achievement",
+    "issue_date": "Issue Date",
+    "real_estate_broker_title": "Real Estate Broker",
+    "scan_cta": "Scan to study now",
+    "result_label": "Result",
+    "passed": "Passed",
+    "failed": "Failed"
   }
 }

@@ -1,6 +1,7 @@
 import React from "react";
 import { Box } from "zmp-ui";
 import { t } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 
 interface ExamStatisticsProps {
   totalExams: number;
@@ -18,28 +19,44 @@ export const ExamStatistics: React.FC<ExamStatisticsProps> = ({
   return (
     <Box
       className="rounded-2xl p-4 mb-4 flex justify-around items-center"
-      style={{ backgroundColor: "#B8D4E6" }}
+      style={{ backgroundColor: designSystem.colors.brand.accent }}
     >
       <Box className="text-center flex-1">
-        <Box className="text-sm font-medium text-gray-700 mb-1">
+        <Box
+          className="text-sm font-medium mb-1"
+          style={{ color: designSystem.colors.text.secondary }}
+        >
           {t("exams.statistics.total")}
         </Box>
-        <Box className="text-3xl font-bold text-gray-900">{totalExams}</Box>
+        <Box
+          className="text-3xl font-bold"
+          style={{ color: designSystem.colors.text.primary }}
+        >
+          {totalExams}
+        </Box>
       </Box>
 
       <Box
         className="h-12"
         style={{
           width: "1px",
-          backgroundColor: "rgba(0, 0, 0, 0.2)",
+          backgroundColor: designSystem.colors.gray[300],
         }}
       />
 
       <Box className="text-center flex-1">
-        <Box className="text-sm font-medium text-gray-700 mb-1">
+        <Box
+          className="text-sm font-medium mb-1"
+          style={{ color: designSystem.colors.text.secondary }}
+        >
           {t("exams.statistics.completed")}
         </Box>
-        <Box className="text-3xl font-bold text-gray-900">{completedExams}</Box>
+        <Box
+          className="text-3xl font-bold"
+          style={{ color: designSystem.colors.text.primary }}
+        >
+          {completedExams}
+        </Box>
       </Box>
     </Box>
   );

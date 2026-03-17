@@ -86,7 +86,7 @@ export const QuickActions: React.FC = () => {
               key={action.id}
               className="flex flex-col items-center justify-center p-3 rounded-2xl active:scale-95 transition-transform"
               style={{
-                backgroundColor: designSystem.colors.brand.card.background,
+                backgroundColor: designSystem.colors.background.primary,
                 boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)",
                 border: "1px solid #F1F5F9",
               }}

@@ -10,6 +10,7 @@ import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { useAtom } from "jotai";
 import { essayPageStateAtom } from "@/state/scrollState";
+import { designSystem } from "@/constants/designSystem";
 
 const EssayPage = () => {
   const [pageState, setPageState] = useAtom(essayPageStateAtom);
@@ -56,7 +57,7 @@ const EssayPage = () => {
   return (
     <Page
       className="relative flex flex-col h-screen"
-      style={{ backgroundColor: "#EEF5FA" }}
+      style={{ backgroundColor: designSystem.colors.brand.background }}
     >
       <EssayHeader
         searchQuery={searchQuery}
@@ -75,8 +76,18 @@ const EssayPage = () => {
           <Loading />
         ) : error ? (
           <Box className="text-center py-8">
-            <p className="text-red-500 mb-2">❌ {error}</p>
-            <p className="text-gray-500 text-sm">{t("essay.tryAgain")}</p>
+            <p
+              className="mb-2"
+              style={{ color: designSystem.colors.text.error }}
+            >
+              ❌ {error}
+            </p>
+            <p
+              className="text-sm"
+              style={{ color: designSystem.colors.gray[500] }}
+            >
+              {t("essay.tryAgain")}
+            </p>
           </Box>
         ) : filteredEssays.length > 0 ? (
           filteredEssays.map((essay, index) => (
@@ -88,7 +99,9 @@ const EssayPage = () => {
           ))
         ) : (
           <Box className="text-center py-8">
-            <p className="text-gray-500">{t("essay.noQuestions")}</p>
+            <p style={{ color: designSystem.colors.gray[500] }}>
+              {t("essay.noQuestions")}
+            </p>
           </Box>
         )}
       </Box>

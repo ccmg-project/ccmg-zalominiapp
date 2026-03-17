@@ -1,0 +1,104 @@
+import React from "react";
+import { Sheet, Box, Text } from "zmp-ui";
+import {
+  IoCheckmarkCircleOutline,
+  IoNotificationsOutline,
+} from "react-icons/io5";
+import { CustomButton } from "../drawer";
+import { t } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
+
+interface PhoneRequestModal2Props {
+  visible: boolean;
+  onClose: () => void;
+  onRequest: () => void;
+  loading?: boolean;
+}
+
+const PhoneRequestModal2: React.FC<PhoneRequestModal2Props> = ({
+  visible,
+  onClose,
+  onRequest,
+  loading = false,
+}) => {
+  // Specialized reasons for Exam Explanation Unlocking
+  const reasons = [
+    {
+      id: "unlock",
+      icon: IoCheckmarkCircleOutline,
+      title: t("phone_request2.reasons.unlock.title"),
+      description: t("phone_request2.reasons.unlock.desc"),
+      color: "#00D68F", // Green
+    },
+    {
+      id: "notification",
+      icon: IoNotificationsOutline,
+      title: t("phone_request2.reasons.notification.title"),
+      description: t("phone_request2.reasons.notification.desc"),
+      color: "#9C27B0", // Purple
+    },
+  ];
+
+  return (
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      mask
+      handler
+      swipeToClose
+      height="auto"
+    >
+      <Box className="p-4 flex flex-col items-center pb-10">
+        <Box className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
+          <IoCheckmarkCircleOutline size={36} style={{ color: designSystem.colors.primary }} />
+        </Box>
+
+        <Text.Title size="large" className="font-bold text-center mb-2">
+          {t("phone_request2.title")}
+        </Text.Title>
+        <Text size="normal" className="text-gray-500 text-center mb-6 px-2">
+          {t("phone_request2.description")}
+        </Text>
+
+        <Box className="w-full space-y-4 mb-8">
+          {reasons.map((reason) => {
+            const Icon = reason.icon;
+            return (
+              <Box key={reason.id} className="flex items-start gap-4">
+                <Box
+                  className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
+                  style={{ backgroundColor: `${reason.color}15` }} // 15% opacity
+                >
+                  <Icon size={22} style={{ color: reason.color }} />
+                </Box>
+                <Box>
+                  <Text className="font-bold text-[#202244] text-[15px] mb-0.5">
+                    {reason.title}
+                  </Text>
+                  <Text className="text-gray-500 text-[13px] leading-snug">
+                    {reason.description}
+                  </Text>
+                </Box>
+              </Box>
+            );
+          })}
+        </Box>
+
+        <CustomButton
+          label={t("phone_request2.submit")}
+          onClick={onRequest}
+          loading={loading}
+        />
+
+        <Box
+          className="mt-4 text-gray-400 text-sm font-medium cursor-pointer py-2 px-4"
+          onClick={onClose}
+        >
+          {t("phone_request2.later")}
+        </Box>
+      </Box>
+    </Sheet>
+  );
+};
+
+export default PhoneRequestModal2;

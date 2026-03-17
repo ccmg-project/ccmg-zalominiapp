@@ -8,6 +8,7 @@ import {
 } from "react-icons/io5";
 import { IconType } from "react-icons";
 import { t } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 import { isRealName } from "@/utils/checkRealName";
 
 import { useZaloUser } from "@/hooks/useZaloUser";
@@ -64,7 +65,10 @@ const Account = () => {
 
   return (
     <Page className="relative flex flex-col h-screen">
-      <Box className="flex-1 overflow-y-auto pb-32 no-scrollbar bg-[#EEF5FA]">
+      <Box
+        className="flex-1 overflow-y-auto pb-32 no-scrollbar"
+        style={{ backgroundColor: designSystem.colors.brand.background }}
+      >
         {/* Header Title */}
         <Box className="pt-16 text-center">
           <Text.Title size="xLarge" className="font-bold">

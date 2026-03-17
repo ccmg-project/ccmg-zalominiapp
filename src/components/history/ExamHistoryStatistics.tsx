@@ -1,7 +1,7 @@
-import React from "react";
 import { Box, Text } from "zmp-ui";
 import { IExamHistoryStatistics } from "@/types/Exam";
 import { t } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 
 /**
  * Component to display exam history statistics
@@ -16,17 +16,29 @@ export const ExamHistoryStatistics: React.FC<IExamHistoryStatistics> = ({
     <Box
       className="rounded-2xl p-6 mb-6 flex justify-between items-center shadow-md exam-stats-card"
       style={{
-        background: "linear-gradient(135deg, #1A56DB 0%, #1E429F 100%)", // Professional dark blue gradient
-        color: "white",
+        background: designSystem.colors.brand.gradients.primary,
+        color: designSystem.colors.text.white,
       }}
     >
       {/* Column 1: Total Exams */}
       <Box className="text-center flex-1">
-        <Text className="text-2xl font-bold mb-1 block text-white">
+        <Text
+          className="font-bold mb-1 block"
+          style={{
+            fontSize: "24px",
+            color: designSystem.colors.text.white,
+          }}
+        >
           {totalExams}
         </Text>
-        <Text className="text-[10px] opacity-70 uppercase font-medium tracking-tighter text-white">
-          {t('history.total')}
+        <Text
+          className="opacity-70 uppercase font-medium tracking-tighter"
+          style={{
+            fontSize: "10px",
+            color: designSystem.colors.text.white,
+          }}
+        >
+          {t("history.total")}
         </Text>
       </Box>
 
@@ -35,11 +47,23 @@ export const ExamHistoryStatistics: React.FC<IExamHistoryStatistics> = ({
 
       {/* Column 2: Average Score */}
       <Box className="text-center flex-1">
-        <Text className="text-2xl font-bold mb-1 block text-white">
+        <Text
+          className="font-bold mb-1 block"
+          style={{
+            fontSize: "24px",
+            color: designSystem.colors.text.white,
+          }}
+        >
           {averageScore}%
         </Text>
-        <Text className="text-[10px] opacity-70 uppercase font-medium tracking-tighter text-white">
-          {t('history.average')}
+        <Text
+          className="opacity-70 uppercase font-medium tracking-tighter"
+          style={{
+            fontSize: "10px",
+            color: designSystem.colors.text.white,
+          }}
+        >
+          {t("history.average")}
         </Text>
       </Box>
 
@@ -48,11 +72,23 @@ export const ExamHistoryStatistics: React.FC<IExamHistoryStatistics> = ({
 
       {/* Column 3: Pass Rate */}
       <Box className="text-center flex-1">
-        <Text className="text-2xl font-bold mb-1 block text-white">
+        <Text
+          className="font-bold mb-1 block"
+          style={{
+            fontSize: "24px",
+            color: designSystem.colors.text.white,
+          }}
+        >
           {passRate}%
         </Text>
-        <Text className="text-[10px] opacity-70 uppercase font-medium tracking-tighter text-white">
-          {t('history.passRate')}
+        <Text
+          className="opacity-70 uppercase font-medium tracking-tighter"
+          style={{
+            fontSize: "10px",
+            color: designSystem.colors.text.white,
+          }}
+        >
+          {t("history.passRate")}
         </Text>
       </Box>
     </Box>

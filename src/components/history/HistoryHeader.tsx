@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router";
 import { t } from "@/i18n";
 import PageHeader from "@/components/common/PageHeader";
-import { designSystem } from "@/theme";
+import { designSystem } from "@/constants/designSystem";
 
 interface HistoryHeaderProps {
   title?: string;

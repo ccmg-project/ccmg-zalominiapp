@@ -1,26 +1,50 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Page, Box } from "zmp-ui";
 import { useNavigate, useLocation } from "react-router-dom";
 import { IExamResult } from "@/types/Exam";
 import { ResultActions, ResultChart, ResultStat } from "@/components/exams";
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
+import { useZaloOA } from "@/hooks/useZaloOA";
+import { useZaloUser } from "@/hooks/useZaloUser";
+import { useSnackbar } from "zmp-ui";
+import { ShareCard } from "@/components/exams";
+import { serviceContainer } from "@/services/ServiceContainer";
+import { useGetAppInfo } from "@/hooks/useGetAppInfo";
+import { designSystem } from "@/constants/designSystem";
 
 const getScoreLabel = (pct: number) => {
   if (pct >= 90)
-    return { label: t("quiz.result.scoreLabels.excellent"), color: "#00B4A0" };
+    return {
+      label: t("quiz.result.scoreLabels.excellent"),
+      color: designSystem.colors.text.success,
+    };
   if (pct >= 70)
-    return { label: t("quiz.result.scoreLabels.great"), color: "#00B4A0" };
+    return {
+      label: t("quiz.result.scoreLabels.great"),
+      color: designSystem.colors.text.success,
+    };
   if (pct >= 50)
-    return { label: t("quiz.result.scoreLabels.good"), color: "#F59E0B" };
-  return { label: t("quiz.result.scoreLabels.needsEffort"), color: "#EF4444" };
+    return {
+      label: t("quiz.result.scoreLabels.good"),
+      color: designSystem.colors.text.warning,
+    };
+  return {
+    label: t("quiz.result.scoreLabels.needsEffort"),
+    color: designSystem.colors.text.error,
+  };
 };
 
 const ResultPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { openSnackbar } = useSnackbar();
+  const { zaloUser } = useZaloUser();
+  const { handleShareToFeed } = useZaloOA();
+  const { appInfo } = useGetAppInfo();
+  const [isSharing, setIsSharing] = React.useState(false);
+
   const result = location.state?.result as IExamResult;
-  console.log("result", result);
   if (!result) {
     navigate("/exam");
     return null;
@@ -43,16 +67,60 @@ const ResultPage: React.FC = () => {
 
   const scoreOutOf10 = ((correctCount / totalQuestions) * 10).toFixed(1);
   const { label, color } = getScoreLabel(percentage);
+  const passed = percentage >= 70; // Pass threshold: 50%
+
+  const handleCustomShare = async () => {
+    setIsSharing(true);
+    try {
+      // 1. Generate image from ShareCard
+      const base64 = await serviceContainer.imageService.generateImage(
+        "share-card-container",
+      );
+
+      // 2. Upload to ImgBB (Auto-delete after 10 minutes for privacy)
+      const thumbUrl = await serviceContainer.imageService.uploadToImgBB(
+        base64,
+        600,
+      );
+
+      // 3. Share to Zalo Feed
+      await handleShareToFeed(
+        result.examName || "hành nghề",
+        `${scoreOutOf10}/10`,
+        thumbUrl,
+      );
+
+      openSnackbar({
+        text: "Chia sẻ thành tích thành công!",
+        type: "success",
+        duration: 3000,
+      });
+    } catch (error) {
+      console.error("Share achievement error:", error);
+      openSnackbar({
+        text: "Không thể tạo ảnh chia sẻ. Vui lòng thử lại.",
+        type: "error",
+        duration: 3000,
+      });
+      // Fallback share without custom thumb
+      handleShareToFeed(result.examName || "bài thi", `${scoreOutOf10}/10`);
+    } finally {
+      setIsSharing(false);
+    }
+  };
 
   return (
-    <Page className="relative flex flex-col h-screen bg-[#EEF5FA]">
+    <Page
+      className="relative flex flex-col h-screen"
+      style={{ backgroundColor: designSystem.colors.background.secondary }}
+    >
       {/* Header */}
       <PageHeader
         title={t("quiz.result.title")}
         showBackIcon
         onBackClick={() => navigate(-1)}
-        backgroundColor="#EEF5FA"
-        textColor="#1F2937"
+        backgroundColor={designSystem.colors.background.secondary}
+        textColor={designSystem.colors.text.primary}
       />
 
       {/* Scrollable Content */}
@@ -80,7 +148,36 @@ const ResultPage: React.FC = () => {
       <ResultActions
         onViewHistory={() => navigate(`/history/${result.historyId}`)}
         onRetry={() => navigate(`/exams/${result.examId}/quiz`)}
+        passed={passed}
+        onShareFeed={handleCustomShare}
+        loading={isSharing}
       />
+
+      {/* Hidden Share Card for Capture */}
+      <Box
+        className="absolute"
+        style={{
+          top: "-10000px",
+          left: "-10000px",
+          zIndex: -1,
+          pointerEvents: "none",
+        }}
+      >
+        <ShareCard
+          id="share-card-container"
+          userName={zaloUser?.name || "Người dùng"}
+          userAvatar={zaloUser?.avatar || ""}
+          examName={
+            result.examName ||
+            "Bài Thi Sát Hạnh Chứng Chỉ Hành Nghề Môi Giới Bất Động Sản"
+          }
+          score={correctCount}
+          totalQuestions={totalQuestions}
+          percentage={percentage}
+          date={new Date().toLocaleDateString("vi-VN")}
+          qrCodeUrl={appInfo?.qrCodeUrl}
+        />
+      </Box>
     </Page>
   );
 };

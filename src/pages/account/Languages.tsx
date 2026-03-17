@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Page, Box, useNavigate } from "zmp-ui";
 import { PageHeader } from "@/components/common";
+import { designSystem } from "@/constants/designSystem";
 
 import { t, setLanguage, getCurrentLanguage } from "@/i18n";
 import { LanguageItem } from "@/components/account";
@@ -34,7 +35,8 @@ const Languages = () => {
       />
 
       <Box
-        className="bg-[#EEF5FA] flex-1 overflow-y-auto pt-4 px-4 pb-4 no-scrollbar"
+        className="flex-1 overflow-y-auto pt-4 px-4 pb-4 no-scrollbar"
+        style={{ backgroundColor: designSystem.colors.brand.background }}
       >
         <Box className="bg-white rounded-2xl overflow-hidden shadow-sm">
           {languages.map((lang) => (

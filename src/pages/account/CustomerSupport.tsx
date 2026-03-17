@@ -9,6 +9,7 @@ import {
   TopicList,
   FAQList,
 } from "@/components/account";
+import { designSystem } from "@/constants/designSystem";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { useZaloOA } from "@/hooks/useZaloOA";
 import { serviceContainer } from "@/services/ServiceContainer";
@@ -105,9 +106,10 @@ const CustomerSupport = () => {
       <Box
         ref={scrollContainerRef as any}
         onScroll={handleScroll}
-        className="bg-[#EEF5FA] flex-1 overflow-y-auto pb-24 px-4 no-scrollbar"
+        className="flex-1 overflow-y-auto pb-24 px-4 no-scrollbar"
         style={{
           paddingTop: "16px",
+          backgroundColor: designSystem.colors.brand.background,
         }}
       >
         {/* Main Actions */}

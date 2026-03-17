@@ -155,7 +155,7 @@ const ExamsPage = () => {
           <Box className="text-center">
             <Text
               className="font-semibold mb-2"
-              style={{ color: designSystem.colors.error }}
+              style={{ color: designSystem.colors.text.error }}
             >
               {t("exams.errorLoading")}
             </Text>

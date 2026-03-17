@@ -122,13 +122,18 @@ const HistoryPage = () => {
         {/* 3. Phần danh sách lịch sử chi tiết bên dưới */}
         <Box className="mt-4">
           <Box className="flex justify-between items-center mb-3">
-            <Text className="font-bold text-lg">
+            <Text
+              className="font-bold"
+              style={{ fontSize: designSystem.typography.heading.fontSize }}
+            >
               {t("history.detailTitle")}
             </Text>
             {filteredHistory.length > 0 && (
               <Text
-                className="text-sm"
-                style={{ color: designSystem.colors.text.muted }}
+                style={{
+                  fontSize: designSystem.typography.bodySm.fontSize,
+                  color: designSystem.colors.text.muted,
+                }}
               >
                 ({filteredHistory.length})
               </Text>
@@ -158,6 +163,7 @@ const HistoryPage = () => {
               style={{
                 borderRadius: designSystem.borderRadius.md,
                 borderColor: designSystem.colors.gray[100],
+                backgroundColor: designSystem.colors.background.primary,
               }}
             >
               <Text

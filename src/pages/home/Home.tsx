@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
-import { Page, Box, Text } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
 import { NavigationDrawer } from "@/components/drawer";
 import { HomeHeader, AnnouncementBar, QuickActions } from "@/components/home";
 import { BannerSection, CourseSection } from "@/components/sections";
 import { mockBanners } from "@/mock/data";
 import { useAnnouncements } from "@/hooks/useAnnouncements";
-import { t } from "@/i18n";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
+import { designSystem } from "@/constants/designSystem";
 
 // Import cả Hook và Component để đảm bảo tính năng hoạt động
 import {
@@ -31,7 +31,10 @@ const HomePage = () => {
   const { visible, showDevModal, hideDevModal } = useDevModal();
 
   return (
-    <Page className="bg-[#EEF5FA] relative flex flex-col h-screen">
+    <Page
+      className="relative flex flex-col h-screen"
+      style={{ backgroundColor: designSystem.colors.brand.background }}
+    >
       {/* Header */}
       <HomeHeader onMenuClick={() => setDrawerVisible(true)} />
       <AnnouncementBar data={announcements} />

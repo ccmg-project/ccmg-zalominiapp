@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
+import { designSystem } from "@/constants/designSystem";
 
 interface QuizHeaderProps {
   title?: string;
@@ -27,7 +28,7 @@ export const QuizHeader: React.FC<QuizHeaderProps> = ({
       title={title}
       showBackIcon={true}
       onBackClick={handleBack}
-      backgroundColor="#F4F7F9"
+      backgroundColor={designSystem.colors.background.secondary}
     />
   );
 };
