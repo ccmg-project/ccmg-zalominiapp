@@ -7,6 +7,8 @@ import {
   IoBulbSharp,
 } from "react-icons/io5";
 import { IconType } from "react-icons";
+import { useEffect } from "react";
+import { TourService } from "@/services/TourService";
 import { t } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
 import { isRealName } from "@/utils/checkRealName";
@@ -19,10 +21,15 @@ interface MenuItem {
   label: string;
   icon: IconType;
   path?: string;
+  onClick?: () => void;
 }
 
 const Account = () => {
   const { zaloUser, updateProfile } = useZaloUser();
+
+  useEffect(() => {
+    TourService.start("account");
+  }, []);
 
   const isLoggedIn = serviceContainer.authService.isAuthenticated();
 
@@ -77,15 +84,19 @@ const Account = () => {
         </Box>
 
         {/* User Profile */}
-        <UserInfo
-          user={displayUser}
-          isLoggedIn={isLoggedIn}
-          hasProfile={hasProfile}
-          onUpdateInfo={updateProfile}
-        />
+        <Box id="tour-account-profile">
+          <UserInfo
+            user={displayUser}
+            isLoggedIn={isLoggedIn}
+            hasProfile={hasProfile}
+            onUpdateInfo={updateProfile}
+          />
+        </Box>
 
         {/* Menu List */}
-        <AccountMenu items={menuItems} />
+        <Box id="tour-account-menu">
+          <AccountMenu items={menuItems} />
+        </Box>
       </Box>
     </Page>
   );

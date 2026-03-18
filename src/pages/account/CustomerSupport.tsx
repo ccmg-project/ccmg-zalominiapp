@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Page, Box, useNavigate, useSnackbar } from "zmp-ui";
 
 import { PageHeader, PhoneRequestModal } from "@/components/common";
@@ -14,6 +14,7 @@ import { useZaloUser } from "@/hooks/useZaloUser";
 import { useZaloOA } from "@/hooks/useZaloOA";
 import { serviceContainer } from "@/services/ServiceContainer";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
+import { TourService } from "@/services/TourService";
 
 const CustomerSupport = () => {
   const navigate = useNavigate();
@@ -24,6 +25,10 @@ const CustomerSupport = () => {
   const [showOABenefits, setShowOABenefits] = useState(false);
   const [showPhoneModal, setShowPhoneModal] = useState(false);
   const [isRequesting, setIsRequesting] = useState(false);
+
+  useEffect(() => {
+    TourService.start("support");
+  }, []);
 
   // check follow
   const isFollowOA = zaloUser?.followedOA;
@@ -113,23 +118,29 @@ const CustomerSupport = () => {
         }}
       >
         {/* Main Actions */}
-        <SupportChannelList
-          onChatOA={() => handleChatOA()}
-          onFollowOA={handleFollowOA}
-          isFollowOA={isFollowOA}
-          onLinkPhone={shouldShowPhoneLink ? handleLinkPhone : undefined}
-        />
+        <Box id="tour-support-channels">
+          <SupportChannelList
+            onChatOA={() => handleChatOA()}
+            onFollowOA={handleFollowOA}
+            isFollowOA={isFollowOA}
+            onLinkPhone={shouldShowPhoneLink ? handleLinkPhone : undefined}
+          />
+        </Box>
 
         {/* Popular Topics Grid */}
-        <TopicList
-          onAccountSupport={handleAccountSupport}
-          onExamGuide={handleExamGuide}
-          onTechIssue={handleTechIssue}
-          onOABenefits={handleOABenefits}
-        />
+        <Box id="tour-support-topics">
+          <TopicList
+            onAccountSupport={handleAccountSupport}
+            onExamGuide={handleExamGuide}
+            onTechIssue={handleTechIssue}
+            onOABenefits={handleOABenefits}
+          />
+        </Box>
 
         {/* FAQ */}
-        <FAQList />
+        <Box id="tour-support-faq">
+          <FAQList />
+        </Box>
       </Box>
 
       {/* OA Benefits Modal */}

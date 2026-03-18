@@ -70,6 +70,13 @@ export const designSystem = {
       background: "#EEF5FA", // App Background
       star: "#FBBF24", // Gold/Amber for ratings
       interactive: "#7A9AB5", // Action Blue for buttons, tabs, etc.
+      blue: "#2F5D8A",
+      blueLight: "#EEF5FA",
+      chatbotShadow: "0 8px 32px rgba(32, 34, 68, 0.12)",
+      mint: "#00D68F", // Mint green for score percentage and success indicators
+      mintLight: "#E2F9F0", // Light mint bg for "passed" badge
+      mintShadow: "rgba(0, 214, 143, 0.2)", // Mint text/glow shadow
+      failedLight: "#FFF1F0", // Light red bg for "failed" badge
 
       // Component Specific (Premium Vibe)
       card: {

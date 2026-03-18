@@ -476,5 +476,103 @@
     "result_label": "Result",
     "passed": "Passed",
     "failed": "Failed"
+  },
+  "tour": {
+    "progress": "Step {{current}} of {{total}}",
+    "next": "Next",
+    "prev": "Back",
+    "done": "Done",
+    "home": {
+      "menu": {
+        "title": "Extended Menu",
+        "desc": "Explore more features and settings here."
+      },
+      "search": {
+        "title": "Search Exams",
+        "desc": "Quickly find exams, topics, or materials."
+      },
+      "announcements": {
+        "title": "Announcements",
+        "desc": "Stay updated with the latest news and events."
+      },
+      "categories": {
+        "title": "Quick Access",
+        "desc": "Jump quickly to Quizzes, Essays, History, and more."
+      },
+      "chatbot": {
+        "title": "CCMG AI Assistant",
+        "desc": "Chat directly with AI about exams and related topics."
+      }
+    },
+    "exam": {
+      "tabs": {
+        "title": "Exam Categories",
+        "desc": "Switch between Basic and Professional knowledge."
+      },
+      "stats": {
+        "title": "Learning Progress",
+        "desc": "Track how many exams you've completed in this section."
+      },
+      "search": {
+        "title": "Search",
+        "desc": "Quickly find exams by name or content."
+      },
+      "filter": {
+        "title": "Filter & Sort",
+        "desc": "Sort by date or filter exams by completion status."
+      }
+    },
+    "essay": {
+      "search": {
+        "title": "Search Essays",
+        "desc": "Quickly find essay questions by keywords."
+      },
+      "tabs": {
+        "title": "Knowledge Categories",
+        "desc": "Select between Basic or Professional question groups."
+      },
+      "list": {
+        "title": "Study Content",
+        "desc": "List of essay questions with detailed content."
+      }
+    },
+    "essay_detail": {
+      "header": {
+        "title": "Progress",
+        "desc": "Track current question index and progress bar."
+      },
+      "content": {
+        "title": "Content & Suggestions",
+        "desc": "Read the question and key suggested points carefully."
+      },
+      "next": {
+        "title": "Navigation",
+        "desc": "Scroll to move to the next question"
+      }
+    },
+    "account": {
+      "profile": {
+        "title": "Personal Profile",
+        "desc": "Review your username and user ID."
+      },
+      "menu": {
+        "title": "Settings & Support",
+        "desc": "Change language, view terms, or send us your feedback."
+      }
+    },
+    "support": {
+      "channels": {
+        "title": "Support Channels",
+        "desc": "Contact directly via Zalo OA or link your phone number for notifications."
+      },
+      "topics": {
+        "title": "Popular Topics",
+        "desc": "Quickly find exam guides and account troubleshooting."
+      },
+      "faq": {
+        "title": "FAQs",
+        "desc": "Common questions and answers to help you get started."
+      }
+    }
   }
 }

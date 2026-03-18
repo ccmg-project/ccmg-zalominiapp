@@ -38,7 +38,7 @@ const EssayHeader: React.FC<EssayHeaderProps> = ({
       />
 
       {/* Search Bar */}
-      <Box className="px-4 pb-4">
+      <Box id="tour-essay-search" className="px-4 pb-4">
         <SearchBar
           value={searchQuery}
           onChange={onSearchChange}
@@ -47,12 +47,14 @@ const EssayHeader: React.FC<EssayHeaderProps> = ({
       </Box>
 
       {/* Tabs */}
-      <TabBar
-        tabs={tabs}
-        activeTab={activeTab}
-        onTabChange={onTabChange}
-        sticky={false}
-      />
+      <Box id="tour-essay-tabs">
+        <TabBar
+          tabs={tabs}
+          activeTab={activeTab}
+          onTabChange={onTabChange}
+          sticky={false}
+        />
+      </Box>
     </Box>
   );
 };

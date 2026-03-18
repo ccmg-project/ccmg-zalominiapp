@@ -16,6 +16,7 @@ import type { StatusFilter } from "@/components/exams/ExamFilter";
 import type { SortFilter } from "@/components/exams/ExamFilter";
 import { Loading, SearchBar } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
+import { TourService } from "@/services/TourService";
 import { completedExamIdsAtom } from "@/state/userState";
 import { t } from "@/i18n";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
@@ -34,9 +35,9 @@ const ExamsPage = () => {
   const [completedIds, setCompletedIds] = useAtom(completedExamIdsAtom);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<SortFilter>("default");
   const [activeTab, setActiveTab] = useState<ExamCategory>("CO_SO");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [sortBy, setSortBy] = useState<SortFilter>("default");
   const [searchTerm, setSearchTerm] = useState("");
 
   // Load 1 lần khi mount: fetch exam list + seed atom từ history API
@@ -73,6 +74,13 @@ const ExamsPage = () => {
       })),
     [rawExams, completedIds],
   );
+
+  // Start Tour after loading (must be after exams declaration)
+  useEffect(() => {
+    if (!isLoading && exams.length > 0) {
+      TourService.start("exam");
+    }
+  }, [isLoading, exams.length]);
 
   // Sort exams
   const sortedExams = useMemo(() => {
@@ -196,7 +204,7 @@ const ExamsPage = () => {
         />
 
         {/* Search Bar */}
-        <Box className="mb-4">
+        <Box id="tour-exam-search" className="mb-4">
           <SearchBar
             value={searchTerm}
             onChange={setSearchTerm}

@@ -64,7 +64,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
   return (
     <>
       {/* Trigger Row */}
-      <Box className="flex justify-between items-center mb-3">
+      <Box id="tour-exam-filter" className="flex justify-between items-center mb-3">
         <Box className="text-sm font-semibold text-gray-900">
           {t("exams.filter.all")}
         </Box>

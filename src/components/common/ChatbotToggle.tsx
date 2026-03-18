@@ -21,6 +21,7 @@ export const ChatbotToggle = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [showDismissZone, setShowDismissZone] = useState(false);
   const [isOverDismissZone, setIsOverDismissZone] = useState(false);
+  const [isTourHighlit, setIsTourHighlit] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const dragRef = useRef<HTMLDivElement>(null);
 
@@ -37,6 +38,34 @@ export const ChatbotToggle = () => {
     resetDimTimer();
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleHighlight = (e: any) => {
+      if (e.detail?.active) {
+        setIsTourHighlit(true);
+        setIsInactive(false);
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        // Ensure it's not hidden
+        setState((prev) => ({ ...prev, isHidden: false }));
+      } else {
+        setIsTourHighlit(false);
+        resetDimTimer();
+      }
+    };
+
+    window.addEventListener("ccmg_tour_chatbot_highlight", handleHighlight);
+    // Also listen for general tour end or movement
+    const handleTourEnd = () => {
+      setIsTourHighlit(false);
+      resetDimTimer();
+    };
+    window.addEventListener("ccmg_tour_chatbot_end", handleTourEnd);
+
+    return () => {
+      window.removeEventListener("ccmg_tour_chatbot_highlight", handleHighlight);
+      window.removeEventListener("ccmg_tour_chatbot_end", handleTourEnd);
     };
   }, []);
 
@@ -201,7 +230,7 @@ export const ChatbotToggle = () => {
               borderRadius: "10px 0 0 10px",
               border: `1.5px solid ${designSystem.colors.gray[200]}`,
               borderRight: "none",
-              boxShadow: `-3px 0 12px ${designSystem.colors.primary}20`,
+              boxShadow: `-3px 0 12px ${designSystem.colors.brand.primary}20`,
               width: 36,
               height: 36,
             }}
@@ -220,7 +249,10 @@ export const ChatbotToggle = () => {
             drag
             dragMomentum={false}
             initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: state.isOpen ? 0 : isInactive ? 0.4 : 1, scale: 1 }}
+            animate={{
+              opacity: state.isOpen ? 0 : (isInactive && !isTourHighlit) ? 0.4 : 1,
+              scale: 1,
+            }}
             exit={{ opacity: 0, scale: 0.3 }}
             transition={{ duration: 0.25 }}
             style={{
@@ -234,6 +266,7 @@ export const ChatbotToggle = () => {
             onDrag={handleDrag}
             onDragEnd={handleDragEnd}
             onClick={toggleChat}
+            id="tour-chatbot"
             className="fixed bottom-36 right-4 w-[84px] h-[84px] flex items-center justify-center cursor-pointer z-[60]"
             whileTap={{ scale: 0.95 }}
             whileHover={{ scale: 1.05 }}

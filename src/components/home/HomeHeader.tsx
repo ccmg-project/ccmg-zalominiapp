@@ -27,7 +27,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick }) => {
     <Box className="bg-[#D4EAFA] px-4 pt-14 pb-4 sticky top-0 z-50 min-h-[128px] h-auto">
       {/* Container chính dùng flex-row để xếp Icon và Text ngang hàng */}
       <Box className="flex items-start gap-7">
-        <Box className="mt-4" onClick={onMenuClick}>
+        <Box id="tour-menu-icon" className="mt-4" onClick={onMenuClick}>
           <AiOutlineMenu className="text-black cursor-pointer" size={25} />
         </Box>
 

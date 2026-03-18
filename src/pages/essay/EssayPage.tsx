@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { Page, Box } from "zmp-ui";
 import EssayHeader from "@/components/layout/EssayHeader";
 import EssayCard from "@/components/sections/EssayCard";
@@ -11,6 +11,7 @@ import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { useAtom } from "jotai";
 import { essayPageStateAtom } from "@/state/scrollState";
 import { designSystem } from "@/constants/designSystem";
+import { TourService } from "@/services/TourService";
 
 const EssayPage = () => {
   const [pageState, setPageState] = useAtom(essayPageStateAtom);
@@ -19,6 +20,13 @@ const EssayPage = () => {
 
   // Fetch essays from Firebase based on active tab
   const { essays, loading, error } = useEssayService(pageState.activeTab);
+
+  // Start Tour after loading
+  useEffect(() => {
+    if (!loading && essays.length > 0) {
+      TourService.start("essay");
+    }
+  }, [loading, essays.length]);
 
   // Restore scroll position
   const { savePosition } = useScrollRestoration(
@@ -68,6 +76,7 @@ const EssayPage = () => {
 
       {/* Content */}
       <Box
+        id="tour-essay-list"
         ref={scrollContainerRef as any}
         onScroll={handleScroll}
         className="flex-1 overflow-y-auto pb-20 px-4 pt-4 no-scrollbar"

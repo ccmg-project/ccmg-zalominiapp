@@ -7,6 +7,7 @@ interface MenuItem {
   label: string;
   icon: IconType;
   path?: string;
+  onClick?: () => void;
 }
 
 const AccountMenu: React.FC<{ items: MenuItem[] }> = ({ items }) => {
@@ -23,7 +24,9 @@ const AccountMenu: React.FC<{ items: MenuItem[] }> = ({ items }) => {
               cursor: "pointer",
             }}
             onClick={() => {
-              if (item.path) {
+              if (item.onClick) {
+                item.onClick();
+              } else if (item.path) {
                 navigate(item.path);
               }
             }}

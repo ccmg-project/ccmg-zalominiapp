@@ -2,7 +2,6 @@ import { openChat, followOA } from "zmp-sdk";
 import { useSnackbar } from "zmp-ui";
 import { openShareSheet, openPostFeed } from "zmp-sdk";
 import { t } from "@/i18n";
-import testImage from "@/assets/images/hero-background.jpg";
 
 export const useZaloOA = () => {
   const { openSnackbar } = useSnackbar();
@@ -73,7 +72,7 @@ export const useZaloOA = () => {
       await openPostFeed({
         type: "image",
         data: {
-          imageUrl: thumb || testImage,
+          imageUrl: thumb || "https://res.cloudinary.com/djmeybzjk/image/upload/v1773824192/hero-background_ctgxi7.jpg",
         },
       });
     } catch (error) {

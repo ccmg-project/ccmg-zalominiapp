@@ -1,5 +1,5 @@
-import React from "react";
 import TabBar from "@/components/common/TabBar";
+import { Box } from "zmp-ui";
 import type { TabItem } from "@/components/common/TabBar";
 import { t } from "@/i18n";
 
@@ -19,5 +19,9 @@ export const ExamTabBar: React.FC<ExamTabBarProps> = ({
     { key: "CHUYEN_MON", label: t("exams.tabs.CHUYEN_MON") },
   ];
 
-  return <TabBar tabs={tabs} activeTab={activeTab} onTabChange={onTabChange} />;
+  return (
+    <Box id="tour-exam-tabs">
+      <TabBar tabs={tabs} activeTab={activeTab} onTabChange={onTabChange} />
+    </Box>
+  );
 };

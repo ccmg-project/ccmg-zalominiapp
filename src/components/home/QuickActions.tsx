@@ -77,7 +77,7 @@ export const QuickActions: React.FC = () => {
   ];
 
   return (
-    <Box className="px-4 py-6">
+    <Box id="tour-categories" className="px-4 py-6">
       <Box className="grid grid-cols-3 gap-3">
         {QUICK_ACTIONS.map((action) => {
           const IconComponent = action.icon;
