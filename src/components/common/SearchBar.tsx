@@ -8,6 +8,7 @@ interface SearchBarProps {
   onChange: (value: string) => void;
   placeholder?: string;
   className?: string;
+  id?: string;
 }
 
 /**
@@ -19,13 +20,14 @@ const SearchBar: React.FC<SearchBarProps> = ({
   onChange,
   placeholder = "Tìm kiếm...",
   className = "",
+  id,
 }) => {
   const handleClear = () => {
     onChange("");
   };
 
   return (
-    <Box className={`relative ${className}`}>
+    <Box id={id} className={`relative ${className}`}>
       <Input
         type="text"
         placeholder={placeholder}

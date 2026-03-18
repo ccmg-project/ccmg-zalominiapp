@@ -18,6 +18,7 @@ export const ExamStatistics: React.FC<ExamStatisticsProps> = ({
 }) => {
   return (
     <Box
+      id="tour-exam-stats"
       className="rounded-2xl p-4 mb-4 flex justify-around items-center"
       style={{ backgroundColor: designSystem.colors.brand.accent }}
     >
@@ -40,7 +41,7 @@ export const ExamStatistics: React.FC<ExamStatisticsProps> = ({
         className="h-12"
         style={{
           width: "1px",
-          backgroundColor: designSystem.colors.gray[300],
+          backgroundColor: designSystem.colors.gray[400],
         }}
       />
 

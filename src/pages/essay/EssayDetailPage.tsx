@@ -9,6 +9,7 @@ import { Loading } from "@/components/common";
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
+import { TourService } from "@/services/TourService";
 
 const EssayDetailPage = () => {
   const { id: initialId } = useParams<{ id: string }>();
@@ -55,6 +56,13 @@ const EssayDetailPage = () => {
     fetchEssay();
   }, [initialId, allEssays.length]);
 
+  // Start Tour after loading
+  useEffect(() => {
+    if (!loading && essay) {
+      TourService.start("essay-detail");
+    }
+  }, [loading, !!essay]);
+
   const handleSlideChange = (s: SwiperType) => {
     const newIndex = s.activeIndex;
     setCurrentIndex(newIndex);
@@ -81,7 +89,10 @@ const EssayDetailPage = () => {
       style={{ backgroundColor: designSystem.colors.brand.background }}
     >
       {/* Fixed Header Container */}
-      <Box className="flex-none z-[1000] relative bg-white pt-6">
+      <Box
+        id="tour-essay-detail-header"
+        className="flex-none z-[1000] relative bg-white pt-6"
+      >
         <PageHeader
           title={
             <Box>
@@ -107,7 +118,10 @@ const EssayDetailPage = () => {
 
         {/* Option 1: Slim Progress Bar */}
         {allEssays.length > 0 && (
-          <Box className="h-[3px] w-full overflow-hidden" style={{ backgroundColor: designSystem.colors.gray[50] }}>
+          <Box
+            className="h-[3px] w-full overflow-hidden"
+            style={{ backgroundColor: designSystem.colors.gray[50] }}
+          >
             <Box
               className="h-full transition-all duration-300 ease-out"
               style={{
@@ -156,7 +170,10 @@ const EssayDetailPage = () => {
                     paddingTop: " 16px",
                   }}
                 >
-                  <Box className="h-full overflow-y-auto pb-24 px-4 no-scrollbar">
+                  <Box
+                    id="tour-essay-detail-content"
+                    className="h-full overflow-y-auto pb-24 px-4 no-scrollbar"
+                  >
                     {/* Category Header */}
                     <Box className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
                       <Box className="flex items-center gap-2 mb-3">
@@ -166,15 +183,20 @@ const EssayDetailPage = () => {
                             backgroundColor:
                               item.category === "CO_SO"
                                 ? designSystem.colors.brand.categories.co_so.bg
-                                : designSystem.colors.brand.categories.professional.bg,
+                                : designSystem.colors.brand.categories
+                                    .professional.bg,
                             color:
                               item.category === "CO_SO"
-                                ? designSystem.colors.brand.categories.co_so.text
-                                : designSystem.colors.brand.categories.professional.text,
+                                ? designSystem.colors.brand.categories.co_so
+                                    .text
+                                : designSystem.colors.brand.categories
+                                    .professional.text,
                             borderColor:
                               item.category === "CO_SO"
-                                ? designSystem.colors.brand.categories.co_so.border
-                                : designSystem.colors.brand.categories.professional.border,
+                                ? designSystem.colors.brand.categories.co_so
+                                    .border
+                                : designSystem.colors.brand.categories
+                                    .professional.border,
                           }}
                         >
                           {t(`exams.tabs.${item.category}`)}
@@ -240,7 +262,9 @@ const EssayDetailPage = () => {
                                 )}
                                 <span
                                   className="leading-relaxed"
-                                  style={{ color: designSystem.colors.gray[700] }}
+                                  style={{
+                                    color: designSystem.colors.gray[700],
+                                  }}
                                 >
                                   {cleanedKeyword}
                                 </span>
@@ -258,6 +282,7 @@ const EssayDetailPage = () => {
             {/* Fixed Next Button */}
             {allEssays.length > 0 && (
               <Box
+                id="tour-essay-detail-next"
                 className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t z-50"
                 style={{
                   height: "min-content",

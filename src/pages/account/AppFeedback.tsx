@@ -47,19 +47,19 @@ const AppFeedback: React.FC = () => {
     if (!message.trim()) return;
 
     setSubmitting(true);
-    
+
     // Format message
     const formattedMessage = [
       `--- ${t("feedback.title").toUpperCase()} ---`,
       `${t("feedback.category")}: ${t(`feedback.categories.${category}`)}`,
       `${t("feedback.rating")}: ${rating ? "⭐".repeat(rating) : t("unknown")}`,
       `\n${t("feedback.message")}:`,
-      message.trim()
-    ].join('\n');
+      message.trim(),
+    ].join("\n");
 
     try {
       await handleChatOA(formattedMessage);
-        
+
       // Delay navigation to let user see success state
       setTimeout(() => navigate(-1), 1500);
     } catch (error) {
@@ -164,7 +164,10 @@ const AppFeedback: React.FC = () => {
             onFocus={(e) => {
               // Scroll the textarea into view so the virtual keyboard doesn't hide it
               setTimeout(() => {
-                e.target.scrollIntoView({ behavior: "smooth", block: "center" });
+                e.target.scrollIntoView({
+                  behavior: "smooth",
+                  block: "center",
+                });
               }, 300);
             }}
             onClick={(e) => {
@@ -187,8 +190,8 @@ const AppFeedback: React.FC = () => {
           disabled={!message.trim() || submitting}
           onClick={handleSubmit}
           style={{
-            backgroundColor:designSystem.colors.bottomNav.selectedIcon,
-            color:designSystem.colors.background.primary
+            backgroundColor: designSystem.colors.bottomNav.selectedIcon,
+            color: designSystem.colors.background.primary,
           }}
           className="!h-14 !rounded-2xl !font-bold text-lg shadow-lg active:scale-[0.98] transition-all"
         />

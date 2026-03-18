@@ -173,7 +173,7 @@ export const ChatbotPanel = () => {
         onClick={handleClose}
         style={{
           pointerEvents: "auto",
-          backgroundColor: "rgba(32, 34, 68, 0.4)",
+          backgroundColor: `${designSystem.colors.brand.primary}66`, // 0.4 opacity
           backdropFilter: "blur(2px)",
         }}
       />
@@ -189,6 +189,7 @@ export const ChatbotPanel = () => {
             ? designSystem.borderRadius.md
             : designSystem.borderRadius.xl,
           transformOrigin: transformOrigin,
+          boxShadow: designSystem.colors.brand.chatbotShadow,
         }}
       >
         {/* Header — close on left to avoid Zalo's top-right buttons */}
@@ -222,16 +223,19 @@ export const ChatbotPanel = () => {
               </Text>
               <Text
                 className="text-[11px] font-[500] flex items-center gap-1"
-                style={{ color: designSystem.colors.primary }}
+                style={{ color: designSystem.colors.brand.blue }}
               >
                 <span
                   className="w-1.5 h-1.5 rounded-full animate-pulse flex-shrink-0"
-                  style={{ backgroundColor: designSystem.colors.primary }}
+                  style={{ backgroundColor: designSystem.colors.brand.blue }}
                 ></span>
                 Trợ lý trực tuyến
                 <span
                   className="ml-1 px-1.5 py-[1px] rounded text-[9px] font-bold leading-none"
-                  style={{ backgroundColor: "#ef4444", color: "#fff" }}
+                  style={{
+                    backgroundColor: designSystem.colors.brand.status.error.fill,
+                    color: designSystem.colors.text.white,
+                  }}
                 >
                   Beta
                 </span>
@@ -297,7 +301,7 @@ export const ChatbotPanel = () => {
                   <span
                     className="mt-[5px] w-1.5 h-1.5 rounded-full flex-shrink-0"
                     style={{
-                      backgroundColor: designSystem.colors.primary,
+                      backgroundColor: designSystem.colors.brand.blue,
                     }}
                   />
                   <Text
@@ -425,7 +429,7 @@ export const ChatbotPanel = () => {
               style={
                 inputValue.trim() && !state.isLoading
                   ? {
-                      backgroundColor: designSystem.colors.primary,
+                      backgroundColor: designSystem.colors.brand.blue,
                       color: designSystem.colors.text.white,
                       boxShadow: designSystem.elevation.sm,
                     }

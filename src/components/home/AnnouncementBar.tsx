@@ -70,6 +70,7 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
 
   return (
     <Box
+      id="tour-announcements"
       className="flex items-center shadow-sm h-[40px] mx-4 my-2 overflow-hidden border"
       style={{
         backgroundColor: designSystem.colors.brand.announcement.background,

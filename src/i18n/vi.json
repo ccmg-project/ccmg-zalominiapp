@@ -475,5 +475,103 @@
     "result_label": "Kết quả",
     "passed": "Đạt",
     "failed": "Chưa đạt"
+  },
+  "tour": {
+    "progress": "Bước {{current}} trên {{total}}",
+    "next": "Tiếp tục",
+    "prev": "Quay lại",
+    "done": "Xong",
+    "home": {
+      "menu": {
+        "title": "Menu mở rộng",
+        "desc": "Khám phá thêm nhiều tính năng khác tại đây."
+      },
+      "search": {
+        "title": "Tìm kiếm bài thi",
+        "desc": "Bạn có thể tìm kiếm bài thi hoặc tài liệu nhanh chóng."
+      },
+      "announcements": {
+        "title": "Thông báo",
+        "desc": "Cập nhật những tin tức và sự kiện mới nhất."
+      },
+      "categories": {
+        "title": "Truy cập nhanh",
+        "desc": "Vào nhanh các mục Thi thử, Bài viết, Lịch sử..."
+      },
+      "chatbot": {
+        "title": "Trợ lý ảo CCMG",
+        "desc": "Hỏi đáp trực tiếp với AI về kiến thức thi cử và các vấn đề liên quan."
+      }
+    },
+    "exam": {
+      "tabs": {
+        "title": "Danh mục bộ đề",
+        "desc": "Chuyển đổi giữa kiến thức Cơ sở và Chuyên môn."
+      },
+      "stats": {
+        "title": "Tiến độ học tập",
+        "desc": "Theo dõi số lượng đề đã hoàn thành trong danh mục này."
+      },
+      "search": {
+        "title": "Tìm kiếm",
+        "desc": "Tìm nhanh bộ đề theo tên hoặc nội dung."
+      },
+      "filter": {
+        "title": "Bộ lọc & Sắp xếp",
+        "desc": "Sắp xếp theo thời gian hoặc lọc đề theo trạng thái đã làm."
+      }
+    },
+    "essay": {
+      "search": {
+        "title": "Tìm kiếm tự luận",
+        "desc": "Tìm nhanh câu hỏi tự luận theo từ khóa."
+      },
+      "tabs": {
+        "title": "Phân loại kiến thức",
+        "desc": "Chọn nhóm câu hỏi Cơ sở hoặc Chuyên môn."
+      },
+      "list": {
+        "title": "Nội dung ôn tập",
+        "desc": "Danh sách các câu hỏi tự luận kèm nội dung chi tiết."
+      }
+    },
+    "essay_detail": {
+      "header": {
+        "title": "Tiến độ trả lời",
+        "desc": "Theo dõi số thứ tự câu hỏi và thanh tiến trình."
+      },
+      "content": {
+        "title": "Nội dung & Gợi ý",
+        "desc": "Đọc kỹ câu hỏi và các gợi ý quan trọng."
+      },
+      "next": {
+        "title": "Điều hướng",
+        "desc": "Vuốt để chuyển sang câu hỏi tiếp theo."
+      }
+    },
+    "account": {
+      "profile": {
+        "title": "Thông tin cá nhân",
+        "desc": "Xem lại thông tin tên và ID người dùng của bạn."
+      },
+      "menu": {
+        "title": "Tùy chỉnh & Hỗ trợ",
+        "desc": "Thay đổi ngôn ngữ, xem điều khoản hoặc gửi góp ý cho chúng tôi."
+      }
+    },
+    "support": {
+      "channels": {
+        "title": "Kênh hỗ trợ",
+        "desc": "Liên hệ trực tiếp qua Zalo OA hoặc liên kết số điện thoại để nhận thông báo."
+      },
+      "topics": {
+        "title": "Chủ đề phổ biến",
+        "desc": "Tìm kiếm nhanh các hướng dẫn ôn thi và giải đáp thắc mắc tài khoản."
+      },
+      "faq": {
+        "title": "Câu hỏi thường gặp",
+        "desc": "Tổng hợp các câu hỏi và câu trả lời giúp bạn làm quen với ứng dụng."
+      }
+    }
   }
 }

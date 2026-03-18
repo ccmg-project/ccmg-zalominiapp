@@ -21,8 +21,12 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ msg }) => {
           : "self-end rounded-tr-sm px-4"
       }`}
       style={{
-        backgroundColor: isAssistant ? designSystem.colors.background.primary : designSystem.colors.primary,
-        color: isAssistant ? designSystem.colors.brand.primary : designSystem.colors.text.white,
+        backgroundColor: isAssistant
+          ? designSystem.colors.background.primary
+          : designSystem.colors.brand.blue,
+        color: isAssistant
+          ? designSystem.colors.brand.primary
+          : designSystem.colors.text.white,
         boxShadow: isAssistant ? designSystem.elevation.sm : "none",
       }}
     >
@@ -52,9 +56,9 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ msg }) => {
       <style>{`
         .markdown-body p { margin-bottom: 0.5em; }
         .markdown-body p:last-child { margin-bottom: 0; }
-        .markdown-body strong { font-weight: 600; color: ${designSystem.colors.primary}; }
+        .markdown-body strong { font-weight: 600; color: ${designSystem.colors.brand.blue}; }
         .markdown-body blockquote { 
-          border-left: 3px solid ${designSystem.colors.brand.secondary}; 
+          border-left: 3px solid ${designSystem.colors.brand.interactive}; 
           padding-left: 10px; 
           margin: 8px 0; 
           color: ${designSystem.colors.gray[600]};

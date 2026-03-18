@@ -7,6 +7,7 @@ import { mockBanners } from "@/mock/data";
 import { useAnnouncements } from "@/hooks/useAnnouncements";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { designSystem } from "@/constants/designSystem";
+import { TourService } from "@/services/TourService";
 
 // Import cả Hook và Component để đảm bảo tính năng hoạt động
 import {
@@ -18,6 +19,11 @@ const HomePage = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const { announcements } = useAnnouncements();
   const { scrollContainerRef, handleScroll } = useScrollToTop(300);
+
+  // Start Tour
+  useEffect(() => {
+    TourService.start("home");
+  }, []);
 
   // Preload banners
   useEffect(() => {
