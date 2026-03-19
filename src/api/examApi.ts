@@ -8,7 +8,7 @@ import {
   IExamHistoryStatistics,
   IExamHistory,
 } from "@/types/Exam";
-import apiClient, { clearApiCache } from "./client";
+import apiClient, { invalidateCacheByPattern } from "./client";
 import { API_ENDPOINTS } from "./endpoints";
 
 // Added dynamically for History Detail
@@ -176,8 +176,9 @@ export const examApi = {
       );
       const result = response.data;
 
-      // Clear cache to ensure subsequent history/statistics calls get fresh data
-      clearApiCache();
+      // Chỉ invalidate history cache — giữ lại cache /exams list để UX nhanh hơn
+      invalidateCacheByPattern("/exams/history");
+      invalidateCacheByPattern("/exams/statistics");
 
       // console.log("✅ Exam submitted successfully");
       return result;

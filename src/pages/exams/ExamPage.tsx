@@ -20,6 +20,7 @@ import { TourService } from "@/services/TourService";
 import { completedExamIdsAtom } from "@/state/userState";
 import { t } from "@/i18n";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
+import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 
 /**
  * ExamPage Component
@@ -40,32 +41,45 @@ const ExamsPage = () => {
   const [sortBy, setSortBy] = useState<SortFilter>("default");
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Load 1 lần khi mount: fetch exam list + seed atom từ history API
+  // Lấy danh sách đề thi, chỉ 1 lần khi mount
   useEffect(() => {
     const loadExams = async () => {
       try {
         setIsLoading(true);
         setError(null);
 
-        const [data, apiCompletedIds] = await Promise.all([
-          examApi.getList(),
-          examApi.getCompletedExamIds(),
-        ]);
-
+        // Chỉ await getList() — hiện list ngay, không chờ history API
+        const data = await examApi.getList();
         setRawExams(data);
-        // Seed atom — giữ các ID đã có (từ submit trong session) + merge API
-        setCompletedIds((prev) => new Set([...prev, ...apiCompletedIds]));
       } catch (err: any) {
         setError(err.message || t("exams.fetchError"));
       } finally {
         setIsLoading(false);
       }
+
+      // Chạy nền — update trạng thái "đã hoàn thành" sau khi đề thi đã hiện
+      examApi
+        .getCompletedExamIds()
+        .then((apiCompletedIds) => {
+          // Merge với các ID đã có trong session (vừa nộp bài)
+          setCompletedIds((prev) => new Set([...prev, ...apiCompletedIds]));
+        })
+        .catch(() => {
+          // History lỗi không block UI
+        });
     };
 
     loadExams();
   }, []); // chỉ chạy 1 lần — atom tự update khi submit
 
-  // Derive isCompleted từ atom — reactive ngay khi useQuiz cập nhật atom
+  // Khôi phục scroll sau khi list render xong
+  const { savePosition } = useScrollRestoration(
+    "exam-page",
+    scrollContainerRef as React.RefObject<HTMLElement>,
+    !isLoading && rawExams.length > 0,
+  );
+
+  // Derive isCompleted từ atom
   const exams: IExamListItem[] = useMemo(
     () =>
       rawExams.map((exam) => ({
@@ -75,14 +89,14 @@ const ExamsPage = () => {
     [rawExams, completedIds],
   );
 
-  // Start Tour after loading (must be after exams declaration)
+  // Start Tour sau khi load
   useEffect(() => {
     if (!isLoading && exams.length > 0) {
       TourService.start("exam");
     }
   }, [isLoading, exams.length]);
 
-  // Sort exams
+  // Sort
   const sortedExams = useMemo(() => {
     // tạo copy trước khi sort
     const items = [...exams];
@@ -100,13 +114,13 @@ const ExamsPage = () => {
     );
   }, [exams, sortBy]);
 
-  // Filter by active tab (category)
+  // Filter category
   const filteredByCategory = useMemo(
     () => sortedExams.filter((exam) => exam.category === activeTab),
     [sortedExams, activeTab],
   );
 
-  // Filter by status (all | completed | not_started)
+  // Filter status
   const filteredByStatus = useMemo(() => {
     if (statusFilter === "completed")
       return filteredByCategory.filter((e) => e.isCompleted);
@@ -115,7 +129,7 @@ const ExamsPage = () => {
     return filteredByCategory;
   }, [filteredByCategory, statusFilter]);
 
-  // Filter by Search Term
+  // Filter search
   const statusFilteredExams = useMemo(() => {
     if (!searchTerm.trim()) return filteredByStatus;
     const lowerSearch = searchTerm.toLowerCase();
@@ -124,14 +138,14 @@ const ExamsPage = () => {
     );
   }, [filteredByStatus, searchTerm]);
 
-  // Statistics per active tab + status filter + search
+  // Statistics
   const totalExams = statusFilteredExams.length;
   const completedExams = useMemo(
     () => statusFilteredExams.filter((exam) => exam.isCompleted).length,
     [statusFilteredExams],
   );
 
-  // Handle exam click
+  // Navigate to exam info
   const handleExamClick = (examId: string, courseId: string) => {
     navigate(`/exams/${examId}/info`, {
       state: { courseId },
@@ -195,7 +209,10 @@ const ExamsPage = () => {
       {/* Content */}
       <Box
         ref={scrollContainerRef as any}
-        onScroll={handleScroll}
+        onScroll={(e) => {
+          handleScroll(e); // hiển thị nút scroll-to-top
+          savePosition();  // lưu vị trí để restore khi back
+        }}
         className="flex-1 overflow-y-auto pb-36 px-4 pt-4 no-scrollbar"
       >
         <ExamStatistics

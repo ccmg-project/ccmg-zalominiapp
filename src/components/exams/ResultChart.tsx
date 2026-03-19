@@ -29,7 +29,11 @@ export const ResultChart: React.FC<ResultChartProps> = ({
   return (
     <Box className="flex flex-col items-center pt-6 pb-4 px-4">
       <Box className="relative flex items-center justify-center">
-        <PieChart width={200} height={200}>
+        <PieChart
+          width={200}
+          height={200}
+          style={{ pointerEvents: "none", outline: "none" }} // tắt focus ring của SVG
+        >
           <Pie
             data={chartData}
             cx={95}
@@ -40,6 +44,9 @@ export const ResultChart: React.FC<ResultChartProps> = ({
             outerRadius={88}
             dataKey="value"
             strokeWidth={0}
+            isAnimationActive={false}
+            activeShape={() => <></>} // tắt active sector khi click
+            tabIndex={-1} // không nhận focus bàn phím
           >
             <Cell fill={designSystem.colors.brand.answer.selectedBorder} />
             <Cell fill={designSystem.colors.brand.accent} />
