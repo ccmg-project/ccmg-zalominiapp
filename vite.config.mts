@@ -12,7 +12,7 @@ export default () => {
       target: "es2015",
       modulePreload: false, // Tắt preload để tránh lỗi "outside a module"
       assetsInlineLimit: 0,
-      cssCodeSplit: true,
+      cssCodeSplit: false,
       rollupOptions: {
         output: {
           manualChunks(id) {
