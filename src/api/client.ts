@@ -164,4 +164,21 @@ export const clearApiCache = () => {
     pendingRequests.clear();
 };
 
+/**
+ * Selective cache invalidation — chỉ xóa các keys chứa pattern
+ * VD: invalidateCacheByPattern('/exams/history') giữ lại cache của /exams list
+ */
+export const invalidateCacheByPattern = (pattern: string) => {
+    for (const key of cache.keys()) {
+        if (key.includes(pattern)) {
+            cache.delete(key);
+        }
+    }
+    for (const key of pendingRequests.keys()) {
+        if (key.includes(pattern)) {
+            pendingRequests.delete(key);
+        }
+    }
+};
+
 export default apiClient;

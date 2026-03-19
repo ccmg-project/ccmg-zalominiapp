@@ -14,6 +14,7 @@ import { BottomNav } from "@/components/navigation";
 import { ScrollTopFAB, ChatbotToggle, ChatbotPanel } from "@/components/common";
 import { shouldShowBottomNav } from "@/constants/navConfig";
 import { AuthProvider } from "@/contexts";
+import { examApi } from "@/api/examApi";
 import HomePage from "@/pages/home/Home";
 import {
   Account,
@@ -46,6 +47,11 @@ const AppContent = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [sessionModalVisible, setSessionModalVisible] = useState(false);
+
+  // Prefetch exam list khi app khởi động — warm cache trước khi user vào tab Đề Thi
+  useEffect(() => {
+    examApi.getList().catch(() => {});
+  }, []);
 
   // Routes yêu cầu đăng nhập → show modal khi session hết hạn
   const ROUTES_REQUIRING_AUTH = ["/history"];
