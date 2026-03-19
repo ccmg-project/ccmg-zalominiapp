@@ -14,7 +14,7 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
     if (course.link) {
       api.openWebview({
         url: course.link,
-        config: { style: "bottomSheet" },
+        config: { style: "normal" },
       });
     } else if (onClick) {
       onClick();

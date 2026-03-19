@@ -80,6 +80,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail: ALTOPICS[i] || ALTOPICS[ALTOPICS.length - 1], // Xử lý nếu dư mảng so với số ảnh
+    link: "https://ccmg.automationland.vn/"
   })) as Course[]),
 
   // ===== GRESA =====
