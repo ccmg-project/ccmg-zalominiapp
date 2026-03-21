@@ -468,10 +468,12 @@
     "school_name_en": "GLOBAL REAL ESTATE STRATEGY ACADEMY",
     "school_name_vi": "HỌC VIỆN CHIẾN LƯỢC BẤT ĐỘNG SẢN TOÀN CẦU",
     "potential_broker": "Gương mặt môi giới triển vọng",
-    "quiz_achievement": "Thành tích bài thi",
+    "quiz_achievement": "Thành tích",
     "issue_date": "Ngày cấp",
     "real_estate_broker_title": "Môi giới Bất động sản",
     "scan_cta": "Quét mã luyện thi ngay",
+    "qr_title": "Thi thử liền tay",
+    "qr_desc": "Không cần Download",
     "result_label": "Kết quả",
     "passed": "Đạt",
     "failed": "Chưa đạt"

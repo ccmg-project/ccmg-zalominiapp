@@ -473,6 +473,8 @@
     "issue_date": "Issue Date",
     "real_estate_broker_title": "Real Estate Broker",
     "scan_cta": "Scan to study now",
+    "qr_title": "Take a test now",
+    "qr_desc": "No Download Required",
     "result_label": "Result",
     "passed": "Passed",
     "failed": "Failed"

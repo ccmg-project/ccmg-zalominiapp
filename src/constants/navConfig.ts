@@ -21,6 +21,8 @@ export interface NavItem {
   activeIcon?: IconType;
 }
 
+export const BOTTOM_NAV_HEIGHT = 50;
+
 // Function to get nav items with current language
 export const getBottomNavItems = (): NavItem[] => [
   {

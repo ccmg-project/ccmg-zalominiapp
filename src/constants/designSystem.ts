@@ -77,6 +77,9 @@ export const designSystem = {
       mintLight: "#E2F9F0", // Light mint bg for "passed" badge
       mintShadow: "rgba(0, 214, 143, 0.2)", // Mint text/glow shadow
       failedLight: "#FFF1F0", // Light red bg for "failed" badge
+      failedBackground: "#FFF1F0",
+      failedPrimary: "#EF4444",
+      failedSecondary: "#F87171",
 
       // Component Specific (Premium Vibe)
       card: {
