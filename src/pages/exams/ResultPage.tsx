@@ -1,39 +1,17 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Page, Box } from "zmp-ui";
 import { useNavigate, useLocation } from "react-router-dom";
 import { IExamResult } from "@/types/Exam";
-import { ResultActions, ResultChart, ResultStat } from "@/components/exams";
+import { ResultActions, ShareCard } from "@/components/exams";
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
 import { useZaloOA } from "@/hooks/useZaloOA";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { useSnackbar } from "zmp-ui";
-import { ShareCard } from "@/components/exams";
 import { serviceContainer } from "@/services/ServiceContainer";
 import { useGetAppInfo } from "@/hooks/useGetAppInfo";
 import { designSystem } from "@/constants/designSystem";
-
-const getScoreLabel = (pct: number) => {
-  if (pct >= 90)
-    return {
-      label: t("quiz.result.scoreLabels.excellent"),
-      color: designSystem.colors.text.success,
-    };
-  if (pct >= 70)
-    return {
-      label: t("quiz.result.scoreLabels.great"),
-      color: designSystem.colors.text.success,
-    };
-  if (pct >= 50)
-    return {
-      label: t("quiz.result.scoreLabels.good"),
-      color: designSystem.colors.text.warning,
-    };
-  return {
-    label: t("quiz.result.scoreLabels.needsEffort"),
-    color: designSystem.colors.text.error,
-  };
-};
+import { BOTTOM_NAV_HEIGHT } from "@/constants/navConfig";
 
 const ResultPage: React.FC = () => {
   const navigate = useNavigate();
@@ -55,19 +33,18 @@ const ResultPage: React.FC = () => {
       ? result.correctQuestions
       : Math.min(result.score, result.totalQuestions);
 
-  const unansweredCount = result.answers.filter((a) => !a.userAnswer).length;
   const totalQuestions = result.totalQuestions || 0;
-  const wrongCount = Math.max(
-    0,
-    totalQuestions - correctCount - unansweredCount,
-  );
 
   const percentage =
     totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
 
   const scoreOutOf10 = ((correctCount / totalQuestions) * 10).toFixed(1);
-  const { label, color } = getScoreLabel(percentage);
-  const passed = percentage >= 70; // Pass threshold: 50%
+  const passed = percentage >= 70; // Pass threshold: 70%
+
+  const timeSpent = result.timeSpent || 0;
+  const minutes = Math.floor(timeSpent / 60);
+  const seconds = timeSpent % 60;
+  const timeString = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
 
   const handleCustomShare = async () => {
     setIsSharing(true);
@@ -89,12 +66,6 @@ const ResultPage: React.FC = () => {
         `${scoreOutOf10}/10`,
         thumbUrl,
       );
-
-      openSnackbar({
-        text: "Chia sẻ thành tích thành công!",
-        type: "success",
-        duration: 3000,
-      });
     } catch (error) {
       console.error("Share achievement error:", error);
       openSnackbar({
@@ -112,7 +83,9 @@ const ResultPage: React.FC = () => {
   return (
     <Page
       className="relative flex flex-col h-screen"
-      style={{ backgroundColor: designSystem.colors.background.secondary }}
+      style={{
+        backgroundColor: designSystem.colors.background.secondary,
+      }}
     >
       {/* Header */}
       <PageHeader
@@ -125,33 +98,48 @@ const ResultPage: React.FC = () => {
 
       {/* Scrollable Content */}
       <Box
-        className="flex-1 overflow-y-auto no-scrollbar pb-48"
+        className="flex-1 flex flex-col justify-between overflow-y-auto no-scrollbar"
         style={{
-          paddingTop: "calc(var(--zaui-safe-area-inset-top) + 44px + 16px)",
+          paddingTop: "calc(var(--zaui-safe-area-inset-top))",
+          paddingBottom: `calc(${BOTTOM_NAV_HEIGHT}px + var(--zaui-safe-area-inset-bottom) + 10px)`,
         }}
       >
-        <ResultChart
-          scoreOutOf10={scoreOutOf10}
-          label={label}
-          percentage={percentage}
-          color={color}
-        />
-
-        <ResultStat
-          correctCount={correctCount}
-          wrongCount={wrongCount}
-          timeSpent={result.timeSpent}
+        {/* Wrapper to clip the physical 500x720 size so it doesn't cause extra scrolling */}
+        <Box
+          className="mx-auto mt-2 overflow-hidden rounded-2xl shadow-sm"
+          style={{
+            width: "340px",
+            height: "490px",
+            transform: "translateZ(0)",
+          }}
+        >
+          <ShareCard
+            userName={zaloUser?.name || "Người dùng"}
+            userAvatar={zaloUser?.avatar || ""}
+            examName={
+              result.examName ||
+              "Bài Thi Sát Hạnh Chứng Chỉ Hành Nghề Môi Giới Bất Động Sản"
+            }
+            score={correctCount}
+            totalQuestions={totalQuestions}
+            percentage={percentage}
+            date={new Date().toLocaleDateString("vi-VN")}
+            timeString={timeString}
+            qrCodeUrl={appInfo?.qrCodeUrl}
+            isPreview={true}
+            scale={0.68}
+          />
+        </Box>
+        <ResultActions
+          onViewHistory={() => navigate(`/history/${result.historyId}`)}
+          onRetry={() => navigate(`/exams/${result.examId}/quiz`)}
+          passed={passed}
+          onShareFeed={handleCustomShare}
+          loading={isSharing}
         />
       </Box>
 
       {/* Bottom Actions */}
-      <ResultActions
-        onViewHistory={() => navigate(`/history/${result.historyId}`)}
-        onRetry={() => navigate(`/exams/${result.examId}/quiz`)}
-        passed={passed}
-        onShareFeed={handleCustomShare}
-        loading={isSharing}
-      />
 
       {/* Hidden Share Card for Capture */}
       <Box
@@ -175,6 +163,7 @@ const ResultPage: React.FC = () => {
           totalQuestions={totalQuestions}
           percentage={percentage}
           date={new Date().toLocaleDateString("vi-VN")}
+          timeString={timeString}
           qrCodeUrl={appInfo?.qrCodeUrl}
         />
       </Box>

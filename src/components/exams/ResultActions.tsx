@@ -1,7 +1,6 @@
 import React from "react";
 import { Box } from "zmp-ui";
 import { CustomButton } from "@/components/drawer";
-import useBottomNavHeight from "@/hooks/useBottomNavHeight";
 import { t } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
 
@@ -20,31 +19,37 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
   passed,
   loading = false,
 }) => {
-  const navHeight = useBottomNavHeight();
-
   return (
     <Box
-      className="fixed left-0 right-0 flex flex-col gap-3 px-4 pt-4"
+      className="flex flex-col gap-3 px-4 pt-4"
       style={{
-        bottom: navHeight,
-        paddingBottom: "calc(24px + var(--zaui-safe-area-inset-bottom, 24px))",
-        boxShadow: designSystem.elevation.bottomNav,
         backgroundColor: designSystem.colors.background.secondary,
+        zIndex: 10,
       }}
     >
       {onShareFeed ? (
         <>
           {/* Nút khoe thành tích nổi bật nhất */}
           <CustomButton
-            label={t("quiz.result.actions.share") + " 🎉"}
-            onClick={onShareFeed}
-            loading={loading}
+            label=""
+            onClick={loading ? undefined : onShareFeed}
+            disabled={loading}
             className="!font-bold !text-base shadow-md h-12 !text-white hover:!brightness-110"
             style={{
               backgroundColor: designSystem.colors.brand.answer.selectedBorder,
               borderRadius: designSystem.borderRadius.md,
             }}
-          />
+          >
+            {loading ? (
+              <Box className="bouncing-loader">
+                <div />
+                <div />
+                <div />
+              </Box>
+            ) : (
+              <span>{t("quiz.result.actions.share")} 🎉</span>
+            )}
+          </CustomButton>
 
           {/* Nhóm nút phụ */}
           <Box className="flex gap-3 mt-1 w-full flex-row">
