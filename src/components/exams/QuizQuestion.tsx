@@ -3,6 +3,7 @@ import { Box, Text } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
+import { useParseText } from "@/hooks/useParseText";
 
 interface QuestionCardProps {
   question: IQuestion;
@@ -13,6 +14,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   question,
   questionNumber,
 }) => {
+  const { parseText } = useParseText();
+
   return (
     <Box className="w-full">
       {/* Question Label */}
@@ -36,7 +39,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           className="text-lg font-semibold leading-relaxed"
           style={{ color: designSystem.colors.text.primary }}
         >
-          {question.content}
+          {parseText(question.content)}
         </Text>
       </Box>
     </Box>
@@ -56,6 +59,8 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
   onSelectAnswer,
   isFinished,
 }) => {
+  const { parseText } = useParseText();
+
   const answerOptions = useMemo(() => {
     // If displayOrder exists, map using it; otherwise fallback to A, B, C, D
     const order = question.displayOrder || ["A", "B", "C", "D"];
@@ -126,7 +131,7 @@ export const AnswerOptions: React.FC<AnswerOptionsProps> = ({
               {option.label}
             </div>
             <div className="text-base flex-1 font-bold" style={textStyle}>
-              {option.text}
+              {parseText(option.text as string)}
             </div>
           </div>
         );

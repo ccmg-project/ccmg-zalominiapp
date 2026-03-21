@@ -11,7 +11,7 @@ import {
 import SnackbarProvider from "zmp-ui/snackbar-provider";
 
 import { BottomNav } from "@/components/navigation";
-import { ScrollTopFAB, ChatbotToggle, ChatbotPanel } from "@/components/common";
+import { ScrollTopFAB, ChatbotToggle, ChatbotPanel, DictionaryModal } from "@/components/common";
 import { shouldShowBottomNav } from "@/constants/navConfig";
 import { AuthProvider } from "@/contexts";
 import { examApi } from "@/api/examApi";
@@ -158,6 +158,7 @@ const AppContent = () => {
       <ScrollTopFAB />
       <ChatbotToggle />
       <ChatbotPanel />
+      <DictionaryModal />
 
       <Modal
         visible={sessionModalVisible}

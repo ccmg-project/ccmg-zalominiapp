@@ -101,7 +101,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
           <img
             src={GresaLogo}
             alt="GRESA Logo"
-            className="h-16 object-contain"
+            className="h-14 object-contain"
           />
         </Box>
 

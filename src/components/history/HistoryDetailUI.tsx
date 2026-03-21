@@ -11,6 +11,7 @@ import { IExamHistoryDetailData, IHistoryDetailOption } from "@/api/examApi";
 import { QuestionReviewSheet } from "@/components/common";
 import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
+import { useParseText } from "@/hooks/useParseText";
 
 interface HistoryDetailUIProps {
   data: IExamHistoryDetailData;
@@ -25,6 +26,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [isRequesting, setIsRequesting] = useState(false);
   const { hasPhone, requestPhoneNumber } = useZaloUser();
   const { openSnackbar } = useSnackbar();
+  const { parseText } = useParseText();
 
   const sortedDetails = useMemo(() => {
     if (!data.questionOrder || data.questionOrder.length === 0) {
@@ -226,7 +228,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
           )}
 
           <Text className="font-bold text-base leading-relaxed pr-8">
-            {currentQ.content}
+            {parseText(currentQ.content)}
           </Text>
         </Box>
 
@@ -236,7 +238,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
               {t("history.explanationTitle")}
             </Text>
             <Text className="text-gray-700 text-sm whitespace-pre-line leading-relaxed italic">
-              {currentQ.explanation}
+              {parseText(currentQ.explanation || "")}
             </Text>
           </Box>
         )}
@@ -266,7 +268,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                     {displayLabel}
                   </div>
                   <Text className={`font-medium ${styles.text} flex-1`}>
-                    {opt.text}
+                    {parseText(opt.text)}
                   </Text>
                 </div>
               );

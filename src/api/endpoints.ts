@@ -84,6 +84,7 @@ export const API_ENDPOINTS = {
   ANNOUNCEMENTS: {
     ACTIVE: "/announcements/active",
   },
+
 } as const;
 
 export default API_ENDPOINTS;
