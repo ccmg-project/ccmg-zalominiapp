@@ -1,4 +1,4 @@
-import html2canvas from "html2canvas";
+import { domToPng } from "modern-screenshot";
 
 export class ImageService {
   /**
@@ -8,34 +8,22 @@ export class ImageService {
    */
   async generateImage(elementId: string): Promise<string> {
     const node = document.getElementById(elementId);
-    if (!node) {
-      throw new Error(`Element with id ${elementId} not found`);
-    }
+    if (!node) throw new Error(`Element with id ${elementId} not found`);
 
     try {
-      // 1. QUAN TRỌNG NHẤT: Bắt buộc đợi toàn bộ Font chữ trên trang load xong
-      // Nếu không có dòng này, iOS sẽ dùng font mặc định để đo khoảng cách chữ gây vỡ layout
+      // 1. Chờ font và ảnh tải xong hoàn toàn
       await document.fonts.ready;
-
-      // 2. Đợi 1s để DOM, CSS, và các ảnh Base64 render ổn định
+      
+      // 2. Delay đủ lâu để Zalo WebView render xong xuôi các layer
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      const canvas = await html2canvas(node, {
-        scale: 2.5, 
-        useCORS: true,
-        allowTaint: false,
-        backgroundColor: "#EEF5FA", // Nhớ đổi thành màu nền chính xác của ShareCard
-        width: 500,
-        height: 760, // LƯU Ý: Lần trước bạn đã đổi lên 760px để đáy không bị lẹm, hãy giữ 760 nhé
-
-        // 3. CÁC CONFIG CHỐNG VỠ GIAO DIỆN (MỚI)
-        scrollX: 0, // Reset tọa độ cuộn ngang để khung không bị lệch
-        scrollY: 0, // Reset tọa độ cuộn dọc
-        windowWidth: 500, // Ép trình duyệt ảo hiểu chiều rộng là 500px để tính toán % chính xác
-        windowHeight: 760, // Ép chiều cao ảo
+      // 3. Sử dụng domToPng (Lossless) để tránh nhiễu hạt và giữ độ nét chữ
+      // Scale 2.5 là điểm cân bằng giữa chất lượng và hiệu năng Zalo Mini App
+      const dataUrl = await domToPng(node, {
+        scale: 2.5,
       });
 
-      return canvas.toDataURL("image/jpeg", 0.85);
+      return dataUrl;
     } catch (error) {
       console.error("Error generating image:", error);
       throw error;

@@ -17,6 +17,7 @@ const ExamInfoPage = () => {
   const location = useLocation();
   const { backendUser, loading: authLoading } = useZaloUser();
   const courseId = location.state?.courseId || "default-course";
+  const isAuthenticated = !!backendUser;
   const currentLang = getCurrentLanguage();
 
   const [exam, setExam] = useState<IExam | null>(null);
@@ -26,6 +27,7 @@ const ExamInfoPage = () => {
 
   useEffect(() => {
     const fetchExamDetail = async () => {
+      console.log(`🔄 [ExamInfoPage] Fetching data for exam: ${examId}, key: ${location.key}`);
       if (!examId) {
         setError(t("quiz.info.errors.missingId"));
         setIsLoading(false);
@@ -77,7 +79,7 @@ const ExamInfoPage = () => {
     };
 
     fetchExamDetail();
-  }, [examId, courseId, currentLang]);
+  }, [examId, courseId, currentLang, location.key, isAuthenticated]);
 
   const handleStartExam = () => {
     if (examId) {
@@ -87,8 +89,6 @@ const ExamInfoPage = () => {
     }
   };
 
-  // Reactive: dùng backendUser từ atom — cập nhật khi silent auth hoàn tất
-  const isAuthenticated = !!backendUser;
 
   // Loading State
   if (isLoading) {

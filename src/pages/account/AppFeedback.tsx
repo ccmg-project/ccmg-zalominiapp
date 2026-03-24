@@ -86,7 +86,7 @@ const AppFeedback: React.FC = () => {
         className="shadow-sm"
       />
 
-      <Box className="flex-1 overflow-y-auto px-4 pt-4 pb-12 no-scrollbar">
+      <Box className="flex-1 overflow-y-auto px-4 pt-4 pb-32 no-scrollbar">
         <Text
           className="mb-6 text-center"
           style={{

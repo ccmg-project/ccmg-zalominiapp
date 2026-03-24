@@ -29,7 +29,9 @@
     "notFound": "Không tìm thấy",
     "loadError": "Không thể tải dữ liệu",
     "submit": "Nộp bài",
-    "unknown": "Không xác định"
+    "unknown": "Không xác định",
+    "chatbot-name": "Trợ Lý AI Q-Broker",
+    "chatbot-status": "Trợ lý trực tuyến"
   },
   "home": {
     "greeting": "Chào",
@@ -227,7 +229,14 @@
   },
   "courses": {
     "title": "Khóa Học Của Tôi",
+    "lessons": "bài học",
     "noCoursesFound": "Không tìm thấy khóa học phù hợp",
+    "modal": {
+      "viewOnWebsite": "Xem chi tiết tại Website",
+      "redirecting": "Bạn đang được điều hướng đến website",
+      "forDetail": "để xem chi tiết khóa học:",
+      "continue": "Tiếp tục"
+    },
     "clearFilters": "Xóa bộ lọc",
     "filter": {
       "title": "Bộ Lọc",
@@ -391,7 +400,7 @@
       "actions": {
         "viewReview": "Xem lại bài làm",
         "retry": "Làm lại",
-        "share": "Khoe thành tích"
+        "share": "Khoe thành tích trên Zalo"
       }
     },
     "info": {
@@ -475,6 +484,7 @@
     "qr_title": "Thi thử liền tay",
     "qr_desc": "Không cần Download",
     "result_label": "Kết quả",
+    "result_time": "Thời gian",
     "passed": "Đạt",
     "failed": "Chưa đạt"
   },

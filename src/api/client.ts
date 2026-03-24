@@ -49,7 +49,9 @@ apiClient.interceptors.request.use(
         }
 
         // Cache & Deduplication logic cho GET requests
-        if (config.method?.toLowerCase() === 'get') {
+        const useCache = (config as any).cache !== false;
+
+        if (config.method?.toLowerCase() === 'get' && useCache) {
             const key = getCacheKey(config);
 
             // 1. Kiểm tra Cache
@@ -138,8 +140,12 @@ export const apiRequest = async <T>(config: AxiosRequestConfig): Promise<T> => {
     const key = getCacheKey(config);
 
     if (config.method?.toLowerCase() === 'get') {
-        const pending = pendingRequests.get(key);
-        if (pending) return (await pending).data as T;
+        const useCache = (config as any).cache !== false;
+
+        if (useCache) {
+            const pending = pendingRequests.get(key);
+            if (pending) return (await pending).data as T;
+        }
 
         const requestPromise = apiClient.request<T>(config);
         pendingRequests.set(key, requestPromise as any);

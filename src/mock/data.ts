@@ -10,6 +10,8 @@ import {
 } from "../types/models";
 
 import banner1 from "@/assets/images/banner1.jpg";
+import banner6 from "@/assets/images/banner6.jpg";
+import banner7 from "@/assets/images/banner7.jpg";
 
 const ALTOPICS = [
   "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368844/C%C4%90_1_hhgrgk.png",
@@ -36,6 +38,8 @@ export const BANNERIMAGES = [
   "https://res.cloudinary.com/djmeybzjk/image/upload/v1773386551/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o.png",
   "https://res.cloudinary.com/djmeybzjk/image/upload/v1773377093/banner2_g3qufr.jpg",
   "https://res.cloudinary.com/djmeybzjk/image/upload/v1773377100/banner3_csmcnm.jpg",
+  banner6,
+  banner7,  
 ];
 
 export const mockBanners = BANNERIMAGES.map((img, index) => ({
@@ -80,7 +84,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail: ALTOPICS[i] || ALTOPICS[ALTOPICS.length - 1], // Xử lý nếu dư mảng so với số ảnh
-    link: "https://ccmg.automationland.vn/"
+    link: "https://ccmg.automationland.vn/",
   })) as Course[]),
 
   // ===== GRESA =====

@@ -14,8 +14,10 @@ import { useZaloUser } from "@/hooks/useZaloUser";
 import { designSystem } from "@/constants/designSystem";
 import chatbotLogo from "@/assets/images/BOT_Final.png";
 import { sendChatMessage } from "@/api/chatApi";
+import { useTranslation } from "@/i18n";
 
 export const ChatbotPanel = () => {
+  const { t } = useTranslation();
   const [state, setState] = useAtom(chatbotStateAtom);
   const [inputValue, setInputValue] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
@@ -219,7 +221,7 @@ export const ChatbotPanel = () => {
                 className="font-[700] text-[15px] leading-tight truncate"
                 style={{ color: designSystem.colors.brand.primary }}
               >
-                Broker Certificate Assistant
+                {t("common.chatbot-name")}
               </Text>
               <Text
                 className="text-[11px] font-[500] flex items-center gap-1"
@@ -229,7 +231,7 @@ export const ChatbotPanel = () => {
                   className="w-1.5 h-1.5 rounded-full animate-pulse flex-shrink-0"
                   style={{ backgroundColor: designSystem.colors.brand.blue }}
                 ></span>
-                Trợ lý trực tuyến
+                {t("common.chatbot-status")}
                 <span
                   className="ml-1 px-1.5 py-[1px] rounded text-[9px] font-bold leading-none"
                   style={{
@@ -286,7 +288,7 @@ export const ChatbotPanel = () => {
               style={{ color: designSystem.colors.brand.primary }}
             >
               Chào bạn! Mình là{" "}
-              <strong>Trợ lý Ôn thi Chứng chỉ Môi giới</strong>,
+              <strong>Trợ lý Ôn thi Chứng chỉ Hành nghề Môi giới Bất động sản</strong>,
               chuyên hỗ trợ các bạn ôn thi sát hạch Chứng chỉ Hành
               nghề Môi giới Bất động sản tại Việt Nam. Mình có thể
               giúp bạn với những nội dung sau:

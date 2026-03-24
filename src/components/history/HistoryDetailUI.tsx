@@ -206,28 +206,30 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
 
       {/* Question Content */}
       <Box className="px-4 py-4 flex-1 overflow-y-auto no-scrollbar">
-        <Text className="font-bold text-lg mt-6 mb-6">
-          {t("history.questionPrefix")} {currentIndex + 1} :
-        </Text>
-
-        <Box className="bg-white rounded-xl p-5 shadow-sm mb-6 border border-gray-100 relative">
-          {/* Explanation Toggle Button (Relocated inside card) */}
+        <Box className="flex items-center justify-between mt-6 mb-6">
+          <Text className="font-bold text-lg">
+            {t("history.questionPrefix")} {currentIndex + 1} :
+          </Text>
+          
+          {/* Explanation Toggle Button (Relocated next to question label) */}
           {currentQ.explanation && (
             <button
               onClick={handleExplanationClick}
-              className={`absolute top-3 right-3 flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-sm z-10 ${
+              className={`flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-sm ${
                 showExplanation
                   ? "bg-orange-500 text-white hover:bg-orange-600"
                   : isExplanationUnlocked 
                     ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
-                    : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse" // Call-to-action color if locked
+                    : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
               }`}
             >
               {showExplanation ? <EyeOff size={20} /> : <Lightbulb size={20} />}
             </button>
           )}
+        </Box>
 
-          <Text className="font-bold text-base leading-relaxed pr-8">
+        <Box className="bg-white rounded-xl p-5 shadow-sm mb-6 border border-gray-100">
+          <Text className="font-bold text-base leading-relaxed">
             {parseText(currentQ.content)}
           </Text>
         </Box>

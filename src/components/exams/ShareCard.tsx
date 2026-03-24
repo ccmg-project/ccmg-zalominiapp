@@ -42,7 +42,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
     ? {
         position: "relative",
         width: "500px",
-        height: "740px",
+        height: "760px",
         // overflow: "hidden",
         transform: `scale(${scale})`,
         transformOrigin: "top left",
@@ -52,7 +52,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
         left: "-9999px",
         top: "0",
         width: "500px",
-        height: "740px",
+        height: "760px",
         overflow: "visible",
         backgroundColor: isPassed
           ? designSystem.colors.brand.blueLight
@@ -61,9 +61,9 @@ export const ShareCard: React.FC<ShareCardProps> = ({
 
   return (
     <div style={containerStyle}>
-      <Box
+      <div
         id={id}
-        className="relative w-[500px] h-[740px] overflow-hidden pt-4 px-8 pb-10 flex flex-col"
+        className="relative w-[500px] h-[760px] overflow-hidden pt-4 px-8 pb-10 flex flex-col"
         style={{
           fontFamily: `${designSystem.fonts.primary}, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`,
           backgroundColor: isPassed
@@ -126,9 +126,9 @@ export const ShareCard: React.FC<ShareCardProps> = ({
                 />
               </Box>
             </Box>
-            <Box className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <Text
-                className="font-black text-2xl tracking-tighter"
+                className="font-black text-2xl tracking-tighter whitespace-nowrap"
                 style={{ color: designSystem.colors.brand.primary }}
               >
                 {userName}
@@ -137,9 +137,9 @@ export const ShareCard: React.FC<ShareCardProps> = ({
                 size={24}
                 color={designSystem.colors.brand.mint}
               />
-            </Box>
+            </div>
             <Text
-              className="font-semibold text-[11px] mt-0.5 opacity-80 uppercase tracking-widest"
+              className="font-semibold text-[11px] mt-0.5 opacity-80 uppercase tracking-widest whitespace-nowrap"
               style={{ color: designSystem.colors.brand.secondary }}
             >
               Level: Bronze
@@ -173,34 +173,37 @@ export const ShareCard: React.FC<ShareCardProps> = ({
 
           {/* 4. Score Bar */}
           <Box className="w-full flex items-center justify-between px-6 bg-white/40 mb-1 py-3 rounded-2xl z-10">
-            <Box className="flex flex-col">
+            {/* Cột 1: Đúng/Sai */}
+            <Box className="flex flex-col items-center flex-1">
               <Text
-                className="text-[10px] font-black uppercase tracking-wider mb-0.5"
+                className="text-[10px] font-black uppercase tracking-wider mb-1"
                 style={{ color: designSystem.colors.text.muted }}
               >
                 {t("quiz.result.stats.correct")}
               </Text>
               <Text
-                className="text-xl font-black"
+                className="text-xl font-black whitespace-nowrap"
                 style={{
                   color: isPassed
                     ? "#34C759"
                     : designSystem.colors.brand.failedPrimary,
                 }}
               >
-                {score}/{totalQuestions}
+                {score.toString().padStart(2, "0")}/
+                {totalQuestions.toString().padStart(2, "0")}
               </Text>
             </Box>
 
-            <Box className="flex items-center flex-col">
+            {/* Cột 2: Thời gian */}
+            <Box className="flex items-center flex-col flex-1">
               <Text
-                className="text-[10px] font-black uppercase tracking-wider mb-0.5"
+                className="text-[10px] font-black uppercase tracking-wider mb-1"
                 style={{ color: designSystem.colors.text.muted }}
               >
-                Thời gian
+                {t("share_card.result_time")}
               </Text>
               <Text
-                className="text-xl font-black"
+                className="text-xl font-black whitespace-nowrap text-center"
                 style={{
                   color: isPassed
                     ? "#34C759"
@@ -211,16 +214,16 @@ export const ShareCard: React.FC<ShareCardProps> = ({
               </Text>
             </Box>
 
-            <Box className="flex flex-col items-end">
+            {/* Cột 3: Kết quả */}
+            <Box className="flex flex-col items-center flex-1">
               <Text
-                className="text-[9px] font-black uppercase tracking-wider mb-1.5 leading-none"
+                className="text-[10px] font-black uppercase tracking-wider mb-1"
                 style={{ color: designSystem.colors.text.muted }}
               >
                 {t("share_card.result_label")}
               </Text>
-              <Box
-                // Thêm flex items-center justify-center để ép chữ luôn nằm chính giữa khung
-                className="px-3 py-1 rounded-lg shadow-sm flex items-center justify-center min-w-[75px]"
+              <div
+                className="px-2 h-[28px] rounded-lg shadow-sm flex items-center justify-center min-w-[85px]"
                 style={{
                   backgroundColor: isPassed
                     ? designSystem.colors.brand.mintLight
@@ -228,7 +231,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
                 }}
               >
                 <Text
-                  className="text-[12px] font-black uppercase tracking-wide rounded-xl text-center"
+                  className="text-[11px] font-black uppercase tracking-wide text-center whitespace-nowrap"
                   style={{
                     color: isPassed
                       ? "#34C759"
@@ -237,7 +240,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
                 >
                   {isPassed ? t("share_card.passed") : t("share_card.failed")}
                 </Text>
-              </Box>
+              </div>
             </Box>
           </Box>
         </Box>
@@ -270,30 +273,30 @@ export const ShareCard: React.FC<ShareCardProps> = ({
               style={{
                 backgroundColor: designSystem.colors.brand.card.background,
               }}
-              className="flex items-center gap-4 py-2.5 px-4 rounded-2xl"
+              className="flex items-center py-2.5 px-4 rounded-2xl"
             >
-              <Box className="flex flex-col items-center text-center justify-center">
+              <Box className="flex flex-col items-center text-center justify-center mr-4">
                 <Text
-                  className="font-black text-[15px] mb-0.5 tracking-tight"
+                  className="font-black text-[15px] mb-0.5 tracking-tight whitespace-nowrap"
                   style={{ color: "#185bc5" }}
                 >
                   Q-Broker
                 </Text>
                 <Text
-                  className="font-bold text-[11px] leading-tight opacity-90"
+                  className="font-bold text-[11px] leading-tight opacity-90 whitespace-nowrap"
                   style={{ color: "#111111" }}
                 >
                   {t("share_card.qr_title")}
                 </Text>
                 <Text
-                  className="font-bold text-[11px] leading-tight mt-0.5 opacity-90"
+                  className="font-bold text-[11px] leading-tight mt-0.5 opacity-90 whitespace-nowrap"
                   style={{ color: "#111111" }}
                 >
                   {t("share_card.qr_desc")}
                 </Text>
               </Box>
               {qrCodeUrl ? (
-                <Box className="p-1.5 bg-white shadow-sm">
+                <Box className="p-1.5 bg-white shadow-sm flex-shrink-0">
                   <img
                     src={qrCodeUrl}
                     alt="QR"
@@ -305,7 +308,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
             </Box>
           )}
         </Box>
-      </Box>
+      </div>
     </div>
   );
 };

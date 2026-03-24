@@ -63,7 +63,10 @@ export const BOTTOM_NAV_STYLES = {
     zIndex: 50,
   },
   item: {
-    fontSize: designSystem.typography.bottomNavLabel.fontSize,
+    fontSize: "10px",
+    whiteSpace: "nowrap" as const,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
   },
 };
 

@@ -218,6 +218,7 @@ export const examApi = {
     try {
       const response = await apiClient.get<any[]>(
         API_ENDPOINTS.EXAMS.HISTORY_BY_EXAM(examId),
+        { cache: false } as any,
       );
       return response.data;
     } catch (error) {

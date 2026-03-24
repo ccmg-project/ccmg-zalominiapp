@@ -91,7 +91,7 @@ const ResultPage: React.FC = () => {
       <PageHeader
         title={t("quiz.result.title")}
         showBackIcon
-        onBackClick={() => navigate(-1)}
+        onBackClick={() => navigate(`/exams/${result.examId}/info`)}
         backgroundColor={designSystem.colors.background.secondary}
         textColor={designSystem.colors.text.primary}
       />
@@ -109,7 +109,7 @@ const ResultPage: React.FC = () => {
           className="mx-auto mt-2 overflow-hidden rounded-2xl shadow-sm"
           style={{
             width: "340px",
-            height: "490px",
+            height: "500px",
             transform: "translateZ(0)",
           }}
         >
