@@ -60,7 +60,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
             className="font-semibold"
             style={{
               fontSize: designSystem.typography.body.fontSize,
-              color: designSystem.colors.brand.primary,
+              color: "#204fd8",
             }}
           >
             {isRealName(zaloUser?.name)

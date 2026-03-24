@@ -10,6 +10,7 @@ import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
 import { TourService } from "@/services/TourService";
+import { useParseText } from "@/hooks/useParseText";
 
 const EssayDetailPage = () => {
   const { id: initialId } = useParams<{ id: string }>();
@@ -20,6 +21,7 @@ const EssayDetailPage = () => {
   const [swiper, setSwiper] = useState<SwiperType | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [activeId, setActiveId] = useState(initialId);
+  const { parseText } = useParseText();
 
   useEffect(() => {
     const fetchEssay = async () => {
@@ -206,7 +208,7 @@ const EssayDetailPage = () => {
                         className="text-base font-medium leading-relaxed"
                         style={{ color: designSystem.colors.gray[900] }}
                       >
-                        {item.content.replace(/^[-\s•]+/, "").trim()}
+                        {parseText(item.content.replace(/^[-\s•]+/, "").trim())}
                       </p>
                     </Box>
 
@@ -266,7 +268,7 @@ const EssayDetailPage = () => {
                                     color: designSystem.colors.gray[700],
                                   }}
                                 >
-                                  {cleanedKeyword}
+                                  {parseText(cleanedKeyword)}
                                 </span>
                               </li>
                             );
@@ -278,34 +280,6 @@ const EssayDetailPage = () => {
                 </SwiperSlide>
               ))}
             </Swiper>
-
-            {/* Fixed Next Button */}
-            {allEssays.length > 0 && (
-              <Box
-                id="tour-essay-detail-next"
-                className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t z-50"
-                style={{
-                  height: "min-content",
-                  borderColor: designSystem.colors.gray[100],
-                }}
-              >
-                <Button
-                  fullWidth
-                  onClick={handleNextQuestion}
-                  style={{
-                    backgroundColor: designSystem.colors.brand.interactive,
-                    borderRadius: designSystem.borderRadius.md,
-                    padding: "14px",
-                    fontSize: designSystem.typography.heading.fontSize,
-                    fontWeight: 600,
-                  }}
-                >
-                  {currentIndex < allEssays.length - 1
-                    ? t("essay.nextQuestion")
-                    : t("essay.finish")}
-                </Button>
-              </Box>
-            )}
           </>
         )}
       </Box>

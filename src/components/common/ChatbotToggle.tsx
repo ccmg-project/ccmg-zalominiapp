@@ -267,7 +267,7 @@ export const ChatbotToggle = () => {
             onDragEnd={handleDragEnd}
             onClick={toggleChat}
             id="tour-chatbot"
-            className="fixed bottom-36 right-4 w-[84px] h-[84px] flex items-center justify-center cursor-pointer z-[60]"
+            className="fixed bottom-36 right-4 w-[84px] h-[84px] flex items-center justify-center cursor-pointer z-[999]"
             whileTap={{ scale: 0.95 }}
             whileHover={{ scale: 1.05 }}
           >

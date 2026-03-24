@@ -29,7 +29,9 @@
     "notFound": "Not found",
     "loadError": "Unable to load data",
     "submit": "Submit",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "chatbot-name":"Q-Broker AI Assistant",
+    "chatbot-status":"Online"
   },
   "home": {
     "greeting": "Hi",
@@ -228,7 +230,14 @@
   },
   "courses": {
     "title": "My Courses",
+    "lessons": "lessons",
     "noCoursesFound": "No matching courses found",
+    "modal": {
+      "viewOnWebsite": "View details on Website",
+      "redirecting": "You are being redirected to website",
+      "forDetail": "to view course details:",
+      "continue": "Continue"
+    },
     "clearFilters": "Clear filters",
     "filter": {
       "title": "Filters",
@@ -392,7 +401,7 @@
       "actions": {
         "viewReview": "Review Answers",
         "retry": "Retry",
-        "share": "Share achievement"
+        "share": "Share achievement on Zalo"
       }
     },
     "info": {
@@ -476,6 +485,7 @@
     "qr_title": "Take a test now",
     "qr_desc": "No Download Required",
     "result_label": "Result",
+    "result_time": "Time",
     "passed": "Passed",
     "failed": "Failed"
   },
