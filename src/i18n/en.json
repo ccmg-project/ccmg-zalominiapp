@@ -25,13 +25,14 @@
     "pass": "Pass",
     "fail": "Fail",
     "all": "All",
+    "close": "Close",
     "noData": "No data available",
     "notFound": "Not found",
     "loadError": "Unable to load data",
     "submit": "Submit",
     "unknown": "Unknown",
-    "chatbot-name":"Q-Broker AI Assistant",
-    "chatbot-status":"Online"
+    "chatbot-name": "Q-Broker AI Assistant",
+    "chatbot-status": "Online"
   },
   "home": {
     "greeting": "Hi",
@@ -376,7 +377,6 @@
       "continue": "Continue"
     },
     "review": {
-      "close": "CLOSE",
       "backToQuiz": "BACK TO QUIZ"
     },
     "result": {
@@ -586,5 +586,11 @@
         "desc": "Common questions and answers to help you get started."
       }
     }
+  },
+  "dictionary": {
+    "title": "Definition",
+    "termPrefix": "Definition: ",
+    "notFound": "The definition is being updated by the system...",
+    "close": "Close"
   }
 }

@@ -63,9 +63,9 @@ export const API_ENDPOINTS = {
 
   // Dictionary
   DICTIONARY: {
-    BASE: "/dictionary",
-    SEARCH: "/dictionary/search",
-    BY_ID: (termId: string) => `/dictionary/${termId}`,
+    BASE: "/dictionaries",
+    SEARCH: "/dictionaries/search",
+    BY_ID: (termId: string) => `/dictionaries/${termId}`,
   },
 
   // AI Chatbot

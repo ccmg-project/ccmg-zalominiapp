@@ -84,7 +84,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail: ALTOPICS[i] || ALTOPICS[ALTOPICS.length - 1], // Xử lý nếu dư mảng so với số ảnh
-    link: "https://ccmg.automationland.vn/",
+    // link: "https://ccmg.automationland.vn/",
   })) as Course[]),
 
   // ===== GRESA =====
@@ -198,7 +198,7 @@ export const mockCourses: Course[] = [
     language: "English",
     thumbnail:
       "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368321/Feng_Shui_Vastu_Shastra_and_Their_Impact_on_Real_Estate_Value_roeiha.jpg",
-    link: "https://www.trebs.ac.th/e/271",
+    // link: "https://www.trebs.ac.th/e/271",
   },
   {
     source: "TREBS",
@@ -211,7 +211,7 @@ export const mockCourses: Course[] = [
     language: "Thai",
     thumbnail:
       "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368317/Property_Trend_Legal_Guide_in_Phuket_2026_vos71i.jpg",
-    link: "https://www.trebs.ac.th/e/259",
+    // link: "https://www.trebs.ac.th/e/259",
   },
   {
     source: "TREBS",
@@ -224,7 +224,7 @@ export const mockCourses: Course[] = [
     language: "Thai",
     thumbnail:
       "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368189/Property_Trend_Legal_Guide_in_Pattaya_2026_luvkid.jpg",
-    link: "https://www.trebs.ac.th/e/262",
+    // link: "https://www.trebs.ac.th/e/262",
   },
   {
     source: "TREBS",
@@ -237,7 +237,7 @@ export const mockCourses: Course[] = [
     language: "Thai",
     thumbnail:
       "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368186/Property_Trend_Legal_Guide_in_Chiang_Mai_2026_bptlbw.jpg",
-    link: "https://www.trebs.ac.th/e/263",
+    // link: "https://www.trebs.ac.th/e/263",
   },
   {
     source: "TREBS",
@@ -250,7 +250,7 @@ export const mockCourses: Course[] = [
     language: "Thai",
     thumbnail:
       "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368188/Property_Trend_Legal_Guide_in_Khon_Kaen_2026_wmoges.jpg",
-    link: "https://www.trebs.ac.th/e/264",
+    // link: "https://www.trebs.ac.th/e/264",
   },
   {
     source: "TREBS",
@@ -263,7 +263,7 @@ export const mockCourses: Course[] = [
     language: "Thai",
     thumbnail:
       "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368187/Property_Trend_Legal_Guide_in_Bangkok_2026_peofqg.jpg",
-    link: "https://www.trebs.ac.th/e/265",
+    // link: "https://www.trebs.ac.th/e/265",
   },
 ];
 

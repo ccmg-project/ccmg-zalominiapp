@@ -27,7 +27,9 @@ const ExamInfoPage = () => {
 
   useEffect(() => {
     const fetchExamDetail = async () => {
-      console.log(`🔄 [ExamInfoPage] Fetching data for exam: ${examId}, key: ${location.key}`);
+      console.log(
+        `🔄 [ExamInfoPage] Fetching data for exam: ${examId}, key: ${location.key}`,
+      );
       if (!examId) {
         setError(t("quiz.info.errors.missingId"));
         setIsLoading(false);
@@ -89,7 +91,6 @@ const ExamInfoPage = () => {
     }
   };
 
-
   // Loading State
   if (isLoading) {
     return (
@@ -97,7 +98,11 @@ const ExamInfoPage = () => {
         className="flex flex-col"
         style={{ backgroundColor: designSystem.colors.background.secondary }}
       >
-        <PageHeader title={t("quiz.info.title")} showBackIcon={true} />
+        <PageHeader
+          title={t("quiz.info.title")}
+          showBackIcon={true}
+          onBackClick={() => navigate(-1)}
+        />
         <Box className="flex-1 flex flex-col items-center justify-center p-6 text-center">
           <Loading />
         </Box>
@@ -112,7 +117,11 @@ const ExamInfoPage = () => {
         className="flex flex-col"
         style={{ backgroundColor: designSystem.colors.background.secondary }}
       >
-        <PageHeader title={t("quiz.info.title")} showBackIcon={true} />
+        <PageHeader
+          title={t("quiz.info.title")}
+          showBackIcon={true}
+          onBackClick={() => navigate(-1)}
+        />
         <Box className="flex-1 flex flex-col items-center justify-center p-6 text-center">
           <AlertCircle
             className="w-12 h-12 mb-4"
@@ -147,12 +156,15 @@ const ExamInfoPage = () => {
   const questionCount = Object.keys(exam.questions || {}).length;
 
   return (
-  
     <Page
       className="flex flex-col relative"
       style={{ backgroundColor: designSystem.colors.background.secondary }}
     >
-      <PageHeader title={t("quiz.info.title")} showBackIcon={true} />
+      <PageHeader
+        title={t("quiz.info.title")}
+        showBackIcon={true}
+        onBackClick={() => navigate(-1)}
+      />
 
       <Box className="flex-1 overflow-y-auto pb-6 pt-2 no-scrollbar">
         {/* Banner Image */}
@@ -174,7 +186,9 @@ const ExamInfoPage = () => {
             {/* Fallback pattern if image fails or loading */}
             <div
               className="absolute inset-0"
-              style={{ backgroundColor: `${designSystem.colors.brand.info.blue.icon}0D` }}
+              style={{
+                backgroundColor: `${designSystem.colors.brand.info.blue.icon}0D`,
+              }}
             />
           </Box>
         </Box>
@@ -193,7 +207,9 @@ const ExamInfoPage = () => {
             {/* Time */}
             <Box
               className="rounded-xl p-3 flex items-center gap-3"
-              style={{ backgroundColor: designSystem.colors.brand.info.blue.bg }}
+              style={{
+                backgroundColor: designSystem.colors.brand.info.blue.bg,
+              }}
             >
               <Box
                 className="w-8 h-8 rounded-full flex items-center justify-center"
@@ -225,7 +241,9 @@ const ExamInfoPage = () => {
             {/* Questions */}
             <Box
               className="rounded-xl p-3 flex items-center gap-3"
-              style={{ backgroundColor: designSystem.colors.brand.info.purple.bg }}
+              style={{
+                backgroundColor: designSystem.colors.brand.info.purple.bg,
+              }}
             >
               <Box
                 className="w-8 h-8 rounded-full flex items-center justify-center"

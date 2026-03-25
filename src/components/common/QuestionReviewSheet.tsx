@@ -172,7 +172,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
           <CustomButton
             label={
               mode === "history"
-                ? t("quiz.review.close")
+                ? t("common.close")
                 : t("quiz.review.backToQuiz")
             }
             onClick={onClose}

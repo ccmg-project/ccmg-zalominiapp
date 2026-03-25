@@ -25,6 +25,7 @@
     "pass": "Đạt",
     "fail": "Chưa đạt",
     "all": "Tất cả",
+    "close": "Đóng",
     "noData": "Không có dữ liệu",
     "notFound": "Không tìm thấy",
     "loadError": "Không thể tải dữ liệu",
@@ -375,7 +376,6 @@
       "continue": "Làm tiếp"
     },
     "review": {
-      "close": "Đóng",
       "backToQuiz": "QUAY LẠI LÀM BÀI"
     },
     "result": {
@@ -585,5 +585,11 @@
         "desc": "Tổng hợp các câu hỏi và câu trả lời giúp bạn làm quen với ứng dụng."
       }
     }
+  },
+  "dictionary": {
+    "title": "Giải nghĩa",
+    "termPrefix": "Giải nghĩa: ",
+    "notFound": "Nội dung giải nghĩa đang được hệ thống cập nhật...",
+    "close": "Đóng"
   }
 }
