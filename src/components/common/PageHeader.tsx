@@ -39,7 +39,8 @@ const PageHeader = ({
     <Box
       className={`${sticky ? "sticky top-0 left-0 right-0 z-[999]" : ""} px-4 ${className}`}
       style={{
-        backgroundColor: backgroundColor || (isCenteredVariant ? "transparent" : "#FFFFFF"),
+        backgroundColor:
+          backgroundColor || (isCenteredVariant ? "transparent" : "#FFFFFF"),
         paddingTop: "var(--zaui-safe-area-inset-top)",
         ...style,
       }}

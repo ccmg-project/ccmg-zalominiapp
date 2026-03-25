@@ -1,15 +1,8 @@
 import React from "react";
 import { useAtom } from "jotai";
 import { dictionaryModalAtom } from "@/state/dictionaryState";
-
-// Hardcoded dictionary data
-const DICTIONARY_DATA: Record<string, { term: string; definition: string }> = {
-  "69bcf1d730bcd770103c2614": {
-    term: "khi tư vấn",
-    definition:
-      "Tư vấn bất động sản là hoạt động giải đáp, hướng dẫn, và cung cấp thông tin hữu ích về bất động sản cho khách hàng, giúp họ đưa ra quyết định đúng đắn.",
-  },
-};
+import { dictionaryApi } from "@/api/dictionaryApi";
+import { t } from "@/i18n";
 
 export const useParseText = () => {
   const [selectedDict, setSelectedDict] = useAtom(dictionaryModalAtom);
@@ -30,7 +23,6 @@ export const useParseText = () => {
 
       const term = match[1];
       const id = match[2];
-      const dictInfo = DICTIONARY_DATA[id];
 
       // Using React.createElement ensures no JSX syntax errors in a plain .ts file
       parts.push(
@@ -40,15 +32,27 @@ export const useParseText = () => {
             key: `dict-${id}-${match.index}`,
             className:
               "text-[#006AF5] font-semibold cursor-pointer underline decoration-dashed underline-offset-2",
-            onClick: (e: React.MouseEvent) => {
+            onClick: async (e: React.MouseEvent) => {
               e.stopPropagation();
               e.preventDefault();
-              if (dictInfo) {
-                setSelectedDict({ term, definition: dictInfo.definition });
+
+              // Show loading state first
+              setSelectedDict({
+                term,
+                definition: t("common.loading"),
+              });
+
+              // Fetch real data
+              const data = await dictionaryApi.getTermById(id);
+              if (data) {
+                setSelectedDict({
+                  term: data.term,
+                  definition: data.definition,
+                });
               } else {
                 setSelectedDict({
                   term,
-                  definition: "Nội dung giải nghĩa đang được cập nhật...",
+                  definition: t("dictionary.notFound"),
                 });
               }
             },
