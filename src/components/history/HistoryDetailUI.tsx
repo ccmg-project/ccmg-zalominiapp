@@ -6,12 +6,14 @@ import HistoryHeader from "./HistoryHeader";
 import { PhoneRequestModal2 } from "@/components/common";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { serviceContainer } from "@/services/ServiceContainer";
+import AdModal from "@/components/common/AdModal";
 
 import { IExamHistoryDetailData, IHistoryDetailOption } from "@/api/examApi";
 import { QuestionReviewSheet } from "@/components/common";
 import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
 import { useParseText } from "@/hooks/useParseText";
+import { useAdVideo } from "@/hooks/useAdVideo";
 
 interface HistoryDetailUIProps {
   data: IExamHistoryDetailData;
@@ -23,10 +25,12 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [showExplanation, setShowExplanation] = useState(false);
   const [unlockedExplanations, setUnlockedExplanations] = useState<string[]>([]);
   const [showPhoneModal, setShowPhoneModal] = useState(false);
+  const [showAdModal, setShowAdModal] = useState(false);
   const [isRequesting, setIsRequesting] = useState(false);
   const { hasPhone, requestPhoneNumber } = useZaloUser();
   const { openSnackbar } = useSnackbar();
   const { parseText } = useParseText();
+  const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
 
   const sortedDetails = useMemo(() => {
     if (!data.questionOrder || data.questionOrder.length === 0) {
@@ -115,12 +119,16 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
       if (isExplanationUnlocked) {
         setShowExplanation(true);
       } else {
-        // Unlock it immediately since we're using Option 1 (freemium phone wall only)
-        // If we want ads later, we can re-enable showAdModal here
-        setUnlockedExplanations((prev) => [...prev, currentQuestionId]);
-        setShowExplanation(true);
+        // Require advertisement to unlock
+        refreshAd(); // Pick a fresh random ad each time
+        setShowAdModal(true);
       }
     }
+  };
+
+  const handleAdFinished = () => {
+    setUnlockedExplanations((prev) => [...prev, currentQuestionId]);
+    setShowExplanation(true);
   };
 
   const handlePhoneRequest = async () => {
@@ -205,7 +213,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
       />
 
       {/* Question Content */}
-      <Box className="px-4 py-4 flex-1 overflow-y-auto no-scrollbar">
+      <Box className="px-4 pt-4 pb-24 flex-1 overflow-y-auto no-scrollbar">
         <Box className="flex items-center justify-between mt-6 mb-6">
           <Text className="font-bold text-lg">
             {t("history.questionPrefix")} {currentIndex + 1} :
@@ -246,7 +254,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         )}
 
         {/* Options */}
-        <div className="space-y-4 mb-20">
+        <div className="space-y-4">
           {(() => {
             const optionsToRender = currentQ.displayOrder
               ? (currentQ.displayOrder
@@ -280,7 +288,8 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
       </Box>
 
       {/* Bottom Navigation */}
-      <Box className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 flex items-center justify-between gap-3 pb-8 pt-4 z-10">
+      <Box className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex items-center justify-between gap-3 py-4 z-10"
+      >
         <div className="flex-1">
           <CustomButton
             label="Prev"
@@ -359,6 +368,13 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         onClose={() => setShowPhoneModal(false)}
         onRequest={handlePhoneRequest}
         loading={isRequesting}
+      />
+
+      <AdModal
+        visible={showAdModal}
+        onClose={() => setShowAdModal(false)}
+        onAdFinished={handleAdFinished}
+        videoUrl={adVideoUrl}
       />
     </Page>
   );
