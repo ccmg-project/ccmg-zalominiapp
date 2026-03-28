@@ -226,26 +226,38 @@ const ExamInfoPage = () => {
           </Box>
         </Box>
 
-        {/* Resume Alert Banner */}
+        {/* Resume Alert Banner — Option B: Amber warning tone */}
         {hasSavedSession && (
           <Box className="px-4 mb-4">
             <Box
-              className="p-3 rounded-xl border flex items-start gap-3"
+              className="rounded-2xl p-4 flex items-center gap-3"
               style={{
-                backgroundColor: `${designSystem.colors.brand.info.blue.bg}80`,
-                borderColor: designSystem.colors.brand.info.blue.icon,
+                backgroundColor: designSystem.colors.brand.info.amber.bg,
+                boxShadow: "0 4px 16px -4px rgba(245,158,11,0.25), 0 1px 4px rgba(0,0,0,0.05)",
+                border: `1.5px solid ${designSystem.colors.brand.info.amber.icon}`,
               }}
             >
-              <AlertCircle
-                size={18}
-                className="mt-0.5"
-                style={{ color: designSystem.colors.brand.info.blue.icon }}
-              />
-              <Box>
-                <Text className="text-sm font-semibold mb-0.5" style={{ color: designSystem.colors.brand.info.blue.icon }}>
+              {/* Alert icon */}
+              <Box className="relative flex-shrink-0">
+                <Box
+                  className="w-10 h-10 rounded-full flex items-center justify-center"
+                  style={{ backgroundColor: designSystem.colors.brand.info.amber.iconBg }}
+                >
+                  <AlertCircle size={22} style={{ color: designSystem.colors.brand.info.amber.iconDark }} />
+                </Box>
+              </Box>
+
+              <Box className="flex-1 min-w-0">
+                <Text
+                  className="text-xs font-black uppercase tracking-wider mb-0.5"
+                  style={{ color: designSystem.colors.brand.info.amber.textDark }}
+                >
                   {t("quiz.modals.resume.title")}
                 </Text>
-                <Text className="text-xs" style={{ color: designSystem.colors.text.secondary }}>
+                <Text
+                  className="text-xs leading-snug"
+                  style={{ color: designSystem.colors.brand.info.amber.text }}
+                >
                   {t("quiz.modals.resume.message")}
                 </Text>
               </Box>
