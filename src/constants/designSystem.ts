@@ -124,6 +124,14 @@ export const designSystem = {
           bg: "#FAF5FF", // purple-50
           icon: "#A855F7", // purple-500
         },
+        amber: {
+          bg: "#FFFBEB",     // amber-50 — card background
+          iconBg: "#FEF3C7", // amber-100 — icon circle background
+          icon: "#F59E0B",   // amber-400 — border
+          iconDark: "#D97706", // amber-600 — icon
+          text: "#92400E",  // amber-900 — body text
+          textDark: "#B45309", // amber-700 — title text
+        },
       },
       status: {
         completed: {

@@ -15,7 +15,7 @@ const ExamInfoPage = () => {
   const { examId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { backendUser, loading: authLoading } = useZaloUser();
+  const { zaloUser, backendUser, loading: authLoading } = useZaloUser();
   const courseId = location.state?.courseId || "default-course";
   const isAuthenticated = !!backendUser;
   const currentLang = getCurrentLanguage();
@@ -24,6 +24,27 @@ const ExamInfoPage = () => {
   const [historyData, setHistoryData] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Resume State
+  const [hasSavedSession, setHasSavedSession] = useState(false);
+
+  const STORAGE_KEY = `exam_session_${zaloUser?.id || "guest"}_${examId}`;
+
+  useEffect(() => {
+    // Check for saved session
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const sessionData = JSON.parse(saved);
+        const isFresh = Date.now() - sessionData.lastUpdated < 86400000;
+        if (isFresh) {
+          setHasSavedSession(true);
+        }
+      } catch (e) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+  }, [STORAGE_KEY, examId]);
 
   useEffect(() => {
     const fetchExamDetail = async () => {
@@ -84,11 +105,24 @@ const ExamInfoPage = () => {
   }, [examId, courseId, currentLang, location.key, isAuthenticated]);
 
   const handleStartExam = () => {
-    if (examId) {
-      navigate(`/exams/${examId}/quiz`, {
-        state: { courseId },
-      });
-    }
+    if (!examId) return;
+    goToQuiz(false);
+  };
+
+  const goToQuiz = (isResume: boolean) => {
+    navigate(`/exams/${examId}/quiz`, {
+      state: { courseId, isResume },
+    });
+  };
+
+  const handleResume = () => {
+    goToQuiz(true);
+  };
+
+  const handleStartFresh = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    setHasSavedSession(false);
+    goToQuiz(false);
   };
 
   // Loading State
@@ -176,14 +210,13 @@ const ExamInfoPage = () => {
             }}
           >
             <img
-              src="https://img.freepik.com/free-vector/online-test-concept-illustration_114360-5473.jpg" // Placeholder image
+              src="https://img.freepik.com/free-vector/online-test-concept-illustration_114360-5473.jpg"
               alt="Exam Banner"
               className="w-full h-full object-cover mix-blend-multiply opacity-80"
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = "none";
               }}
             />
-            {/* Fallback pattern if image fails or loading */}
             <div
               className="absolute inset-0"
               style={{
@@ -192,6 +225,45 @@ const ExamInfoPage = () => {
             />
           </Box>
         </Box>
+
+        {/* Resume Alert Banner — Option B: Amber warning tone */}
+        {hasSavedSession && (
+          <Box className="px-4 mb-4">
+            <Box
+              className="rounded-2xl p-4 flex items-center gap-3"
+              style={{
+                backgroundColor: designSystem.colors.brand.info.amber.bg,
+                boxShadow: "0 4px 16px -4px rgba(245,158,11,0.25), 0 1px 4px rgba(0,0,0,0.05)",
+                border: `1.5px solid ${designSystem.colors.brand.info.amber.icon}`,
+              }}
+            >
+              {/* Alert icon */}
+              <Box className="relative flex-shrink-0">
+                <Box
+                  className="w-10 h-10 rounded-full flex items-center justify-center"
+                  style={{ backgroundColor: designSystem.colors.brand.info.amber.iconBg }}
+                >
+                  <AlertCircle size={22} style={{ color: designSystem.colors.brand.info.amber.iconDark }} />
+                </Box>
+              </Box>
+
+              <Box className="flex-1 min-w-0">
+                <Text
+                  className="text-xs font-black uppercase tracking-wider mb-0.5"
+                  style={{ color: designSystem.colors.brand.info.amber.textDark }}
+                >
+                  {t("quiz.modals.resume.title")}
+                </Text>
+                <Text
+                  className="text-xs leading-snug"
+                  style={{ color: designSystem.colors.brand.info.amber.text }}
+                >
+                  {t("quiz.modals.resume.message")}
+                </Text>
+              </Box>
+            </Box>
+          </Box>
+        )}
 
         {/* Exam Title & Stats */}
         <Box className="px-4 mb-6">
@@ -203,8 +275,6 @@ const ExamInfoPage = () => {
           </Text.Title>
 
           <Box className="space-y-3">
-            {/* Time */}
-            {/* Time */}
             <Box
               className="rounded-xl p-3 flex items-center gap-3"
               style={{
@@ -237,8 +307,6 @@ const ExamInfoPage = () => {
               </Box>
             </Box>
 
-            {/* Questions */}
-            {/* Questions */}
             <Box
               className="rounded-xl p-3 flex items-center gap-3"
               style={{
@@ -272,7 +340,6 @@ const ExamInfoPage = () => {
           </Box>
         </Box>
 
-        {/* History / Description (Placeholder for now) */}
         {isAuthenticated && (
           <HistorySection
             historyData={historyData}
@@ -281,7 +348,6 @@ const ExamInfoPage = () => {
         )}
       </Box>
 
-      {/* Footer Action */}
       {/* Footer Action */}
       <Box
         className="p-4 pb-safe-area mt-auto z-10"
@@ -296,6 +362,25 @@ const ExamInfoPage = () => {
             label={t("quiz.info.authenticating")}
             onClick={() => {}}
           />
+        ) : hasSavedSession ? (
+          <Box className="flex flex-col gap-2">
+            <CustomButton
+              label={t("quiz.modals.resume.confirm")}
+              onClick={handleResume}
+            />
+            <Button
+              className="w-full"
+              variant="tertiary"
+              size="large"
+              style={{
+                color: designSystem.colors.text.muted,
+                fontWeight: 500,
+              }}
+              onClick={handleStartFresh}
+            >
+              {t("quiz.modals.resume.cancel")}
+            </Button>
+          </Box>
         ) : (
           <CustomButton
             label={t("quiz.info.start")}

@@ -369,7 +369,13 @@
       },
       "exit": {
         "title": "Thoát trắc nghiệm",
-        "message": "Tiến độ làm bài của bạn sẽ không được lưu nếu bạn thoát bây giờ. Bạn có chắc chắn muốn dừng lại không ?"
+        "message": "Tiến độ làm bài của bạn sẽ được lưu lại để bạn có thể tiếp tục sau. Bạn có chắc chắn muốn thoát ngay bây giờ?"
+      },
+      "resume": {
+        "title": "Tiếp tục làm bài?",
+        "message": "Hệ thống tìm thấy bài thi đang làm dở của bạn. Bạn có muốn tiếp tục từ vị trí đã làm không?",
+        "confirm": "Tiếp tục",
+        "cancel": "Làm lại từ đầu"
       },
       "cancel": "Hủy",
       "exitAction": "Thoát",

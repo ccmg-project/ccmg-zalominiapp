@@ -370,7 +370,13 @@
       },
       "exit": {
         "title": "Exit Quiz",
-        "message": "Your progress will not be saved if you exit now. Are you sure you want to stop ?"
+        "message": "Your progress will be saved for later. Are you sure you want to exit now?"
+      },
+      "resume": {
+        "title": "Resume Quiz?",
+        "message": "We found an unfinished session. Would you like to continue where you left off?",
+        "confirm": "Resume",
+        "cancel": "Start Fresh"
       },
       "cancel": "Cancel",
       "exitAction": "Exit",
