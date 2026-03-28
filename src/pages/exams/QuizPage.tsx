@@ -35,7 +35,10 @@ const QuizPage: React.FC = () => {
     selectAnswer,
     submitQuiz,
     progress, // { answered, total }
+    resumeSession,
   } = useQuiz(examId || "", courseId);
+
+  const isResume = location.state?.isResume || false;
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
   const [showReview, setShowReview] = React.useState(false);
@@ -45,8 +48,15 @@ const QuizPage: React.FC = () => {
 
   // Modal State
   const [modalType, setModalType] = React.useState<
-    "none" | "incomplete" | "early" | "submit" | "timeup" | "exit"
+    "none" | "incomplete" | "early" | "submit" | "timeup" | "exit" | "resume"
   >("none");
+
+  // Auto-resume if flag is passed from ExamInfoPage
+  React.useEffect(() => {
+    if (isResume && !isLoading && exam) {
+      resumeSession();
+    }
+  }, [isResume, isLoading, exam, resumeSession]);
 
   // Validate and show appropriate submission modal
   const handlePreSubmit = () => {

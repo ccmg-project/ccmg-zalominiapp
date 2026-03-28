@@ -25,6 +25,80 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
 
   const [endTime, setEndTime] = useState<number | null>(null);
 
+  // Persistence constants
+  const STORAGE_KEY = `exam_session_${user?.id || "guest"}_${examId}`;
+
+  const [hasSavedSession, setHasSavedSession] = useState(false);
+  const [isResumed, setIsResumed] = useState(false);
+
+
+  const saveSession = useCallback(
+    (currentAnswers: Record<string, string>, currentTime: number) => {
+      // CRITICAL: Don't save if we are waiting for user to decide on resume
+      if (isFinished || isLoading || !exam || (hasSavedSession && !isResumed))
+        return;
+
+      const sessionData = {
+        answers: currentAnswers,
+        timeLeft: currentTime,
+        questionIds: questions.map((q) => q.id),
+        lastUpdated: Date.now(),
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionData));
+      } catch (e) {
+        console.error("Failed to save quiz session:", e);
+      }
+    },
+    [STORAGE_KEY, isFinished, isLoading, exam, questions, hasSavedSession, isResumed],
+  );
+
+  /**
+   * Clear saved session
+   */
+  const clearSavedSession = useCallback(() => {
+    localStorage.removeItem(STORAGE_KEY);
+    setHasSavedSession(false);
+    setIsResumed(true); // Allow fresh auto-saving
+  }, [STORAGE_KEY]);
+
+  /**
+   * Resume from saved session
+   */
+  const resumeSession = useCallback(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved || !exam) return;
+
+      const sessionData = JSON.parse(saved);
+
+      // Restore questions order
+      const idToQuestion = new Map(
+        Object.values(exam.questions).map((q) => [q.id, q]),
+      );
+      const restoredQuestions = sessionData.questionIds
+        .map((id: string) => idToQuestion.get(id))
+        .filter(Boolean) as IQuestion[];
+
+      if (restoredQuestions.length > 0) {
+        setQuestions(restoredQuestions);
+      }
+
+      setAnswers(sessionData.answers || {});
+      setTimeLeft(sessionData.timeLeft || exam.durationSeconds);
+
+      // Force update endTime to match resumed timeLeft
+      const newEndTime = Date.now() + sessionData.timeLeft * 1000;
+      setEndTime(newEndTime);
+      setIsResumed(true);
+
+      console.log("♻️ Session resumed successfully");
+    } catch (e) {
+      console.error("Failed to resume session:", e);
+    }
+  }, [STORAGE_KEY, exam]);
+
   /**
    * Data loading effect
    */
@@ -40,25 +114,34 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
         if (data) {
           setExam(data);
 
-          // Shuffle questions on load
+          // Check for saved session
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            try {
+              const sessionData = JSON.parse(saved);
+              const isFresh = Date.now() - sessionData.lastUpdated < 86400000;
+              if (isFresh) {
+                setHasSavedSession(true);
+                setIsResumed(false);
+              } else {
+                localStorage.removeItem(STORAGE_KEY);
+                setIsResumed(true);
+              }
+            } catch (e) {
+              localStorage.removeItem(STORAGE_KEY);
+              setIsResumed(true);
+            }
+          } else {
+            setIsResumed(true);
+          }
+
+          // Initial setup (may be overridden by resumeSession later)
           const originalQuestions = Object.values(data.questions || {});
           setQuestions([...originalQuestions].sort(() => Math.random() - 0.5));
 
-          // Calculate end time based on current time + duration
-          // Note: In a real app, strict start time should come from server
-          // Calculate end time based on duration (durationSeconds)
           const durationMs = (data.durationSeconds || 3600) * 1000;
-          const calculatedEndTime = Date.now() + durationMs;
-
-          setEndTime(calculatedEndTime);
+          setEndTime(Date.now() + durationMs);
           setTimeLeft(data.durationSeconds || 3600);
-
-          console.log("✅ Exam loaded:", data.name);
-          console.log(
-            "   - Questions:",
-            Object.keys(data.questions || {}).length,
-          );
-          console.log("   - Duration:", data.durationSeconds, "seconds");
         } else {
           setError("Không tìm thấy đề thi");
         }
@@ -71,7 +154,16 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
     };
 
     loadExam();
-  }, [examId, courseId]);
+  }, [examId, courseId, STORAGE_KEY]);
+
+  /**
+   * Auto-save effect
+   */
+  useEffect(() => {
+    if (Object.keys(answers).length > 0 || (timeLeft > 0 && timeLeft < (exam?.durationSeconds || 0))) {
+      saveSession(answers, timeLeft);
+    }
+  }, [answers, timeLeft, saveSession, exam?.durationSeconds]);
 
   /**
    * Select an answer for a question
@@ -83,10 +175,13 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
         return;
       }
 
-      setAnswers((prev) => ({
-        ...prev,
-        [questionId]: option,
-      }));
+      setAnswers((prev) => {
+        const newAnswers = {
+          ...prev,
+          [questionId]: option,
+        };
+        return newAnswers;
+      });
 
       console.log("✏️ Answer selected:", questionId, "→", option);
     },
@@ -102,7 +197,6 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
       return null;
     }
 
-    // Use user.id instead of user.uid (based on AuthContext interface)
     if (!user?.id) {
       console.error("❌ User not authenticated");
       setError("Bạn cần đăng nhập để nộp bài");
@@ -115,13 +209,7 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
 
       const timeTaken = exam.durationSeconds - timeLeft;
 
-      console.log("📤 Submitting quiz...");
-      console.log("   - Exam ID:", examId);
-      console.log("   - User ID:", user.id);
-      console.log("   - Answers:", Object.keys(answers).length);
-      console.log("   - Time taken:", timeTaken, "seconds");
-
-      // Bundle displayOrder to the submission
+      // Extract order for submission
       const formattedAnswers = Object.entries(answers).map(([qId, option]) => {
         const q = exam.questions[qId];
         return {
@@ -144,8 +232,10 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
         courseId,
       );
 
-      // Merge all exam questions into result.answers so unanswered questions
-      // are shown in ResultPage (backend only returns answered questions).
+      // Clear session ONLY on successful submission
+      clearSavedSession();
+
+      // UI processing results...
       const allQuestions = Object.values(exam.questions || {});
       const answeredMap = new Map(
         (result.answers || []).map((a) => [a.questionId, a]),
@@ -153,43 +243,29 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
 
       result.answers = allQuestions.map((q) => {
         const serverResult = answeredMap.get(q.id);
-
         if (serverResult) {
-          // Trường hợp đã trả lời: Kết hợp data từ Server + Giải thích từ local
-          return {
-            ...serverResult,
-            explanation: q.explanation, // Ép lấy giải thích từ dữ liệu đề thi ban đầu
-          };
+          return { ...serverResult, explanation: q.explanation };
         }
-
-        // Trường hợp chưa trả lời (Unanswered / skipped)
         return {
           questionId: q.id,
           questionContent: q.content,
           userAnswer: "",
-          correctAnswer: q.correctIndex, // Lưu ý: Nên đảm bảo đây là Text nếu UI cần hiển thị Text
+          correctAnswer: q.correctIndex,
           isCorrect: false,
           explanation: q.explanation,
         };
       });
 
-      // Also ensure totalQuestions matches all questions, not just answered ones
       result.totalQuestions = allQuestions.length;
-
-      // Inject elapsed time (backend doesn't return this)
       result.timeSpent = timeTaken;
 
-      // Mark exam as completed in global state IMMEDIATELY → ExamPage updates reactively
       setCompletedIds((prev) => new Set([...prev, examId]));
-
-      console.log("✅ Quiz submitted successfully");
-      console.log("   - Score:", result.score, "/", result.totalQuestions);
 
       return result;
     } catch (err: any) {
       console.error("❌ Error submitting quiz:", err);
       setError(err.message || "Không thể nộp bài");
-      setIsFinished(false); // Allow retry
+      setIsFinished(false);
       setIsSubmitting(false);
       return null;
     } finally {
@@ -204,6 +280,9 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
     timeLeft,
     examId,
     courseId,
+    questions,
+    setCompletedIds,
+    clearSavedSession,
   ]);
 
   /**
@@ -218,7 +297,6 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
 
       if (secondsLeft <= 0) {
         setTimeLeft(0);
-        // Time's up - Hook only sets state, UI decides when to auto-submit
         console.log("⏰ Time expired");
         clearInterval(timer);
       } else {
@@ -260,5 +338,8 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
     submitQuiz,
     formatTime: formatTime(timeLeft),
     progress: getProgress(),
+    hasSavedSession,
+    resumeSession,
+    clearSavedSession,
   };
 };

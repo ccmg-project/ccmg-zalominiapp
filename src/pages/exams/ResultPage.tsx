@@ -109,7 +109,7 @@ const ResultPage: React.FC = () => {
           className="mx-auto mt-2 overflow-hidden rounded-2xl shadow-sm"
           style={{
             width: "340px",
-            height: "500px",
+            height: "490px",
             transform: "translateZ(0)",
           }}
         >
@@ -127,7 +127,7 @@ const ResultPage: React.FC = () => {
             timeString={timeString}
             qrCodeUrl={appInfo?.qrCodeUrl}
             isPreview={true}
-            scale={0.68}
+            scale={0.66}
           />
         </Box>
         <ResultActions
@@ -139,7 +139,6 @@ const ResultPage: React.FC = () => {
         />
       </Box>
 
-      {/* Bottom Actions */}
 
       {/* Hidden Share Card for Capture */}
       <Box
