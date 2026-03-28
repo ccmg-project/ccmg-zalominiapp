@@ -33,8 +33,7 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
 
 
   const saveSession = useCallback(
-    (currentAnswers: Record<string, string>, currentTime: number) => {
-      // CRITICAL: Don't save if we are waiting for user to decide on resume
+    (currentAnswers: Record<string, string>, currentTime: number, lastQuestionIndex?: number) => {
       if (isFinished || isLoading || !exam || (hasSavedSession && !isResumed))
         return;
 
@@ -42,6 +41,7 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
         answers: currentAnswers,
         timeLeft: currentTime,
         questionIds: questions.map((q) => q.id),
+        lastQuestionIndex: lastQuestionIndex ?? 0,
         lastUpdated: Date.now(),
       };
 
@@ -63,13 +63,11 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
     setIsResumed(true); // Allow fresh auto-saving
   }, [STORAGE_KEY]);
 
-  /**
-   * Resume from saved session
-   */
-  const resumeSession = useCallback(() => {
+  
+  const resumeSession = useCallback((): number => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved || !exam) return;
+      if (!saved || !exam) return 0;
 
       const sessionData = JSON.parse(saved);
 
@@ -93,9 +91,10 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
       setEndTime(newEndTime);
       setIsResumed(true);
 
-      console.log("♻️ Session resumed successfully");
+      return sessionData.lastQuestionIndex ?? 0;
     } catch (e) {
       console.error("Failed to resume session:", e);
+      return 0;
     }
   }, [STORAGE_KEY, exam]);
 
@@ -341,5 +340,6 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
     hasSavedSession,
     resumeSession,
     clearSavedSession,
+    saveSession,
   };
 };

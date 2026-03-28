@@ -36,6 +36,7 @@ const QuizPage: React.FC = () => {
     submitQuiz,
     progress, // { answered, total }
     resumeSession,
+    saveSession,
   } = useQuiz(examId || "", courseId);
 
   const isResume = location.state?.isResume || false;
@@ -54,9 +55,18 @@ const QuizPage: React.FC = () => {
   // Auto-resume if flag is passed from ExamInfoPage
   React.useEffect(() => {
     if (isResume && !isLoading && exam) {
-      resumeSession();
+      const lastIndex = resumeSession();
+      if (lastIndex > 0) {
+        setCurrentQuestionIndex(lastIndex);
+      }
     }
   }, [isResume, isLoading, exam, resumeSession]);
+
+  React.useEffect(() => {
+    if (Object.keys(answers).length > 0) {
+      saveSession(answers, timeLeft, currentQuestionIndex);
+    }
+  }, [answers, currentQuestionIndex, saveSession, timeLeft]);
 
   // Validate and show appropriate submission modal
   const handlePreSubmit = () => {
