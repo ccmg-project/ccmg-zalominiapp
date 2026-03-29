@@ -1,12 +1,6 @@
 import {
   UserModel,
   Course,
-  Topic,
-  ExamHistory,
-  DictionaryTerm,
-  FlashcardSet,
-  FlashcardCard,
-  FlashcardProgress,
 } from "../types/models";
 
 import banner1 from "@/assets/images/banner1.jpg";
@@ -14,32 +8,32 @@ import banner6 from "@/assets/images/banner6.jpg";
 import banner7 from "@/assets/images/banner7.jpg";
 
 const ALTOPICS = [
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368844/C%C4%90_1_hhgrgk.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368866/CD2_wfcjlq.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368868/CD3_yc0wye.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368866/CD4_glrvfz.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368858/CD5_slnd0c.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368859/CD6_zzrr9g.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368857/CD7_rxtzep.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368857/CD8_gxgnrm.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368856/CD9_kslyqt.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368850/CD10_msnble.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368848/CD11_n2vepp.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368840/CD12_rebrbv.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368848/CD13_zpim5x.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368850/CD14_mzl4q5.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368840/CD15_byjf03.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368832/CD16_lskewq.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753864/C%C4%90_1_hhgrgk_lbus6q.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754052/CD2_wfcjlq_ixguou.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753864/CD3_yc0wye_lyswuq.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753864/C%C4%90_1_hhgrgk_lbus6q.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753864/CD5_slnd0c_ssvkcc.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753901/CD6_zzrr9g_a8byip.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754045/CD7_rxtzep_agqow7.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754046/CD8_gxgnrm_wymjk6.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754046/CD9_kslyqt_s2gp62.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754054/CD10_msnble_wfjj2l.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754054/CD11_n2vepp_rwyrbj.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754055/CD12_rebrbv_rfl4nu.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754055/CD13_zpim5x_ihsx1i.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754056/CD14_mzl4q5_egxwoo.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754056/CD15_byjf03_dbsz2t.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754055/CD16_lskewq_iof66v.png",
 ];
 
 export const BANNERIMAGES = [
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773462049/Hoithao_VARS_Photobooth_v3_fzh7pt.jpg",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754047/Hoithao_VARS_Photobooth_v3_fzh7pt_m8k78e.jpg",
   banner1,
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773386551/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o.png",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773377093/banner2_g3qufr.jpg",
-  "https://res.cloudinary.com/djmeybzjk/image/upload/v1773377100/banner3_csmcnm.jpg",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754050/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o_vy3jad.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754051/banner2_g3qufr_oikrng.jpg",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754051/banner3_csmcnm_qku8cb.jpg",
   banner6,
-  banner7,  
+  banner7,
 ];
 
 export const mockBanners = BANNERIMAGES.map((img, index) => ({
@@ -98,7 +92,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773367892/KHO%C3%81_H%E1%BB%8CC_CH%E1%BB%A8NG_CH%E1%BB%88_M%C3%94I_GI%E1%BB%9AI_omoeey.png",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754047/KHO%C3%81_H%E1%BB%8CC_CH%E1%BB%A8NG_CH%E1%BB%88_M%C3%94I_GI%E1%BB%9AI_omoeey_lvgmpq.png",
   },
   {
     source: "GRESA",
@@ -110,7 +104,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773367905/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_D%E1%BB%B0_%C3%81N_nzyjwd.png",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754050/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_D%E1%BB%B0_%C3%81N_nzyjwd_nu9hht.png",
   },
   {
     source: "GRESA",
@@ -122,7 +116,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773367899/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_KI%E1%BB%80U_B%C3%80O_1_z0egjc.png",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754050/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_KI%E1%BB%80U_B%C3%80O_1_z0egjc_rd19qu.png",
   },
   {
     source: "GRESA",
@@ -134,7 +128,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368049/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_KI%E1%BB%80U_B%C3%80O_2_iath40.png",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753862/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_KI%E1%BB%80U_B%C3%80O_2_iath40_xqlzqd.png",
   },
   {
     source: "GRESA",
@@ -146,7 +140,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773367897/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_NH%C3%80_PH%E1%BB%90_assjpe.png",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753861/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_NH%C3%80_PH%E1%BB%90_assjpe_kintbn.png",
   },
   {
     source: "GRESA",
@@ -158,7 +152,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368079/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_QU%E1%BB%90C_T%E1%BA%BE_wyohpv.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753861/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_QU%E1%BB%90C_T%E1%BA%BE_wyohpv_qkphgt.jpg",
   },
   {
     source: "GRESA",
@@ -170,7 +164,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368104/KHO%C3%81_H%E1%BB%8CC_QU%E1%BA%A2N_L%C3%9D_S%C3%80N_cqnvsy.png",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753862/KHO%C3%81_H%E1%BB%8CC_QU%E1%BA%A2N_L%C3%9D_S%C3%80N_cqnvsy_qakpmh.png",
   },
   {
     source: "GRESA",
@@ -182,7 +176,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368108/%E1%BB%A8NG_D%E1%BB%A4NG_AI_V%C3%80O_BDS_b747yt.png",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753863/%E1%BB%A8NG_D%E1%BB%A4NG_AI_V%C3%80O_BDS_b747yt_kvcgqy.png",
   },
 
   // ===== TREBS =====
@@ -197,7 +191,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Hybrid",
     language: "English",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368321/Feng_Shui_Vastu_Shastra_and_Their_Impact_on_Real_Estate_Value_roeiha.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754046/Feng_Shui_Vastu_Shastra_and_Their_Impact_on_Real_Estate_Value_roeiha_pgrb2s.jpg",
     // link: "https://www.trebs.ac.th/e/271",
   },
   {
@@ -210,7 +204,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Offline",
     language: "Thai",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368317/Property_Trend_Legal_Guide_in_Phuket_2026_vos71i.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753862/Property_Trend_Legal_Guide_in_Phuket_2026_vos71i_bnujcl.jpg",
     // link: "https://www.trebs.ac.th/e/259",
   },
   {
@@ -223,7 +217,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Offline",
     language: "Thai",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368189/Property_Trend_Legal_Guide_in_Pattaya_2026_luvkid.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753862/Property_Trend_Legal_Guide_in_Pattaya_2026_luvkid_xl5kky.jpg",
     // link: "https://www.trebs.ac.th/e/262",
   },
   {
@@ -236,7 +230,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Offline",
     language: "Thai",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368186/Property_Trend_Legal_Guide_in_Chiang_Mai_2026_bptlbw.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753862/Property_Trend_Legal_Guide_in_Chiang_Mai_2026_bptlbw_xhd8zc.jpg",
     // link: "https://www.trebs.ac.th/e/263",
   },
   {
@@ -249,7 +243,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Offline",
     language: "Thai",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368188/Property_Trend_Legal_Guide_in_Khon_Kaen_2026_wmoges.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753862/Property_Trend_Legal_Guide_in_Khon_Kaen_2026_wmoges_tphjno.jpg",
     // link: "https://www.trebs.ac.th/e/264",
   },
   {
@@ -262,114 +256,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Offline",
     language: "Thai",
     thumbnail:
-      "https://res.cloudinary.com/djmeybzjk/image/upload/v1773368187/Property_Trend_Legal_Guide_in_Bangkok_2026_peofqg.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753861/Property_Trend_Legal_Guide_in_Bangkok_2026_peofqg_i4u3cy.jpg",
     // link: "https://www.trebs.ac.th/e/265",
   },
 ];
-
-export const mockTopics: Topic[] = [
-  {
-    id: "topic_001",
-    name: "Variables and Data Types",
-    doc: {
-      title: "Variables and Data Types",
-      content: "Variables are containers for storing data values.",
-    },
-    createdAt: new Date("2023-01-02"),
-    courseId: "course_001",
-  },
-  {
-    id: "topic_002",
-    name: "Control Structures",
-    doc: {
-      title: "Control Structures",
-      content: "If-else statements and loops.",
-    },
-    createdAt: new Date("2023-01-05"),
-    courseId: "course_001",
-  },
-];
-
-// export const mockExams: Exam[] = [
-//   {
-//     id: "exam_001",
-//     name: "Midterm Exam",
-//     courseId: "course_001",
-//     questions: {
-//       q1: {
-//         id: "q1",
-//         text: "What is 2+2?",
-//         type: "multiple-choice",
-//         options: ["3", "4", "5"],
-//         correctAnswer: "4",
-//         points: 5,
-//       },
-//       q2: {
-//         id: "q2",
-//         text: 'Type of "Hello"?',
-//         type: "multiple-choice",
-//         options: ["int", "string", "bool"],
-//         correctAnswer: "string",
-//         points: 5,
-//       },
-//     },
-//     durationMinutes: 60,
-//   },
-// ];
-
-export const mockExamHistory: ExamHistory[] = [
-  {
-    id: "hist_001",
-    userId: "user_12345",
-    examId: "exam_001",
-    submissionTime: new Date("2023-03-10T10:00:00"),
-    score: 85,
-    correctCount: 17,
-    totalQuestions: 20,
-    timeTakenSeconds: 3400,
-  },
-];
-
-export const mockDictionary: DictionaryTerm[] = [
-  {
-    id: "term_001",
-    term: "Algorithm",
-    definition:
-      "A process or set of rules to be followed in calculations or other problem-solving operations.",
-  },
-  {
-    id: "term_002",
-    term: "Variable",
-    definition:
-      "A data item that may take on more than one value during the runtime of a program.",
-  },
-];
-
-export const mockFlashcardSets: FlashcardSet[] = [
-  {
-    id: "set_001",
-    title: "English Vocabulary",
-    subtitle: "Common words for beginners",
-    difficulty: "Easy",
-    creatorId: "",
-    isPublic: true,
-  },
-];
-
-export const mockFlashcardCards: FlashcardCard[] = [
-  {
-    id: "card_001",
-    question: "Apple",
-    answer: "Quả táo",
-  },
-  {
-    id: "card_002",
-    question: "Hello",
-    answer: "Xin chào",
-  },
-];
-
-export const mockFlashcardProgress: FlashcardProgress = {
-  isCompleted: false,
-  isMarked: true,
-};
