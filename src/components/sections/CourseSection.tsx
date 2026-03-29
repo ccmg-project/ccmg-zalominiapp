@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { Box, Text } from "zmp-ui";
+import { useNavigate } from "react-router-dom";
 import { TabSwitch, Tab, SectionHeader } from "@/components/common";
 import CourseCard from "@/components/course/CourseCard";
 import { mockCourses } from "@/mock/data";
@@ -13,6 +14,7 @@ interface CourseSectionProps {
 }
 
 const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
+  const navigate = useNavigate();
   // Filter visibility state
   const [filterVisible, setFilterVisible] = useState(false);
 
@@ -121,6 +123,17 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
             <CourseCard
               key={`${course.title}-${index}`}
               course={course}
+              // onClick={() => {
+              //   // Find the actual index in the original mockCourses array
+              //   const originalIndex = mockCourses.findIndex(
+              //     (c) => c.title === course.title && c.source === course.source,
+              //   );
+              //   if (course.source === "AutomationLand" && originalIndex !== -1) {
+              //     navigate(`/courses/${originalIndex}`);
+              //   } else {
+              //     onCourseClick?.(course.title);
+              //   }
+              // }}
               onClick={() => onCourseClick?.(course.title)}
             />
           ))

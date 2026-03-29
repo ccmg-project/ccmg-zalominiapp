@@ -39,6 +39,7 @@ import HistoryPage from "@/pages/history/HistoryPage";
 import HistoryDetailPage from "@/pages/history/HistoryDetailPage";
 import CommingSoonPage from "@/pages/CommingSoonPage";
 import ShareCardPreview from "@/pages/exams/ShareCardPreview";
+import CourseDetailPage from "@/pages/courses/CourseDetailPage";
 // import { initSocket } from "@/services/socket";
 // import { SocketListener } from "@/components/layout";
 
@@ -117,6 +118,9 @@ const AppContent = () => {
         <Route path="/" element={<HomePage />} />
 
         <Route path="/dev/share-preview" element={<ShareCardPreview />}></Route>
+
+        {/* === COURSES === */}
+        <Route path="/courses/:courseIndex" element={<CourseDetailPage />} />
 
         {/* === EXAMS === */}
         <Route path="/exam" element={<ExamPage />} />
