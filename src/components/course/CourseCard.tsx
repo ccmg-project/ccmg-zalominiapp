@@ -14,6 +14,7 @@ interface CourseCardProps {
 
 const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
   const [modalVisible, setModalVisible] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   const handleCardClick = () => {
     if (course.link) {
@@ -39,10 +40,16 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
         className="relative w-full aspect-[2/1] rounded-2xl overflow-hidden shadow-lg cursor-pointer group"
       >
         {/* Background Image */}
+        {!loaded && (
+          <div className="absolute inset-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 animate-pulse" />
+        )}
         <img
           src={course.thumbnail}
           alt={course.title}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className={`w-full h-full object-cover transition-all duration-700 group-hover:scale-105 ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+          onLoad={() => setLoaded(true)}
         />
 
         {/* Source Badge (Top Left) */}

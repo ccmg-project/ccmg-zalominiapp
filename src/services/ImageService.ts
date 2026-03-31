@@ -13,7 +13,6 @@ export class ImageService {
     try {
       // 1. Chờ font và ảnh tải xong hoàn toàn
       await document.fonts.ready;
-      
       // 2. Delay đủ lâu để Zalo WebView render xong xuôi các layer
       await new Promise((resolve) => setTimeout(resolve, 1000));
 

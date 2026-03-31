@@ -27,8 +27,10 @@ const ExamInfoPage = () => {
   const [error, setError] = useState<string | null>(null);
 
   // Random Banner Image (Stable mapped to examId)
+  const [bannerLoaded, setBannerLoaded] = useState(false);
   const randomBanner = useMemo(() => {
     const randomIndex = Math.floor(Math.random() * BANNERIMAGES.length);
+    setBannerLoaded(false); // Reset when banner changes
     return BANNERIMAGES[randomIndex];
   }, [examId]);
 
@@ -65,7 +67,7 @@ const ExamInfoPage = () => {
       }
 
       try {
-        setIsLoading(true);
+        if (!exam) setIsLoading(true);
         const [examDetailData, historyResponse] = await Promise.all([
           examApi.getDetail(examId, courseId),
           isAuthenticated
@@ -109,7 +111,7 @@ const ExamInfoPage = () => {
     };
 
     fetchExamDetail();
-  }, [examId, courseId, currentLang, location.key, isAuthenticated]);
+  }, [examId, courseId, currentLang, isAuthenticated]);
 
   const handleStartExam = () => {
     if (!examId) return;
@@ -216,10 +218,18 @@ const ExamInfoPage = () => {
               background: `linear-gradient(135deg, ${designSystem.colors.brand.info.blue.bg} 0%, ${designSystem.colors.background.secondary} 100%)`,
             }}
           >
+            {/* Skeleton/Placeholder */}
+            {!bannerLoaded && (
+              <div className="absolute inset-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 animate-pulse" />
+            )}
+
             <img
               src={randomBanner}
               alt="Exam Banner"
-              className="w-full h-full object-cover"
+              className={`w-full h-full object-cover transition-opacity duration-700 ${
+                bannerLoaded ? "opacity-100" : "opacity-0"
+              }`}
+              onLoad={() => setBannerLoaded(true)}
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = "none";
               }}

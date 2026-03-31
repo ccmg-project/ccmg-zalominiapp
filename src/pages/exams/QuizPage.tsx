@@ -122,6 +122,7 @@ const QuizPage: React.FC = () => {
     if (result) {
       navigate(`/exams/${examId}/result`, {
         state: { result },
+        replace: true,
       });
     }
   };

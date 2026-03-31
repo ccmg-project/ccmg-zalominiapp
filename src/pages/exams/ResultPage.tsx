@@ -91,7 +91,9 @@ const ResultPage: React.FC = () => {
       <PageHeader
         title={t("quiz.result.title")}
         showBackIcon
-        onBackClick={() => navigate(`/exams/${result.examId}/info`)}
+        onBackClick={() =>
+          navigate(`/exams/${result.examId}/info`, { replace: true })
+        }
         backgroundColor={designSystem.colors.background.secondary}
         textColor={designSystem.colors.text.primary}
       />
@@ -132,13 +134,14 @@ const ResultPage: React.FC = () => {
         </Box>
         <ResultActions
           onViewHistory={() => navigate(`/history/${result.historyId}`)}
-          onRetry={() => navigate(`/exams/${result.examId}/quiz`)}
+          onRetry={() =>
+            navigate(`/exams/${result.examId}/quiz`, { replace: true })
+          }
           passed={passed}
           onShareFeed={handleCustomShare}
           loading={isSharing}
         />
       </Box>
-
 
       {/* Hidden Share Card for Capture */}
       <Box
