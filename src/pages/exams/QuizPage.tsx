@@ -1,18 +1,19 @@
-import React from "react";
+import React, {
+  useState,
+  useCallback,
+  useMemo,
+  useEffect,
+  useRef,
+} from "react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuiz } from "@/hooks/useQuiz";
+import { QuizHeader, QuizActions, QuizModal, TImer } from "@/components/exams";
 import {
-  QuizHeader,
-  QuizActions,
-  QuizModal,
-  TImer,
-} from "@/components/exams";
-import { 
-  QuestionReviewSheet, 
+  QuestionReviewSheet,
   Loading,
   QuestionCard,
-  AnswerOptions
+  AnswerOptions,
 } from "@/components/common";
 import type { AnswerOptionItem } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
@@ -45,49 +46,72 @@ const QuizPage: React.FC = () => {
 
   const isResume = location.state?.isResume || false;
 
-  const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
-  const [showReview, setShowReview] = React.useState(false);
-  const [flaggedQuestions, setFlaggedQuestions] = React.useState<Set<string>>(
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [showReview, setShowReview] = useState(false);
+  const [flaggedQuestions, setFlaggedQuestions] = useState<Set<string>>(
     new Set(),
   );
 
-  // Modal State
-  const [modalType, setModalType] = React.useState<
+  // Trạng thái hiển thị các Modal (Nộp bài, hết giờ, thoát...)
+  const [modalType, setModalType] = useState<
     "none" | "incomplete" | "early" | "submit" | "timeup" | "exit" | "resume"
   >("none");
 
-  // Auto-resume if flag is passed from ExamInfoPage
-  React.useEffect(() => {
-    if (isResume && !isLoading && exam) {
-      const lastIndex = resumeSession();
+  const hasResumedRef = useRef(false);
+
+  // Khôi phục dữ liệu nếu flag isResume = true
+  useEffect(() => {
+    if (isResume && !isLoading && exam && !hasResumedRef.current) {
+      hasResumedRef.current = true;
+      const { lastIndex, flaggedQuestions: restoredFlags } = resumeSession();
       if (lastIndex > 0) {
         setCurrentQuestionIndex(lastIndex);
+      }
+      if (restoredFlags && restoredFlags.length > 0) {
+        setFlaggedQuestions(new Set(restoredFlags));
       }
     }
   }, [isResume, isLoading, exam, resumeSession]);
 
-  React.useEffect(() => {
-    if (Object.keys(answers).length > 0) {
-      saveSession(answers, timeLeft, currentQuestionIndex);
-    }
-  }, [answers, currentQuestionIndex, saveSession, timeLeft]);
+  const prevAnswersRef = useRef(answers);
+  const prevIndexRef = useRef(currentQuestionIndex);
+  const prevFlagsRef = useRef(flaggedQuestions);
+  const lastSaveTimeRef = useRef(0);
 
-  // Validate and show appropriate submission modal
+  useEffect(() => {
+    if (Object.keys(answers).length > 0 || flaggedQuestions.size > 0) {
+      const now = Date.now();
+      const isAnswerChanged = prevAnswersRef.current !== answers;
+      const isIndexChanged = prevIndexRef.current !== currentQuestionIndex;
+      const isFlagsChanged = prevFlagsRef.current !== flaggedQuestions;
+      const isPeriodicSave = now - lastSaveTimeRef.current >= 5000;
+
+      if (isAnswerChanged || isIndexChanged || isFlagsChanged || isPeriodicSave) {
+        saveSession(answers, timeLeft, currentQuestionIndex, Array.from(flaggedQuestions));
+        lastSaveTimeRef.current = now;
+        prevAnswersRef.current = answers;
+        prevIndexRef.current = currentQuestionIndex;
+        prevFlagsRef.current = flaggedQuestions;
+      }
+    }
+  }, [answers, currentQuestionIndex, flaggedQuestions, saveSession, timeLeft]);
+
+  // Kiểm tra điều kiện & hiển thị Modal nộp bài tương ứng
   const handlePreSubmit = () => {
     if (!exam || !questions || questions.length === 0) return;
 
-    // 1. Check for incomplete questions
+    // 1. Còn câu chưa làm (Trống đáp án)
     if (progress.answered < questions.length) {
       setModalType("incomplete");
       return;
     }
 
-    // 2. Check for extra time (e.g., > 50% left)
+    // 2. Còn dư nhiều thời gian (> 50%)
     const totalTime = exam.durationSeconds || 3600;
     if (timeLeft > totalTime * 0.5) {
       setModalType("early");
     } else {
-      // 3. Show standard confirmation modal
+      // 3. Hiển thị xác nhận nộp mặc định
       setModalType("submit");
     }
   };
@@ -102,16 +126,16 @@ const QuizPage: React.FC = () => {
     }
   };
 
-  // Track auto-submit timer with a ref to prevent cleanup by re-renders
-  const autoSubmitTimerRef = React.useRef<any>(null);
+  // Hẹn giờ tự động nộp bài (tránh bị reset khi re-render)
+  const autoSubmitTimerRef = useRef<any>(null);
 
-  // Watch for time up
-  React.useEffect(() => {
+  // Xử lý khi hết giờ làm bài
+  useEffect(() => {
     if (timeLeft === 0 && !isFinished && !isLoading && exam) {
-      // Show modal immediately
+      // Hiển thị ngay Modal ép nộp
       setModalType("timeup");
 
-      // Only set timer once (if not already pending)
+      // Cài đặt đếm lùi 3 giây để tự gọi hàm nộp
       if (!autoSubmitTimerRef.current) {
         autoSubmitTimerRef.current = setTimeout(() => {
           autoSubmitTimerRef.current = null;
@@ -129,27 +153,67 @@ const QuizPage: React.FC = () => {
     navigate(-1);
   };
 
-  // Calculate timer parts
+  // Format time
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
 
-  const currentQuestion = questions ? questions[currentQuestionIndex] : undefined;
-  const isLastQuestion = questions ? currentQuestionIndex === questions.length - 1 : false;
+  const currentQuestion = questions
+    ? questions[currentQuestionIndex]
+    : undefined;
+  const isLastQuestion = questions
+    ? currentQuestionIndex === questions.length - 1
+    : false;
   const isFirstQuestion = currentQuestionIndex === 0;
 
-  const currentAnswerOptions: AnswerOptionItem[] = React.useMemo(() => {
+  const currentAnswerOptions: AnswerOptionItem[] = useMemo(() => {
     if (!currentQuestion) return [];
     const order = currentQuestion.displayOrder || ["A", "B", "C", "D"];
     const labels = ["A", "B", "C", "D", "E", "F"];
-    
-    return order.map((key, index) => ({
-      key,
-      label: labels[index] || labels[labels.length - 1],
-      text: (currentQuestion.answers as any)[key]
-    })).filter((opt) => opt.text && opt.text.toString().trim() !== "");
+
+    return order
+      .map((key, index) => ({
+        key,
+        label: labels[index] || labels[labels.length - 1],
+        text: (currentQuestion.answers as any)[key],
+      }))
+      .filter((opt) => opt.text && opt.text.toString().trim() !== "");
   }, [currentQuestion]);
 
-  // Loading state
+  // Các hàm điều hướng câu hỏi
+  const handleNext = () => {
+    if (!isLastQuestion) setCurrentQuestionIndex((prev) => prev + 1);
+  };
+
+  const handlePrev = () => {
+    if (!isFirstQuestion) setCurrentQuestionIndex((prev) => prev - 1);
+  };
+
+  const toggleFlag = useCallback((id?: string) => {
+    if (!id) return;
+    setFlaggedQuestions((prev) => {
+      const newFlags = new Set(prev);
+      if (newFlags.has(id)) {
+        newFlags.delete(id);
+      } else {
+        newFlags.add(id);
+      }
+      return newFlags;
+    });
+  }, []);
+
+  // Đóng gói hàm cho QuestionReviewSheet (tránh re-render khi Timer chạy)
+  const handleReviewClose = useCallback(() => setShowReview(false), []);
+  const handleSelectQuestion = useCallback(
+    (index: number) => setCurrentQuestionIndex(index),
+    [],
+  );
+
+  // Mở danh sách bảng câu hỏi
+  const handleReview = () => {
+    setShowReview(true);
+  };
+
+  // Trạng thái đang tải dữ liệu
   if (isLoading) {
     return (
       <Page
@@ -161,7 +225,7 @@ const QuizPage: React.FC = () => {
     );
   }
 
-  // Error state
+  // Trạng thái lỗi hoặc câu hỏi rỗng
   if (error || !exam) {
     return (
       <Page
@@ -183,35 +247,6 @@ const QuizPage: React.FC = () => {
     );
   }
 
-  // Handler for navigation
-  const handleNext = () => {
-    if (!isLastQuestion) setCurrentQuestionIndex((prev) => prev + 1);
-  };
-
-  const handlePrev = () => {
-    if (!isFirstQuestion) setCurrentQuestionIndex((prev) => prev - 1);
-  };
-
-  const toggleFlag = (id?: string) => {
-    const targetId = id || currentQuestion?.id;
-    if (!targetId) return;
-
-    setFlaggedQuestions((prev) => {
-      const newFlags = new Set(prev);
-      if (newFlags.has(targetId)) {
-        newFlags.delete(targetId);
-      } else {
-        newFlags.add(targetId);
-      }
-      return newFlags;
-    });
-  };
-
-  // Handler for Review button (show list or overview)
-  const handleReview = () => {
-    setShowReview(true);
-  };
-
   return (
     <Page
       className="relative flex flex-col h-screen"
@@ -219,14 +254,14 @@ const QuizPage: React.FC = () => {
     >
       <QuizHeader title={t("quiz.title")} onBack={handleExit} />
 
-      {/* Fixed Content: Timer, Progress, Question Text */}
+      {/* Header cố định gồm Đồng hồ & Thẻ câu hỏi */}
       <Box
         className="flex-none px-4 z-10 shadow-sm relative"
         style={{
           backgroundColor: designSystem.colors.brand.background,
         }}
       >
-        {/* Progress & Timer Section */}
+        {/* Phần hiển thị Tiến độ và Timer */}
         <TImer
           minutes={minutes}
           seconds={seconds}
@@ -235,7 +270,7 @@ const QuizPage: React.FC = () => {
           onSubmit={handlePreSubmit}
         />
 
-        {/* Fixed Question Card */}
+        {/* Nội dung câu hỏi */}
         {currentQuestion && (
           <QuestionCard
             content={currentQuestion.content}
@@ -244,7 +279,7 @@ const QuizPage: React.FC = () => {
         )}
       </Box>
 
-      {/* Scrollable Answer Options */}
+      {/* Danh sách các đáp án lựa chọn (Cuộn được) */}
       <Box className="flex-1 overflow-y-auto px-4 pb-24 pt-2 no-scrollbar">
         {currentQuestion && (
           <AnswerOptions
@@ -256,12 +291,12 @@ const QuizPage: React.FC = () => {
         )}
       </Box>
 
-      {/* Footer Actions */}
+      {/* Thanh công cụ Footer điều hướng */}
       <QuizActions
         onPrev={handlePrev}
         onNext={handleNext}
         onReview={handleReview}
-        onFlag={() => toggleFlag()}
+        onFlag={() => toggleFlag(currentQuestion?.id)}
         isFlagged={
           currentQuestion ? flaggedQuestions.has(currentQuestion.id) : false
         }
@@ -269,18 +304,18 @@ const QuizPage: React.FC = () => {
         isLast={isLastQuestion}
       />
 
-      {/* Review Sheet Modal */}
+      {/* Bottom Sheet xem lại tổng quan bài thi */}
       <QuestionReviewSheet
         visible={showReview}
-        onClose={() => setShowReview(false)}
+        onClose={handleReviewClose}
         questions={questions}
         answers={answers}
         flaggedQuestions={flaggedQuestions}
-        onSelectQuestion={(index) => setCurrentQuestionIndex(index)}
+        onSelectQuestion={handleSelectQuestion}
         onToggleFlag={toggleFlag}
       />
 
-      {/* Scoped Submission / Exit Modals */}
+      {/* Các loại Pop-up (Nộp bài, Thoát, Hết giờ...) */}
       <QuizModal
         modalType={modalType}
         onClose={() => setModalType("none")}
