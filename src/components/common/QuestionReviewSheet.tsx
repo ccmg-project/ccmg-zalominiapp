@@ -19,7 +19,7 @@ interface QuestionReviewSheetProps {
   currentIndex?: number;
 }
 
-export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
+export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = React.memo(({
   visible,
   onClose,
   questions,
@@ -184,4 +184,4 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
       </Box>
     </Sheet>
   );
-};
+});

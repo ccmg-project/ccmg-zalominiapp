@@ -2,8 +2,6 @@ import { IHistoryDetailOption } from "@/api/examApi";
 
 export interface WrongQuestion {
   questionId: string;
-  examId: string;
-  examName: string;
   content: string;
   options: IHistoryDetailOption[];
   explanation: string;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Page, Box, Text, useSnackbar } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import {
   wrongQuestionsService,
@@ -20,30 +20,32 @@ import { t } from "@/i18n";
 
 const PracticeQuizPage: React.FC = () => {
   const navigate = useNavigate();
-  const { openSnackbar } = useSnackbar();
   const { user } = useAuth();
 
   const [questions, setQuestions] = useState<WrongQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showQuitModal, setShowQuitModal] = useState(false);
+  const [showEmptyModal, setShowEmptyModal] = useState(false);
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
+  const isFirstLoad = React.useRef(true);
 
   // State for the CURRENT question being answered
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isAnswering, setIsAnswering] = useState(true);
+  const isProcessingRef = React.useRef(false);
 
   // Initialize data
   useEffect(() => {
+    if (!isFirstLoad.current) return;
+    isFirstLoad.current = false;
+
     const data = wrongQuestionsService.getAll(user?.id);
     if (data.length === 0) {
-      openSnackbar({
-        text: t("wrongQuestions.practice.emptyAlert"),
-        type: "info",
-      });
-      navigate(-1);
+      setShowEmptyModal(true);
     } else {
       setQuestions(data);
     }
-  }, [navigate, user, openSnackbar]);
+  }, [user?.id]);
 
   const currentQ = questions[currentIndex];
 
@@ -59,17 +61,23 @@ const PracticeQuizPage: React.FC = () => {
   }, [currentQ]);
 
   const handleOptionClick = (key: string) => {
-    if (!isAnswering) return; // Prevent changing answer after it's checked
+    if (!isAnswering || isProcessingRef.current) return; 
+    isProcessingRef.current = true;
 
+    // 1. Phản hồi UI ngay lập tức: Ghi nhận đáp án và tô màu state "Đang chọn"
     setSelectedOption(key);
-    setIsAnswering(false);
 
-    // Check if correct
-    const option = currentQ?.options.find((opt) => opt.key === key);
-    if (option?.isCorrect) {
-      // Remove from bank if correct
-      wrongQuestionsService.remove(currentQ.questionId, user?.id);
-    }
+    // 2. Nhường Event Loop cho trình duyệt vẽ UI trước, 
+    //    sau đó mới render Giải thích (parseText nặng) & lưu LocalStorage
+    setTimeout(() => {
+      setIsAnswering(false);
+      isProcessingRef.current = false;
+
+      const option = currentQ?.options.find((opt) => opt.key === key);
+      if (option?.isCorrect) {
+        wrongQuestionsService.remove(currentQ.questionId, user?.id);
+      }
+    }, 50);
   };
 
   const handleNext = () => {
@@ -78,11 +86,7 @@ const PracticeQuizPage: React.FC = () => {
       setSelectedOption(null);
       setIsAnswering(true);
     } else {
-      openSnackbar({
-        text: t("wrongQuestions.practice.completeAlert"),
-        type: "success",
-      });
-      navigate("/wrong-questions");
+      setShowCompleteModal(true);
     }
   };
 
@@ -107,7 +111,7 @@ const PracticeQuizPage: React.FC = () => {
               </Box>
               {questions.length > 0 && (
                 <Box className="text-[10px] text-gray-400 font-normal uppercase tracking-wider mt-0.5">
-                  {t("quiz.questionLabel")} {currentIndex + 1}/{questions.length}
+                  {t("quiz.question")} {currentIndex + 1}/{questions.length}
                 </Box>
               )}
             </Box>
@@ -140,13 +144,6 @@ const PracticeQuizPage: React.FC = () => {
         <QuestionCard
           content={currentQ.content}
           questionNumber={currentIndex + 1}
-          rightContent={
-            <Box className="inline-block px-3 py-1 rounded-full bg-blue-50">
-              <Text className="text-xs font-medium text-blue-600 truncate max-w-[150px]">
-                {t("wrongQuestions.practice.fromExam")} {currentQ.examName}
-              </Text>
-            </Box>
-          }
         />
 
         {!isAnswering && currentQ.explanation && (
@@ -199,6 +196,21 @@ const PracticeQuizPage: React.FC = () => {
             danger: true,
             onClick: () => navigate(-1),
           },
+        ]}
+      />
+
+      {/* Completion Modal */}
+      <CustomModal
+        visible={showCompleteModal}
+        title={t("wrongQuestions.practice.completeTitle") || "Hoàn thành"}
+        message={t("wrongQuestions.practice.completeAlert")}
+        onClose={() => navigate("/wrong-questions")}
+        actions={[
+          {
+            text: t("wrongQuestions.title") || "Danh sách câu sai",
+            onClick: () => navigate("/wrong-questions"),
+            highLight: true,
+          }
         ]}
       />
     </Page>

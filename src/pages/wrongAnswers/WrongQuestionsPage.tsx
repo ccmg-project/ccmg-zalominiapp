@@ -3,6 +3,7 @@ import { Page, Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { designSystem } from "@/constants/designSystem";
 import PageHeader from "@/components/common/PageHeader";
+import CustomModal from "@/components/common/Modal";
 import { useAuth } from "@/contexts";
 import {
   wrongQuestionsService,
@@ -16,19 +17,26 @@ const WrongQuestionsPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [questions, setQuestions] = useState<WrongQuestion[]>([]);
+  const [showClearModal, setShowClearModal] = useState(false);
+  const isFirstLoad = React.useRef(true);
 
   useEffect(() => {
+    if (!isFirstLoad.current) return;
+    isFirstLoad.current = false;
+
     // Load wrong questions on mount
     const data = wrongQuestionsService.getAll(user?.id);
     setQuestions(data);
-  }, [user]);
+  }, [user?.id]);
 
-  const handleClear = () => {
-    // In a real app we might want a confirmation dialog
-    if (confirm(t("wrongQuestions.confirmClear"))) {
-      wrongQuestionsService.clearAll(user?.id);
-      setQuestions([]);
-    }
+  const handleClearClick = () => {
+    setShowClearModal(true);
+  };
+
+  const executeClear = () => {
+    wrongQuestionsService.clearAll(user?.id);
+    setQuestions([]);
+    setShowClearModal(false);
   };
 
   const handleStartPractice = () => {
@@ -110,7 +118,7 @@ const WrongQuestionsPage: React.FC = () => {
               {t("wrongQuestions.suggestions")}
             </Text>
             <div
-              onClick={handleClear}
+              onClick={handleClearClick}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg active:scale-95 transition-all cursor-pointer"
             >
               <Trash2 size={14} color={designSystem.colors.text.error} />
@@ -164,6 +172,26 @@ const WrongQuestionsPage: React.FC = () => {
           />
         </Box>
       )}
+
+      {/* Clear Confirmation Modal */}
+      <CustomModal
+        visible={showClearModal}
+        title={t("wrongQuestions.clearAll")}
+        message={t("wrongQuestions.confirmClear")}
+        onClose={() => setShowClearModal(false)}
+        actions={[
+          {
+            text: t("common.cancel") || "Hủy",
+            onClick: () => setShowClearModal(false),
+          },
+          {
+            text: t("common.confirm") || "Xác nhận",
+            highLight: true,
+            danger: true,
+            onClick: executeClear,
+          },
+        ]}
+      />
     </Page>
   );
 };

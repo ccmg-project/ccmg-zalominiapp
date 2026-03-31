@@ -620,7 +620,7 @@
       "title": "Practice Mistakes",
       "emptyAlert": "You don't have any wrong questions to practice!",
       "completeAlert": "Congratulations! You have completed the practice session!",
-      "fromExam": "From:",
+      "completeTitle":"Congratulations!",
       "continue": "Continue",
       "finish": "Finish",
       "quitTitle": "End practice?",

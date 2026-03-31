@@ -90,12 +90,12 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
           ? {}
           : { color: textColor };
 
-        const defaultContainerClasses = `flex items-center p-3 rounded-2xl transition-all shadow-sm border ${
-          disabled ? "cursor-default opacity-90" : "cursor-pointer active:scale-[0.98]"
+        const defaultContainerClasses = `w-full text-left outline-none focus:outline-none flex flex-row items-center p-3 rounded-2xl shadow-sm border ${
+          disabled ? "cursor-default opacity-90" : "cursor-pointer"
         }`;
 
         const containerClasses = hasCustomStyles
-          ? `flex items-center p-3 transition-all ${opt.className || ""}`
+          ? `w-full text-left outline-none focus:outline-none flex flex-row items-center p-3 ${opt.className || ""}`
           : defaultContainerClasses;
 
         const defaultCircleClasses = "w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold mr-4 flex-shrink-0 transition-colors";
@@ -109,25 +109,30 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
           : defaultTextClasses;
 
         return (
-          <div
+          <button
             key={opt.key}
-            onClick={() => handleSelect(opt.key)}
+            type="button"
+            disabled={disabled}
+            onClick={(e) => {
+              e.preventDefault();
+              handleSelect(opt.key);
+            }}
             className={containerClasses}
             style={appliedContainerStyle}
           >
-            <div
+            <Box
               className={circleClasses}
               style={appliedCircleStyle}
             >
               {iconText}
-            </div>
-            <div
+            </Box>
+            <Box
               className={textClasses}
               style={appliedTextStyle}
             >
               {parseText(opt.text)}
-            </div>
-          </div>
+            </Box>
+          </button>
         );
       })}
     </Box>

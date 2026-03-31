@@ -619,7 +619,7 @@
       "title": "Luyện Câu Sai",
       "emptyAlert": "Bạn không có câu sai nào để luyện tập!",
       "completeAlert": "Chúc mừng bạn đã hoàn thành phiên luyện tập!",
-      "fromExam": "Từ bài:",
+      "completeTitle":"Hoàn thành",
       "continue": "Tiếp tục",
       "finish": "Hoàn thành",
       "quitTitle": "Kết thúc luyện tập?",
