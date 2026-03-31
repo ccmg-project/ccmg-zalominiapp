@@ -1,7 +1,6 @@
 import React from "react";
-import { Box, Text, Modal } from "zmp-ui";
 import { t } from "@/i18n";
-import { designSystem } from "@/constants/designSystem";
+import { CustomModal } from "@/components/common";
 
 export type ModalType = "none" | "incomplete" | "early" | "submit" | "timeup" | "exit" | "resume";
 
@@ -115,24 +114,13 @@ export const QuizModal: React.FC<QuizModalProps> = ({
   };
 
   return (
-    <Modal
+    <CustomModal
       visible={true}
       title={getTitle()}
+      message={getMessage()}
       onClose={() => modalType !== "timeup" && modalType !== "resume" && onClose()}
-      actions={getActions()}
-      verticalActions={false}
-      // Không cho bấm ra ngoài để tắt khi hết giờ hoặc thoát hoặc đang hỏi resume
+      actions={getActions() as any}
       maskClosable={modalType !== "timeup" && modalType !== "exit" && modalType !== "resume"}
-    >
-      <Box className="px-2 pt-4 pb-2">
-        <Text
-          size="normal"
-          className="text-center"
-          style={{ color: designSystem.colors.text.secondary }}
-        >
-          {getMessage()}
-        </Text>
-      </Box>
-    </Modal>
+    />
   );
 };

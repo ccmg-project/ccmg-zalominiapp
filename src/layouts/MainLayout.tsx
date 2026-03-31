@@ -40,6 +40,8 @@ import HistoryDetailPage from "@/pages/history/HistoryDetailPage";
 import CommingSoonPage from "@/pages/CommingSoonPage";
 import ShareCardPreview from "@/pages/exams/ShareCardPreview";
 import CourseDetailPage from "@/pages/courses/CourseDetailPage";
+import WrongQuestionsPage from "@/pages/wrongAnswers/WrongQuestionsPage";
+import PracticeQuizPage from "@/pages/wrongAnswers/PracticeQuizPage";
 // import { initSocket } from "@/services/socket";
 // import { SocketListener } from "@/components/layout";
 
@@ -150,7 +152,8 @@ const AppContent = () => {
         <Route path="/flashcard" element={<CommingSoonPage />} />
         <Route path="/dictionary" element={<CommingSoonPage />} />
         <Route path="/bookmarks" element={<CommingSoonPage />} />
-        <Route path="/wrong-questions" element={<CommingSoonPage />} />
+        <Route path="/wrong-questions" element={<WrongQuestionsPage />} />
+        <Route path="/wrong-questions/practice" element={<PracticeQuizPage />} />
       </AnimationRoutes>
 
       <BottomNav

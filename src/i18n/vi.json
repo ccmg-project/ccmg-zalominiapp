@@ -597,5 +597,34 @@
     "termPrefix": "Giải nghĩa: ",
     "notFound": "Nội dung giải nghĩa đang được hệ thống cập nhật...",
     "close": "Đóng"
+  },
+  "wrongQuestions": {
+    "title": "Ngân hàng câu sai",
+    "confirmClear": "Bạn có chắc muốn xóa toàn bộ ngân hàng câu sai?",
+    "clearAll": "Xóa tất cả",
+    "suggestions": "Gợi ý ôn tập",
+    "practiceNow": "Luyện tập ngay",
+    "practiceDesc": "Ôn lại toàn bộ các câu sai trong ngân hàng. Làm đúng sẽ tự động xóa khỏi danh sách.",
+    "startPractice": "Bắt đầu ôn tập",
+    "emptyState": {
+      "title": "Tuyệt vời!",
+      "desc": "Bạn chưa có câu trả lời sai nào trong ngân hàng. Hãy thi thử để tích lũy các câu hỏi cần ôn tập nhé.",
+      "button": "Bắt đầu thi thử"
+    },
+    "stats": {
+      "total": "Tổng số câu cần ôn",
+      "questions": "câu hỏi"
+    },
+    "practice": {
+      "title": "Luyện Câu Sai",
+      "emptyAlert": "Bạn không có câu sai nào để luyện tập!",
+      "completeAlert": "Chúc mừng bạn đã hoàn thành phiên luyện tập!",
+      "fromExam": "Từ bài:",
+      "continue": "Tiếp tục",
+      "finish": "Hoàn thành",
+      "quitTitle": "Kết thúc luyện tập?",
+      "quitDesc": "Tiến trình luyện tập sẽ không bị mất. Bạn có thể quay lại bất cứ lúc nào.",
+      "quitConfirm": "Kết thúc"
+    }
   }
 }

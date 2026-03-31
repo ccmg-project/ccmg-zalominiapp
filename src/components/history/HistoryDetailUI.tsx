@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { Page, Box, Text, Icon, useSnackbar } from "zmp-ui";
+import { Page, Box, Icon, useSnackbar } from "zmp-ui";
 import { List, EyeOff, Lightbulb } from "lucide-react";
 import CustomButton from "@/components/drawer/CustomButton";
 import HistoryHeader from "./HistoryHeader";
@@ -9,10 +9,15 @@ import { serviceContainer } from "@/services/ServiceContainer";
 import AdModal from "@/components/common/AdModal";
 
 import { IExamHistoryDetailData, IHistoryDetailOption } from "@/api/examApi";
-import { QuestionReviewSheet } from "@/components/common";
+import { 
+  QuestionReviewSheet,
+  QuestionCard, 
+  Explanation, 
+  AnswerOptions, 
+  AnswerOptionItem 
+} from "@/components/common";
 import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
-import { useParseText } from "@/hooks/useParseText";
 import { useAdVideo } from "@/hooks/useAdVideo";
 
 interface HistoryDetailUIProps {
@@ -29,7 +34,6 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [isRequesting, setIsRequesting] = useState(false);
   const { hasPhone, requestPhoneNumber } = useZaloUser();
   const { openSnackbar } = useSnackbar();
-  const { parseText } = useParseText();
   const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
 
   const sortedDetails = useMemo(() => {
@@ -203,6 +207,32 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
     };
   };
 
+  const answerOptions: AnswerOptionItem[] = React.useMemo(() => {
+    if (!currentQ) return [];
+    
+    const optionsToRender = currentQ.displayOrder
+      ? (currentQ.displayOrder
+          .map((key) => currentQ.options.find((o) => o.key === key))
+          .filter(Boolean) as IHistoryDetailOption[])
+      : currentQ.options;
+
+    return optionsToRender.map((opt, index) => {
+      const styles = getOptionStyles(opt);
+      const labels = ["A", "B", "C", "D", "E", "F"];
+      const displayLabel = labels[index] || opt.key;
+
+      return {
+        key: opt.key,
+        label: displayLabel,
+        text: opt.text,
+        isCorrect: opt.isCorrect,
+        className: `rounded-xl border-2 ${styles.container}`,
+        circleClassName: `w-8 h-8 rounded-xl ${styles.circle}`,
+        textClassName: `font-medium ${styles.text}`
+      };
+    });
+  }, [currentQ]);
+
   return (
     <Page className="bg-slate-50 relative flex flex-col h-screen">
       <HistoryHeader
@@ -214,77 +244,41 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
 
       {/* Question Content */}
       <Box className="px-4 pt-4 pb-24 flex-1 overflow-y-auto no-scrollbar">
-        <Box className="flex items-center justify-between mt-6 mb-6">
-          <Text className="font-bold text-lg">
-            {t("history.questionPrefix")} {currentIndex + 1} :
-          </Text>
-          
-          {/* Explanation Toggle Button (Relocated next to question label) */}
-          {currentQ.explanation && (
-            <button
-              onClick={handleExplanationClick}
-              className={`flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-sm ${
-                showExplanation
-                  ? "bg-orange-500 text-white hover:bg-orange-600"
-                  : isExplanationUnlocked 
-                    ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
-                    : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
-              }`}
-            >
-              {showExplanation ? <EyeOff size={20} /> : <Lightbulb size={20} />}
-            </button>
-          )}
-        </Box>
-
-        <Box className="bg-white rounded-xl p-5 shadow-sm mb-6 border border-gray-100">
-          <Text className="font-bold text-base leading-relaxed">
-            {parseText(currentQ.content)}
-          </Text>
+        <Box className="mt-4">
+          <QuestionCard
+            content={currentQ.content}
+            questionLabel={`${t("history.questionPrefix")} ${currentIndex + 1} :`}
+            labelClassName="font-bold text-base"
+            rightContent={
+              currentQ.explanation ? (
+                <button
+                  onClick={handleExplanationClick}
+                  className={`flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-sm ${
+                    showExplanation
+                      ? "bg-orange-500 text-white hover:bg-orange-600"
+                      : isExplanationUnlocked 
+                        ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
+                        : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
+                  }`}
+                >
+                  {showExplanation ? <EyeOff size={20} /> : <Lightbulb size={20} />}
+                </button>
+              ) : undefined
+            }
+          />
         </Box>
 
         {currentQ.explanation && showExplanation && isExplanationUnlocked && (
-          <Box className="mb-6 p-4 bg-orange-50 border border-orange-200 rounded-xl animate-in fade-in slide-in-from-top-2 duration-300">
-            <Text className="text-gray-500 text-xs mb-2 font-black uppercase tracking-wider">
-              {t("history.explanationTitle")}
-            </Text>
-            <Text className="text-gray-700 text-sm whitespace-pre-line leading-relaxed italic">
-              {parseText(currentQ.explanation || "")}
-            </Text>
-          </Box>
+          <Explanation 
+            content={currentQ.explanation} 
+            title={t("history.explanationTitle")} 
+          />
         )}
 
         {/* Options */}
-        <div className="space-y-4">
-          {(() => {
-            const optionsToRender = currentQ.displayOrder
-              ? (currentQ.displayOrder
-                  .map((key) => currentQ.options.find((o) => o.key === key))
-                  .filter(Boolean) as IHistoryDetailOption[])
-              : currentQ.options;
-
-            return optionsToRender.map((opt, index) => {
-              const styles = getOptionStyles(opt);
-              const labels = ["A", "B", "C", "D", "E", "F"];
-              const displayLabel = labels[index] || opt.key;
-
-              return (
-                <div
-                  key={opt.key}
-                  className={`flex items-center p-3 rounded-xl border-2 transition-all ${styles.container}`}
-                >
-                  <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold mr-4 ${styles.circle}`}
-                  >
-                    {displayLabel}
-                  </div>
-                  <Text className={`font-medium ${styles.text} flex-1`}>
-                    {parseText(opt.text)}
-                  </Text>
-                </div>
-              );
-            });
-          })()}
-        </div>
+        <Box className="pb-4 mt-2">
+          <AnswerOptions options={answerOptions} disabled={true} />
+        </Box>
       </Box>
 
       {/* Bottom Navigation */}
