@@ -8,30 +8,30 @@ import banner6 from "@/assets/images/banner6.jpg";
 import banner7 from "@/assets/images/banner7.jpg";
 
 const ALTOPICS = [
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753864/C%C4%90_1_hhgrgk_lbus6q.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754052/CD2_wfcjlq_ixguou.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753864/CD3_yc0wye_lyswuq.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753864/C%C4%90_1_hhgrgk_lbus6q.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753864/CD5_slnd0c_ssvkcc.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753901/CD6_zzrr9g_a8byip.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754045/CD7_rxtzep_agqow7.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754046/CD8_gxgnrm_wymjk6.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754046/CD9_kslyqt_s2gp62.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754054/CD10_msnble_wfjj2l.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754054/CD11_n2vepp_rwyrbj.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754055/CD12_rebrbv_rfl4nu.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754055/CD13_zpim5x_ihsx1i.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754056/CD14_mzl4q5_egxwoo.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754056/CD15_byjf03_dbsz2t.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754055/CD16_lskewq_iof66v.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774753864/C%C4%90_1_hhgrgk_lbus6q.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754052/CD2_wfcjlq_ixguou.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774753864/CD3_yc0wye_lyswuq.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774753864/C%C4%90_1_hhgrgk_lbus6q.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774753864/CD5_slnd0c_ssvkcc.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774753901/CD6_zzrr9g_a8byip.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754045/CD7_rxtzep_agqow7.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754046/CD8_gxgnrm_wymjk6.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754046/CD9_kslyqt_s2gp62.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754054/CD10_msnble_wfjj2l.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754054/CD11_n2vepp_rwyrbj.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754055/CD12_rebrbv_rfl4nu.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754055/CD13_zpim5x_ihsx1i.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754056/CD14_mzl4q5_egxwoo.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754056/CD14_mzl4q5_egxwoo.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754055/CD16_lskewq_iof66v.png",
 ];
 
 export const BANNERIMAGES = [
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754047/Hoithao_VARS_Photobooth_v3_fzh7pt_m8k78e.jpg",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754047/Hoithao_VARS_Photobooth_v3_fzh7pt_m8k78e.jpg",
   banner1,
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754050/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o_vy3jad.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754051/banner2_g3qufr_oikrng.jpg",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754051/banner3_csmcnm_qku8cb.jpg",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754050/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o_vy3jad.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754051/banner2_g3qufr_oikrng.jpg",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754051/banner3_csmcnm_qku8cb.jpg",
   banner6,
   banner7,
 ];
@@ -152,7 +152,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail:
-      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753861/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_QU%E1%BB%90C_T%E1%BA%BE_wyohpv_qkphgt.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_600/v1774753861/KHO%C3%81_H%E1%BB%8CC_M%C3%94I_GI%E1%BB%9AI_QU%E1%BB%90C_T%E1%BA%BE_wyohpv_qkphgt.jpg",
   },
   {
     source: "GRESA",
@@ -164,7 +164,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail:
-      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753862/KHO%C3%81_H%E1%BB%8CC_QU%E1%BA%A2N_L%C3%9D_S%C3%80N_cqnvsy_qakpmh.png",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_600/v1774753862/KHO%C3%81_H%E1%BB%8CC_QU%E1%BA%A2N_L%C3%9D_S%C3%80N_cqnvsy_qakpmh.png",
   },
   {
     source: "GRESA",
@@ -176,7 +176,7 @@ export const mockCourses: Course[] = [
     learningMode: "Online",
     language: "Vietnamese",
     thumbnail:
-      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753863/%E1%BB%A8NG_D%E1%BB%A4NG_AI_V%C3%80O_BDS_b747yt_kvcgqy.png",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_600/v1774753863/%E1%BB%A8NG_D%E1%BB%A4NG_AI_V%C3%80O_BDS_b747yt_kvcgqy.png",
   },
 
   // ===== TREBS =====
@@ -191,7 +191,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Hybrid",
     language: "English",
     thumbnail:
-      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774754046/Feng_Shui_Vastu_Shastra_and_Their_Impact_on_Real_Estate_Value_roeiha_pgrb2s.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_600/v1774754046/Feng_Shui_Vastu_Shastra_and_Their_Impact_on_Real_Estate_Value_roeiha_pgrb2s.jpg",
     // link: "https://www.trebs.ac.th/e/271",
   },
   {
@@ -204,7 +204,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Offline",
     language: "Thai",
     thumbnail:
-      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753862/Property_Trend_Legal_Guide_in_Phuket_2026_vos71i_bnujcl.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_600/v1774753862/Property_Trend_Legal_Guide_in_Phuket_2026_vos71i_bnujcl.jpg",
     // link: "https://www.trebs.ac.th/e/259",
   },
   {
@@ -217,7 +217,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Offline",
     language: "Thai",
     thumbnail:
-      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753862/Property_Trend_Legal_Guide_in_Pattaya_2026_luvkid_xl5kky.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_600/v1774753862/Property_Trend_Legal_Guide_in_Pattaya_2026_luvkid_xl5kky.jpg",
     // link: "https://www.trebs.ac.th/e/262",
   },
   {
@@ -230,7 +230,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Offline",
     language: "Thai",
     thumbnail:
-      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753862/Property_Trend_Legal_Guide_in_Chiang_Mai_2026_bptlbw_xhd8zc.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_600/v1774753862/Property_Trend_Legal_Guide_in_Chiang_Mai_2026_bptlbw_xhd8zc.jpg",
     // link: "https://www.trebs.ac.th/e/263",
   },
   {
@@ -243,7 +243,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Offline",
     language: "Thai",
     thumbnail:
-      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753862/Property_Trend_Legal_Guide_in_Khon_Kaen_2026_wmoges_tphjno.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_600/v1774753862/Property_Trend_Legal_Guide_in_Khon_Kaen_2026_wmoges_tphjno.jpg",
     // link: "https://www.trebs.ac.th/e/264",
   },
   {
@@ -256,7 +256,7 @@ export const mockCourses: Course[] = [
     // learningMode: "Offline",
     language: "Thai",
     thumbnail:
-      "https://res.cloudinary.com/dy8znt0yy/image/upload/v1774753861/Property_Trend_Legal_Guide_in_Bangkok_2026_peofqg_i4u3cy.jpg",
+      "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_600/v1774753861/Property_Trend_Legal_Guide_in_Bangkok_2026_peofqg_i4u3cy.jpg",
     // link: "https://www.trebs.ac.th/e/265",
   },
 ];
