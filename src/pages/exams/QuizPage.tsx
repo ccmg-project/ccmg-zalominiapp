@@ -4,13 +4,17 @@ import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuiz } from "@/hooks/useQuiz";
 import {
   QuizHeader,
-  QuestionCard,
-  AnswerOptions,
   QuizActions,
   QuizModal,
   TImer,
 } from "@/components/exams";
-import { QuestionReviewSheet, Loading } from "@/components/common";
+import { 
+  QuestionReviewSheet, 
+  Loading,
+  QuestionCard,
+  AnswerOptions
+} from "@/components/common";
+import type { AnswerOptionItem } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 
@@ -129,6 +133,22 @@ const QuizPage: React.FC = () => {
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
 
+  const currentQuestion = questions ? questions[currentQuestionIndex] : undefined;
+  const isLastQuestion = questions ? currentQuestionIndex === questions.length - 1 : false;
+  const isFirstQuestion = currentQuestionIndex === 0;
+
+  const currentAnswerOptions: AnswerOptionItem[] = React.useMemo(() => {
+    if (!currentQuestion) return [];
+    const order = currentQuestion.displayOrder || ["A", "B", "C", "D"];
+    const labels = ["A", "B", "C", "D", "E", "F"];
+    
+    return order.map((key, index) => ({
+      key,
+      label: labels[index] || labels[labels.length - 1],
+      text: (currentQuestion.answers as any)[key]
+    })).filter((opt) => opt.text && opt.text.toString().trim() !== "");
+  }, [currentQuestion]);
+
   // Loading state
   if (isLoading) {
     return (
@@ -162,10 +182,6 @@ const QuizPage: React.FC = () => {
       </Page>
     );
   }
-
-  const currentQuestion = questions[currentQuestionIndex];
-  const isLastQuestion = currentQuestionIndex === questions.length - 1;
-  const isFirstQuestion = currentQuestionIndex === 0;
 
   // Handler for navigation
   const handleNext = () => {
@@ -222,7 +238,7 @@ const QuizPage: React.FC = () => {
         {/* Fixed Question Card */}
         {currentQuestion && (
           <QuestionCard
-            question={currentQuestion}
+            content={currentQuestion.content}
             questionNumber={currentQuestionIndex + 1}
           />
         )}
@@ -232,10 +248,10 @@ const QuizPage: React.FC = () => {
       <Box className="flex-1 overflow-y-auto px-4 pb-24 pt-2 no-scrollbar">
         {currentQuestion && (
           <AnswerOptions
-            question={currentQuestion}
+            options={currentAnswerOptions}
             selectedAnswer={answers[currentQuestion.id]}
-            onSelectAnswer={selectAnswer}
-            isFinished={isFinished}
+            onSelectAnswer={(key) => selectAnswer(currentQuestion.id, key)}
+            disabled={isFinished}
           />
         )}
       </Box>

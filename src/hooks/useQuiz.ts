@@ -4,6 +4,7 @@ import { examApi } from "@/api/examApi";
 import { IExam, IExamResult, IQuestion } from "@/types/Exam";
 import { useAuth } from "@/contexts";
 import { completedExamIdsAtom } from "@/state/userState";
+import { wrongQuestionsService } from "@/services/wrongQuestionsService";
 
 /**
  * Custom hook for managing quiz/exam state and logic
@@ -259,6 +260,32 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
       result.timeSpent = timeTaken;
 
       setCompletedIds((prev) => new Set([...prev, examId]));
+
+      // ─── LƯU CÂU SAI VÀO NGÂN HÀNG LỌC BỎ CÂU SKIP ───
+      const wrongBankItems = result.answers
+        .filter((a) => !a.isCorrect && a.userAnswer) // Bỏ qua câu đúng và câu skip (userAnswer = "")
+        .map((a) => {
+          const q = exam.questions[a.questionId];
+          return {
+            questionId: a.questionId,
+            examId: exam.id,
+            examName: exam.name,
+            content: q.content,
+            options: [
+              { key: "A", text: q.answers.A, isCorrect: q.correctIndex === "A" },
+              { key: "B", text: q.answers.B, isCorrect: q.correctIndex === "B" },
+              { key: "C", text: q.answers.C, isCorrect: q.correctIndex === "C" },
+              { key: "D", text: q.answers.D, isCorrect: q.correctIndex === "D" },
+            ].filter((opt) => opt.text), // Filter out empty options if any
+            explanation: q.explanation || "",
+            addedAt: Date.now(),
+          };
+        });
+
+      if (wrongBankItems.length > 0) {
+        wrongQuestionsService.addBatch(wrongBankItems, user?.id);
+      }
+      // ────────────────────────────────────────────────
 
       return result;
     } catch (err: any) {

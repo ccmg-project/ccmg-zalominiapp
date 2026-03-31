@@ -598,5 +598,35 @@
     "termPrefix": "Definition: ",
     "notFound": "The definition is being updated by the system...",
     "close": "Close"
+  },
+  "wrongQuestions": {
+    "title": "Mistakes Bank",
+    "confirmClear": "Are you sure you want to clear your mistakes bank?",
+    "clearAll": "Clear all",
+    "suggestions": "Study Suggestions",
+    "practiceNow": "Practice Now",
+    "practiceDesc": "Review and practice all wrong questions. Correct answers will be automatically removed.",
+    "startPractice": "Start Practice",
+    "emptyState": {
+      "title": "Awesome!",
+      "desc": "You don't have any wrong questions right now. Take a quiz to accumulate questions for review.",
+      "button": "Take a Quiz"
+    },
+    "stats": {
+      "total": "Total questions to review",
+      "questions": "questions"
+    },
+    "practice": {
+      "title": "Practice Mistakes",
+      "emptyAlert": "You don't have any wrong questions to practice!",
+      "completeAlert": "Congratulations! You have completed the practice session!",
+      "fromExam": "From:",
+      "continue": "Continue",
+      "finish": "Finish",
+      "quitTitle": "End practice?",
+      "quitDesc": "Your progress will not be lost. You can come back at any time.",
+      "quitConfirm": "End"
+    }
   }
 }
+

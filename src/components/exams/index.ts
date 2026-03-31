@@ -4,7 +4,6 @@ export { ExamStatistics } from "./ExamStatistics";
 export { ExamFilter } from "./ExamFilter";
 export { ExamCard } from "./ExamCard";
 export { ExamList } from "./ExamList";
-export { ExamMetadata } from "./ExamMetadata";
 export { ExamTabBar } from "./ExamTabBar";
 export type { ExamCategory } from "./ExamTabBar";
 
