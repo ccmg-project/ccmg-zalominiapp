@@ -40,6 +40,10 @@ import HistoryDetailPage from "@/pages/history/HistoryDetailPage";
 import CommingSoonPage from "@/pages/CommingSoonPage";
 import ShareCardPreview from "@/pages/exams/ShareCardPreview";
 import CourseDetailPage from "@/pages/courses/CourseDetailPage";
+import WrongQuestionsPage from "@/pages/wrongAnswers/WrongQuestionsPage";
+import PracticeQuizPage from "@/pages/wrongAnswers/PracticeWrongAnswerPage";
+import BookmarkedQuestionsPage from "@/pages/bookmarks/BookmarkedQuestionsPage";
+import BookmarkQuizPage from "@/pages/bookmarks/BookmarkQuizPage";
 // import { initSocket } from "@/services/socket";
 // import { SocketListener } from "@/components/layout";
 
@@ -145,12 +149,18 @@ const AppContent = () => {
         <Route path="/account/exam-guide" element={<ExamGuide />} />
         <Route path="/account/feedback" element={<AppFeedback />} />
 
+        {/* === BOOKMARKS === */}
+        <Route path="/bookmarks" element={<BookmarkedQuestionsPage />} />
+        <Route path="/bookmarks/practice" element={<BookmarkQuizPage />} />
+
+        {/* === WRONG QUESTIONS === */}
+        <Route path="/wrong-questions" element={<WrongQuestionsPage />} />
+        <Route path="/wrong-questions/practice" element={<PracticeQuizPage />} />
+
         {/* === COMING SOON (Features in development) === */}
         <Route path="/courses" element={<CommingSoonPage />} />
         <Route path="/flashcard" element={<CommingSoonPage />} />
         <Route path="/dictionary" element={<CommingSoonPage />} />
-        <Route path="/bookmarks" element={<CommingSoonPage />} />
-        <Route path="/wrong-questions" element={<CommingSoonPage />} />
       </AnimationRoutes>
 
       <BottomNav

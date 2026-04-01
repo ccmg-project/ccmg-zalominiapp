@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Box, Text } from "zmp-ui";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -10,20 +10,53 @@ interface ChatMessageItemProps {
   msg: ChatMessage;
 }
 
-/**
- * Chuẩn hoá raw response để ReactMarkdown xuống dòng đúng.
- * - Thêm 2 dòng trống trước mỗi dòng bắt đầu bằng 📌 (để tạo paragraph mới)
- * - Giữ nguyên blockquote (> ...)
- */
-function normalizeContent(content: string): string {
-  return content
-    // Đảm bảo mỗi 📌 bắt đầu trên dòng mới (tách khỏi dòng trước)
-    .replace(/([^\n])(📌)/g, "$1\n\n$2")
-    // Đảm bảo > blockquote luôn có dòng trống phía trước
-    .replace(/([^\n])\n(>)/g, "$1\n\n$2")
-    // Các mục a. b. c. d. trong blockquote → xuống dòng (thêm 2 space trước \n)
-    .replace(/(> [a-zđ]\. [^\n]+)\n(> [a-zđ]\.)/gi, "$1  \n$2");
-}
+const format_md = (text: string) => {
+  if (!text) return "";
+  // Dùng regex chèn 2 dấu cách trước mỗi \n -> markdown render đúng line break
+  return text.replace(/[ \t]*\n/g, "  \n");
+};
+
+const CollapsibleBlockquote = ({ children }: any) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Box className="markdown-blockquote my-2">
+      <Box 
+        className="flex items-center gap-1.5 cursor-pointer w-fit px-2 py-1 rounded transition-all active:scale-95" 
+        onClick={() => setIsOpen(!isOpen)}
+        style={{ 
+          border: `1px solid ${designSystem.colors.brand.interactive}40`,
+          backgroundColor: `${designSystem.colors.brand.interactive}10` 
+        }}
+      >
+        <span style={{ 
+          fontSize: '10px', 
+          color: designSystem.colors.brand.interactive, 
+          transition: 'transform 0.2s', 
+          transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)', 
+          display: 'inline-block' 
+        }}>
+          ▶
+        </span>
+        <Text className="text-[13px] font-medium" style={{ color: designSystem.colors.brand.interactive }}>
+          {isOpen ? 'Thu gọn cơ sở pháp lý' : 'Xem chi tiết cơ sở pháp lý'}
+        </Text>
+      </Box>
+      {isOpen && (
+        <blockquote className="mt-2 animate-reveal-vertical" style={{ 
+          borderLeft: `3px solid ${designSystem.colors.brand.interactive}`, 
+          paddingLeft: '10px', 
+          color: designSystem.colors.gray[600],
+          backgroundColor: designSystem.colors.background.tertiary,
+          padding: '8px 10px',
+          borderRadius: designSystem.borderRadius.sm
+        }}>
+          {children}
+        </blockquote>
+      )}
+    </Box>
+  );
+};
 
 export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ msg }) => {
   const isAssistant = msg.role === "assistant";
@@ -64,8 +97,13 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ msg }) => {
 
         <Box className="text-[15px] leading-relaxed break-words markdown-body">
           {isAssistant ? (
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {normalizeContent(msg.content)}
+            <ReactMarkdown 
+              remarkPlugins={[remarkGfm]}
+              components={{
+                blockquote: CollapsibleBlockquote
+              }}
+            >
+              {format_md(msg.content)}
             </ReactMarkdown>
           ) : (
             <Text style={{ color: designSystem.colors.text.white }}>
@@ -79,17 +117,6 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ msg }) => {
         .markdown-body p { margin-bottom: 0.5em; }
         .markdown-body p:last-child { margin-bottom: 0; }
         .markdown-body strong { font-weight: 600; color: ${designSystem.colors.brand.blue}; }
-        .markdown-body hr { border-color: ${designSystem.colors.gray[200]}; margin: 8px 0; }
-        .markdown-body blockquote {
-          border-left: 3px solid ${designSystem.colors.brand.interactive};
-          padding: 8px 10px;
-          margin: 6px 0;
-          color: ${designSystem.colors.gray[600]};
-          background: ${designSystem.colors.background.tertiary};
-          border-radius: ${designSystem.borderRadius.sm};
-        }
-        .markdown-body blockquote p { margin-bottom: 0.3em; }
-        .markdown-body blockquote p:last-child { margin-bottom: 0; }
         .markdown-body ul { list-style-type: disc; padding-left: 20px; }
         .markdown-body ol { list-style-type: decimal; padding-left: 20px; }
         .markdown-body li { margin-bottom: 4px; border: none; }

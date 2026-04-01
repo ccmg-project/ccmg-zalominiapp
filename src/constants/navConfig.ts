@@ -79,6 +79,8 @@ export const NO_BOTTOM_NAV_ROUTES = [
   "/history/",
   "/dictionary",
   "/info",
+  "/wrong-questions/",
+  "/bookmarks/",
 ];
 
 /**

@@ -2,7 +2,6 @@ import React from "react";
 import { Box, Sheet, Text } from "zmp-ui";
 import CustomButton from "@/components/drawer/CustomButton";
 import { IQuestion } from "@/types/Exam";
-import { Bookmark } from "lucide-react";
 import { t } from "@/i18n";
 
 interface QuestionReviewSheetProps {
@@ -10,23 +9,19 @@ interface QuestionReviewSheetProps {
   onClose: () => void;
   questions: IQuestion[];
   answers: Record<string, string>;
-  flaggedQuestions?: Set<string>;
   onSelectQuestion: (index: number) => void;
-  onToggleFlag?: (id: string) => void;
   // History mode props
   mode?: "quiz" | "history";
   correctAnswers?: Record<string, string>;
   currentIndex?: number;
 }
 
-export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
+export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = React.memo(({
   visible,
   onClose,
   questions,
   answers,
-  flaggedQuestions = new Set(),
   onSelectQuestion,
-  onToggleFlag,
   mode = "quiz",
   correctAnswers = {},
   currentIndex,
@@ -49,10 +44,9 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
             const selectedAnswer = answers[q.id];
             const correctAnswer = correctAnswers[q.id];
             const isHistory = mode === "history";
+            const isCurrent = currentIndex === index;
             const isUserCorrect = selectedAnswer === correctAnswer;
             const isUnanswered = !selectedAnswer;
-            const isCurrent = currentIndex === index;
-            const isFlagged = flaggedQuestions.has(q.id);
 
             let rowStatusClass = "bg-white border-gray-100";
 
@@ -77,26 +71,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
                 } last:border-0 rounded-xl mb-1 ${rowStatusClass} ${borderClass}`}
               >
                 <Box className="flex items-center px-2 pr-4">
-                  {/* Flag Toggle (Quiz Mode Only) */}
-                  {mode === "quiz" && (
-                    <Box
-                      className="mr-3 p-1 rounded-lg active:scale-90 transition-transform cursor-pointer"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleFlag?.(q.id);
-                      }}
-                    >
-                      <Bookmark
-                        size={20}
-                        className={`${
-                          isFlagged
-                            ? "fill-amber-500 text-amber-500"
-                            : "text-gray-300"
-                        }`}
-                      />
-                    </Box>
-                  )}
-
+                    {/* Mark logic removed */}
                   <Box
                     className="w-16 flex items-center gap-1 flex-shrink-0 cursor-pointer active:opacity-70"
                     onClick={() => {
@@ -111,12 +86,6 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
                     >
                       {t("quiz.questionLabel")} {index + 1}
                     </Text>
-                    {isHistory && isFlagged && (
-                      <Bookmark
-                        size={14}
-                        className="fill-amber-500 text-amber-500"
-                      />
-                    )}
                   </Box>
 
                   <Box className="flex-1 flex justify-between px-2">
@@ -184,4 +153,4 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = ({
       </Box>
     </Sheet>
   );
-};
+});

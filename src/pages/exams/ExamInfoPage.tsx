@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { examApi } from "@/api/examApi";
@@ -10,6 +10,7 @@ import { useZaloUser } from "@/hooks/useZaloUser";
 import { Loading, PageHeader } from "@/components/common";
 import { t, getCurrentLanguage } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
+import { BANNERIMAGES } from "@/mock/data";
 
 const ExamInfoPage = () => {
   const { examId } = useParams();
@@ -24,6 +25,14 @@ const ExamInfoPage = () => {
   const [historyData, setHistoryData] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Random Banner Image (Stable mapped to examId)
+  const [bannerLoaded, setBannerLoaded] = useState(false);
+  const randomBanner = useMemo(() => {
+    const randomIndex = Math.floor(Math.random() * BANNERIMAGES.length);
+    setBannerLoaded(false); // Reset when banner changes
+    return BANNERIMAGES[randomIndex];
+  }, [examId]);
 
   // Resume State
   const [hasSavedSession, setHasSavedSession] = useState(false);
@@ -58,7 +67,7 @@ const ExamInfoPage = () => {
       }
 
       try {
-        setIsLoading(true);
+        if (!exam) setIsLoading(true);
         const [examDetailData, historyResponse] = await Promise.all([
           examApi.getDetail(examId, courseId),
           isAuthenticated
@@ -102,7 +111,7 @@ const ExamInfoPage = () => {
     };
 
     fetchExamDetail();
-  }, [examId, courseId, currentLang, location.key, isAuthenticated]);
+  }, [examId, courseId, currentLang, isAuthenticated]);
 
   const handleStartExam = () => {
     if (!examId) return;
@@ -202,17 +211,25 @@ const ExamInfoPage = () => {
 
       <Box className="flex-1 overflow-y-auto pb-6 pt-2 no-scrollbar">
         {/* Banner Image */}
-        <Box className="p-4">
+        <Box className="px-4 my-4">
           <Box
-            className="w-full aspect-[2/1] rounded-2xl flex items-center justify-center relative overflow-hidden shadow-sm"
+            className="w-full h-48 rounded-[20px] flex items-center justify-center relative overflow-hidden shadow-lg shadow-gray-200"
             style={{
               background: `linear-gradient(135deg, ${designSystem.colors.brand.info.blue.bg} 0%, ${designSystem.colors.background.secondary} 100%)`,
             }}
           >
+            {/* Skeleton/Placeholder */}
+            {!bannerLoaded && (
+              <div className="absolute inset-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 animate-pulse" />
+            )}
+
             <img
-              src="https://img.freepik.com/free-vector/online-test-concept-illustration_114360-5473.jpg"
+              src={randomBanner}
               alt="Exam Banner"
-              className="w-full h-full object-cover mix-blend-multiply opacity-80"
+              className={`w-full h-full object-cover transition-opacity duration-700 ${
+                bannerLoaded ? "opacity-100" : "opacity-0"
+              }`}
+              onLoad={() => setBannerLoaded(true)}
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = "none";
               }}

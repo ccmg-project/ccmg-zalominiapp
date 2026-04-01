@@ -93,7 +93,7 @@ const EssayDetailPage = () => {
       {/* Fixed Header Container */}
       <Box
         id="tour-essay-detail-header"
-        className="flex-none z-[1000] relative bg-white pt-6"
+        className="flex-none relative bg-white pt-6"
       >
         <PageHeader
           title={

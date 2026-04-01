@@ -6,18 +6,19 @@
 export const API_ENDPOINTS = {
   // Authentication
   AUTH: {
-    LOGIN: "/auth/login",
-    HEALTH: "/auth/health",
+    ZALO_LOGIN: "/v1/auth/zalo-login",
+    REFRESH_TOKEN: "/v1/auth/refresh-token",
+    LOGOUT: "/v1/auth/logout",
+    ME: "/v1/auth/me",
+    HEALTH: "/v1/auth/health",
   },
 
   // Users
   USERS: {
-    BASE: "/users",
-    PROFILE: "/users/profile",
-    BY_ID: (id: string) => `/users/${id}`,
-    BY_ZALO_ID: (zaloId: string) => `/users/zalo/${zaloId}`,
-    UPDATE: (id: string) => `/users/${id}`,
-    DELETE: (id: string) => `/users/${id}`,
+    BASE: "/v1/users",
+    ME: "/v1/users/me",
+    PROFILE: "/v1/users/me", // Alias for backward compatibility
+    UPDATE: "/v1/users/me",
   },
 
   // Courses

@@ -14,11 +14,12 @@ export class EssayService {
 
   async getAll(): Promise<Essay[]> {
     try {
-      const response = await apiRequest<any[]>({
+      const response = await apiRequest<any>({
         url: API_ENDPOINTS.ESSAYS.BASE,
         method: 'GET'
       });
-      return (response || []).map(item => this.mapEssay(item));
+      const items = response.data || response;
+      return (Array.isArray(items) ? items : []).map((item: any) => this.mapEssay(item));
     } catch (error) {
       console.error("Error fetching all essays:", error);
       return [];
@@ -27,11 +28,12 @@ export class EssayService {
 
   async getByCategory(categoryName: string): Promise<Essay[]> {
     try {
-      const response = await apiRequest<any[]>({
+      const response = await apiRequest<any>({
         url: API_ENDPOINTS.ESSAYS.BY_CATEGORY(categoryName),
         method: 'GET'
       });
-      return (response || []).map(item => this.mapEssay(item));
+      const items = response.data || response;
+      return (Array.isArray(items) ? items : []).map((item: any) => this.mapEssay(item));
     } catch (error) {
       console.error("Error fetching essays by category:", error);
       return [];
@@ -54,7 +56,8 @@ export class EssayService {
         url: API_ENDPOINTS.ESSAYS.BY_ID(id),
         method: 'GET'
       });
-      return response ? this.mapEssay(response) : null;
+      const data = response.data || response;
+      return data ? this.mapEssay(data) : null;
     } catch (error) {
       console.error("Error fetching essay by ID:", error);
       return null;
