@@ -77,6 +77,7 @@ export const useZaloUser = () => {
           serviceContainer.authService.saveAuthData({
             accessToken,
             backendToken: response.data.backendToken,
+            refreshToken: response.data.refreshToken,
             user,
           });
           setBackendUser(user);
@@ -134,6 +135,7 @@ export const useZaloUser = () => {
         serviceContainer.authService.saveAuthData({
           accessToken,
           backendToken: response.data.backendToken,
+          refreshToken: response.data.refreshToken,
           user: finalUser,
         });
         setBackendUser(finalUser);
@@ -189,6 +191,7 @@ export const useZaloUser = () => {
         serviceContainer.authService.saveAuthData({
           accessToken,
           backendToken: response.data.backendToken,
+          refreshToken: response.data.refreshToken,
           user: updatedUser,
         });
 
@@ -241,6 +244,7 @@ export const useZaloUser = () => {
             accessToken,
             phoneToken: phoneToken,
             backendToken: response.data.backendToken,
+            refreshToken: response.data.refreshToken,
             user: finalUser,
           });
           setBackendUser(finalUser);
