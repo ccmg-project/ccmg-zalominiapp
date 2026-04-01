@@ -107,4 +107,5 @@ export const STORAGE_KEYS = {
   BACKEND_TOKEN: "backendToken",
   ZALO_TOKEN: "zaloToken",
   PHONE_TOKEN: "phoneToken",
+  LAST_AD_TIMESTAMP: "last_ad_timestamp",
 } as const;

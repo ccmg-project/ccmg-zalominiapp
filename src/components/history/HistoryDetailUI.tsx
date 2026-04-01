@@ -34,7 +34,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [isRequesting, setIsRequesting] = useState(false);
   const { hasPhone, requestPhoneNumber } = useZaloUser();
   const { openSnackbar } = useSnackbar();
-  // const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
+  const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
 
   const sortedDetails = useMemo(() => {
     if (!data.questionOrder || data.questionOrder.length === 0) {
@@ -123,11 +123,15 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
       if (isExplanationUnlocked) {
         setShowExplanation(true);
       } else {
-        // Require advertisement to unlock
-        // refreshAd(); // Pick a fresh random ad each time
-        // setShowAdModal(true);
-        setUnlockedExplanations((prev) => [...prev, currentQuestionId]);
-        setShowExplanation(true); // Tạm ẩn quảng cáo, cho xem luôn
+        // Check rate limit (1h between ads)
+        if (serviceContainer.adRateLimitService.shouldShowAd()) {
+          refreshAd(); // Pick a fresh random ad each time
+          setShowAdModal(true);
+        } else {
+          // Skip ad due to rate limit
+          console.log("Ad rate limited (1h rule), unlocking explanation directly");
+          handleAdFinished();
+        }
       }
     }
   };
@@ -135,6 +139,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const handleAdFinished = () => {
     setUnlockedExplanations((prev) => [...prev, currentQuestionId]);
     setShowExplanation(true);
+    serviceContainer.adRateLimitService.recordAdFinished();
   };
 
   const handlePhoneRequest = async () => {
@@ -366,12 +371,12 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         loading={isRequesting}
       />
 
-      {/* <AdModal
+      <AdModal
         visible={showAdModal}
         onClose={() => setShowAdModal(false)}
         onAdFinished={handleAdFinished}
         videoUrl={adVideoUrl}
-      /> */}
+      />
     </Page>
   );
 };

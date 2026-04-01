@@ -19,6 +19,7 @@ export class AuthService {
       this.storage.removeItem("zaloToken");
       this.storage.removeItem("phoneToken");
       this.storage.removeItem("backendToken");
+      this.storage.removeItem("refreshToken");
       console.log("✅ User logged out successfully");
     } catch (error) {
       console.error("❌ Error during logout:", error);
@@ -148,6 +149,27 @@ export class AuthService {
   }
 
   /**
+   * Lưu refresh token vào storage
+   * @param token - Refresh JWT token
+   */
+  saveRefreshToken(token: string): void {
+    try {
+      this.storage.setItem("refreshToken", token);
+    } catch (error) {
+      console.error("Error saving refresh token:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Lấy refresh token từ storage
+   * @returns Refresh token hoặc null
+   */
+  getRefreshToken(): string | null {
+    return this.storage.getItem("refreshToken");
+  }
+
+  /**
    * Lưu tất cả dữ liệu xác thực vào storage
    * @param data - Object chứa accessToken, phoneToken (optional), backendToken (new), và user
    */
@@ -155,6 +177,7 @@ export class AuthService {
     accessToken: string;
     phoneToken?: string;
     backendToken?: string;
+    refreshToken?: string;
     user: StoredUser;
   }): void {
     try {
@@ -164,6 +187,9 @@ export class AuthService {
       }
       if (data.backendToken) {
         this.saveBackendToken(data.backendToken);
+      }
+      if (data.refreshToken) {
+        this.saveRefreshToken(data.refreshToken);
       }
       this.saveUser(data.user);
       console.log("✅ All auth data saved successfully");
@@ -182,6 +208,7 @@ export class AuthService {
       accessToken: this.getZaloToken(),
       phoneToken: this.getPhoneToken(),
       backendToken: this.getBackendToken(),
+      refreshToken: this.getRefreshToken(),
       user: this.getCurrentUser(),
     };
   }

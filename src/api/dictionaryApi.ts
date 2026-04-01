@@ -10,10 +10,10 @@ export interface IDictionaryTerm {
 export const dictionaryApi = {
   getTermById: async (termId: string): Promise<IDictionaryTerm | null> => {
     try {
-      const response = await apiClient.get<IDictionaryTerm>(
-        API_ENDPOINTS.DICTIONARY.BY_ID(termId)
+      const response = await apiClient.get<any>(
+        API_ENDPOINTS.DICTIONARY.BY_ID(termId),
       );
-      return response.data;
+      return response.data.data;
     } catch (error) {
       console.error("Failed to fetch dictionary term:", error);
       return null;

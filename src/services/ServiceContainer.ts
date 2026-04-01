@@ -8,6 +8,7 @@ import { EssayService } from "./EssayService";
 import { QuestionService } from "./QuestionService";
 import { AuthApiService } from "@/api/authApiService";
 import { ImageService } from "./ImageService";
+import { AdRateLimitService } from "./AdRateLimitService";
 
 /**
  * Service Container
@@ -25,6 +26,7 @@ class ServiceContainer {
   public readonly authApiService: AuthApiService;
   public readonly questionService: QuestionService;
   public readonly imageService: ImageService;
+  public readonly adRateLimitService: AdRateLimitService;
 
   private constructor() {
     console.log("🔧 Initializing ServiceContainer...");
@@ -40,6 +42,7 @@ class ServiceContainer {
     this.questionService = new QuestionService();
     this.authApiService = new AuthApiService();
     this.imageService = new ImageService();
+    this.adRateLimitService = new AdRateLimitService();
 
     // DEV MODE: Clear persistent auth data on startup to test login flow
     // Only clear if not already cleared in this session to avoid clearing on hot reloads if possible
