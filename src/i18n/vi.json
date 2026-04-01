@@ -626,5 +626,34 @@
       "quitDesc": "Tiến trình luyện tập sẽ không bị mất. Bạn có thể quay lại bất cứ lúc nào.",
       "quitConfirm": "Kết thúc"
     }
+  },
+  "bookmarks": {
+    "title": "Câu hỏi đã lưu",
+    "confirmClear": "Bạn có chắc muốn xóa toàn bộ danh sách câu hỏi đã lưu?",
+    "clearAll": "Xóa tất cả",
+    "suggestions": "Gợi ý ôn tập",
+    "practiceNow": "Luyện tập ngay",
+    "practiceDesc": "Ôn lại các câu hỏi bạn đã đánh dấu quan trọng để ghi nhớ sâu hơn.",
+    "startPractice": "Bắt đầu ôn tập",
+    "emptyState": {
+      "title": "Chưa có câu hỏi nào",
+      "desc": "Hãy bấm vào biểu tượng Bookmark ở thanh công cụ phía dưới mỗi câu hỏi để lưu lại những câu quan trọng nhé.",
+      "button": "Khám phá bộ đề"
+    },
+    "stats": {
+      "total": "Số câu đã lưu",
+      "questions": "câu hỏi"
+    },
+    "practice": {
+      "title": "Luyện Câu Đã Lưu",
+      "emptyAlert": "Bạn không có câu hỏi nào được lưu!",
+      "completeAlert": "Chúc mừng bạn đã hoàn thành phiên ôn tập!",
+      "completeTitle": "Hoàn thành",
+      "continue": "Tiếp tục",
+      "finish": "Hoàn thành",
+      "quitTitle": "Dừng ôn tập?",
+      "quitDesc": "Tiến trình sẽ được lưu lại. Bạn có thể quay lại bất cứ lúc nào.",
+      "quitConfirm": "Dừng"
+    }
   }
 }

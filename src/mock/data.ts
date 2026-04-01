@@ -1,7 +1,4 @@
-import {
-  UserModel,
-  Course,
-} from "../types/models";
+import { UserModel, Course } from "../types/models";
 
 import banner1 from "@/assets/images/banner1.jpg";
 import banner6 from "@/assets/images/banner6.jpg";
@@ -27,11 +24,11 @@ const ALTOPICS = [
 ];
 
 export const BANNERIMAGES = [
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754047/Hoithao_VARS_Photobooth_v3_fzh7pt_m8k78e.jpg",
-  banner1,
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754050/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o_vy3jad.png",
   "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754051/banner2_g3qufr_oikrng.jpg",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754047/Hoithao_VARS_Photobooth_v3_fzh7pt_m8k78e.jpg",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754050/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o_vy3jad.png",
   "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754051/banner3_csmcnm_qku8cb.jpg",
+  banner1,
   banner6,
   banner7,
 ];

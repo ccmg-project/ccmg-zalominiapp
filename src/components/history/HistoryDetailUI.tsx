@@ -364,12 +364,12 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         loading={isRequesting}
       />
 
-      <AdModal
+      {/* <AdModal
         visible={showAdModal}
         onClose={() => setShowAdModal(false)}
         onAdFinished={handleAdFinished}
         videoUrl={adVideoUrl}
-      />
+      /> */}
     </Page>
   );
 };

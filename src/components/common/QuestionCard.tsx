@@ -31,7 +31,9 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
         >
           {questionLabel || `${t("quiz.question")} ${questionNumber}:`}
         </Text>
-        {rightContent && <Box>{rightContent}</Box>}
+        <Box className="flex items-center gap-2">
+          {rightContent && <Box>{rightContent}</Box>}
+        </Box>
       </Box>
 
       {/* Question Card */}

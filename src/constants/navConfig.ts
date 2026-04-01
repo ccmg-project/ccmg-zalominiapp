@@ -80,6 +80,7 @@ export const NO_BOTTOM_NAV_ROUTES = [
   "/dictionary",
   "/info",
   "/wrong-questions/",
+  "/bookmarks/",
 ];
 
 /**

@@ -8,8 +8,8 @@ interface QuizActionsProps {
   onPrev: () => void;
   onNext: () => void;
   onReview?: () => void;
-  onFlag?: () => void;
-  isFlagged?: boolean;
+  onBookmark?: () => void;
+  isBookmarked?: boolean;
   isFirst: boolean;
   isLast: boolean;
 }
@@ -18,8 +18,8 @@ export const QuizActions: React.FC<QuizActionsProps> = ({
   onPrev,
   onNext,
   onReview,
-  onFlag,
-  isFlagged = false,
+  onBookmark,
+  isBookmarked = false,
   isFirst,
   isLast,
 }) => {
@@ -82,18 +82,18 @@ export const QuizActions: React.FC<QuizActionsProps> = ({
           />
         </div>
 
-        {/* Flag / Bookmark Button - Compact */}
+        {/* Bookmark Button - Compact */}
         <div
-          onClick={onFlag}
+          onClick={onBookmark}
           className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-sm ${
-            isFlagged ? "bg-amber-100 border border-amber-200" : ""
+            isBookmarked ? "bg-amber-100 border border-amber-200" : ""
           }`}
           style={{
-            backgroundColor: isFlagged ? "#FEF3C7" : designSystem.colors.brand.accent,
-            borderColor: isFlagged ? "#FDE68A" : "transparent",
+            backgroundColor: isBookmarked ? "#FEF3C7" : designSystem.colors.brand.accent,
+            borderColor: isBookmarked ? "#FDE68A" : "transparent",
           }}
         >
-          {isFlagged ? (
+          {isBookmarked ? (
             <BookmarkCheck size={18} color="#D97706" />
           ) : (
             <Bookmark size={18} color={designSystem.colors.brand.primary} />
