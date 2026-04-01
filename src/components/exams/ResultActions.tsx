@@ -58,8 +58,6 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
               onClick={onRetry}
               className="flex-1 !bg-white border"
               style={{
-                color: designSystem.colors.text.primary,
-                borderColor: designSystem.colors.brand.accent,
                 borderRadius: designSystem.borderRadius.md,
               }}
             />
@@ -68,6 +66,8 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
               onClick={onViewHistory}
               className="flex-1"
               style={{
+                color: designSystem.colors.text.primary,
+                borderColor: designSystem.colors.brand.accent,
                 borderRadius: designSystem.borderRadius.md,
               }}
             />
@@ -80,8 +80,6 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
             onClick={onRetry}
             className="flex-1 !bg-white border"
             style={{
-              color: designSystem.colors.text.primary,
-              borderColor: designSystem.colors.brand.accent,
               borderRadius: designSystem.borderRadius.md,
             }}
           />
@@ -90,6 +88,8 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
             onClick={onViewHistory}
             className="flex-1"
             style={{
+              color: designSystem.colors.text.primary,
+              borderColor: designSystem.colors.brand.accent,
               borderRadius: designSystem.borderRadius.md,
             }}
           />
