@@ -34,7 +34,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [isRequesting, setIsRequesting] = useState(false);
   const { hasPhone, requestPhoneNumber } = useZaloUser();
   const { openSnackbar } = useSnackbar();
-  const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
+  // const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
 
   const sortedDetails = useMemo(() => {
     if (!data.questionOrder || data.questionOrder.length === 0) {
@@ -119,13 +119,15 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         return;
       }
 
-      // Verify if it's unlocked for this session/question
+      // Verify if it's unlocked for this session/question 
       if (isExplanationUnlocked) {
         setShowExplanation(true);
       } else {
         // Require advertisement to unlock
-        refreshAd(); // Pick a fresh random ad each time
-        setShowAdModal(true);
+        // refreshAd(); // Pick a fresh random ad each time
+        // setShowAdModal(true);
+        setUnlockedExplanations((prev) => [...prev, currentQuestionId]);
+        setShowExplanation(true); // Tạm ẩn quảng cáo, cho xem luôn
       }
     }
   };
@@ -364,12 +366,12 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         loading={isRequesting}
       />
 
-      <AdModal
+      {/* <AdModal
         visible={showAdModal}
         onClose={() => setShowAdModal(false)}
         onAdFinished={handleAdFinished}
         videoUrl={adVideoUrl}
-      />
+      /> */}
     </Page>
   );
 };

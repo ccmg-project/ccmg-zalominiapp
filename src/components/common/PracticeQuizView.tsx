@@ -1,58 +1,74 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { Page, Box } from "zmp-ui";
-import { useNavigate } from "react-router-dom";
 import {
-  wrongQuestionsService,
-  WrongQuestion,
-} from "@/services/wrongQuestionsService";
-import { designSystem } from "@/constants/designSystem";
-import { useAuth } from "@/contexts";
-import { CustomButton } from "@/components/drawer";
-import PageHeader from "@/components/common/PageHeader";
-import { 
-  QuestionCard, 
-  AnswerOptions, 
+  QuestionCard,
+  AnswerOptions,
   Explanation,
   CustomModal,
-  AnswerOptionItem 
+  AnswerOptionItem,
 } from "@/components/common";
+import { designSystem } from "@/constants/designSystem";
+import { CustomButton } from "@/components/drawer";
+import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
 
-const PracticeQuizPage: React.FC = () => {
-  const navigate = useNavigate();
-  const { user } = useAuth();
+interface Option {
+  key: string;
+  text: string;
+  isCorrect: boolean;
+}
 
-  const [questions, setQuestions] = useState<WrongQuestion[]>([]);
+interface Question {
+  questionId: string;
+  content: string;
+  options: Option[];
+  explanation?: string;
+}
+
+interface PracticeQuizViewProps {
+  questions: Question[];
+  title: string;
+  onAnswerCorrect?: (questionId: string, selectedKey: string) => void;
+  onQuit: () => void;
+  onFinish: () => void;
+  quitTitle?: string;
+  quitDesc?: string;
+  completeTitle?: string;
+  completeAlert?: string;
+  finishButtonText?: string;
+  continueButtonText?: string;
+  rightHeaderContent?: React.ReactNode | ((currentQuestion: any) => React.ReactNode);
+  renderQuestionCardRight?: (currentQuestion: any) => React.ReactNode;
+}
+
+const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
+  questions,
+  title,
+  onAnswerCorrect,
+  onQuit,
+  onFinish,
+  quitTitle,
+  quitDesc,
+  completeTitle,
+  completeAlert,
+  finishButtonText,
+  continueButtonText,
+  rightHeaderContent,
+  renderQuestionCardRight,
+}) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [showQuitModal, setShowQuitModal] = useState(false);
-  const [showEmptyModal, setShowEmptyModal] = useState(false);
-  const [showCompleteModal, setShowCompleteModal] = useState(false);
-  const isFirstLoad = React.useRef(true);
-
-  // State for the CURRENT question being answered
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isAnswering, setIsAnswering] = useState(true);
+  const [showQuitModal, setShowQuitModal] = useState(false);
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
   const isProcessingRef = React.useRef(false);
-
-  // Initialize data
-  useEffect(() => {
-    if (!isFirstLoad.current) return;
-    isFirstLoad.current = false;
-
-    const data = wrongQuestionsService.getAll(user?.id);
-    if (data.length === 0) {
-      setShowEmptyModal(true);
-    } else {
-      setQuestions(data);
-    }
-  }, [user?.id]);
 
   const currentQ = questions[currentIndex];
 
   const answerOptions: AnswerOptionItem[] = useMemo(() => {
     if (!currentQ) return [];
     const labels = ["A", "B", "C", "D", "E", "F"];
-    return currentQ.options.map((opt, index) => ({
+    return currentQ.options.map((opt: Option, index: number) => ({
       key: opt.key,
       label: labels[index] || labels[labels.length - 1],
       text: opt.text,
@@ -61,26 +77,23 @@ const PracticeQuizPage: React.FC = () => {
   }, [currentQ]);
 
   const handleOptionClick = (key: string) => {
-    if (!isAnswering || isProcessingRef.current) return; 
+    if (!isAnswering || isProcessingRef.current) return;
     isProcessingRef.current = true;
 
-    // 1. Phản hồi UI ngay lập tức: Ghi nhận đáp án và tô màu state "Đang chọn"
     setSelectedOption(key);
 
-    // 2. Nhường Event Loop cho trình duyệt vẽ UI trước, 
-    //    sau đó mới render Giải thích (parseText nặng) & lưu LocalStorage
     setTimeout(() => {
       setIsAnswering(false);
       isProcessingRef.current = false;
 
-      const option = currentQ?.options.find((opt) => opt.key === key);
-      if (option?.isCorrect) {
-        wrongQuestionsService.remove(currentQ.questionId, user?.id);
+      const option = currentQ?.options.find((opt: Option) => opt.key === key);
+      if (option?.isCorrect && onAnswerCorrect) {
+        onAnswerCorrect(currentQ.questionId, key);
       }
     }, 50);
   };
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (currentIndex < questions.length - 1) {
       setCurrentIndex((prev) => prev + 1);
       setSelectedOption(null);
@@ -88,11 +101,7 @@ const PracticeQuizPage: React.FC = () => {
     } else {
       setShowCompleteModal(true);
     }
-  };
-
-  const handleQuit = () => {
-    setShowQuitModal(true);
-  };
+  }, [currentIndex, questions.length]);
 
   if (!currentQ) return null;
 
@@ -101,14 +110,12 @@ const PracticeQuizPage: React.FC = () => {
       className="flex flex-col h-screen relative pb-20"
       style={{ backgroundColor: designSystem.colors.brand.background }}
     >
-      {/* Fixed Header Container (Matches EssayDetailPage) */}
+      {/* Fixed Header Container */}
       <Box className="flex-none relative bg-white pt-6">
         <PageHeader
           title={
             <Box className="flex flex-col items-center">
-              <Box className="font-bold text-base leading-tight">
-                {t("wrongQuestions.practice.title")}
-              </Box>
+              <Box className="font-bold text-base leading-tight">{title}</Box>
               {questions.length > 0 && (
                 <Box className="text-[10px] text-gray-400 font-normal uppercase tracking-wider mt-0.5">
                   {t("quiz.question")} {currentIndex + 1}/{questions.length}
@@ -117,9 +124,14 @@ const PracticeQuizPage: React.FC = () => {
             </Box>
           }
           showBackIcon
-          onBackClick={handleQuit}
+          onBackClick={() => setShowQuitModal(true)}
           backgroundColor={designSystem.colors.background.primary}
           style={{ borderBottom: "none" }}
+          right={
+            typeof rightHeaderContent === "function"
+              ? rightHeaderContent(currentQ)
+              : rightHeaderContent
+          }
         />
 
         {/* Slim Progress Bar */}
@@ -140,10 +152,13 @@ const PracticeQuizPage: React.FC = () => {
       </Box>
 
       {/* Main Content */}
-      <Box className="flex-1 overflow-y-auto px-4 py-6">
+      <Box className="flex-1 overflow-y-auto px-4 py-6 no-scrollbar">
         <QuestionCard
           content={currentQ.content}
           questionNumber={currentIndex + 1}
+          rightContent={
+            renderQuestionCardRight && renderQuestionCardRight(currentQ)
+          }
         />
 
         {!isAnswering && currentQ.explanation && (
@@ -173,28 +188,29 @@ const PracticeQuizPage: React.FC = () => {
       >
         <CustomButton
           label={
-            currentIndex < questions.length - 1 ? t("wrongQuestions.practice.continue") : t("wrongQuestions.practice.finish")
+            currentIndex < questions.length - 1
+              ? continueButtonText || t("common.continue")
+              : finishButtonText || t("common.finish")
           }
           onClick={handleNext}
+          disabled={isAnswering}
           className="w-full !rounded-xl !h-12 !text-base"
         />
       </Box>
 
-      {/* Quit Confirmation Modal */}
+      {/* Quit Modal */}
       <CustomModal
         visible={showQuitModal}
-        title={t("wrongQuestions.practice.quitTitle")}
-        message={t("wrongQuestions.practice.quitDesc")}
+        title={quitTitle || t("quiz.quitTitle") || "Thoát luyện tập"}
+        message={quitDesc || t("quiz.quitConfirm") || "Bạn có chắc chắn muốn thoát phiên luyện tập này?"}
         onClose={() => setShowQuitModal(false)}
         actions={[
+          { text: t("common.cancel"), onClick: () => setShowQuitModal(false) },
           {
-            text: t("common.cancel"),
-            close: true,
-          },
-          {
-            text: t("wrongQuestions.practice.quitConfirm"),
+            text: t("common.confirm"),
+            highLight: true,
             danger: true,
-            onClick: () => navigate(-1),
+            onClick: onQuit,
           },
         ]}
       />
@@ -202,19 +218,19 @@ const PracticeQuizPage: React.FC = () => {
       {/* Completion Modal */}
       <CustomModal
         visible={showCompleteModal}
-        title={t("wrongQuestions.practice.completeTitle") || "Hoàn thành"}
-        message={t("wrongQuestions.practice.completeAlert")}
-        onClose={() => navigate("/wrong-questions")}
+        title={completeTitle || t("quiz.completeTitle") || "Hoàn thành"}
+        message={completeAlert || t("quiz.completeDesc") || "Chúc mừng bạn đã hoàn thành phiên luyện tập!"}
+        onClose={onFinish}
         actions={[
           {
-            text: t("wrongQuestions.title") || "Danh sách câu sai",
-            onClick: () => navigate("/wrong-questions"),
+            text: t("common.confirm"),
             highLight: true,
-          }
+            onClick: onFinish,
+          },
         ]}
       />
     </Page>
   );
 };
 
-export default PracticeQuizPage;
+export default PracticeQuizView;

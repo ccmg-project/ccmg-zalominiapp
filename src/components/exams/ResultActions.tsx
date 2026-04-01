@@ -56,18 +56,18 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
             <CustomButton
               label={t("quiz.result.actions.viewReview")}
               onClick={onViewHistory}
-              className="flex-1 !bg-white border"
+              className="flex-1"
               style={{
-                color: designSystem.colors.text.primary,
-                borderColor: designSystem.colors.brand.accent,
                 borderRadius: designSystem.borderRadius.md,
               }}
             />
             <CustomButton
               label={t("quiz.result.actions.retry")}
               onClick={onRetry}
-              className="flex-1"
+              className="flex-1 !bg-white border"
               style={{
+                color: designSystem.colors.text.primary,
+                borderColor: designSystem.colors.brand.accent,
                 borderRadius: designSystem.borderRadius.md,
               }}
             />
@@ -78,18 +78,18 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
           <CustomButton
             label={t("quiz.result.actions.viewReview")}
             onClick={onViewHistory}
-            className="flex-1 !bg-white border"
+            className="flex-1"
             style={{
-              color: designSystem.colors.text.primary,
-              borderColor: designSystem.colors.brand.accent,
               borderRadius: designSystem.borderRadius.md,
             }}
           />
           <CustomButton
             label={t("quiz.result.actions.retry")}
             onClick={onRetry}
-            className="flex-1"
+            className="flex-1 !bg-white border"
             style={{
+              color: designSystem.colors.text.primary,
+              borderColor: designSystem.colors.brand.accent,
               borderRadius: designSystem.borderRadius.md,
             }}
           />

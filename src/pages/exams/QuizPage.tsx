@@ -5,7 +5,7 @@ import React, {
   useEffect,
   useRef,
 } from "react";
-import { Page, Box, Text, Button } from "zmp-ui";
+import { Page, Box, Text, Button, useSnackbar } from "zmp-ui";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuiz } from "@/hooks/useQuiz";
 import { QuizHeader, QuizActions, QuizModal, TImer } from "@/components/exams";
@@ -15,6 +15,7 @@ import {
   QuestionCard,
   AnswerOptions,
 } from "@/components/common";
+import { useBookmarks } from "@/hooks/useBookmarks";
 import type { AnswerOptionItem } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
@@ -48,9 +49,28 @@ const QuizPage: React.FC = () => {
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [showReview, setShowReview] = useState(false);
-  const [flaggedQuestions, setFlaggedQuestions] = useState<Set<string>>(
-    new Set(),
-  );
+
+  const currentQuestion = questions ? questions[currentQuestionIndex] : undefined;
+
+  const { isBookmarked, toggleBookmark } = useBookmarks(currentQuestion?.id || "");
+
+  const { openSnackbar } = useSnackbar();
+
+  const handleBookmarkToggle = () => {
+    if (!currentQuestion) return;
+    const nextState = toggleBookmark({
+      questionId: currentQuestion.id,
+      content: currentQuestion.content,
+      options: [
+        { key: "A", text: (currentQuestion.answers as any).A, isCorrect: currentQuestion.correctIndex === "A" },
+        { key: "B", text: (currentQuestion.answers as any).B, isCorrect: currentQuestion.correctIndex === "B" },
+        { key: "C", text: (currentQuestion.answers as any).C, isCorrect: currentQuestion.correctIndex === "C" },
+        { key: "D", text: (currentQuestion.answers as any).D, isCorrect: currentQuestion.correctIndex === "D" },
+      ].filter(opt => opt.text),
+      explanation: currentQuestion.explanation || "",
+      addedAt: Date.now(),
+    });
+  };
 
   // Trạng thái hiển thị các Modal (Nộp bài, hết giờ, thoát...)
   const [modalType, setModalType] = useState<
@@ -63,38 +83,32 @@ const QuizPage: React.FC = () => {
   useEffect(() => {
     if (isResume && !isLoading && exam && !hasResumedRef.current) {
       hasResumedRef.current = true;
-      const { lastIndex, flaggedQuestions: restoredFlags } = resumeSession();
+      const { lastIndex } = resumeSession(); // Flagged questions will be ignored/removed
       if (lastIndex > 0) {
         setCurrentQuestionIndex(lastIndex);
-      }
-      if (restoredFlags && restoredFlags.length > 0) {
-        setFlaggedQuestions(new Set(restoredFlags));
       }
     }
   }, [isResume, isLoading, exam, resumeSession]);
 
   const prevAnswersRef = useRef(answers);
   const prevIndexRef = useRef(currentQuestionIndex);
-  const prevFlagsRef = useRef(flaggedQuestions);
   const lastSaveTimeRef = useRef(0);
 
   useEffect(() => {
-    if (Object.keys(answers).length > 0 || flaggedQuestions.size > 0) {
+    if (Object.keys(answers).length > 0) {
       const now = Date.now();
       const isAnswerChanged = prevAnswersRef.current !== answers;
       const isIndexChanged = prevIndexRef.current !== currentQuestionIndex;
-      const isFlagsChanged = prevFlagsRef.current !== flaggedQuestions;
       const isPeriodicSave = now - lastSaveTimeRef.current >= 5000;
 
-      if (isAnswerChanged || isIndexChanged || isFlagsChanged || isPeriodicSave) {
-        saveSession(answers, timeLeft, currentQuestionIndex, Array.from(flaggedQuestions));
+      if (isAnswerChanged || isIndexChanged || isPeriodicSave) {
+        saveSession(answers, timeLeft, currentQuestionIndex, []); // Pass empty array for flags
         lastSaveTimeRef.current = now;
         prevAnswersRef.current = answers;
         prevIndexRef.current = currentQuestionIndex;
-        prevFlagsRef.current = flaggedQuestions;
       }
     }
-  }, [answers, currentQuestionIndex, flaggedQuestions, saveSession, timeLeft]);
+  }, [answers, currentQuestionIndex, saveSession, timeLeft]);
 
   // Kiểm tra điều kiện & hiển thị Modal nộp bài tương ứng
   const handlePreSubmit = () => {
@@ -158,9 +172,6 @@ const QuizPage: React.FC = () => {
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
 
-  const currentQuestion = questions
-    ? questions[currentQuestionIndex]
-    : undefined;
   const isLastQuestion = questions
     ? currentQuestionIndex === questions.length - 1
     : false;
@@ -188,19 +199,6 @@ const QuizPage: React.FC = () => {
   const handlePrev = () => {
     if (!isFirstQuestion) setCurrentQuestionIndex((prev) => prev - 1);
   };
-
-  const toggleFlag = useCallback((id?: string) => {
-    if (!id) return;
-    setFlaggedQuestions((prev) => {
-      const newFlags = new Set(prev);
-      if (newFlags.has(id)) {
-        newFlags.delete(id);
-      } else {
-        newFlags.add(id);
-      }
-      return newFlags;
-    });
-  }, []);
 
   // Đóng gói hàm cho QuestionReviewSheet (tránh re-render khi Timer chạy)
   const handleReviewClose = useCallback(() => setShowReview(false), []);
@@ -297,10 +295,8 @@ const QuizPage: React.FC = () => {
         onPrev={handlePrev}
         onNext={handleNext}
         onReview={handleReview}
-        onFlag={() => toggleFlag(currentQuestion?.id)}
-        isFlagged={
-          currentQuestion ? flaggedQuestions.has(currentQuestion.id) : false
-        }
+        onBookmark={handleBookmarkToggle}
+        isBookmarked={isBookmarked}
         isFirst={isFirstQuestion}
         isLast={isLastQuestion}
       />
@@ -311,9 +307,7 @@ const QuizPage: React.FC = () => {
         onClose={handleReviewClose}
         questions={questions}
         answers={answers}
-        flaggedQuestions={flaggedQuestions}
         onSelectQuestion={handleSelectQuestion}
-        onToggleFlag={toggleFlag}
       />
 
       {/* Các loại Pop-up (Nộp bài, Thoát, Hết giờ...) */}
