@@ -54,17 +54,17 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
           {/* Nhóm nút phụ */}
           <Box className="flex gap-3 mt-1 w-full flex-row">
             <CustomButton
-              label={t("quiz.result.actions.viewReview")}
-              onClick={onViewHistory}
-              className="flex-1"
+              label={t("quiz.result.actions.retry")}
+              onClick={onRetry}
+              className="flex-1 !bg-white border"
               style={{
                 borderRadius: designSystem.borderRadius.md,
               }}
             />
             <CustomButton
-              label={t("quiz.result.actions.retry")}
-              onClick={onRetry}
-              className="flex-1 !bg-white border"
+              label={t("quiz.result.actions.viewReview")}
+              onClick={onViewHistory}
+              className="flex-1"
               style={{
                 color: designSystem.colors.text.primary,
                 borderColor: designSystem.colors.brand.accent,
@@ -76,17 +76,17 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
       ) : (
         <Box className="flex gap-3 mt-1 w-full flex-row">
           <CustomButton
-            label={t("quiz.result.actions.viewReview")}
-            onClick={onViewHistory}
-            className="flex-1"
+            label={t("quiz.result.actions.retry")}
+            onClick={onRetry}
+            className="flex-1 !bg-white border"
             style={{
               borderRadius: designSystem.borderRadius.md,
             }}
           />
           <CustomButton
-            label={t("quiz.result.actions.retry")}
-            onClick={onRetry}
-            className="flex-1 !bg-white border"
+            label={t("quiz.result.actions.viewReview")}
+            onClick={onViewHistory}
+            className="flex-1"
             style={{
               color: designSystem.colors.text.primary,
               borderColor: designSystem.colors.brand.accent,
