@@ -81,15 +81,21 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ msg }) => {
       <Box className="flex flex-col gap-1">
         {isAssistant && (
           <Box className="flex items-center gap-1 mb-1">
-            <img src={chatbotLogo} alt="AI" className="w-4 h-4 rounded-full object-cover" />
-            <Text className="font-semibold text-xs tracking-wide" style={{ color: designSystem.colors.brand.secondary }}>
+            <img
+              src={chatbotLogo}
+              alt="AI"
+              className="w-4 h-4 rounded-full object-cover"
+            />
+            <Text
+              className="font-semibold text-xs tracking-wide"
+              style={{ color: designSystem.colors.brand.secondary }}
+            >
               Assistant
             </Text>
           </Box>
         )}
-        <Box
-          className={`text-[15px] leading-relaxed break-words markdown-body`}
-        >
+
+        <Box className="text-[15px] leading-relaxed break-words markdown-body">
           {isAssistant ? (
             <ReactMarkdown 
               remarkPlugins={[remarkGfm]}
@@ -100,19 +106,20 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ msg }) => {
               {format_md(msg.content)}
             </ReactMarkdown>
           ) : (
-            <Text style={{ color: designSystem.colors.text.white }}>{msg.content}</Text>
+            <Text style={{ color: designSystem.colors.text.white }}>
+              {msg.content}
+            </Text>
           )}
         </Box>
       </Box>
 
-      {/* Global styles for markdown content */}
       <style>{`
         .markdown-body p { margin-bottom: 0.5em; }
         .markdown-body p:last-child { margin-bottom: 0; }
         .markdown-body strong { font-weight: 600; color: ${designSystem.colors.brand.blue}; }
         .markdown-body ul { list-style-type: disc; padding-left: 20px; }
         .markdown-body ol { list-style-type: decimal; padding-left: 20px; }
-        .markdown-body li { margin-bottom: 4px; border:none; }
+        .markdown-body li { margin-bottom: 4px; border: none; }
       `}</style>
     </Box>
   );
