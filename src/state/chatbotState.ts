@@ -23,6 +23,12 @@ export interface ChatbotState {
   sessionId?: string;
   isLoading: boolean;
   toggleRect?: { x: number; y: number; width: number; height: number };
+  prefillData?: {
+    query: string;
+    choices?: string[];
+    correct_answer?: string;
+    question_id?: string;
+  };
 }
 
 const baseAtom = atom<ChatbotState>({

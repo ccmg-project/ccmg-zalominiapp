@@ -1,9 +1,12 @@
 import React, { useMemo } from "react";
+import { useSetAtom } from "jotai";
 import { Box, Text } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
 import { useParseText } from "@/hooks/useParseText";
+import { chatbotStateAtom } from "@/state/chatbotState";
+import { IoSparkles } from "react-icons/io5";
 
 interface QuestionCardProps {
   question: IQuestion;
@@ -15,16 +18,49 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   questionNumber,
 }) => {
   const { parseText } = useParseText();
+  const setChatbotState = useSetAtom(chatbotStateAtom);
+
+  const handleAskAI = () => {
+    // Collect choices in order if possible
+    const order = question.displayOrder || ["A", "B", "C", "D"];
+    const choices = order
+      .map((key: string) => (question.answers as any)[key])
+      .filter((val: any) => !!val && val.toString().trim() !== "");
+
+    setChatbotState((prev) => ({
+      ...prev,
+      isOpen: true,
+      prefillData: {
+        query: question.content,
+        choices: choices as string[],
+        correct_answer: question.correctIndex,
+        question_id: question.id,
+      },
+    }));
+  };
 
   return (
     <Box className="w-full">
       {/* Question Label */}
-      <Text
-        className="text-xl font-bold mb-2"
-        style={{ color: designSystem.colors.text.primary }}
-      >
-        {t("quiz.question")} {questionNumber}:
-      </Text>
+      <Box className="flex items-start justify-between gap-2 mb-2">
+        <Text
+          className="text-xl font-bold"
+          style={{ color: designSystem.colors.text.primary }}
+        >
+          {t("quiz.question")} {questionNumber}:
+        </Text>
+        <Box
+          onClick={handleAskAI}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full cursor-pointer active:scale-95 transition-all shadow-sm"
+          style={{
+            backgroundColor: designSystem.colors.brand.primary,
+            color: designSystem.colors.text.white,
+          }}
+        >
+          <IoSparkles size={14} className="animate-pulse" />
+          <Text className="text-[12px] font-bold">Hỏi AI</Text>
+        </Box>
+      </Box>
 
       {/* Question Card */}
       <Box
