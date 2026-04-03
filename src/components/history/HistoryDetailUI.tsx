@@ -9,16 +9,17 @@ import { serviceContainer } from "@/services/ServiceContainer";
 import AdModal from "@/components/common/AdModal";
 
 import { IExamHistoryDetailData, IHistoryDetailOption } from "@/api/examApi";
-import { 
+import {
   QuestionReviewSheet,
-  QuestionCard, 
-  Explanation, 
-  AnswerOptions, 
-  AnswerOptionItem 
+  QuestionCard,
+  Explanation,
+  AnswerOptions,
+  AnswerOptionItem, 
 } from "@/components/common";
 import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
 import { useAdVideo } from "@/hooks/useAdVideo";
+import { usePageAdRateLimit } from "@/hooks/usePageAdRateLimit";
 
 interface HistoryDetailUIProps {
   data: IExamHistoryDetailData;
@@ -28,13 +29,17 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [sheetVisible, setSheetVisible] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
-  const [unlockedExplanations, setUnlockedExplanations] = useState<string[]>([]);
+  const [unlockedExplanations, setUnlockedExplanations] = useState<string[]>(
+    [],
+  );
   const [showPhoneModal, setShowPhoneModal] = useState(false);
   const [showAdModal, setShowAdModal] = useState(false);
   const [isRequesting, setIsRequesting] = useState(false);
   const { hasPhone, requestPhoneNumber } = useZaloUser();
   const { openSnackbar } = useSnackbar();
   const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
+  // Per-page ad rate limit — resets each time this component mounts
+  const { shouldShowAd, recordAdShown } = usePageAdRateLimit();
 
   const sortedDetails = useMemo(() => {
     if (!data.questionOrder || data.questionOrder.length === 0) {
@@ -95,7 +100,8 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   };
 
   const currentQuestionId = currentQ.questionId;
-  const isExplanationUnlocked = unlockedExplanations.includes(currentQuestionId);
+  const isExplanationUnlocked =
+    unlockedExplanations.includes(currentQuestionId);
 
   const handleExplanationClick = () => {
     if (showExplanation) {
@@ -119,17 +125,16 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         return;
       }
 
-      // Verify if it's unlocked for this session/question 
+      // Verify if it's unlocked for this session/question
       if (isExplanationUnlocked) {
         setShowExplanation(true);
       } else {
         // Check rate limit (1h between ads)
-        if (serviceContainer.adRateLimitService.shouldShowAd()) {
-          refreshAd(); // Pick a fresh random ad each time
+        if (shouldShowAd()) {
+          refreshAd();
           setShowAdModal(true);
         } else {
-          // Skip ad due to rate limit
-          console.log("Ad rate limited (1h rule), unlocking explanation directly");
+          // Rate limited within this page session
           handleAdFinished();
         }
       }
@@ -139,7 +144,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const handleAdFinished = () => {
     setUnlockedExplanations((prev) => [...prev, currentQuestionId]);
     setShowExplanation(true);
-    serviceContainer.adRateLimitService.recordAdFinished();
+    recordAdShown();
   };
 
   const handlePhoneRequest = async () => {
@@ -216,7 +221,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
 
   const answerOptions: AnswerOptionItem[] = React.useMemo(() => {
     if (!currentQ) return [];
-    
+
     const optionsToRender = currentQ.displayOrder
       ? (currentQ.displayOrder
           .map((key) => currentQ.options.find((o) => o.key === key))
@@ -235,7 +240,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         isCorrect: opt.isCorrect,
         className: `rounded-xl border-2 ${styles.container}`,
         circleClassName: `w-8 h-8 rounded-xl ${styles.circle}`,
-        textClassName: `font-medium ${styles.text}`
+        textClassName: `font-medium ${styles.text}`,
       };
     });
   }, [currentQ]);
@@ -263,12 +268,16 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                   className={`flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-sm ${
                     showExplanation
                       ? "bg-orange-500 text-white hover:bg-orange-600"
-                      : isExplanationUnlocked 
+                      : isExplanationUnlocked
                         ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
                         : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
                   }`}
                 >
-                  {showExplanation ? <EyeOff size={20} /> : <Lightbulb size={20} />}
+                  {showExplanation ? (
+                    <EyeOff size={20} />
+                  ) : (
+                    <Lightbulb size={20} />
+                  )}
                 </button>
               ) : undefined
             }
@@ -276,9 +285,9 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         </Box>
 
         {currentQ.explanation && showExplanation && isExplanationUnlocked && (
-          <Explanation 
-            content={currentQ.explanation} 
-            title={t("history.explanationTitle")} 
+          <Explanation
+            content={currentQ.explanation}
+            title={t("history.explanationTitle")}
           />
         )}
 
@@ -289,8 +298,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
       </Box>
 
       {/* Bottom Navigation */}
-      <Box className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex items-center justify-between gap-3 py-4 z-10"
-      >
+      <Box className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex items-center justify-between gap-3 py-4 z-10">
         <div className="flex-1">
           <CustomButton
             label="Prev"
