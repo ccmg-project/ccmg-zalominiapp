@@ -401,12 +401,12 @@ export const ChatbotPanel = () => {
               border: `1px solid ${designSystem.colors.gray[200]}`,
             }}
           >
-            <input
-              ref={inputRef}
+            <textarea
+              ref={inputRef as any}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
                   handleSend();
                 }
@@ -419,7 +419,8 @@ export const ChatbotPanel = () => {
                 }, 300);
               }}
               placeholder="Nhập câu hỏi của bạn..."
-              className="flex-1 bg-transparent border-none outline-none py-2 text-[15px]"
+              rows={3}
+              className="flex-1 bg-transparent border-none outline-none py-2 text-[15px] resize-none"
               style={{
                 color: designSystem.colors.brand.primary,
                 opacity: state.isLoading ? 0.5 : 1,
