@@ -6,7 +6,7 @@ import { storage, STORAGE_KEYS } from "@/utils/storage";
  * Default rule: At least 1 hour between two ad displays.
  */
 export class AdRateLimitService {
-  private readonly AD_INTERVAL_MS = 60 * 60 * 1000; // 1 hour in milliseconds
+  private readonly AD_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes in milliseconds
 
   /**
    * Check if an advertisement should be shown now.

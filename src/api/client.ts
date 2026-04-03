@@ -32,7 +32,7 @@ const getCacheKey = (config: AxiosRequestConfig): string => {
  */
 export const apiClient: AxiosInstance = axios.create({
   baseURL: BASE_URL,
-  timeout: 10000,
+  timeout: 20000,
   headers: {
     "Content-Type": "application/json",
     "ngrok-skip-browser-warning": "true", // Bypass Ngrok warning page

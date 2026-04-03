@@ -17,7 +17,6 @@ export const wrongQuestionsService = {
   getAll: (userId: string = "default"): WrongQuestion[] => {
     try {
       const data = localStorage.getItem(getStorageKey(userId));
-      console.log(data);
       
       return data ? JSON.parse(data) : [];
     } catch (err) {

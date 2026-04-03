@@ -7,10 +7,14 @@ import {
   CustomModal,
   AnswerOptionItem,
 } from "@/components/common";
+import AdModal from "@/components/common/AdModal";
+import { Lightbulb, EyeOff } from "lucide-react";
 import { designSystem } from "@/constants/designSystem";
 import { CustomButton } from "@/components/drawer";
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
+import { useAdVideo } from "@/hooks/useAdVideo";
+import { usePageAdRateLimit } from "@/hooks/usePageAdRateLimit";
 
 interface Option {
   key: string;
@@ -37,7 +41,9 @@ interface PracticeQuizViewProps {
   completeAlert?: string;
   finishButtonText?: string;
   continueButtonText?: string;
-  rightHeaderContent?: React.ReactNode | ((currentQuestion: any) => React.ReactNode);
+  rightHeaderContent?:
+    | React.ReactNode
+    | ((currentQuestion: any) => React.ReactNode);
   renderQuestionCardRight?: (currentQuestion: any) => React.ReactNode;
 }
 
@@ -61,12 +67,24 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   const [isAnswering, setIsAnswering] = useState(true);
   const [showQuitModal, setShowQuitModal] = useState(false);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
+  // Explanation toggle state
+  const [showExplanation, setShowExplanation] = useState(false);
+  const [showAdModal, setShowAdModal] = useState(false);
+  const [unlockedExplanations, setUnlockedExplanations] = useState<string[]>(
+    [],
+  );
+  // Per-page ad rate limit — resets each time this component mounts
+  const { shouldShowAd, recordAdShown } = usePageAdRateLimit();
+  const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
   const isProcessingRef = React.useRef(false);
 
   const currentQ = questions[currentIndex];
+  const isExplanationUnlocked = unlockedExplanations.includes(
+    currentQ?.questionId || "",
+  );
 
   const answerOptions: AnswerOptionItem[] = useMemo(() => {
-    if (!currentQ) return [];
+    if (!currentQ || !currentQ.options) return [];
     const labels = ["A", "B", "C", "D", "E", "F"];
     return currentQ.options.map((opt: Option, index: number) => ({
       key: opt.key,
@@ -86,11 +104,37 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       setIsAnswering(false);
       isProcessingRef.current = false;
 
-      const option = currentQ?.options.find((opt: Option) => opt.key === key);
+      const option = currentQ?.options?.find((opt: Option) => opt.key === key);
       if (option?.isCorrect && onAnswerCorrect) {
         onAnswerCorrect(currentQ.questionId, key);
       }
     }, 50);
+  };
+
+  const handleAdFinished = () => {
+    if (currentQ) {
+      setUnlockedExplanations((prev) => [...prev, currentQ.questionId]);
+      setShowExplanation(true);
+      recordAdShown();
+    }
+  };
+
+  const handleExplanationClick = () => {
+    if (showExplanation) {
+      setShowExplanation(false);
+    } else {
+      if (isExplanationUnlocked) {
+        setShowExplanation(true);
+      } else {
+        // Per-page rate limit: first ad always shows, then 1h within same page visit
+        if (shouldShowAd()) {
+          refreshAd();
+          setShowAdModal(true);
+        } else {
+          handleAdFinished();
+        }
+      }
+    }
   };
 
   const handleNext = useCallback(() => {
@@ -98,6 +142,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       setCurrentIndex((prev) => prev + 1);
       setSelectedOption(null);
       setIsAnswering(true);
+      setShowExplanation(false);
     } else {
       setShowCompleteModal(true);
     }
@@ -157,13 +202,41 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
           content={currentQ.content}
           questionNumber={currentIndex + 1}
           rightContent={
-            renderQuestionCardRight && renderQuestionCardRight(currentQ)
+            <Box className="flex items-center gap-2">
+              {/* Lightbulb toggle — only visible when question has explanation */}
+              {currentQ.explanation && (
+                <button
+                  onClick={handleExplanationClick}
+                  disabled={isAnswering}
+                  className={`flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-sm ${
+                    !isAnswering
+                      ? showExplanation
+                        ? "bg-orange-500 text-white hover:bg-orange-600"
+                        : isExplanationUnlocked
+                          ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
+                          : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
+                      : "bg-gray-100 text-gray-300 cursor-not-allowed opacity-50"
+                  }`}
+                >
+                  {showExplanation ? (
+                    <EyeOff size={20} />
+                  ) : (
+                    <Lightbulb size={20} />
+                  )}
+                </button>
+              )}
+              {renderQuestionCardRight && renderQuestionCardRight(currentQ)}
+            </Box>
           }
         />
 
-        {!isAnswering && currentQ.explanation && (
-          <Explanation content={currentQ.explanation} />
-        )}
+        {/* Explanation — only shows when toggled on AND unlocked via ad */}
+        {!isAnswering &&
+          showExplanation &&
+          isExplanationUnlocked &&
+          currentQ.explanation && (
+            <Explanation content={currentQ.explanation} />
+          )}
 
         <Box className="mt-2">
           <AnswerOptions
@@ -202,7 +275,11 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       <CustomModal
         visible={showQuitModal}
         title={quitTitle || t("quiz.quitTitle") || "Thoát luyện tập"}
-        message={quitDesc || t("quiz.quitConfirm") || "Bạn có chắc chắn muốn thoát phiên luyện tập này?"}
+        message={
+          quitDesc ||
+          t("quiz.quitConfirm") ||
+          "Bạn có chắc chắn muốn thoát phiên luyện tập này?"
+        }
         onClose={() => setShowQuitModal(false)}
         actions={[
           { text: t("common.cancel"), onClick: () => setShowQuitModal(false) },
@@ -219,7 +296,11 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       <CustomModal
         visible={showCompleteModal}
         title={completeTitle || t("quiz.completeTitle") || "Hoàn thành"}
-        message={completeAlert || t("quiz.completeDesc") || "Chúc mừng bạn đã hoàn thành phiên luyện tập!"}
+        message={
+          completeAlert ||
+          t("quiz.completeDesc") ||
+          "Chúc mừng bạn đã hoàn thành phiên luyện tập!"
+        }
         onClose={onFinish}
         actions={[
           {
@@ -228,6 +309,14 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
             onClick: onFinish,
           },
         ]}
+      />
+
+      {/* Ad Modal — shown when user taps lightbulb for the first time on a question */}
+      <AdModal
+        visible={showAdModal}
+        onClose={() => setShowAdModal(false)}
+        onAdFinished={handleAdFinished}
+        videoUrl={adVideoUrl}
       />
     </Page>
   );
