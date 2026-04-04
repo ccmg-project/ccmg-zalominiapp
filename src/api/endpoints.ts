@@ -11,6 +11,7 @@ export const API_ENDPOINTS = {
     LOGOUT: "/v1/auth/logout",
     ME: "/v1/auth/me",
     HEALTH: "/v1/auth/health",
+    LOGIN: "/auth/login",
   },
 
   // Users
@@ -39,8 +40,7 @@ export const API_ENDPOINTS = {
   QUESTIONS: {
     BASE: "/questions",
     BY_ID: (id: string) => `/questions/${id}`,
-    BY_CATEGORY: (category: string) =>
-      `/questions?category=${category}`,
+    BY_CATEGORY: (category: string) => `/questions?category=${category}`,
   },
 
   // Exams
@@ -51,8 +51,7 @@ export const API_ENDPOINTS = {
     STATISTICS: "/exams/statistics",
     HISTORY: "/exams/history",
     HISTORY_BY_EXAM: (examId: string) => `/exams/${examId}/history`,
-    HISTORY_DETAIL: (historyId: string) =>
-      `/exams/history/${historyId}`,
+    HISTORY_DETAIL: (historyId: string) => `/exams/history/${historyId}`,
   },
 
   // Flashcards
@@ -85,7 +84,6 @@ export const API_ENDPOINTS = {
   ANNOUNCEMENTS: {
     ACTIVE: "/announcements/active",
   },
-
 } as const;
 
 export default API_ENDPOINTS;

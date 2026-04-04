@@ -32,18 +32,18 @@ const Account = () => {
   }, []);
 
   // Secret: tap title 5 times to reset & replay all tours (for testing on device)
-  const [tapCount, setTapCount] = useState(0);
-  const handleTitleTap = useCallback(() => {
-    setTapCount((n) => {
-      const next = n + 1;
-      if (next >= 5) {
-        TourService.reset();
-        alert("✅ Tour đã reset! Thoát trang và vào lại để xem tour.");
-        return 0;
-      }
-      return next;
-    });
-  }, []);
+  // const [tapCount, setTapCount] = useState(0);
+  // const handleTitleTap = useCallback(() => {
+  //   setTapCount((n) => {
+  //     const next = n + 1;
+  //     if (next >= 5) {
+  //       TourService.reset();
+  //       alert("✅ Tour đã reset! Thoát trang và vào lại để xem tour.");
+  //       return 0;
+  //     }
+  //     return next;
+  //   });
+  // }, []);
 
   const isLoggedIn = serviceContainer.authService.isAuthenticated();
 
@@ -91,15 +91,15 @@ const Account = () => {
         style={{ backgroundColor: designSystem.colors.brand.background }}
       >
         {/* Header Title */}
-        <Box className="pt-16 text-center" onClick={handleTitleTap}>
+        <Box className="pt-16 text-center">
           <Text.Title size="xLarge" className="font-bold">
             {t("account.title")}
           </Text.Title>
-          {tapCount > 0 && tapCount < 5 && (
+          {/* {tapCount > 0 && tapCount < 5 && (
             <Text size="xSmall" className="text-gray-400 mt-1">
               {5 - tapCount} lần nữa để reset tour
             </Text>
-          )}
+          )} */}
         </Box>
 
         {/* User Profile */}
