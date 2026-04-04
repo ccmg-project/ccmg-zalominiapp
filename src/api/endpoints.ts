@@ -6,20 +6,32 @@
 export const API_ENDPOINTS = {
   // Authentication
   AUTH: {
+    // AUTH API v0
+    LOGIN: "/auth/login",
+
+    //  AUTH API v1
     ZALO_LOGIN: "/v1/auth/zalo-login",
     REFRESH_TOKEN: "/v1/auth/refresh-token",
     LOGOUT: "/v1/auth/logout",
     ME: "/v1/auth/me",
     HEALTH: "/v1/auth/health",
-    LOGIN: "/auth/login",
   },
 
   // Users
   USERS: {
-    BASE: "/v1/users",
-    ME: "/v1/users/me",
-    PROFILE: "/v1/users/me", // Alias for backward compatibility
-    UPDATE: "/v1/users/me",
+    //  USERS API v0
+    BASE: "/users",
+    PROFILE: "/users/profile",
+    BY_ID: (id: string) => `/users/${id}`,
+    BY_ZALO_ID: (zaloId: string) => `/users/zalo/${zaloId}`,
+    UPDATE: (id: string) => `/users/${id}`,
+    DELETE: (id: string) => `/users/${id}`,
+
+    //  USERS API v1
+    // BASE: "/v1/users",
+    // ME: "/v1/users/me",
+    // PROFILE: "/v1/users/me", // Alias for backward compatibility
+    // UPDATE: "/v1/users/me",
   },
 
   // Courses
