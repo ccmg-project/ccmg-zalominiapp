@@ -14,6 +14,7 @@ import {
   Loading,
   QuestionCard,
   AnswerOptions,
+  AskAIButton,
 } from "@/components/common";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import type { AnswerOptionItem } from "@/components/common";
@@ -274,6 +275,7 @@ const QuizPage: React.FC = () => {
           <QuestionCard
             content={currentQuestion.content}
             questionNumber={currentQuestionIndex + 1}
+            rightContent={<AskAIButton question={currentQuestion} />}
           />
         )}
       </Box>
