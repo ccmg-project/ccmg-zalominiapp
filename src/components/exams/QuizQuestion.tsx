@@ -1,9 +1,12 @@
 import React, { useMemo } from "react";
+import { useSetAtom } from "jotai";
 import { Box, Text } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
 import { useParseText } from "@/hooks/useParseText";
+import { chatbotStateAtom } from "@/state/chatbotState";
+import { IoSparkles } from "react-icons/io5";
 
 interface QuestionCardProps {
   question: IQuestion;
@@ -15,16 +18,58 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   questionNumber,
 }) => {
   const { parseText } = useParseText();
+  const setChatbotState = useSetAtom(chatbotStateAtom);
+
+  const handleAskAI = () => {
+    // Collect answers using displayOrder if available, or fallback to A, B, C, D
+    const orderToUse = question.displayOrder || ["A", "B", "C", "D"];
+    const allChoices = orderToUse.map((key) => (question.answers as any)[key]);
+    const choices = allChoices.filter((val: any) => !!val && val.toString().trim() !== "");
+
+    const aiQueryLines = [question.content];
+    orderToUse.forEach((key, idx) => {
+      const value = (question.answers as any)[key];
+      if (value && value.toString().trim() !== "") {
+        const label = String.fromCharCode(65 + idx); // A, B, C, D
+        aiQueryLines.push(`${label}. ${value}`);
+      }
+    });
+    const aiQuery = aiQueryLines.join("\n");
+
+    setChatbotState((prev) => ({
+      ...prev,
+      isOpen: true,
+      prefillData: {
+        query: aiQuery,
+        choices: choices as string[],
+        correct_answer: question.correctIndex,
+        question_id: question.id,
+      },
+    }));
+  };
 
   return (
     <Box className="w-full">
       {/* Question Label */}
-      <Text
-        className="text-xl font-bold mb-2"
-        style={{ color: designSystem.colors.text.primary }}
-      >
-        {t("quiz.question")} {questionNumber}:
-      </Text>
+      <Box className="flex items-start justify-between gap-2 mb-2">
+        <Text
+          className="text-xl font-bold"
+          style={{ color: designSystem.colors.text.primary }}
+        >
+          {t("quiz.question")} {questionNumber}:
+        </Text>
+        <Box
+          onClick={handleAskAI}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full cursor-pointer active:scale-95 transition-all shadow-sm"
+          style={{
+            backgroundColor: designSystem.colors.brand.primary,
+            color: designSystem.colors.text.white,
+          }}
+        >
+          <IoSparkles size={14} className="animate-pulse" />
+          <Text className="text-[12px] font-bold">Hỏi AI</Text>
+        </Box>
+      </Box>
 
       {/* Question Card */}
       <Box

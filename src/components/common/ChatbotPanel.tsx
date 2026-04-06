@@ -73,26 +73,42 @@ export const ChatbotPanel = () => {
     endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [state.messages, state.isLoading]);
 
+  // Handle prefill data from other pages (e.g., current exam question)
+  useEffect(() => {
+    if (state.isOpen && state.prefillData) {
+      setInputValue(state.prefillData.query);
+      // We don't clear prefillData yet, because we need its context for handleSend
+      // unless we want to move it to a private ref/state.
+      // Let's clear it but keep a local reference if needed for the VERY next send.
+    }
+  }, [state.isOpen, state.prefillData]);
+
   if (!state.isOpen) return null;
 
   const handleClose = () => {
-    setState((prev) => ({ ...prev, isOpen: false }));
+    setState((prev) => ({ ...prev, isOpen: false, prefillData: undefined }));
   };
 
   const handleSend = () => {
-    if (!inputValue.trim() || state.isLoading) return;
+    const currentInput = inputValue.trim();
+    if (!currentInput || state.isLoading) return;
 
     const newUserMsg: ChatMessage = {
       id: Date.now().toString(),
       role: "user",
-      content: inputValue,
+      content: currentInput,
       timestamp: Date.now(),
     };
+
+    // Capture prefill context before clearing
+    const prefill = state.prefillData;
+    const isQueryMatchingPrefill = prefill && currentInput === prefill.query;
 
     setState((prev) => ({
       ...prev,
       messages: [...prev.messages, newUserMsg],
       isLoading: true,
+      prefillData: undefined, // Clear after send
     }));
     setInputValue("");
 
@@ -101,6 +117,10 @@ export const ChatbotPanel = () => {
       user_id: userId || undefined,
       session_id: state.sessionId,
       filters: null,
+      // Pass extra context if the user is sending the exactly prefilled question
+      choices: isQueryMatchingPrefill ? prefill.choices : undefined,
+      correct_answer: isQueryMatchingPrefill ? prefill.correct_answer : undefined,
+      question_id: isQueryMatchingPrefill ? prefill.question_id : undefined,
     })
       .then((res) => {
         const aiReply: ChatMessage = {
@@ -381,12 +401,12 @@ export const ChatbotPanel = () => {
               border: `1px solid ${designSystem.colors.gray[200]}`,
             }}
           >
-            <input
-              ref={inputRef}
+            <textarea
+              ref={inputRef as any}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
                   handleSend();
                 }
@@ -399,7 +419,8 @@ export const ChatbotPanel = () => {
                 }, 300);
               }}
               placeholder="Nhập câu hỏi của bạn..."
-              className="flex-1 bg-transparent border-none outline-none py-2 text-[15px]"
+              rows={3}
+              className="flex-1 bg-transparent border-none outline-none py-2 text-[15px] resize-none"
               style={{
                 color: designSystem.colors.brand.primary,
                 opacity: state.isLoading ? 0.5 : 1,
