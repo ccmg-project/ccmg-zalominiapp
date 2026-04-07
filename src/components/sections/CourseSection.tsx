@@ -123,18 +123,18 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
             <CourseCard
               key={`${course.title}-${index}`}
               course={course}
-              // onClick={() => {
-              //   // Find the actual index in the original mockCourses array
-              //   const originalIndex = mockCourses.findIndex(
-              //     (c) => c.title === course.title && c.source === course.source,
-              //   );
-              //   if (course.source === "AutomationLand" && originalIndex !== -1) {
-              //     navigate(`/courses/${originalIndex}`);
-              //   } else {
-              //     onCourseClick?.(course.title);
-              //   }
-              // }}
-              onClick={() => onCourseClick?.(course.title)}
+              onClick={() => {
+                // Find the actual index in the original mockCourses array
+                const originalIndex = mockCourses.findIndex(
+                  (c) => c.title === course.title && c.source === course.source,
+                );
+                if (course.source === "AutomationLand" && originalIndex !== -1) {
+                  navigate(`/courses/${originalIndex}`);
+                } else {
+                  onCourseClick?.(course.title);
+                }
+              }}
+              // onClick={() => onCourseClick?.(course.title)}
             />
           ))
         ) : (

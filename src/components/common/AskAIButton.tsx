@@ -5,6 +5,7 @@ import { IoSparkles } from "react-icons/io5";
 import { chatbotStateAtom } from "@/state/chatbotState";
 import { IQuestion } from "@/types/Exam";
 import { designSystem } from "@/constants/designSystem";
+import {t} from "@/i18n"
 
 interface AskAIButtonProps {
   question: IQuestion;
@@ -52,7 +53,7 @@ export const AskAIButton: React.FC<AskAIButtonProps> = ({ question }) => {
       }}
     >
       <IoSparkles size={14} className="animate-pulse" />
-      <Text className="text-[12px] font-bold">Hỏi AI</Text>
+      <Text className="text-[12px] font-bold">{t("common.askAI")}</Text>
     </Box>
   );
 };

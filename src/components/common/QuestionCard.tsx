@@ -3,6 +3,8 @@ import { Box, Text } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import { useParseText } from "@/hooks/useParseText";
+import { IQuestion } from "@/types/Exam";
+import { AskAIButton } from "./AskAIButton";
 
 export interface QuestionCardProps {
   content: string;
@@ -10,6 +12,8 @@ export interface QuestionCardProps {
   questionLabel?: string;
   labelClassName?: string;
   rightContent?: React.ReactNode;
+  bottomActions?: React.ReactNode;
+  question?: IQuestion;
 }
 
 const QuestionCard: React.FC<QuestionCardProps> = ({
@@ -18,6 +22,8 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   questionLabel,
   labelClassName,
   rightContent,
+  bottomActions,
+  question,
 }) => {
   const { parseText } = useParseText();
 
@@ -51,6 +57,13 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
         >
           {parseText(content || "")}
         </Text>
+
+        {(question || bottomActions) && (
+          <Box className="flex items-center gap-3 pt-4 mt-2 border-t border-gray-100 flex-wrap justify-end">
+            {bottomActions}
+            {question && <AskAIButton question={question} />}
+          </Box>
+        )}
       </Box>
     </Box>
   );

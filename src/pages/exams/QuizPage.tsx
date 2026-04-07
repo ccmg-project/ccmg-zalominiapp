@@ -5,7 +5,7 @@ import React, {
   useEffect,
   useRef,
 } from "react";
-import { Page, Box, Text, Button, useSnackbar } from "zmp-ui";
+import { Page, Box, Text, Button } from "zmp-ui";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuiz } from "@/hooks/useQuiz";
 import { QuizHeader, QuizActions, QuizModal, TImer } from "@/components/exams";
@@ -14,7 +14,6 @@ import {
   Loading,
   QuestionCard,
   AnswerOptions,
-  AskAIButton,
 } from "@/components/common";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import type { AnswerOptionItem } from "@/components/common";
@@ -55,11 +54,9 @@ const QuizPage: React.FC = () => {
 
   const { isBookmarked, toggleBookmark } = useBookmarks(currentQuestion?.id || "");
 
-  const { openSnackbar } = useSnackbar();
-
   const handleBookmarkToggle = () => {
     if (!currentQuestion) return;
-    const nextState = toggleBookmark({
+    toggleBookmark({
       questionId: currentQuestion.id,
       content: currentQuestion.content,
       options: [
@@ -275,7 +272,7 @@ const QuizPage: React.FC = () => {
           <QuestionCard
             content={currentQuestion.content}
             questionNumber={currentQuestionIndex + 1}
-            rightContent={<AskAIButton question={currentQuestion} />}
+            question={currentQuestion}
           />
         )}
       </Box>

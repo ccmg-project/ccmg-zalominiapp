@@ -32,7 +32,9 @@
     "submit": "Submit",
     "unknown": "Unknown",
     "chatbot-name": "Q-Broker AI Assistant",
-    "chatbot-status": "Online"
+    "chatbot-status": "Online",
+    "explanation":"Explain",
+    "askAI":"Ask AI"
   },
   "home": {
     "greeting": "Hi",

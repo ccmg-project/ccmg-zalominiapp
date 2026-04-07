@@ -15,6 +15,7 @@ import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
 import { useAdVideo } from "@/hooks/useAdVideo";
 import { usePageAdRateLimit } from "@/hooks/usePageAdRateLimit";
+import { IQuestion } from "@/types/Exam";
 
 interface Option {
   key: string;
@@ -150,6 +151,18 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
 
   if (!currentQ) return null;
 
+  const mappedQuestion: IQuestion = {
+    id: currentQ.questionId,
+    content: currentQ.content,
+    answers: currentQ.options.reduce(
+      (acc, opt) => ({ ...acc, [opt.key]: opt.text }),
+      {} as any,
+    ),
+    correctIndex:
+      currentQ.options.find((o: Option) => o.isCorrect)?.key || "",
+    explanation: currentQ.explanation || "",
+  };
+
   return (
     <Page
       className="flex flex-col h-screen relative pb-20"
@@ -201,32 +214,35 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
         <QuestionCard
           content={currentQ.content}
           questionNumber={currentIndex + 1}
+          question={mappedQuestion}
           rightContent={
             <Box className="flex items-center gap-2">
-              {/* Lightbulb toggle — only visible when question has explanation */}
-              {currentQ.explanation && (
-                <button
-                  onClick={handleExplanationClick}
-                  disabled={isAnswering}
-                  className={`flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-sm ${
-                    !isAnswering
-                      ? showExplanation
-                        ? "bg-orange-500 text-white hover:bg-orange-600"
-                        : isExplanationUnlocked
-                          ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
-                          : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
-                      : "bg-gray-100 text-gray-300 cursor-not-allowed opacity-50"
-                  }`}
-                >
-                  {showExplanation ? (
-                    <EyeOff size={20} />
-                  ) : (
-                    <Lightbulb size={20} />
-                  )}
-                </button>
-              )}
               {renderQuestionCardRight && renderQuestionCardRight(currentQ)}
             </Box>
+          }
+          bottomActions={
+            currentQ.explanation && (
+              <button
+                onClick={handleExplanationClick}
+                disabled={isAnswering}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
+                  !isAnswering
+                    ? showExplanation
+                      ? "bg-orange-500 text-white hover:bg-orange-600"
+                      : isExplanationUnlocked
+                        ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
+                        : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
+                    : "bg-gray-100 text-gray-400 cursor-not-allowed opacity-60"
+                }`}
+              >
+                {showExplanation ? (
+                  <EyeOff size={14} />
+                ) : (
+                  <Lightbulb size={14} />
+                )}
+                <span className="text-[12px] font-bold">{t("common.explanation")}</span>
+              </button>
+            )
           }
         />
 

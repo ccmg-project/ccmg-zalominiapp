@@ -1,21 +1,27 @@
-// Course Detail Content Types
-export interface ContentBlock {
-  type: "paragraph" | "list" | "note" | "image";
-  text?: string;
-  items?: string[];
-  url?: string;     // used by type: "image"
-  caption?: string; // optional image caption
-}
+export type ContentBlock =
+  | { type: "paragraph"; text: string; indent?: boolean }
+  | { type: "note"; text: string }
+  | { type: "list"; items: string[] }
+  | { type: "ordered-list"; items: string[]; startIndex?: number }
+  | {
+      type: "alpha-list";
+      items: string[];
+      startIndex?: number;
+      startAlpha?: string;
+    }
+  | { type: "image"; url: string; caption?: string };
 
 export interface SubSection {
-  id: string;   // e.g. "1.1"
+  id: string; // e.g. "1.1"
   title: string;
   content: ContentBlock[];
 }
 
 export interface CourseSection {
-  id: number;  
+  id: number;
   title: string;
+  label?: string; // e.g. "Chương I", "A", "B"
+  content?: ContentBlock[];
   subsections: SubSection[];
 }
 
