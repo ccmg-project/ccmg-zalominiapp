@@ -44,5 +44,4 @@ www/
 .agents/
 
 # Packages
-package.json
 package-lock.json
