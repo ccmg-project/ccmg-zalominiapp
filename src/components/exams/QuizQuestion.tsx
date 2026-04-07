@@ -6,7 +6,9 @@ import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
 import { useParseText } from "@/hooks/useParseText";
 import { chatbotStateAtom } from "@/state/chatbotState";
-import { IoSparkles } from "react-icons/io5";
+import { RiSparklingLine } from "@remixicon/react";
+
+
 
 interface QuestionCardProps {
   question: IQuestion;
@@ -66,7 +68,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
             color: designSystem.colors.text.white,
           }}
         >
-          <IoSparkles size={14} className="animate-pulse" />
+          <RiSparklingLine size={14} className="animate-pulse" />
           <Text className="text-[12px] font-bold">Hỏi AI</Text>
         </Box>
       </Box>

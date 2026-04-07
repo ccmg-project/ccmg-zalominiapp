@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Box, Sheet, Text } from "zmp-ui";
-import { SlidersHorizontal } from "lucide-react";
+
 import CustomButton from "@/components/drawer/CustomButton";
 import { t } from "@/i18n";
+import { RiEqualizerLine } from "@remixicon/react";
 
 export type SortFilter = "default" | "latest" | "oldest";
 export type StatusFilter = "all" | "completed" | "not_started";
@@ -79,7 +80,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
             cursor: "pointer",
           }}
         >
-          <SlidersHorizontal size={13} />
+          <RiEqualizerLine size={13} />
           {t("exams.filter.trigger")}
           {activeCount > 0 && (
             <span

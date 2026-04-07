@@ -1,8 +1,10 @@
 import React from "react";
 import { Box, Text } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
-import { IoPerson, IoBook, IoHammer, IoGift } from "react-icons/io5";
+
 import { t } from "@/i18n";
+import { RiUserFill  , RiBookFill  , RiHammerFill  , RiGiftFill   } from "@remixicon/react";
+
 
 interface TopicItemProps {
   icon: React.ReactNode;
@@ -58,22 +60,22 @@ const TopicList: React.FC<TopicListProps> = ({
       </Text.Title>
       <Box className="grid grid-cols-2 gap-3">
         <TopicItem
-          icon={<IoPerson />}
+          icon={<RiUserFill   />}
           label={t("support.account")}
           onClick={onAccountSupport}
         />
         <TopicItem
-          icon={<IoBook />}
+          icon={<RiBookFill   />}
           label={t("support.exam_guide")}
           onClick={onExamGuide}
         />
         <TopicItem
-          icon={<IoHammer />}
+          icon={<RiHammerFill   />}
           label={t("support.tech_issue")}
           onClick={onTechIssue}
         />
         <TopicItem
-          icon={<IoGift />}
+          icon={<RiGiftFill   />}
           label={t("support.oa_benefit")}
           onClick={onOABenefits}
         />

@@ -10,7 +10,9 @@ import {
 } from "framer-motion";
 import chatbotLogo from "@/assets/images/BOT_Final.png";
 import { designSystem } from "@/constants/designSystem";
-import { IoClose } from "react-icons/io5";
+import { RiCloseLine } from "@remixicon/react";
+
+
 
 const DISMISS_ZONE_RADIUS = 56; // px — distance to trigger dismiss
 const DISMISS_ZONE_BOTTOM = 80; // px from bottom of screen
@@ -201,7 +203,7 @@ export const ChatbotToggle = () => {
                 boxShadow: isOverDismissZone ? "0 0 0 8px rgba(239,68,68,0.2)" : "none",
               }}
             >
-              <IoClose size={24} color="white" />
+              <RiCloseLine size={24} color="white" />
             </motion.div>
             <span
               className="text-[11px] font-medium px-2 py-0.5 rounded-full"

@@ -29,7 +29,7 @@ export function logError(error: Error | AppError, context?: string): void {
         );
     }
 
-    // TODO: Send to error tracking service (Sentry, etc.)
+    // TODO: RiSendPlaneLine to error tracking service (Sentry, etc.)
     // if (process.env.NODE_ENV === 'production') {
     //     sendToErrorTracking(error, context);
     // }

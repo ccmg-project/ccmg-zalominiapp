@@ -1,7 +1,9 @@
 import React from "react";
 import { Avatar, Box, Text } from "zmp-ui";
-import { FaCheck } from "react-icons/fa6";
+
 import { designSystem } from "@/constants/designSystem";
+import { RiCheckLine } from "@remixicon/react";
+
 
 interface LanguageItemProps {
   flag: string;
@@ -32,7 +34,7 @@ const LanguageItem: React.FC<LanguageItemProps> = ({
       </Text.Title>
     </Box>
     {isSelected && (
-      <FaCheck size={24} color={designSystem.colors.brand.secondary} />
+      <RiCheckLine size={24} color={designSystem.colors.brand.secondary} />
     )}
   </Box>
 );

@@ -1,11 +1,13 @@
 import React from "react";
 import { useSetAtom } from "jotai";
 import { Box, Text } from "zmp-ui";
-import { IoSparkles } from "react-icons/io5";
+
 import { chatbotStateAtom } from "@/state/chatbotState";
 import { IQuestion } from "@/types/Exam";
 import { designSystem } from "@/constants/designSystem";
 import {t} from "@/i18n"
+import { RiSparklingLine } from "@remixicon/react";
+
 
 interface AskAIButtonProps {
   question: IQuestion;
@@ -52,7 +54,7 @@ export const AskAIButton: React.FC<AskAIButtonProps> = ({ question }) => {
         color: designSystem.colors.text.white,
       }}
     >
-      <IoSparkles size={14} className="animate-pulse" />
+      <RiSparklingLine size={14} className="animate-pulse" />
       <Text className="text-[12px] font-bold">{t("common.askAI")}</Text>
     </Box>
   );

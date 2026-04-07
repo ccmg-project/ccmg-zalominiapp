@@ -13,7 +13,9 @@ export const dictionaryApi = {
       const response = await apiClient.get<any>(
         API_ENDPOINTS.DICTIONARY.BY_ID(termId),
       );
-      return response.data.data;
+      const result = response.data;
+      console.log("responms", result);
+      return result;
     } catch (error) {
       console.error("Failed to fetch dictionary term:", error);
       return null;

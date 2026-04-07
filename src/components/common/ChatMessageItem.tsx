@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ChatMessage } from "@/types/Chat";
 import { designSystem } from "@/constants/designSystem";
-import chatbotLogo from "@/assets/images/logo_chatbot_ccmg_icon_v2.png";
+import chatbotLogo from "@/assets/images/BOT_Final.png";
 
 interface ChatMessageItemProps {
   msg: ChatMessage;

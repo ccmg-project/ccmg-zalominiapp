@@ -2,15 +2,11 @@ import React from "react";
 import { Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { designSystem } from "@/constants/designSystem";
-import { PiPencilSimpleLine } from "react-icons/pi";
-import {
-  IoDocumentTextOutline,
-  IoTimeOutline,
-  IoHeadsetOutline,
-  IoCloseCircleOutline,
-  IoBookmarkOutline,
-} from "react-icons/io5";
+
+
 import { useTranslation } from "@/i18n";
+import { RiPencilLine, RiFileTextLine, RiTimeLine, RiCustomerService2Line, RiCloseCircleLine, RiBookmarkLine } from "@remixicon/react";
+
 
 interface QuickActionItem {
   id: string;
@@ -29,7 +25,7 @@ export const QuickActions: React.FC = () => {
     {
       id: "exam",
       label: t("home.quickActions.exam"),
-      icon: PiPencilSimpleLine,
+      icon: RiPencilLine,
       path: "/exam",
       bgColor: "#E0F2FE", // Sky 100
       iconColor: "#0369A1", // Sky 700
@@ -37,7 +33,7 @@ export const QuickActions: React.FC = () => {
     {
       id: "essay",
       label: t("home.quickActions.essay"),
-      icon: IoDocumentTextOutline,
+      icon: RiFileTextLine,
       path: "/essay",
       bgColor: "#F0FDF4", // Green 100
       iconColor: "#15803D", // Green 700
@@ -45,7 +41,7 @@ export const QuickActions: React.FC = () => {
     {
       id: "history",
       label: t("home.quickActions.history"),
-      icon: IoTimeOutline,
+      icon: RiTimeLine,
       path: "/history",
       bgColor: "#FEF3C7", // Amber 100
       iconColor: "#B45309", // Amber 700
@@ -53,7 +49,7 @@ export const QuickActions: React.FC = () => {
     {
       id: "support",
       label: t("home.quickActions.support"),
-      icon: IoHeadsetOutline,
+      icon: RiCustomerService2Line,
       path: "/account/support",
       bgColor: "#F5F3FF", // Violet 100
       iconColor: "#6D28D9", // Violet 700
@@ -61,7 +57,7 @@ export const QuickActions: React.FC = () => {
     {
       id: "wrongQuestions",
       label: t("home.quickActions.wrongQuestions"),
-      icon: IoCloseCircleOutline,
+      icon: RiCloseCircleLine,
       path: "/wrong-questions",
       bgColor: "#FFF1F2", // Rose 50
       iconColor: "#E11D48", // Rose 600
@@ -69,7 +65,7 @@ export const QuickActions: React.FC = () => {
     {
       id: "bookmarks",
       label: t("home.quickActions.bookmarks"),
-      icon: IoBookmarkOutline,
+      icon: RiBookmarkLine,
       path: "/bookmarks",
       bgColor: "#F0F9FF", // Sky 50
       iconColor: "#0284C7", // Sky 600

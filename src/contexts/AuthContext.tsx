@@ -14,7 +14,7 @@ interface User {
 }
 
 interface AuthContextType {
-  user: User | null;
+  user: RiUserLine | null;
   loading: boolean;
   error: string | null;
   isAuthenticated: boolean;

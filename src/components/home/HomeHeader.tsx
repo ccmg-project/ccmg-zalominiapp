@@ -1,11 +1,13 @@
 import React from "react";
 import { Box, Text } from "zmp-ui";
-import { AiOutlineMenu } from "react-icons/ai";
+
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { serviceContainer } from "@/services/ServiceContainer";
 
 import { t } from "@/i18n";
 import { isRealName } from "@/utils/checkRealName";
+import { RiMenuLine } from "@remixicon/react";
+
 
 interface HomeHeaderProps {
   onMenuClick: () => void;
@@ -28,7 +30,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onMenuClick }) => {
       {/* Container chính dùng flex-row để xếp Icon và Text ngang hàng */}
       <Box className="flex items-start gap-7">
         <Box id="tour-menu-icon" className="mt-4" onClick={onMenuClick}>
-          <AiOutlineMenu className="text-black cursor-pointer" size={25} />
+          <RiMenuLine className="text-black cursor-pointer" size={25} />
         </Box>
 
         <Box className="flex-1 min-w-0">

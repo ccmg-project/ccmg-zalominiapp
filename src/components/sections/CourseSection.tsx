@@ -4,9 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { TabSwitch, Tab, SectionHeader } from "@/components/common";
 import CourseCard from "@/components/course/CourseCard";
 import { mockCourses } from "@/mock/data";
-import { IoFilterOutline } from "react-icons/io5";
+
 import CourseFilter, { FilterState } from "@/components/course/CourseFilter";
 import { t } from "@/i18n";
+import { RiFilter3Line } from "@remixicon/react";
+
 
 interface CourseSectionProps {
   onViewAll?: () => void;
@@ -103,7 +105,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
             onClick={() => setFilterVisible(true)}
             className="p-2 rounded-full bg-[#C8D9E6] text-[#202244] active:bg-[#B8C9D6] transition-colors cursor-pointer"
           >
-            <IoFilterOutline size={20} />
+            <RiFilter3Line size={20} />
           </div>
         }
       />

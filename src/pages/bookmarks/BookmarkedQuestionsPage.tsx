@@ -6,9 +6,10 @@ import PageHeader from "@/components/common/PageHeader";
 import CustomModal from "@/components/common/Modal";
 import { useAuth } from "@/contexts";
 import { bookmarkService, BookmarkQuestion } from "@/services/bookmarkService";
-import { Bookmark, PlayCircle, Trash2 } from "lucide-react";
+
 import CustomButton from "@/components/drawer/CustomButton";
 import { t } from "@/i18n";
+import { RiBookmarkLine, RiPlayCircleLine , RiDeleteBin6Line   } from "@remixicon/react";
 
 const BookmarkedQuestionsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -64,7 +65,7 @@ const BookmarkedQuestionsPage: React.FC = () => {
             className="w-24 h-24 rounded-full flex items-center justify-center mb-6"
             style={{ backgroundColor: designSystem.colors.brand.blueLight }}
           >
-            <Bookmark size={48} color={designSystem.colors.brand.blue} />
+            <RiBookmarkLine size={48} color={designSystem.colors.brand.blue} />
           </Box>
           <Text
             className="text-lg font-bold mb-2"
@@ -120,7 +121,7 @@ const BookmarkedQuestionsPage: React.FC = () => {
               onClick={handleClearClick}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg active:scale-95 transition-all cursor-pointer"
             >
-              <Trash2 size={14} color={designSystem.colors.text.error} />
+              <RiDeleteBin6Line   size={14} color={designSystem.colors.text.error} />
               <Text
                 className="text-xs font-semibold"
                 style={{ color: designSystem.colors.text.error }}
@@ -141,7 +142,7 @@ const BookmarkedQuestionsPage: React.FC = () => {
                 className="w-12 h-12 flex items-center justify-center rounded-xl flex-shrink-0"
                 style={{ backgroundColor: designSystem.colors.brand.blueLight }}
               >
-                <PlayCircle size={24} color={designSystem.colors.brand.blue} />
+                <RiPlayCircleLine  size={24} color={designSystem.colors.brand.blue} />
               </Box>
               <Box className="flex-1">
                 <Text

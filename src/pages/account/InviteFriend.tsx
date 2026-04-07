@@ -1,5 +1,5 @@
 import { Page, Box, useNavigate } from "zmp-ui";
-import { IoMdShare } from "react-icons/io";
+
 
 import { t } from "@/i18n";
 import { PageHeader } from "@/components/common";
@@ -9,6 +9,8 @@ import { HeroSection, ReferralBox, BenefitList } from "@/components/account";
 import { useZaloOA } from "@/hooks/useZaloOA";
 import { copyToClipboard } from "@/utils";
 import { designSystem } from "@/constants/designSystem";
+import { RiShareForwardLine } from "@remixicon/react";
+
 
 const InviteFriend = () => {
   const navigate = useNavigate();
@@ -45,7 +47,7 @@ const InviteFriend = () => {
         <Box className="w-full pb-4 mt-4">
           <CustomButton
             label={t("invite_friend.share_now")}
-            icon={<IoMdShare size={22} />}
+            icon={<RiShareForwardLine size={22} />}
             onClick={handleShare}
             className="custom-share-btn"
           />

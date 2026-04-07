@@ -1,7 +1,9 @@
 import React from "react";
 import { Box, Input } from "zmp-ui";
-import { IoSearchOutline, IoCloseCircle } from "react-icons/io5";
+
 import { designSystem } from "@/constants/designSystem";
+import { RiSearchLine, RiCloseCircleLine } from "@remixicon/react";
+
 
 interface SearchBarProps {
   value: string;
@@ -42,7 +44,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           height: "44px",
         }}
       />
-      <IoSearchOutline
+      <RiSearchLine
         className="absolute left-3 top-1/2 transform -translate-y-1/2"
         style={{ color: designSystem.colors.brand.interactive }}
         size={20}
@@ -60,7 +62,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           }
           type="button"
         >
-          <IoCloseCircle size={20} />
+          <RiCloseCircleLine size={20} />
         </button>
       )}
     </Box>

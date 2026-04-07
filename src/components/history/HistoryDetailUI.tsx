@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Page, Box, Icon, useSnackbar } from "zmp-ui";
-import { List, EyeOff, Lightbulb } from "lucide-react";
+
 import CustomButton from "@/components/drawer/CustomButton";
 import HistoryHeader from "./HistoryHeader";
 import { PhoneRequestModal2 } from "@/components/common";
@@ -20,6 +20,7 @@ import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
 import { useAdVideo } from "@/hooks/useAdVideo";
 import { usePageAdRateLimit } from "@/hooks/usePageAdRateLimit";
+import { RiListCheck, RiEyeOffLine, RiLightbulbLine } from "@remixicon/react";
 
 interface HistoryDetailUIProps {
   data: IExamHistoryDetailData;
@@ -275,9 +276,9 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                   }`}
                 >
                   {showExplanation ? (
-                    <EyeOff size={14} />
+                    <RiEyeOffLine size={14} />
                   ) : (
-                    <Lightbulb size={14} />
+                    <RiLightbulbLine size={14} />
                )}
                   <span className="text-[12px] font-bold">Giải thích</span>
                 </button>
@@ -328,7 +329,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
           className="w-12 h-12 rounded-xl flex items-center justify-center bg-[#C8D9E6] cursor-pointer active:scale-95 shadow-sm"
           title={t("history.reviewAnswers")}
         >
-          <List size={22} style={{ color: "#1F2937" }} />
+          <RiListCheck size={22} style={{ color: "#1F2937" }} />
         </button>
 
         <div className="flex-1">

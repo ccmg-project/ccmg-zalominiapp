@@ -1,12 +1,10 @@
 import React from "react";
 import { Sheet, Box, Text } from "zmp-ui";
-import {
-  IoNotificationsOutline,
-  IoTimeOutline,
-  IoShieldCheckmarkOutline,
-} from "react-icons/io5";
+
 import { CustomButton } from "../drawer";
 import { t } from "@/i18n";
+import { RiNotification3Line, RiTimeLine, RiShieldCheckLine } from "@remixicon/react";
+
 
 interface PhoneRequestModalProps {
   visible: boolean;
@@ -25,21 +23,21 @@ const PhoneRequestModal: React.FC<PhoneRequestModalProps> = ({
   const reasons = [
     {
       id: "notification",
-      icon: IoNotificationsOutline,
+      icon: RiNotification3Line,
       title: t("phone_request.reasons.notification.title"),
       description: t("phone_request.reasons.notification.desc"),
       color: "#9C27B0", // Purple
     },
     {
       id: "exam_history",
-      icon: IoTimeOutline,
+      icon: RiTimeLine,
       title: t("phone_request.reasons.exam_history.title"),
       description: t("phone_request.reasons.exam_history.desc"),
       color: "#00D68F", // Green
     },
     {
       id: "security",
-      icon: IoShieldCheckmarkOutline,
+      icon: RiShieldCheckLine,
       title: t("phone_request.reasons.security.title"),
       description: t("phone_request.reasons.security.desc"),
       color: "#2196F3", // Blue
@@ -57,7 +55,7 @@ const PhoneRequestModal: React.FC<PhoneRequestModalProps> = ({
     >
       <Box className="p-4 flex flex-col items-center pb-10">
         <Box className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
-          <IoNotificationsOutline size={32} className="text-[#9C27B0]" />
+          <RiNotification3Line size={32} className="text-[#9C27B0]" />
         </Box>
 
         <Text.Title size="large" className="font-bold text-center mb-2">

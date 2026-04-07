@@ -1,6 +1,7 @@
 import { Box, Text } from "zmp-ui";
-import { Check, X } from "lucide-react";
+
 import { designSystem } from "@/constants/designSystem";
+import { RiCheckLine, RiCloseLine } from "@remixicon/react";
 
 interface HistoryItemProps {
   id: string; // Tích hợp id để dẫn tới trang chi tiết
@@ -51,9 +52,9 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
             }}
           >
             {isPass ? (
-              <Check size={20} style={{ color: designSystem.colors.text.white }} strokeWidth={3} />
+              <RiCheckLine size={20} style={{ color: designSystem.colors.text.white }} strokeWidth={3} />
             ) : (
-              <X size={20} style={{ color: designSystem.colors.text.white }} strokeWidth={3} />
+              <RiCloseLine size={20} style={{ color: designSystem.colors.text.white }} strokeWidth={3} />
             )}
           </div>
         </div>

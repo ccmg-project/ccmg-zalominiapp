@@ -67,7 +67,6 @@
   line-height: 1.2 !important;
 }
 
-
 .essay-detail-header .zmp-header-title-container {
   display: flex !important;
   justify-content: center !important;
@@ -95,9 +94,11 @@
   background-color: #ffffff !important;
   border-radius: 16px !important;
   padding: 16px !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+  box-shadow:
+    0 10px 25px -5px rgba(0, 0, 0, 0.1),
+    0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
   border: none !important;
-  font-family: 'Lexend', sans-serif !important;
+  font-family: "Lexend", sans-serif !important;
 }
 
 .driverjs-popover-custom .driver-popover-title {

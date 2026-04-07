@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { Sheet, Box, Text, Radio, Checkbox } from "zmp-ui";
-import { IoCloseOutline } from "react-icons/io5";
+
 import { CustomButton } from "@/components/drawer";
 import { FilterSection } from "@/components/common";
 import { t } from "@/i18n";
+import { RiCloseLine } from "@remixicon/react";
+
 
 export interface FilterState {
   source: string;
@@ -90,7 +92,7 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
         <Box className="px-4 py-3 border-b flex justify-between items-center">
           <Box className="flex items-center gap-3">
             <Box onClick={onClose} className="cursor-pointer">
-              <IoCloseOutline size={24} className="text-gray-500" />
+              <RiCloseLine size={24} className="text-gray-500" />
             </Box>
             <Text.Title size="large">{t("courses.filter.title")}</Text.Title>
           </Box>

@@ -20,7 +20,7 @@ const EssayCard: React.FC<EssayCardProps> = ({ essay, questionNumber }) => {
   return (
     <Box
       onClick={handleClick}
-      className="bg-white rounded-2xl p-5 mb-3 border border-transparent transition-all duration-200"
+      className="tour-essay-item bg-white rounded-2xl p-5 mb-3 border border-transparent transition-all duration-200"
       style={{
         cursor: "pointer",
         boxShadow: designSystem.colors.brand.card.shadow,

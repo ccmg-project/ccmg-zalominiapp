@@ -1,8 +1,9 @@
 import { Box, Icon } from "zmp-ui";
-import { Bookmark, BookmarkCheck } from "lucide-react";
+
 import { t } from "@/i18n";
 import CustomButton from "@/components/drawer/CustomButton";
 import { designSystem } from "@/constants/designSystem";
+import { RiBookmarkLine, RiBookmarkFill } from "@remixicon/react";
 
 interface QuizActionsProps {
   onPrev: () => void;
@@ -94,9 +95,9 @@ export const QuizActions: React.FC<QuizActionsProps> = ({
           }}
         >
           {isBookmarked ? (
-            <BookmarkCheck size={18} color="#D97706" />
+            <RiBookmarkFill size={18} color="#D97706" />
           ) : (
-            <Bookmark size={18} color={designSystem.colors.brand.primary} />
+            <RiBookmarkLine size={18} color={designSystem.colors.brand.primary} />
           )}
         </div>
       </div>

@@ -380,8 +380,174 @@ export const mockCourseContents: CourseContent[] = [
         ],
       },
 
+    
       {
         id: 6,
+        label: "Đ",
+        title:
+          "CÁC QUY ĐỊNH PHÁP LUẬT VỀ HỢP ĐỒNG TRONG HOẠT ĐỘNG KINH DOANH BẤT ĐỘNG SẢN",
+        subsections: [
+          {
+            id: "6.1",
+            title:
+              "Điều 44 — Hợp đồng trong kinh doanh bất động sản",
+            content: [
+
+              {
+                type: "ordered-list",
+                items: ["Các loại hợp đồng kinh doanh bất động sản bao gồm:"]
+              },
+              {
+                type: "alpha-list",
+                items: ["Hợp đồng thuê nhà ở;","Hợp đồng mua bán, hợp đồng thuê mua công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng có công năng phục vụ mục đích du lịch, lưu trú;","Hợp đồng thuê công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng có công năng phục vụ mục đích du lịch, lưu trú;","Hợp đồng mua bán, hợp đồng thuê mua công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng có công năng phục vụ mục đích giáo dục, y tế, thể thao, văn hóa, văn phòng, thương mại, dịch vụ, công nghiệp và công trình xây dựng có công năng phục vụ hỗn hợp;","Hợp đồng thuê công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng có công năng phục vụ mục đích giáo dục, y tế, thể thao, văn hóa, văn phòng, thương mại, dịch vụ, công nghiệp và công trình xây dựng có công năng phục vụ hỗn hợp;","Hợp đồng thuê công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng có công năng phục vụ mục đích giáo dục, y tế, thể thao, văn hóa, văn phòng, thương mại, dịch vụ, công nghiệp và công trình xây dựng có công năng phục vụ hỗn hợp;","Hợp đồng chuyển nhượng quyền sử dụng đất đã có hạ tầng kỹ thuật trong dự án bất động sản;","Hợp đồng cho thuê, hợp đồng cho thuê lại quyền sử dụng đất đã có hạ tầng kỹ thuật trong dự án bất động sản;","Hợp đồng chuyển nhượng toàn bộ dự án bất động sản;","Hợp đồng chuyển nhượng một phần dự án bất động sản","Hợp đồng chuyển nhượng hợp đồng mua bán, hợp đồng thuê mua nhà ở, công trình xây dựng."]
+              },
+              {
+                type: "ordered-list",
+                items: [
+                  " Các loại hợp đồng kinh doanh dịch vụ bất động sản bao gồm:",
+                ],
+              },
+              {
+                type: "alpha-list",
+                items: [
+                  "Hợp đồng dịch vụ sàn giao dịch bất động sản",
+                  "Hợp đồng dịch vụ môi giới bất động sản",
+                  "Hợp đồng dịch vụ tư vấn bất động sản",
+                  "Hợp đồng dịch vụ quản lý bất động sản",
+                ],
+              },
+              {
+                type: "ordered-list",
+                items: [
+                  "Hợp đồng kinh doanh bất động sản được ký kết khi bất động sản đã có đủ điều kiện đưa vào kinh doanh, dự án bất động sản đã có đủ điều kiện chuyển nhượng theo quy định của Luật này",
+                  "Hợp đồng kinh doanh bất động sản, hợp đồng kinh doanh dịch vụ bất động sản mà ít nhất một bên tham gia giao dịch là doanh nghiệp kinh doanh bất động sản được công chứng hoặc chứng thực theo yêu cầu của các bên.",
+                  "Hợp đồng mua bán, thuê mua nhà ở, công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng mà các bên tham gia giao dịch là cá nhân phải công chứng hoặc chứng thực.",
+                  "Thời điểm có hiệu lực của hợp đồng là thời điểm bên sau cùng ký vào hợp đồng hoặc bằng hình thức chấp nhận khác được thể hiện trên hợp đồng, trừ trường hợp các bên có thỏa thuận khác. Trường hợp hợp đồng có công chứng hoặc chứng thực thì thời điểm có hiệu lực của hợp đồng là thời điểm văn bản công chứng, chứng thực có hiệu lực theo quy định của pháp luật về công chứng, chứng thực.",
+                  "Chính phủ quy định các loại hợp đồng mẫu trong kinh doanh bất động sản quy định tại khoản 1 Điều này"
+                ],
+              },
+            ],
+          },
+          {
+            id:"45",
+            title :
+            "Sử dụng hợp đồng trong kinh doanh bất động sản" ,
+            content : [
+              {
+                type: "ordered-list",
+                items: [
+                  "Tổ chức, cá nhân khi xác lập hợp đồng kinh doanh bất động sản, hợp đồng kinh doanh dịch vụ bất động sản phải tuân thủ quy định của pháp luật về kinh doanh bất động sản và Bộ luật Dân sự.",
+                  "Chủ đầu tư dự án bất động sản, doanh nghiệp kinh doanh bất động sản sử dụng hợp đồng mẫu quy định tại Điều 44 của Luật này, thực hiện công khai các hợp đồng kinh doanh bất động sản theo quy định tại điểm d khoản 2 Điều 6 của Luật này trước khi áp dụng.",
+                  "Hợp đồng kinh doanh bất động sản quy định tại Điều 44 của Luật này không áp dụng trong bán, cho thuê, cho thuê mua, cho thuê lại nhà ở xã hội."
+                ]
+              },
+            ]   
+          },
+          {
+            id : "46",
+            title : 
+            " Nội dung chính của hợp đồng trong kinh doanh bất động sản" ,
+            content : [
+              {
+                type: "ordered-list",
+                items :[
+                  "Hợp đồng mua bán, thuê, thuê mua nhà ở, công trình xây dựng phải có các nội dung chính sau đây:"
+                ]
+              },
+              {
+                type: "alpha-list",
+                items :[
+                  "Tên, địa chỉ của các bên;" ,
+                  "Các thông tin về bất động sản;",
+                  "Giá bán, cho thuê, cho thuê mua;",
+                  "Phương thức và thời hạn thanh toán",
+                  "Bảo lãnh của ngân hàng bảo lãnh cho nghĩa vụ tài chính của chủ đầu tư đối với trường hợp bán nhà ở hình thành trong tương lai;",
+                  "Thời hạn giao, nhận bất động sản và hồ sơ kèm theo;",
+                  "Bảo hành;",
+                  "Quyền, nghĩa vụ của các bên;",
+                  "Trách nhiệm do vi phạm hợp đồng;",
+                  "Phạt vi phạm hợp đồng;",
+                  "Các trường hợp chấm dứt, hủy bỏ hợp đồng và biện pháp xử lý;",
+                  "Phương thức giải quyết tranh chấp;",
+                  "Thời điểm có hiệu lực của hợp đồng.",
+                ]
+              },
+              {
+                type: "ordered-list",
+                items :[
+                  "Hợp đồng chuyển nhượng, cho thuê quyền sử dụng đất đã có hạ tầng kỹ thuật trong dự án bất động sản phải có các nội dung chính sau đây:"
+                ]
+              },
+              {
+                type : "alpha-list",
+                items : [
+                  "Tên, địa chỉ của các bên;",
+                  "Các thông tin về loại đất, diện tích, vị trí, số hiệu, ranh giới và tình trạng thửa đất, tài sản gắn liền với đất (nếu có);",
+                  "Thời hạn sử dụng đất; giá chuyển nhượng, cho thuê, cho thuê lại quyền sử dụng đất, bao gồm tài sản gắn liền với đất (nếu có);",
+                  "Phương thức và thời hạn thanh toán;",
+                  "Thời hạn bàn giao đất và hồ sơ kèm theo;",
+                  "Quyền, nghĩa vụ của các bên",
+                  "Quyền của bên thứ ba đối với thửa đất (nếu có);",
+                  "Trách nhiệm do vi phạm hợp đồng;",
+                  "Phạt vi phạm hợp đồng",
+                  "Giải quyết hậu quả khi hợp đồng hết hạn đối với trường hợp cho thuê, cho thuê lại quyền sử dụng đất;",
+                  "Các trường hợp chấm dứt, hủy bỏ hợp đồng và biện pháp xử lý;",
+                  "Phương thức giải quyết tranh chấp;",
+                  "Thời điểm có hiệu lực của hợp đồng.",
+                ]
+              },
+              {
+                type: "ordered-list",
+                items :[
+                  "Hợp đồng chuyển nhượng toàn bộ hoặc một phần dự án bất động sản phải có các nội dung chính sau đây:"
+                ]
+              },
+              {
+                type : "alpha-list",
+                items :[
+                  "Tên, địa chỉ của các bên;" ,
+                  "Thông tin cơ bản của dự án đã được phê duyệt;",
+                  "Thông tin chi tiết về toàn bộ dự án hoặc phần dự án chuyển nhượng;",
+                  "Giá chuyển nhượng;",
+                  "Phương thức và thời hạn thanh toán;",
+                  "Thời hạn bàn giao toàn bộ hoặc một phần dự án và hồ sơ kèm theo;",
+                  "Quyền, nghĩa vụ của các bên;",
+                  "Trách nhiệm của các bên trong việc thực hiện các thủ tục hành chính liên quan đến quyền sử dụng đất;",
+                  "Trách nhiệm do vi phạm hợp đồng;",
+                  "Phạt vi phạm hợp đồng;",
+                  "Các trường hợp chấm dứt hợp đồng và biện pháp xử lý;",
+                  "Phương thức giải quyết tranh chấp;",
+                  "Thời điểm có hiệu lực của hợp đồng.",
+
+                ]
+              },
+              {
+                type: "ordered-list",
+                items :[
+                  "Hợp đồng kinh doanh dịch vụ bất động sản phải có các nội dung chính sau đây:"
+                ]
+              },
+              {
+                type : 'alpha-list',
+                items : [
+                  "Tên, địa chỉ của các bên;",
+                  "Đối tượng và nội dung dịch vụ;",
+                  "Yêu cầu và kết quả dịch vụ;",
+                  "Thời hạn thực hiện dịch vụ;",
+                  "Phí dịch vụ, thù lao, hoa hồng dịch vụ;",
+                  "Phương thức và thời hạn thanh toán;",
+                  "Quyền, nghĩa vụ của các bên;",
+                  "Phương thức giải quyết tranh chấp;",
+                  "Thời điểm có hiệu lực của hợp đồng."
+                ]
+              }
+            ]
+          }
+        ],
+      },
+
+      {
+        id: 7,
         label: "E",
         title:
           "CÁC QUY ĐỊNH PHÁP LUẬT VỀ THÔNG TIN BẤT ĐỘNG SẢN, DỰ ÁN BẤT ĐỘNG SẢN ĐƯA VÀO KINH DOANH",
@@ -468,8 +634,8 @@ export const mockCourseContents: CourseContent[] = [
       },
 
       {
-        id: 7,
-        label: "F",
+        id: 8,
+        label: "G",
         title: "CÁC NỘI DUNG KHÁC TRONG PHÁP LUẬT VỀ KINH DOANH BẤT ĐỘNG SẢN",
         subsections: [
           {
@@ -4256,7 +4422,7 @@ export const mockCourseContents: CourseContent[] = [
       {
         id: 5,
         label: "Đ",
-        title: "Đ. HƯỚNG DẪN VỀ BÁO CÁO, CUNG CẤP VÀ LƯU TRỮ THÔNG TIN.",
+        title: "HƯỚNG DẪN VỀ BÁO CÁO, CUNG CẤP VÀ LƯU TRỮ THÔNG TIN.",
         subsections: [
           {
             id: "5.3",
@@ -4697,7 +4863,7 @@ export const mockCourseContents: CourseContent[] = [
               },
               {
                 type: "paragraph",
-                text: "(1c): Xác định độ tuổi tính theo năm sinh của khách hàng đến thời điểm báo cáo.",
+                text: "(1c): RiCloseLineác định độ tuổi tính theo năm sinh của khách hàng đến thời điểm báo cáo.",
               },
               {
                 type: "paragraph",
@@ -6064,7 +6230,7 @@ export const mockCourseContents: CourseContent[] = [
               {
                 type: "list",
                 items: ["Đánh giá tình hình kinh tế vĩ mô, tình hình cung cầu tại khu vực, và các yếu tố ảnh hưởng đến giá trị bất động sản như cơ sở hạ tầng, tiện ích công cộng.",
-                "Ví dụ: Xây dựng thêm các tuyến metro hoặc cầu đường mới thường làm tăng giá trị bất động sản trong khu vực gần đó.",
+                "Ví dụ: RiCloseLineây dựng thêm các tuyến metro hoặc cầu đường mới thường làm tăng giá trị bất động sản trong khu vực gần đó.",
                 ],
               },
               {

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { Box, Text } from "zmp-ui";
-import { AiFillNotification } from "react-icons/ai";
+
 import api from "zmp-sdk";
 import { Announcement } from "@/types/Announcement";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -9,6 +9,8 @@ import type { Swiper as SwiperType } from "swiper";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import DonationModal from "./DonationModal";
+import { RiNotification3Fill } from "@remixicon/react";
+
 
 interface AnnouncementBarProps {
   data: Announcement[];
@@ -86,7 +88,7 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
           borderColor: designSystem.colors.brand.announcement.border,
         }}
       >
-        <AiFillNotification
+        <RiNotification3Fill  
           size={18}
           className="animate-pulse"
           style={{ color: designSystem.colors.brand.announcement.icon }}
