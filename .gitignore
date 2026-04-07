@@ -42,3 +42,7 @@ www/
 # agent
 .agent/
 .agents/
+
+# Packages
+package.json
+package-lock.json

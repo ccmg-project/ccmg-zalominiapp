@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import { Box, Text } from "zmp-ui";
-import { X, Volume2, VolumeX, Loader2 } from "lucide-react";
+import { RiCloseLine, RiVolumeUpLine, RiVolumeMuteLine, RiLoader4Line } from "@remixicon/react";
 
 interface AdModalProps {
   visible: boolean;
@@ -78,7 +78,7 @@ const AdModal: React.FC<AdModalProps> = ({
           onClick={() => setIsMuted(!isMuted)}
           className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white backdrop-blur-sm"
         >
-          {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+          {isMuted ? <RiVolumeMuteLine size={20} /> : <RiVolumeUpLine size={20} />}
         </button>
 
         {/* Skip Button or Countdown */}
@@ -87,7 +87,7 @@ const AdModal: React.FC<AdModalProps> = ({
             onClick={handleSkipOrFinish}
             className="flex items-center gap-1 px-4 py-2 rounded-full bg-white/20 text-white backdrop-blur-sm text-sm font-semibold hover:bg-white/30 transition-colors"
           >
-            Bỏ qua <X size={16} />
+            Bỏ qua <RiCloseLine size={16} />
           </button>
         ) : (
           <Box className="px-4 py-2 rounded-full bg-black/40 text-white backdrop-blur-sm flex items-center">
@@ -102,7 +102,7 @@ const AdModal: React.FC<AdModalProps> = ({
       <Box className="absolute inset-0 flex items-center justify-center overflow-hidden">
         {isLoading && (
           <Box className="absolute inset-0 flex items-center justify-center z-10 bg-black/60">
-            <Loader2 className="w-8 h-8 text-white animate-spin" />
+            <RiLoader4Line className="w-8 h-8 text-white animate-spin" />
             <Text className="text-white mt-2 font-medium ml-2">
               Đang tải quảng cáo...
             </Text>

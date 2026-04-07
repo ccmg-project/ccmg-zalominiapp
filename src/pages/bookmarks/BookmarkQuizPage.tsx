@@ -6,9 +6,10 @@ import { useAuth } from "@/contexts";
 import { PracticeQuizView } from "@/components/common";
 import { t } from "@/i18n";
 import { useBookmarks } from "@/hooks/useBookmarks";
-import { Bookmark } from "lucide-react";
+
 import { Box, useSnackbar } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
+import { RiBookmarkLine } from "@remixicon/react";
 
 const BookmarkToggle: React.FC<{ question: BookmarkQuestion }> = ({
   question,
@@ -30,7 +31,7 @@ const BookmarkToggle: React.FC<{ question: BookmarkQuestion }> = ({
       onClick={handleToggle}
       className="w-10 h-10 flex items-center justify-center rounded-full active:scale-90 transition-all cursor-pointer mr-[-8px]"
     >
-      <Bookmark
+      <RiBookmarkLine
         size={20}
         fill={
           isBookmarked

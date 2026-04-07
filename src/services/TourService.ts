@@ -34,8 +34,7 @@ const getTourConfig = (page: string) => {
           popover: {
             title: t("tour.exam.search.title") || "Tìm kiếm",
             description:
-              t("tour.exam.search.desc") ||
-              "Tìm nhanh bộ đề theo tên hoặc nội dung.",
+              t("tour.exam.search.desc") || "Tìm nhanh bộ đề theo tên",
             side: "bottom" as Side,
             align: "center" as Alignment,
           },
@@ -49,6 +48,18 @@ const getTourConfig = (page: string) => {
               "Sắp xếp theo thời gian hoặc lọc đề theo trạng thái đã làm.",
             side: "top" as Side,
             align: "center" as Alignment,
+          },
+        },
+        {
+          element: ".tour-nav-essay",
+          popover: {
+            title: t("tour.exam.essay_nav.title") || "Chuyển sang Tự luận",
+            description:
+              t("tour.exam.essay_nav.desc") ||
+              "Khi đã làm quen với trắc nghiệm, bấm sang tab Tự luận để rèn luyện kỹ năng phân tích sâu nhé!",
+            side: "top" as Side,
+            align: "center" as Alignment,
+            showButtons: ["previous" as const], // Hide Done button to force click
           },
         },
       ];
@@ -83,8 +94,20 @@ const getTourConfig = (page: string) => {
             description:
               t("tour.essay.list.desc") ||
               "Danh sách các câu hỏi tự luận kèm nội dung chi tiết.",
-            side: "top" as Side,
+            side: "bottom" as Side,
             align: "center" as Alignment,
+          },
+        },
+        {
+          element: ".tour-essay-item",
+          popover: {
+            title: t("tour.essay.detail_nav.title") || "Xem chi tiết",
+            description:
+              t("tour.essay.detail_nav.desc") ||
+              "Lý thuyết luôn cần đi kèm với giải thích sâu sát. Hãy thử click vào một câu hỏi ở trên để xem thử phần đáp án - giải thích của phần Tự luận nhé!",
+            side: "bottom" as Side,
+            align: "center" as Alignment,
+            showButtons: ["previous" as const], // Hide Done button to force click
           },
         },
       ];
@@ -122,6 +145,19 @@ const getTourConfig = (page: string) => {
             align: "center" as Alignment,
           },
         },
+        {
+          element: ".tour-nav-account",
+          popover: {
+            title:
+              t("tour.essay_detail.account_nav.title") || "Trang Tài khoản",
+            description:
+              t("tour.essay_detail.account_nav.desc") ||
+              "Và cuối cùng, đừng quên dành một chút thời gian qua mục Tài khoản để cấu hình giao diện & ngôn ngữ sao cho dễ dùng nhé!",
+            side: "top" as Side,
+            align: "center" as Alignment,
+            showButtons: ["previous" as const], // Hide Done button to force click
+          },
+        },
       ];
     case "account":
       return [
@@ -145,6 +181,18 @@ const getTourConfig = (page: string) => {
               "Thay đổi ngôn ngữ, xem điều khoản hoặc gửi góp ý cho chúng tôi.",
             side: "top" as Side,
             align: "center" as Alignment,
+          },
+        },
+        {
+          element: "#tour-btn-support",
+          popover: {
+            title: t("tour.account.support_nav.title") || "Hỗ trợ khách hàng",
+            description:
+              t("tour.account.support_nav.desc") ||
+              "Khó khăn trong quá trình học? Hãy thử bấm vào mục Chăm sóc khách hàng để tôi hướng dẫn bạn cách liên lạc với đội ngũ hỗ trợ nhé!",
+            side: "top" as Side,
+            align: "center" as Alignment,
+            showButtons: ["previous" as const], // Hide Done button to force click
           },
         },
       ];
@@ -231,10 +279,30 @@ const getTourConfig = (page: string) => {
             align: "center" as Alignment,
           },
           onHighlighted: () => {
-            window.dispatchEvent(new CustomEvent("ccmg_tour_chatbot_highlight", { detail: { active: true } }));
+            window.dispatchEvent(
+              new CustomEvent("ccmg_tour_chatbot_highlight", {
+                detail: { active: true },
+              }),
+            );
           },
           onDeselected: () => {
-            window.dispatchEvent(new CustomEvent("ccmg_tour_chatbot_highlight", { detail: { active: false } }));
+            window.dispatchEvent(
+              new CustomEvent("ccmg_tour_chatbot_highlight", {
+                detail: { active: false },
+              }),
+            );
+          },
+        },
+        {
+          element: ".tour-nav-exam",
+          popover: {
+            title: t("tour.home.exam_nav.title") || "Trải nghiệm ngay!",
+            description:
+              t("tour.home.exam_nav.desc") ||
+              "Khám phá trang chủ xong rồi, hãy trỏ sang tab Thi thử bên dưới để trải nghiệm ngay hệ thống ôn luyện nhé!",
+            side: "top" as Side,
+            align: "center" as Alignment,
+            showButtons: ["previous" as const], // Hide Done button to force click
           },
         },
       ];
@@ -243,32 +311,50 @@ const getTourConfig = (page: string) => {
 
 export class TourService {
   private static instance: Driver | null = null;
-  private static currentPage: string | null = null;
 
   static getInstance(page: string): Driver {
-    if (!this.instance || this.currentPage !== page) {
-      this.currentPage = page;
-      this.instance = driver({
-        showProgress: true,
-        animate: true,
-        allowClose: true,
-        overlayColor: "rgba(0, 0, 0, 0.75)",
-        progressText: t("tour.progress") || "Bước {{current}} trên {{total}}",
-        nextBtnText: t("tour.next") || "Tiếp tục",
-        prevBtnText: t("tour.prev") || "Quay lại",
-        doneBtnText: t("tour.done") || "Xong",
-        popoverClass: "driverjs-popover-custom",
-        steps: getTourConfig(page),
-      });
+    if (this.instance) {
+      this.instance.destroy();
     }
+
+    this.instance = driver({
+      showProgress: true,
+      animate: true,
+      allowClose: true,
+      overlayColor: "rgba(0, 0, 0, 0.75)",
+      progressText: t("tour.progress") || "Bước {{current}} trên {{total}}",
+      nextBtnText: t("tour.next") || "Tiếp tục",
+      prevBtnText: t("tour.prev") || "Quay lại",
+      doneBtnText: t("tour.done") || "Xong",
+      popoverClass: "driverjs-popover-custom",
+      steps: getTourConfig(page),
+      onDestroyStarted: () => {
+        // If the tour is closed while there are still steps remaining, it means the user exited.
+        // In this case, we disable the global tour setting to prevent future pages from triggering.
+        if (TourService.instance?.hasNextStep()) {
+          localStorage.removeItem("ccmg_tour_enabled");
+        }
+        TourService.instance?.destroy();
+      },
+    });
     return this.instance;
   }
 
   static start(page: string, force = false) {
+    if (force) {
+      setTimeout(() => {
+        this.getInstance(page).drive();
+      }, 500);
+      return;
+    }
+
+    const isEnabled = localStorage.getItem("ccmg_tour_enabled") === "true";
+    if (!isEnabled) return; // Disabled for first-time users by default
+
     const storageKey = `ccmg_tour_completed_${page}`;
     const isCompleted = localStorage.getItem(storageKey);
 
-    if (!isCompleted || force) {
+    if (!isCompleted) {
       setTimeout(() => {
         this.getInstance(page).drive();
         localStorage.setItem(storageKey, "true");

@@ -3,18 +3,15 @@ import { useAtom } from "jotai";
 import { Box, Text } from "zmp-ui";
 import { chatbotStateAtom } from "@/state/chatbotState";
 import { ChatMessage } from "@/types/Chat";
-import {
-  IoClose,
-  IoSend,
-  IoExpand,
-  IoContract,
-} from "react-icons/io5";
+
 import { ChatMessageItem } from "./ChatMessageItem";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { designSystem } from "@/constants/designSystem";
 import chatbotLogo from "@/assets/images/BOT_Final.png";
 import { sendChatMessage } from "@/api/chatApi";
 import { useTranslation } from "@/i18n";
+import { RiCloseLine, RiSendPlaneLine, RiFullscreenLine, RiFullscreenExitLine } from "@remixicon/react";
+
 
 export const ChatbotPanel = () => {
   const { t } = useTranslation();
@@ -228,7 +225,7 @@ export const ChatbotPanel = () => {
               className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-all flex-shrink-0"
               style={{ backgroundColor: designSystem.colors.gray[100] }}
             >
-              <IoClose size={20} style={{ color: designSystem.colors.gray[600] }} />
+              <RiCloseLine size={20} style={{ color: designSystem.colors.gray[600] }} />
             </Box>
             <Box
               className="w-9 h-9 rounded-full flex items-center justify-center shadow-sm overflow-hidden flex-shrink-0"
@@ -271,9 +268,9 @@ export const ChatbotPanel = () => {
             style={{ backgroundColor: designSystem.colors.gray[50] }}
           >
             {isExpanded ? (
-              <IoContract size={13} style={{ color: designSystem.colors.gray[500] }} />
+              <RiFullscreenExitLine size={13} style={{ color: designSystem.colors.gray[500] }} />
             ) : (
-              <IoExpand size={13} style={{ color: designSystem.colors.gray[500] }} />
+              <RiFullscreenLine size={13} style={{ color: designSystem.colors.gray[500] }} />
             )}
             <Text className="text-[11px] font-medium" style={{ color: designSystem.colors.gray[500] }}>
               {isExpanded ? "Thu nhỏ" : "Phóng to"}
@@ -436,7 +433,7 @@ export const ChatbotPanel = () => {
                 className="w-6 h-6 rounded-full flex items-center justify-center cursor-pointer flex-shrink-0"
                 style={{ backgroundColor: designSystem.colors.gray[200] }}
               >
-                <IoClose size={14} style={{ color: designSystem.colors.gray[500] }} />
+                <RiCloseLine size={14} style={{ color: designSystem.colors.gray[500] }} />
               </Box>
             )}
             <Box
@@ -462,7 +459,7 @@ export const ChatbotPanel = () => {
                     }
               }
             >
-              <IoSend
+              <RiSendPlaneLine
                 size={18}
                 className={
                   inputValue.trim() && !state.isLoading

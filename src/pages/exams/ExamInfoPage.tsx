@@ -3,7 +3,7 @@ import { Page, Box, Text, Button } from "zmp-ui";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { examApi } from "@/api/examApi";
 import { IExam } from "@/types/Exam";
-import { Clock, HelpCircle, AlertCircle } from "lucide-react";
+
 import { HistorySection } from "@/components/exams";
 import CustomButton from "@/components/drawer/CustomButton";
 import { useZaloUser } from "@/hooks/useZaloUser";
@@ -11,6 +11,7 @@ import { Loading, PageHeader } from "@/components/common";
 import { t, getCurrentLanguage } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
 import { BANNERIMAGES } from "@/mock/data";
+import { RiTimeLine, RiQuestionLine, RiAlertLine } from "@remixicon/react";
 
 const ExamInfoPage = () => {
   const { examId } = useParams();
@@ -166,7 +167,7 @@ const ExamInfoPage = () => {
           onBackClick={() => navigate(-1)}
         />
         <Box className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-          <AlertCircle
+          <RiAlertLine
             className="w-12 h-12 mb-4"
             style={{ color: designSystem.colors.brand.status.error.fill }}
           />
@@ -260,7 +261,7 @@ const ExamInfoPage = () => {
                   className="w-10 h-10 rounded-full flex items-center justify-center"
                   style={{ backgroundColor: designSystem.colors.brand.info.amber.iconBg }}
                 >
-                  <AlertCircle size={22} style={{ color: designSystem.colors.brand.info.amber.iconDark }} />
+                  <RiAlertLine size={22} style={{ color: designSystem.colors.brand.info.amber.iconDark }} />
                 </Box>
               </Box>
 
@@ -305,7 +306,7 @@ const ExamInfoPage = () => {
                   color: designSystem.colors.brand.info.blue.icon,
                 }}
               >
-                <Clock size={16} />
+                <RiTimeLine size={16} />
               </Box>
               <Box>
                 <Text
@@ -337,7 +338,7 @@ const ExamInfoPage = () => {
                   color: designSystem.colors.brand.info.purple.icon,
                 }}
               >
-                <HelpCircle size={16} />
+                <RiQuestionLine size={16} />
               </Box>
               <Box>
                 <Text

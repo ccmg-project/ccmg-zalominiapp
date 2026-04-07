@@ -92,6 +92,7 @@ const BottomNav: React.FC<BottomNavProps> = ({
         return (
           <BottomNavigation.Item
             key={item.key}
+            className={`tour-nav-${item.key}`}
             label={item.label}
             icon={
               <IconComponent

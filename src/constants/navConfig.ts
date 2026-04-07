@@ -1,24 +1,25 @@
 import { designSystem } from "./designSystem";
-import {
-  IoHomeOutline,
-  IoHomeSharp,
-  IoReaderOutline,
-  IoReader,
-  IoDocumentTextOutline,
-  IoDocumentText,
-  IoPersonOutline,
-  IoPersonSharp,
-} from "react-icons/io5";
-import { PiPencilSimpleLine, PiPencilSimpleLineFill } from "react-icons/pi";
-import { IconType } from "react-icons";
 
 import { t } from "@/i18n/index";
+import {
+  RemixiconComponentType,
+  RiHome4Line,
+  RiBookOpenLine,
+  RiFileTextLine,
+  RiUserLine,
+  RiEdit2Line,
+  RiHome4Fill,
+  RiBookOpenFill,
+  RiEdit2Fill,
+  RiFileTextFill,
+  RiUserFill,
+} from "@remixicon/react";
 
 export interface NavItem {
   key: string;
   label: string;
-  icon: IconType;
-  activeIcon?: IconType;
+  icon: RemixiconComponentType;
+  activeIcon?: RemixiconComponentType;
 }
 
 export const BOTTOM_NAV_HEIGHT = 50;
@@ -28,32 +29,32 @@ export const getBottomNavItems = (): NavItem[] => [
   {
     key: "home",
     label: t("navigation.home"),
-    icon: IoHomeOutline,
-    activeIcon: IoHomeSharp,
+    icon: RiHome4Line,
+    activeIcon: RiHome4Fill,
   },
   {
     key: "courses",
     label: t("navigation.courses"),
-    icon: IoReaderOutline,
-    activeIcon: IoReader,
+    icon: RiBookOpenLine,
+    activeIcon: RiBookOpenFill,
   },
   {
     key: "exam",
     label: t("navigation.exam"),
-    icon: PiPencilSimpleLine,
-    activeIcon: PiPencilSimpleLineFill,
+    icon: RiEdit2Line,
+    activeIcon: RiEdit2Fill,
   },
   {
     key: "essay",
     label: t("navigation.essay"),
-    icon: IoDocumentTextOutline,
-    activeIcon: IoDocumentText,
+    icon: RiFileTextLine,
+    activeIcon: RiFileTextFill,
   },
   {
     key: "account",
     label: t("navigation.account"),
-    icon: IoPersonOutline,
-    activeIcon: IoPersonSharp,
+    icon: RiUserLine,
+    activeIcon: RiUserFill,
   },
 ];
 

@@ -1,13 +1,15 @@
 import React from "react";
 import { Box, Icon, Text, useNavigate } from "zmp-ui";
-import { IconType } from "react-icons";
+
 import { designSystem } from "@/constants/designSystem";
+import { RemixiconComponentType } from "@remixicon/react";
 
 interface MenuItem {
   label: string;
-  icon: IconType;
+  icon: RemixiconComponentType;
   path?: string;
   onClick?: () => void;
+  id?: string;
 }
 
 const AccountMenu: React.FC<{ items: MenuItem[] }> = ({ items }) => {
@@ -19,6 +21,7 @@ const AccountMenu: React.FC<{ items: MenuItem[] }> = ({ items }) => {
         return (
           <Box
             key={index}
+            id={item.id}
             className="bg-white rounded-full py-2 pr-4 pl-2 flex items-center justify-between shadow-sm transition-colors"
             style={{
               cursor: "pointer",

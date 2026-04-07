@@ -8,7 +8,7 @@ import {
   AnswerOptionItem,
 } from "@/components/common";
 import AdModal from "@/components/common/AdModal";
-import { Lightbulb, EyeOff } from "lucide-react";
+
 import { designSystem } from "@/constants/designSystem";
 import { CustomButton } from "@/components/drawer";
 import PageHeader from "@/components/common/PageHeader";
@@ -16,6 +16,7 @@ import { t } from "@/i18n";
 import { useAdVideo } from "@/hooks/useAdVideo";
 import { usePageAdRateLimit } from "@/hooks/usePageAdRateLimit";
 import { IQuestion } from "@/types/Exam";
+import { RiLightbulbLine, RiEyeOffLine } from "@remixicon/react";
 
 interface Option {
   key: string;
@@ -236,9 +237,9 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
                 }`}
               >
                 {showExplanation ? (
-                  <EyeOff size={14} />
+                  <RiEyeOffLine size={14} />
                 ) : (
-                  <Lightbulb size={14} />
+                  <RiLightbulbLine size={14} />
                 )}
                 <span className="text-[12px] font-bold">{t("common.explanation")}</span>
               </button>

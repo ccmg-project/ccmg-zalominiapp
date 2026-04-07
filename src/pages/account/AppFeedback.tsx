@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { Page, Box, Text, Input, Select, useSnackbar } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
-import { IoStar, IoStarOutline } from "react-icons/io5";
+
 import { useTranslation } from "@/i18n";
 import PageHeader from "@/components/common/PageHeader";
 import CustomButton from "@/components/drawer/CustomButton";
 import { designSystem } from "@/constants/designSystem";
 import { useZaloOA } from "@/hooks/useZaloOA";
+import { RiStarLine } from "@remixicon/react";
+
 
 const { Option } = Select;
 
@@ -137,9 +139,9 @@ const AppFeedback: React.FC = () => {
                 className="cursor-pointer transition-transform active:scale-90"
               >
                 {star <= rating ? (
-                  <IoStar size={36} color={designSystem.colors.brand.star} />
+                  <RiStarLine size={36} color={designSystem.colors.brand.star} />
                 ) : (
-                  <IoStarOutline
+                  <RiStarLine
                     size={36}
                     color={designSystem.colors.gray[300]}
                   />

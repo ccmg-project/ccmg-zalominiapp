@@ -61,7 +61,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
         {(question || bottomActions) && (
           <Box className="flex items-center gap-3 pt-4 mt-2 border-t border-gray-100 flex-wrap justify-end">
             {bottomActions}
-            {question && <AskAIButton question={question} />}
+            {/* {question && <AskAIButton question={question} />} */}
           </Box>
         )}
       </Box>

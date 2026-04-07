@@ -35,7 +35,7 @@ export const useUserSync = (
 
                 // Create if not exists
                 if (!firestoreUser) {
-                    console.log('⚠️ useUserSync: User not found, creating new user...');
+                    console.log('⚠️ useUserSync: RiUserLine not found, creating new user...');
                     firestoreUser = await userService.createUserFromZalo(
                         zaloUser.id,
                         zaloUser.name,
@@ -44,7 +44,7 @@ export const useUserSync = (
                 }
 
                 if (isMounted) {
-                    console.log('✅ useUserSync: User synced:', firestoreUser.userName);
+                    console.log('✅ useUserSync: RiUserLine synced:', firestoreUser.userName);
                     setUser({
                         id: firestoreUser.uid,
                         name: firestoreUser.userName,

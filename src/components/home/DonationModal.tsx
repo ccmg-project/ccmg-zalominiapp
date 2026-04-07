@@ -1,13 +1,10 @@
 import React from "react";
 import { Modal, Box, Text, Button } from "zmp-ui";
 import { useTranslation } from "@/i18n";
-import {
-  IoCopyOutline,
-  IoBusinessOutline,
-  IoPersonOutline,
-  IoCardOutline,
-} from "react-icons/io5";
+
 import { copyToClipboard } from "@/utils/copyToClipboard";
+import { RiFileCopyLine, RiBuilding2Line, RiUserLine, RiBankCardLine } from "@remixicon/react";
+
 
 
 interface DonationModalProps {
@@ -54,7 +51,7 @@ const DonationModal: React.FC<DonationModalProps> = ({ visible, onClose }) => {
           {/* Bank Row */}
           <Box className="flex items-center gap-3 bg-gray-50 p-3 rounded-2xl border border-gray-100">
             <Box className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-blue-500">
-              <IoBusinessOutline size={20} />
+              <RiBuilding2Line size={20} />
             </Box>
             <Box className="flex-1">
               <Text className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">
@@ -67,7 +64,7 @@ const DonationModal: React.FC<DonationModalProps> = ({ visible, onClose }) => {
           {/* Account Name Row */}
           <Box className="flex items-center gap-3 bg-gray-50 p-3 rounded-2xl border border-gray-100">
             <Box className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-blue-500">
-              <IoPersonOutline size={20} />
+              <RiUserLine size={20} />
             </Box>
             <Box className="flex-1">
               <Text className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">
@@ -85,7 +82,7 @@ const DonationModal: React.FC<DonationModalProps> = ({ visible, onClose }) => {
             onClick={handleCopyAccountNumber}
           >
             <Box className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-blue-600">
-              <IoCardOutline size={20} />
+              <RiBankCardLine size={20} />
             </Box>
             <Box className="flex-1">
               <Text className="text-[10px] text-blue-400 uppercase font-bold tracking-wider">
@@ -96,7 +93,7 @@ const DonationModal: React.FC<DonationModalProps> = ({ visible, onClose }) => {
               </Text>
             </Box>
             <Box className="bg-blue-600 text-white p-2 rounded-xl shadow-sm">
-              <IoCopyOutline size={16} />
+              <RiFileCopyLine size={16} />
             </Box>
           </Box>
         </Box>

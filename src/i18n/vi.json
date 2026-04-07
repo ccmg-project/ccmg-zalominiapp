@@ -33,8 +33,8 @@
     "unknown": "Không xác định",
     "chatbot-name": "Trợ Lý AI Q-Broker",
     "chatbot-status": "Trợ lý trực tuyến",
-    "explanation":"Giải thích",
-    "askAI":"Hỏi AI"
+    "explanation": "Giải thích",
+    "askAI": "Hỏi AI"
   },
   "home": {
     "greeting": "Chào",
@@ -120,7 +120,8 @@
     "unknown_id": "Không xác định",
     "id_label": "ID:",
     "copy_id_success": "Đã sao chép ID",
-    "contribution": "Đóng góp ý kiến"
+    "contribution": "Đóng góp ý kiến",
+    "guide": "Hướng dẫn nhanh"
   },
   "term_of_use": {
     "title": "Điều khoản sử dụng",
@@ -521,6 +522,10 @@
       "chatbot": {
         "title": "Trợ lý ảo CCMG",
         "desc": "Hỏi đáp trực tiếp với AI về kiến thức thi cử và các vấn đề liên quan."
+      },
+      "exam_nav": {
+        "title": "Trải nghiệm ngay!",
+        "desc": "Khám phá trang chủ xong rồi, hãy trỏ sang tab Thi thử bên dưới để trải nghiệm ngay hệ thống ôn luyện nhé!"
       }
     },
     "exam": {
@@ -534,11 +539,15 @@
       },
       "search": {
         "title": "Tìm kiếm",
-        "desc": "Tìm nhanh bộ đề theo tên hoặc nội dung."
+        "desc": "Tìm nhanh bộ đề theo tên "
       },
       "filter": {
         "title": "Bộ lọc & Sắp xếp",
         "desc": "Sắp xếp theo thời gian hoặc lọc đề theo trạng thái đã làm."
+      },
+      "essay_nav": {
+        "title": "Chuyển sang Tự luận",
+        "desc": "Khi đã làm quen với trắc nghiệm, bấm sang tab Tự luận để rèn luyện kỹ năng phân tích sâu nhé!"
       }
     },
     "essay": {
@@ -553,6 +562,10 @@
       "list": {
         "title": "Nội dung ôn tập",
         "desc": "Danh sách các câu hỏi tự luận kèm nội dung chi tiết."
+      },
+      "detail_nav": {
+        "title": "Xem chi tiết",
+        "desc": "Lý thuyết luôn cần đi kèm giải thích. Trỏ vào một câu hỏi để xem chi tiết giải thích nhé!"
       }
     },
     "essay_detail": {
@@ -567,6 +580,10 @@
       "next": {
         "title": "Điều hướng",
         "desc": "Vuốt để chuyển sang câu hỏi tiếp theo."
+      },
+      "account_nav": {
+        "title": "Trang Tài khoản",
+        "desc": "Và cuối cùng, đừng quên dành một chút thời gian qua mục Tài khoản để cấu hình giao diện & ngôn ngữ sao cho dễ dùng nhé!"
       }
     },
     "account": {
@@ -577,6 +594,10 @@
       "menu": {
         "title": "Tùy chỉnh & Hỗ trợ",
         "desc": "Thay đổi ngôn ngữ, xem điều khoản hoặc gửi góp ý cho chúng tôi."
+      },
+      "support_nav": {
+        "title": "Hỗ trợ khách hàng",
+        "desc": "Khó khăn trong quá trình học? Hãy thử bấm vào mục Chăm sóc khách hàng để tôi hướng dẫn bạn cách liên hệ với đội ngũ hỗ trợ nhé!"
       }
     },
     "support": {
@@ -621,7 +642,7 @@
       "title": "Luyện Câu Sai",
       "emptyAlert": "Bạn không có câu sai nào để luyện tập!",
       "completeAlert": "Chúc mừng bạn đã hoàn thành phiên luyện tập!",
-      "completeTitle":"Hoàn thành",
+      "completeTitle": "Hoàn thành",
       "continue": "Tiếp tục",
       "finish": "Hoàn thành",
       "quitTitle": "Kết thúc luyện tập?",

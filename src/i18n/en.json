@@ -33,8 +33,8 @@
     "unknown": "Unknown",
     "chatbot-name": "Q-Broker AI Assistant",
     "chatbot-status": "Online",
-    "explanation":"Explain",
-    "askAI":"Ask AI"
+    "explanation": "Explain",
+    "askAI": "Ask AI"
   },
   "home": {
     "greeting": "Hi",
@@ -117,6 +117,7 @@
     "invite": "Invite Friends",
     "examGuide": "Exam Guide",
     "contribution": "App Feedback",
+    "guide": "Quick Start Guide",
     "loading_info": "Loading information...",
     "default_user": "Zalo User",
     "unknown_id": "Unknown",
@@ -522,6 +523,10 @@
       "chatbot": {
         "title": "CCMG AI Assistant",
         "desc": "Chat directly with AI about exams and related topics."
+      },
+      "exam_nav": {
+        "title": "Experience It Now!",
+        "desc": "Now that you've explored the homepage, click the Quiz tab below to experience the practice system!"
       }
     },
     "exam": {
@@ -540,6 +545,10 @@
       "filter": {
         "title": "Filter & Sort",
         "desc": "Sort by date or filter exams by completion status."
+      },
+      "essay_nav": {
+        "title": "Switch to Essay",
+        "desc": "Once you're familiar with the quizzes, click the Essay tab to practice deep analytical skills!"
       }
     },
     "essay": {
@@ -554,6 +563,10 @@
       "list": {
         "title": "Study Content",
         "desc": "List of essay questions with detailed content."
+      },
+      "detail_nav": {
+        "title": "View Details",
+        "desc": "Theory needs to be accompanied by explanation. Try clicking on a question below to see the detailed answer explanation!"
       }
     },
     "essay_detail": {
@@ -568,6 +581,10 @@
       "next": {
         "title": "Navigation",
         "desc": "Scroll to move to the next question"
+      },
+      "account_nav": {
+        "title": "Account Page",
+        "desc": "And finally, don't forget to spend some time in the Account section to configure the interface and language!"
       }
     },
     "account": {
@@ -578,6 +595,10 @@
       "menu": {
         "title": "Settings & Support",
         "desc": "Change language, view terms, or send us your feedback."
+      },
+      "support_nav": {
+        "title": "Customer Support",
+        "desc": "Having trouble studying? Try clicking on the Customer Support section, I'll show you how to contact the support team!"
       }
     },
     "support": {

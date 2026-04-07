@@ -1,8 +1,10 @@
 import React from "react";
 import { Box, Text, Icon } from "zmp-ui";
-import { IoChatbubbles, IoNotifications, IoCallOutline } from "react-icons/io5";
+
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
+import { RiMessage2Line, RiNotification3Line, RiPhoneLine } from "@remixicon/react";
+
 
 interface SupportActionProps {
   icon: React.ReactNode;
@@ -106,7 +108,7 @@ const SupportChannelList: React.FC<SupportChannelListProps> = ({
         {t("support.main_channels")}
       </Text.Title>
       <SupportAction
-        icon={<IoChatbubbles />}
+        icon={<RiMessage2Line />}
         label={t("support.chat_oa")}
         subLabel={t("support.chat_oa_desc")}
         onClick={onChatOA}
@@ -114,7 +116,7 @@ const SupportChannelList: React.FC<SupportChannelListProps> = ({
       />
       {!isFollowOA && (
         <SupportAction
-          icon={<IoNotifications />}
+          icon={<RiNotification3Line />}
           label={t("support.follow_oa")}
           subLabel={t("support.follow_oa_desc")}
           onClick={onFollowOA}
@@ -122,7 +124,7 @@ const SupportChannelList: React.FC<SupportChannelListProps> = ({
       )}
       {onLinkPhone && (
         <SupportAction
-          icon={<IoCallOutline />}
+          icon={<RiPhoneLine />}
           label={t("support.link_phone")}
           subLabel={t("support.link_phone_desc")}
           onClick={onLinkPhone}

@@ -11,7 +11,14 @@ import {
 } from "@/types/CourseContent";
 import { designSystem } from "@/constants/designSystem";
 import PageHeader from "@/components/common/PageHeader";
-import { BookOpen, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  RiBookOpenLine,
+  RiArrowDownSLine,
+  RiArrowUpSLine,
+} from "@remixicon/react";
+import { useScrollRestoration } from "@/hooks/useScrollRestoration";
+
+
 const letters = [
   "a",
   "b",
@@ -184,9 +191,15 @@ const SubSectionCard: React.FC<{ sub: SubSection; defaultOpen?: boolean }> = ({
           {sub.title}
         </Text>
         {open ? (
-          <ChevronUp size={16} color={designSystem.colors.brand.secondary} />
+          <RiArrowUpSLine
+            size={16}
+            color={designSystem.colors.brand.secondary}
+          />
         ) : (
-          <ChevronDown size={16} color={designSystem.colors.brand.secondary} />
+          <RiArrowDownSLine
+            size={16}
+            color={designSystem.colors.brand.secondary}
+          />
         )}
       </button>
 
@@ -299,11 +312,7 @@ const SectionCard: React.FC<{
 
     {/* Sub-sections */}
     {section.subsections.map((sub, i) => (
-      <SubSectionCard
-        key={sub.id}
-        sub={sub}
-        defaultOpen={false}
-      />
+      <SubSectionCard key={sub.id} sub={sub} defaultOpen={false} />
     ))}
   </Box>
 );
@@ -313,6 +322,12 @@ const CourseDetailPage: React.FC = () => {
   const { courseIndex } = useParams<{ courseIndex: string }>();
   const navigate = useNavigate();
   const idx = parseInt(courseIndex || "0", 10);
+
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const { savePosition } = useScrollRestoration(
+    `course_detail_scroll_${idx}`,
+    scrollRef as React.RefObject<HTMLElement>,
+  );
 
   const course = mockCourses[idx];
   const content: CourseContent | undefined = mockCourseContents.find(
@@ -347,7 +362,11 @@ const CourseDetailPage: React.FC = () => {
         textColor={designSystem.colors.text.primary}
       />
 
-      <Box className="flex-1 overflow-y-auto no-scrollbar pb-10">
+      <Box
+        ref={scrollRef as any}
+        onScroll={() => savePosition()}
+        className="flex-1 overflow-y-auto no-scrollbar pb-20"
+      >
         {/* Hero thumbnail */}
         <Box className="relative h-44 overflow-hidden">
           <img
@@ -391,7 +410,7 @@ const CourseDetailPage: React.FC = () => {
                   }}
                 >
                   <Box className="flex items-center gap-2 mb-2">
-                    <BookOpen
+                    <RiBookOpenLine
                       size={16}
                       color={designSystem.colors.brand.blue}
                     />
@@ -418,7 +437,10 @@ const CourseDetailPage: React.FC = () => {
                 className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
                 style={{ backgroundColor: designSystem.colors.brand.blueLight }}
               >
-                <BookOpen size={28} color={designSystem.colors.brand.blue} />
+                <RiBookOpenLine
+                  size={28}
+                  color={designSystem.colors.brand.blue}
+                />
               </Box>
               <Text
                 className="font-bold text-base mb-2"

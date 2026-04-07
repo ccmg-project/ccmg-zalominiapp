@@ -1,11 +1,9 @@
 import React from "react";
 import { Sheet, Box, Text } from "zmp-ui";
-import {
-    IoPersonCircleOutline,
-    IoStatsChartOutline,
-    IoFingerPrintOutline,
-} from "react-icons/io5";
+
 import CustomButton from "../drawer/CustomButton";
+import { RiAccountCircleLine, RiBarChartLine, RiFingerprintLine } from "@remixicon/react";
+
 
 interface UserPermissionModalProps {
     visible: boolean;
@@ -23,21 +21,21 @@ const UserPermissionModal: React.FC<UserPermissionModalProps> = ({
     const requirements = [
         {
             id: "personalization",
-            icon: IoPersonCircleOutline,
+            icon: RiAccountCircleLine,
             title: "Cá nhân hóa trải nghiệm",
             description: "Hiển thị tên và ảnh đại diện của bạn trong ứng dụng.",
             color: "#2196F3",
         },
         {
             id: "history",
-            icon: IoStatsChartOutline,
+            icon: RiBarChartLine,
             title: "Lưu kết quả học tập",
             description: "Gắn kết quả thi và tiến trình học tập vào tài khoản của bạn.",
             color: "#4CAF50",
         },
         {
             id: "security",
-            icon: IoFingerPrintOutline,
+            icon: RiFingerprintLine,
             title: "Định danh tài khoản",
             description: "Đảm bảo dữ liệu của bạn được bảo mật và chính chủ.",
             color: "#FF9800",
@@ -55,7 +53,7 @@ const UserPermissionModal: React.FC<UserPermissionModalProps> = ({
         >
             <Box className="p-4 flex flex-col items-center pb-10">
                 <Box className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
-                    <IoPersonCircleOutline size={32} className="text-[#2196F3]" />
+                    <RiAccountCircleLine size={32} className="text-[#2196F3]" />
                 </Box>
 
                 <Box className="text-center mb-6">

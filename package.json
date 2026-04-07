@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@react-icons/all-files": "^4.1.0",
+    "@remixicon/react": "^4.9.0",
     "axios": "^1.13.2",
     "driver.js": "^1.4.0",
     "firebase": "^12.7.0",

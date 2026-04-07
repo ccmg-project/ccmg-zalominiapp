@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { Box, Text, Modal } from "zmp-ui";
-import { IoLocationOutline, IoOpenOutline } from "react-icons/io5";
+
 import api from "zmp-sdk";
 import { Course } from "@/types/Course";
 import { t } from "@/i18n";
 import CustomButton from "@/components/drawer/CustomButton";
 import { designSystem } from "@/constants/designSystem";
+import { RiMapPinLine, RiExternalLinkLine } from "@remixicon/react";
+
 
 interface CourseCardProps {
   course: Course;
@@ -85,7 +87,7 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
               {/* Mode */}
               {course.learningMode && (
                 <Box className="flex items-center gap-1">
-                  <IoLocationOutline size={12} />
+                  <RiMapPinLine size={12} />
                   <span>{course.learningMode}</span>
                 </Box>
               )}
@@ -139,7 +141,7 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
             style={{ backgroundColor: designSystem.colors.brand.blueLight }}
             className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
           >
-            <IoOpenOutline
+            <RiExternalLinkLine
               size={32}
               style={{ color: designSystem.colors.brand.blue }}
             />

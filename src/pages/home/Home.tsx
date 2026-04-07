@@ -14,6 +14,7 @@ import {
   useDevModal,
   DevModalComponent,
 } from "@/components/common/useDevModal";
+import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 
 const HomePage = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -36,6 +37,16 @@ const HomePage = () => {
   // SỬA TẠI ĐÂY: Lấy đúng các thuộc tính mà Hook trả về
   const { visible, showDevModal, hideDevModal } = useDevModal();
 
+  const { savePosition } = useScrollRestoration(
+    "home_page_scroll",
+    scrollContainerRef as React.RefObject<HTMLElement>,
+  );
+
+  const onScroll = (e: any) => {
+    handleScroll(e);
+    savePosition();
+  };
+
   return (
     <Page
       className="relative flex flex-col h-screen"
@@ -48,7 +59,7 @@ const HomePage = () => {
       {/* Scrollable Content Area */}
       <Box
         ref={scrollContainerRef as any}
-        onScroll={handleScroll}
+        onScroll={onScroll}
         className="flex-1 overflow-y-auto pb-32 no-scrollbar"
       >
         {/* Informational Banners */}

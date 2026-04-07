@@ -1,12 +1,11 @@
 import React from "react";
 import { Sheet, Box, Text } from "zmp-ui";
-import {
-  IoCheckmarkCircleOutline,
-  IoNotificationsOutline,
-} from "react-icons/io5";
+
 import { CustomButton } from "../drawer";
 import { t } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
+import { RiCheckboxCircleLine, RiNotification3Line } from "@remixicon/react";
+
 
 interface PhoneRequestModal2Props {
   visible: boolean;
@@ -25,14 +24,14 @@ const PhoneRequestModal2: React.FC<PhoneRequestModal2Props> = ({
   const reasons = [
     {
       id: "unlock",
-      icon: IoCheckmarkCircleOutline,
+      icon: RiCheckboxCircleLine,
       title: t("phone_request2.reasons.unlock.title"),
       description: t("phone_request2.reasons.unlock.desc"),
       color: "#00D68F", // Green
     },
     {
       id: "notification",
-      icon: IoNotificationsOutline,
+      icon: RiNotification3Line,
       title: t("phone_request2.reasons.notification.title"),
       description: t("phone_request2.reasons.notification.desc"),
       color: "#9C27B0", // Purple
@@ -50,7 +49,7 @@ const PhoneRequestModal2: React.FC<PhoneRequestModal2Props> = ({
     >
       <Box className="p-4 flex flex-col items-center pb-10">
         <Box className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
-          <IoCheckmarkCircleOutline size={36} style={{ color: designSystem.colors.brand.primary }} />
+          <RiCheckboxCircleLine size={36} style={{ color: designSystem.colors.brand.primary }} />
         </Box>
 
         <Text.Title size="large" className="font-bold text-center mb-2">

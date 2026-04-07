@@ -1,9 +1,11 @@
 import React from "react";
-import { IoGift, IoRibbon } from "react-icons/io5";
+
 
 import { Box, Text } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
+import { RiGiftLine, RiAwardLine } from "@remixicon/react";
+
 
 interface BenefitItemProps {
   icon: React.ReactNode;
@@ -59,7 +61,7 @@ const BenefitList = () => {
         {/* Benefit 1 */}
         <BenefitItem
           icon={
-            <IoRibbon
+            <RiAwardLine
               size={24}
               style={{ color: designSystem.colors.brand.secondary }}
             />
@@ -69,7 +71,7 @@ const BenefitList = () => {
         />
         <BenefitItem
           icon={
-            <IoGift
+            <RiGiftLine
               size={24}
               style={{ color: designSystem.colors.brand.secondary }}
             />

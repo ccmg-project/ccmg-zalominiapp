@@ -3,9 +3,11 @@ import { Box, Text } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import QBrokerImage from "@/assets/images/Q-BROKER.png";
-import { HiMiniCheckBadge } from "react-icons/hi2";
+
 import GresaLogo from "@/assets/images/Logo_GRESA.png";
 import VrLogo from "@/assets/images/Logo_vars.png";
+import { RiVerifiedBadgeLine } from "@remixicon/react";
+
 
 interface ShareCardProps {
   id?: string;
@@ -133,7 +135,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
               >
                 {userName}
               </Text>
-              <HiMiniCheckBadge
+              <RiVerifiedBadgeLine
                 size={24}
                 color={designSystem.colors.brand.mint}
               />

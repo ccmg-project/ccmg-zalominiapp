@@ -2,8 +2,10 @@ import React from "react";
 import { Page, Box, Text, useNavigate } from "zmp-ui";
 import { PageHeader } from "@/components/common";
 import { t } from "@/i18n";
-import { IoBook, IoCheckmarkCircle, IoTime, IoTrophy } from "react-icons/io5";
+
 import { useScrollToTop } from "@/hooks/useScrollToTop";
+import { RiBookLine, RiCheckboxCircleLine, RiTimeLine, RiTrophyLine } from "@remixicon/react";
+
 
 const GuideStep = ({
   icon,
@@ -74,25 +76,25 @@ const ExamGuide = () => {
         <Box className="px-2 ">
           <GuideStep
             step={1}
-            icon={<IoBook />}
+            icon={<RiBookLine />}
             title={t("exam_guide.steps.step1.title")}
             description={t("exam_guide.steps.step1.desc")}
           />
           <GuideStep
             step={2}
-            icon={<IoTime />}
+            icon={<RiTimeLine />}
             title={t("exam_guide.steps.step2.title")}
             description={t("exam_guide.steps.step2.desc")}
           />
           <GuideStep
             step={3}
-            icon={<IoCheckmarkCircle />}
+            icon={<RiCheckboxCircleLine />}
             title={t("exam_guide.steps.step3.title")}
             description={t("exam_guide.steps.step3.desc")}
           />
           <GuideStep
             step={4}
-            icon={<IoTrophy />}
+            icon={<RiTrophyLine />}
             title={t("exam_guide.steps.step4.title")}
             description={t("exam_guide.steps.step4.desc")}
             isLast

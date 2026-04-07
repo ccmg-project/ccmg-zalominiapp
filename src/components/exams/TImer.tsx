@@ -1,9 +1,10 @@
-import { Timer } from "lucide-react";
+
 import React from "react";
 import { Box, Text } from "zmp-ui";
 import { CustomButton } from "../drawer";
 import { t } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
+import { RiTimerLine   } from "@remixicon/react";
 
 interface TImerProps {
   minutes: number;
@@ -37,7 +38,7 @@ export const TImer: React.FC<TImerProps> = ({
       {/* Timer — Left */}
       <Box className="flex items-center gap-1.5">
         <span className="text-base">
-          <Timer size={18} color={designSystem.colors.text.primary} />
+          <RiTimerLine size={18} color={designSystem.colors.text.primary} />
         </span>
         <Text
           className="text-xl font-bold tracking-widest"

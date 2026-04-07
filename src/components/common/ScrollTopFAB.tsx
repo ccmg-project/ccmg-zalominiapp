@@ -1,8 +1,10 @@
 import { useAtomValue } from "jotai";
-import { IoArrowUp } from "react-icons/io5";
+
 import { scrollStateAtom } from "@/state/scrollState";
 import { designSystem } from "@/constants/designSystem";
 import CustomButton from "@/components/drawer/CustomButton";
+import { RiArrowUpLine } from "@remixicon/react";
+
 
 /**
  * Global Floating Action Button for scrolling to top
@@ -26,7 +28,7 @@ export const ScrollTopFAB = () => {
         }}
         icon={
           <div className="animate-bounce-subtle flex items-center justify-center">
-            <IoArrowUp size={24} />
+            <RiArrowUpLine size={24} />
           </div>
         }
       />
