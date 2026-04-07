@@ -4,19 +4,19 @@ import banner1 from "@/assets/images/banner1.jpg";
 import banner6 from "@/assets/images/banner6.jpg";
 import banner7 from "@/assets/images/banner7.jpg";
 
-const ALTOPICS = [
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774753864/C%C4%90_1_hhgrgk_lbus6q.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754052/CD2_wfcjlq_ixguou.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774753864/CD3_yc0wye_lyswuq.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774753864/C%C4%90_1_hhgrgk_lbus6q.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774753864/CD5_slnd0c_ssvkcc.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774753901/CD6_zzrr9g_a8byip.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754045/CD7_rxtzep_agqow7.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754046/CD8_gxgnrm_wymjk6.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754046/CD9_kslyqt_s2gp62.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754054/CD10_msnble_wfjj2l.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754054/CD11_n2vepp_rwyrbj.png",
-  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754055/CD12_rebrbv_rfl4nu.png",
+const ALTOPICSIMAGES = [
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526528/cd1_shykll.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526528/cd2_bbjpaq.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526528/cd3_w2jsbp.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526528/cd4_rn3tra.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526527/cd5_jxfmdv.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526527/cd6_omdasi.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526527/cd7_dvvhuu.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526526/cd8_m1nn9p.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526526/cd9_pcm4ad.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526526/cd10_lqxw4d.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526525/cd11_xv5vog.png",
+  "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto/f_auto/v1775526525/cd12_rbhgew.png",
   "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754055/CD13_zpim5x_ihsx1i.png",
   "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754056/CD14_mzl4q5_egxwoo.png",
   "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_400/v1774754056/CD14_mzl4q5_egxwoo.png",
@@ -56,10 +56,11 @@ export const mockCourses: Course[] = [
     "Chuyên đề 3: Các quy định pháp luật về đất đai liên quan đến kinh doanh bất động sản",
     "Chuyên đề 4: Các quy định pháp luật về đầu tư liên quan đến kinh doanh bất động sản",
     "Chuyên đề 5: Các quy định pháp luật về dân sự liên quan đến kinh doanh bất động sản",
-    "Chuyên đề 6: Các quy định pháp luật về công chứng liên quan đến kinh doanh bất động sản",
-    "Chuyên đề 7: Các quy định pháp luật về doanh nghiệp liên quan đến kinh doanh bất động sản",
-    "Chuyên đề 8: Các quy định pháp luật về thuế, phí, lệ phí liên quan đến kinh doanh bất động sản",
-    "Chuyên đề 10: Các quy định pháp luật về xử lý vi phạm hành chính liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 6: Pháp luật về công chứng liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 7: Pháp luật về doanh nghiệp liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 8: Pháp luật về thuế, phí, lệ phí liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 9: Pháp luật về phòng chống rửa tiền liên quan đến kinh doanh bất động sản",
+    "Chuyên đề 10: Pháp luật về xử lý vi phạm hành chính liên quan đến kinh doanh bất động sản",
     "Chuyên đề 11: Tổng quan chung về thị trường bất động sản",
     "Chuyên đề 12: Nguyên lý hình giá bất động sản và tư vấn giá bất động sản",
     "Chuyên đề 13: Tổng quan về dịch vụ môi giới bất động sản",
@@ -74,7 +75,7 @@ export const mockCourses: Course[] = [
     level: "Cơ bản",
     learningMode: "Online",
     language: "Vietnamese",
-    thumbnail: ALTOPICS[i] || ALTOPICS[ALTOPICS.length - 1], // Xử lý nếu dư mảng so với số ảnh
+    thumbnail: ALTOPICSIMAGES[i] || ALTOPICSIMAGES[ALTOPICSIMAGES.length - 1], // Xử lý nếu dư mảng so với số ảnh
     // link: "https://ccmg.automationland.vn/",
   })) as Course[]),
 

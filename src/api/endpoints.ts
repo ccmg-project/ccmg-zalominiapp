@@ -6,6 +6,10 @@
 export const API_ENDPOINTS = {
   // Authentication
   AUTH: {
+    // AUTH API v0
+    LOGIN: "/auth/login",
+
+    //  AUTH API v1
     ZALO_LOGIN: "/v1/auth/zalo-login",
     REFRESH_TOKEN: "/v1/auth/refresh-token",
     LOGOUT: "/v1/auth/logout",
@@ -15,10 +19,19 @@ export const API_ENDPOINTS = {
 
   // Users
   USERS: {
-    BASE: "/v1/users",
-    ME: "/v1/users/me",
-    PROFILE: "/v1/users/me", // Alias for backward compatibility
-    UPDATE: "/v1/users/me",
+    //  USERS API v0
+    BASE: "/users",
+    PROFILE: "/users/profile",
+    BY_ID: (id: string) => `/users/${id}`,
+    BY_ZALO_ID: (zaloId: string) => `/users/zalo/${zaloId}`,
+    UPDATE: (id: string) => `/users/${id}`,
+    DELETE: (id: string) => `/users/${id}`,
+
+    //  USERS API v1
+    // BASE: "/v1/users",
+    // ME: "/v1/users/me",
+    // PROFILE: "/v1/users/me", // Alias for backward compatibility
+    // UPDATE: "/v1/users/me",
   },
 
   // Courses
@@ -39,8 +52,7 @@ export const API_ENDPOINTS = {
   QUESTIONS: {
     BASE: "/questions",
     BY_ID: (id: string) => `/questions/${id}`,
-    BY_CATEGORY: (category: string) =>
-      `/questions?category=${category}`,
+    BY_CATEGORY: (category: string) => `/questions?category=${category}`,
   },
 
   // Exams
@@ -51,8 +63,7 @@ export const API_ENDPOINTS = {
     STATISTICS: "/exams/statistics",
     HISTORY: "/exams/history",
     HISTORY_BY_EXAM: (examId: string) => `/exams/${examId}/history`,
-    HISTORY_DETAIL: (historyId: string) =>
-      `/exams/history/${historyId}`,
+    HISTORY_DETAIL: (historyId: string) => `/exams/history/${historyId}`,
   },
 
   // Flashcards
@@ -85,7 +96,6 @@ export const API_ENDPOINTS = {
   ANNOUNCEMENTS: {
     ACTIVE: "/announcements/active",
   },
-
 } as const;
 
 export default API_ENDPOINTS;

@@ -32,7 +32,9 @@
     "submit": "Nộp bài",
     "unknown": "Không xác định",
     "chatbot-name": "Trợ Lý AI Q-Broker",
-    "chatbot-status": "Trợ lý trực tuyến"
+    "chatbot-status": "Trợ lý trực tuyến",
+    "explanation":"Giải thích",
+    "askAI":"Hỏi AI"
   },
   "home": {
     "greeting": "Chào",

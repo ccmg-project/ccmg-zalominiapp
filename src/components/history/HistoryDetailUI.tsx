@@ -261,11 +261,12 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
             content={currentQ.content}
             questionLabel={`${t("history.questionPrefix")} ${currentIndex + 1} :`}
             labelClassName="font-bold text-base"
-            rightContent={
+            question={questions[currentIndex]}
+            bottomActions={
               currentQ.explanation ? (
                 <button
                   onClick={handleExplanationClick}
-                  className={`flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-sm ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
                     showExplanation
                       ? "bg-orange-500 text-white hover:bg-orange-600"
                       : isExplanationUnlocked
@@ -274,10 +275,11 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                   }`}
                 >
                   {showExplanation ? (
-                    <EyeOff size={20} />
+                    <EyeOff size={14} />
                   ) : (
-                    <Lightbulb size={20} />
-                  )}
+                    <Lightbulb size={14} />
+               )}
+                  <span className="text-[12px] font-bold">Giải thích</span>
                 </button>
               ) : undefined
             }

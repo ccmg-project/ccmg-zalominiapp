@@ -106,7 +106,9 @@ const WrongQuestionsPage: React.FC = () => {
               <Text className="text-white text-4xl font-black">
                 {questions.length}
               </Text>
-              <Text className="text-white opacity-80 text-sm">{t("wrongQuestions.stats.questions")}</Text>
+              <Text className="text-white opacity-80 text-sm">
+                {t("wrongQuestions.stats.questions")}
+              </Text>
             </Box>
           </Box>
 

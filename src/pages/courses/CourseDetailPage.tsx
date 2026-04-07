@@ -12,13 +12,42 @@ import {
 import { designSystem } from "@/constants/designSystem";
 import PageHeader from "@/components/common/PageHeader";
 import { BookOpen, ChevronDown, ChevronUp } from "lucide-react";
+const letters = [
+  "a",
+  "b",
+  "c",
+  "d",
+  "đ",
+  "e",
+  "g",
+  "h",
+  "i",
+  "k",
+  "l",
+  "m",
+  "n",
+  "o",
+  "p",
+  "q",
+  "r",
+  "s",
+  "t",
+  "u",
+  "v",
+  "x",
+  "y",
+];
 
 // Render a single content block
-const RenderBlock: React.FC<{ block: ContentBlock }> = ({ block }) => {
+const RenderBlock: React.FC<{
+  block: ContentBlock;
+  startIndex?: number;
+  alphaStartIndex?: number;
+}> = ({ block, startIndex = 1, alphaStartIndex = 1 }) => {
   if (block.type === "paragraph") {
     return (
       <Text
-        className="text-sm leading-relaxed mb-3"
+        className={`text-sm leading-relaxed mb-3 ${block.indent ? "pl-[44px]" : ""}`}
         style={{ color: designSystem.colors.text.secondary }}
       >
         {block.text}
@@ -47,28 +76,63 @@ const RenderBlock: React.FC<{ block: ContentBlock }> = ({ block }) => {
     );
   }
 
-  if (block.type === "note") {
+  if (block.type === "ordered-list" && block.items) {
     return (
-      <Box
-        className="px-3 py-2 rounded-lg mb-3"
-        style={{
-          backgroundColor: designSystem.colors.brand.info.blue.bg,
-          borderLeft: `3px solid ${designSystem.colors.brand.info.blue.icon}`,
-        }}
-      >
-        <Text
-          className="text-xs italic"
-          style={{ color: designSystem.colors.brand.info.blue.icon }}
-        >
-          {block.text}
-        </Text>
-      </Box>
+      <ol className="mb-3 space-y-2 pl-1">
+        {block.items.map((item, i) => (
+          <li key={i} className="flex items-start gap-2">
+            <span
+              className="text-sm font-bold flex-shrink-0 min-w-[20px]"
+              style={{ color: designSystem.colors.brand.blue }}
+            >
+              {(block.startIndex ?? startIndex) + i}.
+            </span>
+            <Text
+              className="text-sm leading-relaxed"
+              style={{ color: designSystem.colors.text.secondary }}
+            >
+              {item}
+            </Text>
+          </li>
+        ))}
+      </ol>
+    );
+  }
+
+  if (block.type === "alpha-list" && block.items) {
+    let startIdx = alphaStartIndex;
+    if (block.startIndex) {
+      startIdx = block.startIndex;
+    } else if (block.startAlpha) {
+      const idx = letters.indexOf(block.startAlpha);
+      if (idx !== -1) startIdx = idx + 1;
+    }
+
+    return (
+      <ol className="mb-3 space-y-2 pl-4">
+        {block.items.map((item, i) => (
+          <li key={i} className="flex items-start gap-2">
+            <span
+              className="text-sm font-semibold flex-shrink-0 min-w-[20px]"
+              style={{ color: designSystem.colors.text.secondary }}
+            >
+              {letters[startIdx + i - 1] || "?"})
+            </span>
+            <Text
+              className="text-sm leading-relaxed"
+              style={{ color: designSystem.colors.text.secondary }}
+            >
+              {item}
+            </Text>
+          </li>
+        ))}
+      </ol>
     );
   }
 
   if (block.type === "image" && block.url) {
     return (
-      <Box className="mb-4 rounded-xl overflow-hidden"                                                                    >
+      <Box className="mb-4 rounded-xl overflow-hidden">
         <img
           src={block.url}
           alt={block.caption || "Hình minh họa"}
@@ -79,10 +143,7 @@ const RenderBlock: React.FC<{ block: ContentBlock }> = ({ block }) => {
           }}
         />
         {block.caption && (
-          <Box
-            className="px-3 py-2"
-            // style={{ backgroundColor: designSystem.colors.background.secondary }}
-          >
+          <Box className="px-3 py-2">
             <Text
               className="text-xs text-center italic"
               style={{ color: designSystem.colors.text.muted }}
@@ -120,7 +181,7 @@ const SubSectionCard: React.FC<{ sub: SubSection; defaultOpen?: boolean }> = ({
           className="text-sm font-semibold flex-1 pr-2"
           style={{ color: designSystem.colors.brand.primary }}
         >
-          {sub.id}. {sub.title}
+          {sub.title}
         </Text>
         {open ? (
           <ChevronUp size={16} color={designSystem.colors.brand.secondary} />
@@ -135,9 +196,37 @@ const SubSectionCard: React.FC<{ sub: SubSection; defaultOpen?: boolean }> = ({
           className="px-4 pt-3 pb-1"
           style={{ backgroundColor: designSystem.colors.background.primary }}
         >
-          {sub.content.map((block, i) => (
-            <RenderBlock key={i} block={block} />
-          ))}
+          {(() => {
+            let currentOrderedIndex = 1;
+            let currentAlphaIndex = 1;
+            return sub.content.map((block, i) => {
+              const startIndex = currentOrderedIndex;
+              const alphaStartIndex = currentAlphaIndex;
+
+              if (block.type === "ordered-list") {
+                const s = block.startIndex ?? currentOrderedIndex;
+                currentOrderedIndex = s + (block.items?.length || 0);
+                // NEW: Reset alpha indexing when hitting a numeric point
+                currentAlphaIndex = 1;
+              } else if (block.type === "alpha-list") {
+                let s = block.startIndex ?? currentAlphaIndex;
+                if (block.startAlpha) {
+                  const idx = letters.indexOf(block.startAlpha);
+                  if (idx !== -1) s = idx + 1;
+                }
+                currentAlphaIndex = s + (block.items?.length || 0);
+              }
+
+              return (
+                <RenderBlock
+                  key={i}
+                  block={block}
+                  startIndex={startIndex}
+                  alphaStartIndex={alphaStartIndex}
+                />
+              );
+            });
+          })()}
         </Box>
       )}
     </Box>
@@ -156,10 +245,12 @@ const SectionCard: React.FC<{
       style={{ backgroundColor: `${designSystem.colors.brand.blue}10` }}
     >
       <Box
-        className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
+        className="min-w-[28px] h-7 px-1.5 rounded-lg flex items-center justify-center flex-shrink-0"
         style={{ backgroundColor: designSystem.colors.brand.blue }}
       >
-        <Text className="text-xs font-black text-white">{section.id}</Text>
+        <Text className="text-[11px] font-black text-white uppercase text-center leading-tight">
+          {section.label || section.id}
+        </Text>
       </Box>
       <Text
         className="text-sm font-bold flex-1 leading-snug"
@@ -169,12 +260,49 @@ const SectionCard: React.FC<{
       </Text>
     </Box>
 
+    {/* Direct content */}
+    {section.content && (
+      <Box className="px-4 mb-2">
+        {(() => {
+          let currentOrderedIndex = 1;
+          let currentAlphaIndex = 1;
+          return section.content.map((block, i) => {
+            const startIndex = currentOrderedIndex;
+            const alphaStartIndex = currentAlphaIndex;
+
+            if (block.type === "ordered-list") {
+              const s = block.startIndex ?? currentOrderedIndex;
+              currentOrderedIndex = s + (block.items?.length || 0);
+              // NEW: Reset alpha indexing when hitting a numeric point
+              currentAlphaIndex = 1;
+            } else if (block.type === "alpha-list") {
+              let s = block.startIndex ?? currentAlphaIndex;
+              if (block.startAlpha) {
+                const idx = letters.indexOf(block.startAlpha);
+                if (idx !== -1) s = idx + 1;
+              }
+              currentAlphaIndex = s + (block.items?.length || 0);
+            }
+
+            return (
+              <RenderBlock
+                key={i}
+                block={block}
+                startIndex={startIndex}
+                alphaStartIndex={alphaStartIndex}
+              />
+            );
+          });
+        })()}
+      </Box>
+    )}
+
     {/* Sub-sections */}
     {section.subsections.map((sub, i) => (
       <SubSectionCard
         key={sub.id}
         sub={sub}
-        defaultOpen={sectionIndex === 0 && i === 0}
+        defaultOpen={false}
       />
     ))}
   </Box>

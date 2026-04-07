@@ -21,3 +21,4 @@ export type { AnswerOptionItem, AnswerOptionsProps } from "./AnswerOptions";
 export { default as CustomModal } from "./Modal";
 export type { CustomModalProps, ModalAction } from "./Modal";
 export { default as PracticeQuizView } from "./PracticeQuizView";
+export * from "./AskAIButton";

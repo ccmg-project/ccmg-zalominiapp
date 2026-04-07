@@ -32,7 +32,9 @@
     "submit": "Submit",
     "unknown": "Unknown",
     "chatbot-name": "Q-Broker AI Assistant",
-    "chatbot-status": "Online"
+    "chatbot-status": "Online",
+    "explanation":"Explain",
+    "askAI":"Ask AI"
   },
   "home": {
     "greeting": "Hi",
@@ -407,7 +409,7 @@
       "actions": {
         "viewReview": "Review Answers",
         "retry": "Retry",
-        "share": "Share achievement on Zalo"
+        "share": "Share on Zalo"
       }
     },
     "info": {
@@ -620,7 +622,36 @@
       "title": "Practice Mistakes",
       "emptyAlert": "You don't have any wrong questions to practice!",
       "completeAlert": "Congratulations! You have completed the practice session!",
-      "completeTitle":"Congratulations!",
+      "completeTitle": "Congratulations!",
+      "continue": "Continue",
+      "finish": "Finish",
+      "quitTitle": "End practice?",
+      "quitDesc": "Your progress will not be lost. You can come back at any time.",
+      "quitConfirm": "End"
+    }
+  },
+  "bookmarks": {
+    "title": "Saved Questions",
+    "confirmClear": "Are you sure you want to clear all saved questions?",
+    "clearAll": "Clear all",
+    "suggestions": "Study Suggestions",
+    "practiceNow": "Practice Now",
+    "practiceDesc": "Review and practice all wrong questions. Correct answers will be automatically removed.",
+    "startPractice": "Start Practice",
+    "emptyState": {
+      "title": "No questions saved yet",
+      "desc": "Tap the Bookmark icon in the toolbar below each question to save important ones.",
+      "button": "Explore Quizzes"
+    },
+    "stats": {
+      "total": "Total questions saved",
+      "questions": "questions"
+    },
+    "practice": {
+      "title": "Practice Saved Questions",
+      "emptyAlert": "You don't have any saved questions!",
+      "completeAlert": "Congratulations! You have completed the practice session!",
+      "completeTitle": "Congratulations!",
       "continue": "Continue",
       "finish": "Finish",
       "quitTitle": "End practice?",
@@ -629,4 +660,3 @@
     }
   }
 }
-

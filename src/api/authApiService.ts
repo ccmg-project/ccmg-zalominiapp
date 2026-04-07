@@ -16,49 +16,7 @@ export interface LoginRequest {
 }
 
 /**
- * Server User DTO
- */
-export interface BackendUserDto {
-  uid: string;
-  name: string;
-  zaloId?: string;
-  email?: string;
-  phoneNumber?: string;
-  avatar?: string;
-  provider: string;
-}
-
-/**
- * Server Token Pair
- */
-export interface BackendTokenPair {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-}
-
-/**
- * Server Auth Response
- */
-export interface BackendAuthResponse {
-  user: BackendUserDto;
-  tokens: BackendTokenPair;
-}
-
-/**
- * Global API Response Wrapper
- */
-export interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-  message: string;
-  statusCode: number;
-  timestamp: string;
-  path: string;
-}
-
-/**
- * Legacy Login Response for internal client compatibility
+ * Login Response Interface
  */
 export interface LoginResponse {
   success: boolean;
@@ -72,7 +30,6 @@ export interface LoginResponse {
       email?: string;
     };
     backendToken: string;
-    refreshToken?: string;
   };
   message?: string;
 }
@@ -105,9 +62,8 @@ export class AuthApiService {
       }
 
       // Gọi API bằng apiClient để tự động handle headers và baseUrl
-      // Sử dụng /v1/auth/zalo-login theo backend mới
-      const response = await apiClient.post<ApiResponse<BackendAuthResponse>>(
-        API_ENDPOINTS.AUTH.ZALO_LOGIN,
+      const response = await apiClient.post<LoginResponse>(
+        API_ENDPOINTS.AUTH.LOGIN,
         request,
         {
           headers: {
@@ -117,65 +73,23 @@ export class AuthApiService {
         },
       );
 
-      const serverResponse = response.data;
+      const data = response.data;
 
       // LOG ĐỂ DEBUG: Xem cấu trúc response thực tế từ backend
-      console.log("📦 RAW Backend Response:", JSON.stringify(serverResponse, null, 2));
+      console.log("📦 RAW Backend Response:", JSON.stringify(data, null, 2));
 
-      if (serverResponse.success && serverResponse.data) {
-        const { user, tokens } = serverResponse.data;
-        console.log("✅ Login successful:", user.name);
-
-        // Map server implementation to client-side LoginResponse structure
-        return {
-          success: true,
-          message: serverResponse.message,
-          data: {
-            user: {
-              uid: user.uid,
-              zaloId: user.zaloId || "",
-              userName: user.name, // Map 'name' to 'userName'
-              phoneNumber: user.phoneNumber,
-              avatar: user.avatar || "",
-              email: user.email,
-            },
-            backendToken: tokens.accessToken,
-            refreshToken: tokens.refreshToken,
-          },
-        };
+      if (data.success && data.data) {
+        console.log(
+          "✅ Login successful:",
+          data.data.user?.userName || "Unknown",
+        );
       } else {
-        console.warn("⚠️ Login response success=false or missing data:", serverResponse);
-        return {
-          success: false,
-          message: serverResponse.message || "Login failed",
-          data: null as any,
-        };
+        console.warn("⚠️ Login response success=false or missing data:", data);
       }
+
+      return data;
     } catch (error: any) {
       console.error("❌ Error during login with Zalo:", error.message || error);
-      throw error;
-    }
-  }
-
-  /**
-   * Làm mới token bằng refreshToken
-   */
-  async refreshToken(refreshToken: string): Promise<BackendTokenPair> {
-    try {
-      console.log("🔵 Requesting token refresh...");
-      const response = await apiClient.post<ApiResponse<BackendTokenPair>>(
-        API_ENDPOINTS.AUTH.REFRESH_TOKEN,
-        { refreshToken }
-      );
-
-      if (response.data.success && response.data.data) {
-        console.log("✅ Token refresh successful");
-        return response.data.data;
-      } else {
-        throw new Error(response.data.message || "Refresh token failed");
-      }
-    } catch (error: any) {
-      console.error("❌ Error during token refresh:", error.message || error);
       throw error;
     }
   }

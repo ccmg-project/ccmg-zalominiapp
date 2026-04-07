@@ -21,16 +21,18 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   const setChatbotState = useSetAtom(chatbotStateAtom);
 
   const handleAskAI = () => {
-    // Build a fixed ABCD prompt for AI so it always gets all options in correct order
-    const fixedOrder = ["A", "B", "C", "D"];
-    const allChoices = fixedOrder.map((key) => (question.answers as any)[key]);
+    // Collect answers using displayOrder if available, or fallback to A, B, C, D
+    const orderToUse = question.displayOrder || ["A", "B", "C", "D"];
+    const allChoices = orderToUse.map((key) => (question.answers as any)[key]);
     const choices = allChoices.filter((val: any) => !!val && val.toString().trim() !== "");
 
     const aiQueryLines = [question.content];
-    fixedOrder.forEach((key, idx) => {
+    orderToUse.forEach((key, idx) => {
       const value = (question.answers as any)[key];
-      const label = String.fromCharCode(65 + idx); // A, B, C, D
-      aiQueryLines.push(`${label}. ${value ?? ""}`);
+      if (value && value.toString().trim() !== "") {
+        const label = String.fromCharCode(65 + idx); // A, B, C, D
+        aiQueryLines.push(`${label}. ${value}`);
+      }
     });
     const aiQuery = aiQueryLines.join("\n");
 
