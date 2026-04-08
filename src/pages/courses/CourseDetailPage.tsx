@@ -18,7 +18,6 @@ import {
 } from "@remixicon/react";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 
-
 const letters = [
   "a",
   "b",
@@ -361,6 +360,8 @@ const CourseDetailPage: React.FC = () => {
         backgroundColor={designSystem.colors.background.primary}
         textColor={designSystem.colors.text.primary}
       />
+
+
 
       <Box
         ref={scrollRef as any}

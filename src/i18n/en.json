@@ -34,7 +34,10 @@
     "chatbot-name": "Q-Broker AI Assistant",
     "chatbot-status": "Online",
     "explanation": "Explain",
-    "askAI": "Ask AI"
+    "askAI": "Ask AI",
+    "continue":"Continue",
+    "finish":"Finish",
+    "practice": "Practice"
   },
   "home": {
     "greeting": "Hi",
@@ -81,7 +84,7 @@
   },
   "navigation": {
     "home": "Home",
-    "courses": "Courses",
+    "courses": "Topics",
     "exam": "Quiz",
     "essay": "Essay",
     "account": "Account",
@@ -234,8 +237,18 @@
   },
   "courses": {
     "title": "My Courses",
+    "practiceTitle": "Topics",
     "lessons": "lessons",
     "noCoursesFound": "No matching courses found",
+    "hub": {
+      "topicNotFoundDesc": "The topic does not exist.",
+      "selectCategory": "CHOOSE STUDY MODE",
+      "theoryTitle": "Theory Lessons",
+      "theoryDesc": "Study detailed legal regulations",
+      "practiceTitle": "Practice Quiz",
+      "practiceDesc": "Practice questions with detailed explanations",
+      "footerInfo": "Provided by CCMG Law Consulting. Content updated according to the latest legal regulations."
+    },
     "modal": {
       "viewOnWebsite": "View details on Website",
       "redirecting": "You are being redirected to website",

@@ -9,7 +9,7 @@ import { useBookmarks } from "@/hooks/useBookmarks";
 
 import { Box, useSnackbar } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
-import { RiBookmarkLine } from "@remixicon/react";
+import { RiBookmarkFill, RiBookmarkLine } from "@remixicon/react";
 
 const BookmarkToggle: React.FC<{ question: BookmarkQuestion }> = ({
   question,
@@ -31,25 +31,19 @@ const BookmarkToggle: React.FC<{ question: BookmarkQuestion }> = ({
       onClick={handleToggle}
       className="w-10 h-10 flex items-center justify-center rounded-full active:scale-90 transition-all cursor-pointer mr-[-8px]"
     >
-      <RiBookmarkLine
-        size={20}
-        fill={
-          isBookmarked
-            ? designSystem.colors.brand.info.amber.icon
-            : "none"
-        }
-        color={
-          isBookmarked
-            ? designSystem.colors.brand.info.amber.iconDark
-            : designSystem.colors.text.secondary
-        }
-        strokeWidth={isBookmarked ? 0 : 2}
-      />
+      {isBookmarked ? (
+        <RiBookmarkFill
+          size={20}
+          color={designSystem.colors.brand.info.amber.iconDark}
+        />
+      ) : (
+        <RiBookmarkLine size={20} color={designSystem.colors.text.secondary} />
+      )}
     </Box>
   );
 };
 
-const BookmarkQuizPage: React.FC = () => {
+const PraticeBookmarkQuizPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [questions, setQuestions] = useState<BookmarkQuestion[]>([]);
@@ -74,15 +68,15 @@ const BookmarkQuizPage: React.FC = () => {
       title={t("bookmarks.practice.title")}
       onQuit={() => navigate("/bookmarks", { replace: true })}
       onFinish={() => navigate("/bookmarks", { replace: true })}
-      quitTitle={t("bookmarks.practice.quitTitle")}
-      quitDesc={t("bookmarks.practice.quitDesc")}
-      completeTitle={t("bookmarks.practice.completeTitle")}
-      completeAlert={t("bookmarks.practice.completeAlert")}
-      continueButtonText={t("bookmarks.practice.continue")}
-      finishButtonText={t("bookmarks.practice.finish")}
+      quitTitle={t("common.quitTitle")}
+      quitDesc={t("common.quitDesc")}
+      completeTitle={t("common.completeTitle")}
+      completeAlert={t("common.completeAlert")}
+      continueButtonText={t("common.continue")}
+      finishButtonText={t("common.finish")}
       renderQuestionCardRight={(q) => <BookmarkToggle question={q} />}
     />
   );
 };
 
-export default BookmarkQuizPage;
+export default PraticeBookmarkQuizPage;

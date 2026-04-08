@@ -40,10 +40,13 @@ import HistoryDetailPage from "@/pages/history/HistoryDetailPage";
 import CommingSoonPage from "@/pages/CommingSoonPage";
 import ShareCardPreview from "@/pages/exams/ShareCardPreview";
 import CourseDetailPage from "@/pages/courses/CourseDetailPage";
+import CourseSelectionPage from "@/pages/courses/CourseSelectionPage";
+import TopicQuizPage from "@/pages/courses/PraticeCourseQuizPage";
 import WrongQuestionsPage from "@/pages/wrongAnswers/WrongQuestionsPage";
 import PracticeQuizPage from "@/pages/wrongAnswers/PracticeWrongAnswerPage";
 import BookmarkedQuestionsPage from "@/pages/bookmarks/BookmarkedQuestionsPage";
-import BookmarkQuizPage from "@/pages/bookmarks/BookmarkQuizPage";
+import PraticeBookmarkQuizPage from "@/pages/bookmarks/PraticeBookmarkQuizPage";
+import CourseHubPage from "@/pages/courses/CourseHubPage";
 // import { initSocket } from "@/services/socket";
 // import { SocketListener } from "@/components/layout";
 
@@ -123,9 +126,6 @@ const AppContent = () => {
 
         <Route path="/dev/share-preview" element={<ShareCardPreview />}></Route>
 
-        {/* === COURSES === */}
-        <Route path="/courses/:courseIndex" element={<CourseDetailPage />} />
-
         {/* === EXAMS === */}
         <Route path="/exam" element={<ExamPage />} />
         <Route path="/exams/:examId/info" element={<ExamInfoPage />} />
@@ -151,14 +151,17 @@ const AppContent = () => {
 
         {/* === BOOKMARKS === */}
         <Route path="/bookmarks" element={<BookmarkedQuestionsPage />} />
-        <Route path="/bookmarks/practice" element={<BookmarkQuizPage />} />
+        <Route path="/bookmarks/practice" element={<PraticeBookmarkQuizPage />} />
 
         {/* === WRONG QUESTIONS === */}
         <Route path="/wrong-questions" element={<WrongQuestionsPage />} />
         <Route path="/wrong-questions/practice" element={<PracticeQuizPage />} />
 
-        {/* === COMING SOON (Features in development) === */}
-        <Route path="/courses" element={<CommingSoonPage />} />
+        {/* === COURSES === */}
+        <Route path="/courses" element={<CourseSelectionPage />} />
+        <Route path="/courses/:courseIndex" element={<CourseHubPage />} />
+        <Route path="/courses/:courseIndex/lessons" element={<CourseDetailPage />} />
+        <Route path="/courses/:courseIndex/practice" element={<TopicQuizPage />} />
         <Route path="/flashcard" element={<CommingSoonPage />} />
         <Route path="/dictionary" element={<CommingSoonPage />} />
       </AnimationRoutes>
