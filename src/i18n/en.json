@@ -54,7 +54,9 @@
       "history": "History",
       "support": "Support",
       "wrongQuestions": "Mistakes",
-      "bookmarks": "Bookmarks"
+      "bookmarks": "Bookmarks",
+      "registration": "Registration Form",
+      "vip": "Upgrade VIP"
     },
     "donate": {
       "announcement": "☕ Support app development",

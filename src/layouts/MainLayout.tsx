@@ -11,7 +11,12 @@ import {
 import SnackbarProvider from "zmp-ui/snackbar-provider";
 
 import { BottomNav } from "@/components/navigation";
-import { ScrollTopFAB, ChatbotToggle, ChatbotPanel, DictionaryModal } from "@/components/common";
+import {
+  ScrollTopFAB,
+  ChatbotToggle,
+  ChatbotPanel,
+  DictionaryModal,
+} from "@/components/common";
 import { shouldShowBottomNav } from "@/constants/navConfig";
 import { AuthProvider } from "@/contexts";
 import { examApi } from "@/api/examApi";
@@ -30,6 +35,7 @@ import AppFeedback from "@/pages/account/AppFeedback";
 // import CoursesPage from "@/pages/CoursesPage";
 import ExamPage from "@/pages/exams/ExamPage";
 import QuizPage from "@/pages/exams/QuizPage";
+import { RegistrationFormsPage } from "@/pages/registration/RegistrationFormsPage";
 import ResultPage from "@/pages/exams/ResultPage";
 import EssayPage from "@/pages/essay/EssayPage";
 import EssayDetailPage from "@/pages/essay/EssayDetailPage";
@@ -123,8 +129,8 @@ const AppContent = () => {
 
         <Route path="/dev/share-preview" element={<ShareCardPreview />}></Route>
 
-        {/* === COURSES === */}
-        <Route path="/courses/:courseIndex" element={<CourseDetailPage />} />
+        {/* === TOPICS COURSE === */}
+        <Route path="/topics/:courseIndex" element={<CourseDetailPage />} />
 
         {/* === EXAMS === */}
         <Route path="/exam" element={<ExamPage />} />
@@ -155,12 +161,17 @@ const AppContent = () => {
 
         {/* === WRONG QUESTIONS === */}
         <Route path="/wrong-questions" element={<WrongQuestionsPage />} />
-        <Route path="/wrong-questions/practice" element={<PracticeQuizPage />} />
+        <Route
+          path="/wrong-questions/practice"
+          element={<PracticeQuizPage />}
+        />
 
         {/* === COMING SOON (Features in development) === */}
         <Route path="/courses" element={<CommingSoonPage />} />
         <Route path="/flashcard" element={<CommingSoonPage />} />
         <Route path="/dictionary" element={<CommingSoonPage />} />
+        <Route path="/comming-soon" element={<CommingSoonPage />} />
+        <Route path="/registration" element={<RegistrationFormsPage />} />
       </AnimationRoutes>
 
       <BottomNav

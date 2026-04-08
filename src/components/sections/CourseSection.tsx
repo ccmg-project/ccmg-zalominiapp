@@ -131,7 +131,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
                   (c) => c.title === course.title && c.source === course.source,
                 );
                 if (course.source === "AutomationLand" && originalIndex !== -1) {
-                  navigate(`/courses/${originalIndex}`);
+                  navigate(`/topics/${originalIndex}`);
                 } else {
                   onCourseClick?.(course.title);
                 }
