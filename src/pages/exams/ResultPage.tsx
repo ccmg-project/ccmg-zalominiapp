@@ -13,6 +13,11 @@ import { useGetAppInfo } from "@/hooks/useGetAppInfo";
 import { designSystem } from "@/constants/designSystem";
 import { BOTTOM_NAV_HEIGHT } from "@/constants/navConfig";
 
+// ShareCard Constants for Preview
+const SHARE_CARD_HEIGHT = 760;
+const SHARE_CARD_WIDTH = 500;
+const PREVIEW_SCALE = 0.65;
+
 const ResultPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -106,13 +111,14 @@ const ResultPage: React.FC = () => {
           paddingBottom: `calc(${BOTTOM_NAV_HEIGHT}px + var(--zaui-safe-area-inset-bottom) + 10px)`,
         }}
       >
-        {/* Wrapper to clip the physical 500x720 size so it doesn't cause extra scrolling */}
+        {/* Wrapper to clip the physical 500x760 size based on scale */}
         <Box
-          className="mx-auto mt-2 overflow-hidden rounded-2xl shadow-sm"
+          className="mx-auto mt-4 overflow-hidden rounded-2xl shadow-lg border border-gray-100/50"
           style={{
-            width: "340px",
-            height: "490px",
+            width: `${SHARE_CARD_WIDTH * PREVIEW_SCALE}px`,
+            height: `${SHARE_CARD_HEIGHT * PREVIEW_SCALE}px`,
             transform: "translateZ(0)",
+            flexShrink: 0,
           }}
         >
           <ShareCard
@@ -129,7 +135,7 @@ const ResultPage: React.FC = () => {
             timeString={timeString}
             qrCodeUrl={appInfo?.qrCodeUrl}
             isPreview={true}
-            scale={0.66}
+            scale={PREVIEW_SCALE}
           />
         </Box>
         <ResultActions
