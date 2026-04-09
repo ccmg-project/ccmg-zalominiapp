@@ -76,7 +76,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
     [],
   );
   // Per-page ad rate limit — resets each time this component mounts
-  const { shouldShowAd, recordAdShown } = usePageAdRateLimit();
+  const { shouldShowAd, recordAdShown, incrementViewCount } = usePageAdRateLimit();
   const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
   const isProcessingRef = React.useRef(false);
 
@@ -113,12 +113,16 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
     }, 50);
   };
 
-  const handleAdFinished = () => {
+  const unlockExplanation = () => {
     if (currentQ) {
       setUnlockedExplanations((prev) => [...prev, currentQ.questionId]);
       setShowExplanation(true);
-      recordAdShown();
     }
+  };
+
+  const handleAdFinished = () => {
+    unlockExplanation();
+    recordAdShown();
   };
 
   const handleExplanationClick = () => {
@@ -128,12 +132,13 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       if (isExplanationUnlocked) {
         setShowExplanation(true);
       } else {
-        // Per-page rate limit: first ad always shows, then 1h within same page visit
         if (shouldShowAd()) {
           refreshAd();
           setShowAdModal(true);
         } else {
-          handleAdFinished();
+          // Track the free view attempt
+          incrementViewCount();
+          unlockExplanation();
         }
       }
     }

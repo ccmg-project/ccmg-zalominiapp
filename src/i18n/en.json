@@ -37,7 +37,12 @@
     "askAI": "Ask AI",
     "continue":"Continue",
     "finish":"Finish",
-    "practice": "Practice"
+    "practice": "Practice",
+    "quitTitle": "End practice?",
+    "quitDesc": "Your progress will not be lost. You can return anytime.",
+    "quitConfirm": "End",
+    "completeTitle": "Complete",
+    "completeAlert": "You have completed the practice!"
   },
   "home": {
     "greeting": "Hi",
@@ -658,10 +663,7 @@
       "completeAlert": "Congratulations! You have completed the practice session!",
       "completeTitle": "Congratulations!",
       "continue": "Continue",
-      "finish": "Finish",
-      "quitTitle": "End practice?",
-      "quitDesc": "Your progress will not be lost. You can come back at any time.",
-      "quitConfirm": "End"
+      "finish": "Finish"
     }
   },
   "bookmarks": {
@@ -672,6 +674,8 @@
     "practiceNow": "Practice Now",
     "practiceDesc": "Review and practice all wrong questions. Correct answers will be automatically removed.",
     "startPractice": "Start Practice",
+    "bookmarked": "Bookmarked",
+    "unbookmarked": "Unbookmarked",
     "emptyState": {
       "title": "No questions saved yet",
       "desc": "Tap the Bookmark icon in the toolbar below each question to save important ones.",
@@ -687,10 +691,7 @@
       "completeAlert": "Congratulations! You have completed the practice session!",
       "completeTitle": "Congratulations!",
       "continue": "Continue",
-      "finish": "Finish",
-      "quitTitle": "End practice?",
-      "quitDesc": "Your progress will not be lost. You can come back at any time.",
-      "quitConfirm": "End"
+      "finish": "Finish"
     }
   }
 }

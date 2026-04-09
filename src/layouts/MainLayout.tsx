@@ -11,7 +11,12 @@ import {
 import SnackbarProvider from "zmp-ui/snackbar-provider";
 
 import { BottomNav } from "@/components/navigation";
-import { ScrollTopFAB, ChatbotToggle, ChatbotPanel, DictionaryModal } from "@/components/common";
+import {
+  ScrollTopFAB,
+  ChatbotToggle,
+  ChatbotPanel,
+  DictionaryModal,
+} from "@/components/common";
 import { shouldShowBottomNav } from "@/constants/navConfig";
 import { AuthProvider } from "@/contexts";
 import { examApi } from "@/api/examApi";
@@ -151,11 +156,17 @@ const AppContent = () => {
 
         {/* === BOOKMARKS === */}
         <Route path="/bookmarks" element={<BookmarkedQuestionsPage />} />
-        <Route path="/bookmarks/practice" element={<PraticeBookmarkQuizPage />} />
+        <Route
+          path="/bookmarks/practice"
+          element={<PraticeBookmarkQuizPage />}
+        />
 
         {/* === WRONG QUESTIONS === */}
         <Route path="/wrong-questions" element={<WrongQuestionsPage />} />
-        <Route path="/wrong-questions/practice" element={<PracticeQuizPage />} />
+        <Route
+          path="/wrong-questions/practice"
+          element={<PracticeQuizPage />}
+        />
 
         {/* === COURSES === */}
         <Route path="/courses" element={<CourseSelectionPage />} />

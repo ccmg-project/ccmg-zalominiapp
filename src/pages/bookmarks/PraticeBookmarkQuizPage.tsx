@@ -20,7 +20,7 @@ const BookmarkToggle: React.FC<{ question: BookmarkQuestion }> = ({
   const handleToggle = () => {
     const nextState = toggleBookmark(question);
     openSnackbar({
-      text: nextState ? "Đã lưu vào ngân hàng" : "Đã bỏ lưu",
+      text: nextState ? t("bookmarks.bookmarked") : t("bookmarks.unbookmarked"),
       type: "default",
       duration: 2000,
     });
@@ -31,14 +31,19 @@ const BookmarkToggle: React.FC<{ question: BookmarkQuestion }> = ({
       onClick={handleToggle}
       className="w-10 h-10 flex items-center justify-center rounded-full active:scale-90 transition-all cursor-pointer mr-[-8px]"
     >
-      {isBookmarked ? (
-        <RiBookmarkFill
-          size={20}
-          color={designSystem.colors.brand.info.amber.iconDark}
-        />
-      ) : (
-        <RiBookmarkLine size={20} color={designSystem.colors.text.secondary} />
-      )}
+      {
+        isBookmarked ? (
+          <RiBookmarkFill
+            size={20}
+            color={designSystem.colors.brand.info.amber.iconDark}
+          />
+        ) : (
+          <RiBookmarkLine
+            size={20}
+            color={designSystem.colors.text.secondary}
+          />
+        )
+      }
     </Box>
   );
 };
