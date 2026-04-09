@@ -660,6 +660,8 @@
     "practiceNow": "Luyện tập ngay",
     "practiceDesc": "Ôn lại các câu hỏi bạn đã đánh dấu quan trọng để ghi nhớ sâu hơn.",
     "startPractice": "Bắt đầu ôn tập",
+    "bookmarked": "Đã lưu vào ngân hàng",
+    "unbookmarked": "Đã bỏ lưu",
     "emptyState": {
       "title": "Chưa có câu hỏi nào",
       "desc": "Hãy bấm vào biểu tượng Bookmark ở thanh công cụ phía dưới mỗi câu hỏi để lưu lại những câu quan trọng nhé.",

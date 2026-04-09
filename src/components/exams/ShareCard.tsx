@@ -65,7 +65,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
     <div style={containerStyle}>
       <div
         id={id}
-        className="relative w-[500px] h-[760px] overflow-hidden pt-4 px-8 pb-10 flex flex-col"
+        className="relative w-[500px] h-[760px] overflow-hidden pt-4 px-6 pb-8 flex flex-col"
         style={{
           fontFamily: `${designSystem.fonts.primary}, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`,
           backgroundColor: isPassed
