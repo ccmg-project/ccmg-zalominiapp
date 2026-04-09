@@ -62,7 +62,7 @@ export const mockCourses: Course[] = [
     "Chuyên đề 9: Pháp luật về phòng chống rửa tiền liên quan đến kinh doanh bất động sản",
     "Chuyên đề 10: Pháp luật về xử lý vi phạm hành chính liên quan đến kinh doanh bất động sản",
     "Chuyên đề 11: Tổng quan chung về thị trường bất động sản",
-    "Chuyên đề 12: Nguyên lý hình giá bất động sản và tư vấn giá bất động sản",
+    "Chuyên đề 12: Nguyên lý hình thành giá bất động sản và tư vấn giá bất động sản",
     "Chuyên đề 13: Tổng quan về dịch vụ môi giới bất động sản",
     "Chuyên đề 14: Quy trình và kỹ năng môi giới bất động sản",
     "Chuyên đề 15: Tổ chức điều hành sàn giao dịch bất động sản",

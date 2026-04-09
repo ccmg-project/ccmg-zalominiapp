@@ -40,7 +40,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const { openSnackbar } = useSnackbar();
   const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
   // Per-page ad rate limit — resets each time this component mounts
-  const { shouldShowAd, recordAdShown } = usePageAdRateLimit();
+  const { shouldShowAd, recordAdShown, incrementViewCount } = usePageAdRateLimit();
 
   const sortedDetails = useMemo(() => {
     if (!data.questionOrder || data.questionOrder.length === 0) {
@@ -135,16 +135,22 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
           refreshAd();
           setShowAdModal(true);
         } else {
+          // Track the free view attempt
+          incrementViewCount();
           // Rate limited within this page session
-          handleAdFinished();
+          unlockExplanation();
         }
       }
     }
   };
 
-  const handleAdFinished = () => {
+  const unlockExplanation = () => {
     setUnlockedExplanations((prev) => [...prev, currentQuestionId]);
     setShowExplanation(true);
+  };
+
+  const handleAdFinished = () => {
+    unlockExplanation();
     recordAdShown();
   };
 

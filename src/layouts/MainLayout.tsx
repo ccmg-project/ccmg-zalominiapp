@@ -11,7 +11,12 @@ import {
 import SnackbarProvider from "zmp-ui/snackbar-provider";
 
 import { BottomNav } from "@/components/navigation";
-import { ScrollTopFAB, ChatbotToggle, ChatbotPanel, DictionaryModal } from "@/components/common";
+import {
+  ScrollTopFAB,
+  ChatbotToggle,
+  ChatbotPanel,
+  DictionaryModal,
+} from "@/components/common";
 import { shouldShowBottomNav } from "@/constants/navConfig";
 import { AuthProvider } from "@/contexts";
 import { examApi } from "@/api/examApi";
@@ -43,7 +48,7 @@ import CourseDetailPage from "@/pages/courses/CourseDetailPage";
 import WrongQuestionsPage from "@/pages/wrongAnswers/WrongQuestionsPage";
 import PracticeQuizPage from "@/pages/wrongAnswers/PracticeWrongAnswerPage";
 import BookmarkedQuestionsPage from "@/pages/bookmarks/BookmarkedQuestionsPage";
-import BookmarkQuizPage from "@/pages/bookmarks/BookmarkQuizPage";
+import PraticeBookmarkQuizPage from "@/pages/bookmarks/PraticeBookmarkQuizPage";
 // import { initSocket } from "@/services/socket";
 // import { SocketListener } from "@/components/layout";
 
@@ -151,11 +156,17 @@ const AppContent = () => {
 
         {/* === BOOKMARKS === */}
         <Route path="/bookmarks" element={<BookmarkedQuestionsPage />} />
-        <Route path="/bookmarks/practice" element={<BookmarkQuizPage />} />
+        <Route
+          path="/bookmarks/practice"
+          element={<PraticeBookmarkQuizPage />}
+        />
 
         {/* === WRONG QUESTIONS === */}
         <Route path="/wrong-questions" element={<WrongQuestionsPage />} />
-        <Route path="/wrong-questions/practice" element={<PracticeQuizPage />} />
+        <Route
+          path="/wrong-questions/practice"
+          element={<PracticeQuizPage />}
+        />
 
         {/* === COMING SOON (Features in development) === */}
         <Route path="/courses" element={<CommingSoonPage />} />
