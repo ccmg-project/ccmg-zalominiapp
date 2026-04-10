@@ -82,25 +82,27 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
             {course.title}
           </Text>
 
-          <Box className="flex items-center justify-between mt-1">
-            <Box className="flex items-center gap-3 text-gray-300 text-[11px]">
+          <Box className="flex items-center justify-between mt-1 gap-4">
+            <Box className="flex flex-wrap items-center gap-x-3 gap-y-1 text-gray-300 text-[11px] overflow-hidden">
               {/* Mode */}
               {course.learningMode && (
-                <Box className="flex items-center gap-1">
+                <Box className="flex items-center gap-1 whitespace-nowrap flex-shrink-0">
                   <RiMapPinLine size={12} />
                   <span>{course.learningMode}</span>
                 </Box>
               )}
               {/* Level */}
               {course.level && (
-                <Box className="flex items-center gap-1">
+                <Box className="flex items-center gap-1 whitespace-nowrap flex-shrink-0">
                   {course.learningMode && (
                     <span className="w-1 h-1 rounded-full bg-gray-400"></span>
                   )}
                   <span>{course.level}</span>
                 </Box>
               )}
-                <Box className="flex items-center gap-1">
+              {/* Lessons */}
+              {typeof course.lessons === "number" && (
+                <Box className="flex items-center gap-1 whitespace-nowrap flex-shrink-0">
                   {(course.learningMode || course.level) && (
                     <span className="w-1 h-1 rounded-full bg-gray-400"></span>
                   )}
@@ -108,9 +110,10 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
                     {course.lessons} {t("courses.lessons")}
                   </span>
                 </Box>
+              )}
               {/* Language */}
               {course.language && (
-                <Box className="flex items-center gap-1">
+                <Box className="flex items-center gap-1 whitespace-nowrap flex-shrink-0">
                   {(course.learningMode || course.level || course.lessons) && (
                     <span className="w-1 h-1 rounded-full bg-gray-400"></span>
                   )}
@@ -119,12 +122,14 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
               )}
             </Box>
             {course.price && (
-              <Text
-                style={{ color: designSystem.colors.brand.accent }}
-                className="font-bold text-[14px] bg-white/10 px-2 py-1 rounded-lg backdrop-blur-sm"
-              >
-                {course.price}
-              </Text>
+              <Box className="flex-shrink-0">
+                <Text
+                  style={{ color: designSystem.colors.brand.accent }}
+                  className="font-bold text-[14px] bg-white/10 px-2 py-1 rounded-lg backdrop-blur-sm whitespace-nowrap"
+                >
+                  {course.price}
+                </Text>
+              </Box>
             )}
           </Box>
         </Box>
