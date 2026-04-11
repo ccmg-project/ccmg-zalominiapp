@@ -82,6 +82,7 @@ export const NO_BOTTOM_NAV_ROUTES = [
   "/info",
   "/wrong-questions/",
   "/bookmarks/",
+  "/practice",
 ];
 
 /**

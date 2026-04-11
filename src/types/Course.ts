@@ -1,5 +1,5 @@
 export interface Course {
-  source: "GRESA" | "TREBS" | "AutomationLand";
+  source: "GRESA" | "TREBS" | "Gresa";
   category?: string;
   title: string;
   price: string;

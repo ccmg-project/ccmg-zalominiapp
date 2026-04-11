@@ -116,12 +116,6 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
               checked={filters.source === "TREBS"}
               onChange={() => handleSourceChange("TREBS")}
             />
-            <Radio
-              label="AutomationLand"
-              value="AutomationLand"
-              checked={filters.source === "AutomationLand"}
-              onChange={() => handleSourceChange("AutomationLand")}
-            />
           </FilterSection>
 
           {/* Price Section */}

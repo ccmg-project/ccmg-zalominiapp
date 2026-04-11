@@ -34,7 +34,14 @@
     "chatbot-name": "Trợ Lý AI Q-Broker",
     "chatbot-status": "Trợ lý trực tuyến",
     "explanation": "Giải thích",
-    "askAI": "Hỏi AI"
+    "askAI": "Hỏi AI",
+    "continue": "Tiếp tục",
+    "finish": "Hoàn thành",
+    "quitTitle": "Kết thúc luyện tập?",
+    "quitDesc": "Tiến trình luyện tập sẽ không bị mất. Bạn có thể quay lại bất cứ lúc nào.",
+    "quitConfirm": "Kết thúc",
+    "completeTitle": "Hoàn thành",
+    "completeAlert": "Bạn đã hoàn thành bài luyện tập!"
   },
   "home": {
     "greeting": "Chào",
@@ -81,7 +88,7 @@
   },
   "navigation": {
     "home": "Trang chủ",
-    "courses": "Bài học",
+    "courses": "Chuyên đề",
     "exam": "Trắc nghiệm",
     "essay": "Tự luận",
     "account": "Tài khoản",
@@ -233,8 +240,18 @@
   },
   "courses": {
     "title": "Khóa Học Của Tôi",
+    "practiceTitle": "Chuyên đề",
     "lessons": "bài học",
     "noCoursesFound": "Không tìm thấy khóa học phù hợp",
+    "hub": {
+      "topicNotFoundDesc": "Chuyên đề không tồn tại.",
+      "selectCategory": "LỰA CHỌN PHẦN HỌC",
+      "theoryTitle": "Bài học lý thuyết",
+      "theoryDesc": "Học tập các quy định pháp luật chi tiết",
+      "practiceTitle": "Luyện tập trắc nghiệm",
+      "practiceDesc": "Ôn luyện các câu hỏi có lời giải chi tiết",
+      "footerInfo": "Cung cấp bởi CCMG Law Consulting. Nội dung được cập nhật theo quy định pháp luật mới nhất."
+    },
     "modal": {
       "viewOnWebsite": "Xem chi tiết tại Website",
       "redirecting": "Bạn đang được điều hướng đến website",
@@ -640,14 +657,7 @@
     },
     "practice": {
       "title": "Luyện Câu Sai",
-      "emptyAlert": "Bạn không có câu sai nào để luyện tập!",
-      "completeAlert": "Chúc mừng bạn đã hoàn thành phiên luyện tập!",
-      "completeTitle": "Hoàn thành",
-      "continue": "Tiếp tục",
-      "finish": "Hoàn thành",
-      "quitTitle": "Kết thúc luyện tập?",
-      "quitDesc": "Tiến trình luyện tập sẽ không bị mất. Bạn có thể quay lại bất cứ lúc nào.",
-      "quitConfirm": "Kết thúc"
+      "emptyAlert": "Bạn không có câu sai nào để luyện tập!"
     }
   },
   "bookmarks": {
@@ -670,15 +680,12 @@
       "questions": "câu hỏi"
     },
     "practice": {
-      "title": "Luyện Câu Đã Lưu",
-      "emptyAlert": "Bạn không có câu hỏi nào được lưu!",
-      "completeAlert": "Chúc mừng bạn đã hoàn thành phiên ôn tập!",
-      "completeTitle": "Hoàn thành",
-      "continue": "Tiếp tục",
-      "finish": "Hoàn thành",
-      "quitTitle": "Dừng ôn tập?",
-      "quitDesc": "Tiến trình sẽ được lưu lại. Bạn có thể quay lại bất cứ lúc nào.",
-      "quitConfirm": "Dừng"
+      "title": "Luyện Câu Đã Lưu"
     }
+  },
+  "devModal": {
+    "title": "Thông báo",
+    "description": "Tính năng này hiện đang trong quá trình phát triển và kiểm thử hệ thống. Vui lòng quay lại sau!",
+    "button": "Tôi đã hiểu"
   }
 }
