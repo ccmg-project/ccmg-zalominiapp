@@ -13,9 +13,13 @@ import { RiFilter3Line } from "@remixicon/react";
 interface CourseSectionProps {
   onViewAll?: () => void;
   onCourseClick?: (courseTitle: string) => void;
+  excludeSources?: string[];
 }
 
-const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
+const CourseSection: React.FC<CourseSectionProps> = ({
+  onCourseClick,
+  excludeSources,
+}) => {
   const navigate = useNavigate();
   // Filter visibility state
   const [filterVisible, setFilterVisible] = useState(false);
@@ -23,9 +27,14 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
   // Get unique sources for Tabs - Move up to use for initialization
   const sources = useMemo(() => {
     return Array.from(
-      new Set(mockCourses.map((c) => c.source).filter(Boolean)),
+      new Set(
+        mockCourses
+          .filter((c) => !excludeSources?.includes(c.source || ""))
+          .map((c) => c.source)
+          .filter(Boolean),
+      ),
     ) as string[];
-  }, []);
+  }, [excludeSources]);
 
   const [activeTab, setActiveTab] = useState<string>(sources[0] || "");
 
@@ -60,6 +69,9 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
   // MAIN FILTERING LOGIC
   const activeCourses = useMemo(() => {
     return mockCourses.filter((c) => {
+      // 0. Exclude Sources
+      if (excludeSources?.includes(c.source || "")) return false;
+
       // 1. Source
       if (filters.source !== "All" && c.source !== filters.source) return false;
 
@@ -130,7 +142,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({ onCourseClick }) => {
                 const originalIndex = mockCourses.findIndex(
                   (c) => c.title === course.title && c.source === course.source,
                 );
-                if (course.source === "AutomationLand" && originalIndex !== -1) {
+                if (course.source === "Gresa" && originalIndex !== -1) {
                   navigate(`/courses/${originalIndex}`);
                 } else {
                   onCourseClick?.(course.title);

@@ -9,8 +9,8 @@ import { t } from "@/i18n";
 const CourseSelectionPage = () => {
   const navigate = useNavigate();
   
-  // Filter for AutomationLand topics (Chuyên đề 1-16)
-  const topics = mockCourses.filter(c => c.source === "AutomationLand");
+  // Filter for Gresa topics (Chuyên đề 1-16)
+  const topics = mockCourses.filter(c => c.source === "Gresa");
 
   return (
     <Page

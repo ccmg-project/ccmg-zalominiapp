@@ -682,5 +682,10 @@
     "practice": {
       "title": "Luyện Câu Đã Lưu"
     }
+  },
+  "devModal": {
+    "title": "Thông báo",
+    "description": "Tính năng này hiện đang trong quá trình phát triển và kiểm thử hệ thống. Vui lòng quay lại sau!",
+    "button": "Tôi đã hiểu"
   }
 }

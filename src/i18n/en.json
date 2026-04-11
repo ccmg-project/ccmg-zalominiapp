@@ -693,5 +693,10 @@
       "continue": "Continue",
       "finish": "Finish"
     }
+  },
+  "devModal": {
+    "title": "Notification",
+    "description": "This feature is currently under development and system testing. Please come back later!",
+    "button": "Got it"
   }
 }

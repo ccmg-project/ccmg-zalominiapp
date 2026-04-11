@@ -68,7 +68,10 @@ const HomePage = () => {
         <QuickActions />
         {/* SỬA TẠI ĐÂY: Dùng showDevModal thay cho showComingSoon */}
         {/* <TopicSection onTopicClick={showDevModal} /> */}
-        <CourseSection onCourseClick={showDevModal} />
+        <CourseSection
+          onCourseClick={showDevModal}
+          excludeSources={["Gresa"]}
+        />
       </Box>
 
       {/* Navigation Drawer */}
