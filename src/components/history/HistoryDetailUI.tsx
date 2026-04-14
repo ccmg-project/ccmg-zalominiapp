@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { Page, Box, useSnackbar } from "zmp-ui";
 
-import CustomButton from "@/components/drawer/CustomButton";
+
 import HistoryHeader from "./HistoryHeader";
 import { PhoneRequestModal2 } from "@/components/common";
 import { useZaloUser } from "@/hooks/useZaloUser";
@@ -309,24 +309,26 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
       {/* Bottom Navigation */}
       <Box className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex items-center justify-between gap-3 py-4 z-10">
         <div className="flex-1">
-          <CustomButton
-            label="Prev"
+          <button
             onClick={handlePrev}
             disabled={currentIndex === 0}
-            iconPosition="start"
-            className={`!h-12 !rounded-xl !shadow-sm ${
-              currentIndex === 0
-                ? "opacity-30"
-                : "!bg-[#C8D9E6] !text-[#202244]"
-            }`}
-            icon={
-              <RiArrowLeftSLine
-                size={24}
-                className="mr-2"
-                style={{ color: currentIndex === 0 ? "#9CA3AF" : "#202244" }}
-              />
-            }
-          />
+            className="w-full h-12 px-3 rounded-xl flex flex-row items-center justify-center gap-1 shadow-sm active:scale-[0.98] transition-all"
+            style={{
+              backgroundColor: currentIndex === 0 ? "#E5E7EB" : "#C8D9E6",
+              opacity: currentIndex === 0 ? 0.45 : 1,
+            }}
+          >
+            <RiArrowLeftSLine
+              size={22}
+              color={currentIndex === 0 ? "#9CA3AF" : "#202244"}
+            />
+            <span
+              className="text-sm font-bold"
+              style={{ color: currentIndex === 0 ? "#9CA3AF" : "#202244" }}
+            >
+              Prev
+            </span>
+          </button>
         </div>
 
         <button
@@ -338,29 +340,26 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         </button>
 
         <div className="flex-1">
-          <CustomButton
-            label="Next"
+          <button
             onClick={handleNext}
             disabled={currentIndex === sortedDetails.length - 1}
-            iconPosition="end"
-            className={`!h-12 !rounded-xl !shadow-sm ${
-              currentIndex === sortedDetails.length - 1
-                ? "opacity-30"
-                : "!bg-[#C8D9E6] !text-[#202244]"
-            }`}
-            icon={
-              <RiArrowRightSLine
-                size={24}
-                className="ml-2"
-                style={{
-                  color:
-                    currentIndex === sortedDetails.length - 1
-                      ? "#9CA3AF"
-                      : "#202244",
-                }}
-              />
-            }
-          />
+            className="w-full h-12 px-3 rounded-xl flex flex-row items-center justify-center gap-1 shadow-sm active:scale-[0.98] transition-all"
+            style={{
+              backgroundColor: currentIndex === sortedDetails.length - 1 ? "#E5E7EB" : "#C8D9E6",
+              opacity: currentIndex === sortedDetails.length - 1 ? 0.45 : 1,
+            }}
+          >
+            <span
+              className="text-sm font-bold"
+              style={{ color: currentIndex === sortedDetails.length - 1 ? "#9CA3AF" : "#202244" }}
+            >
+              Next
+            </span>
+            <RiArrowRightSLine
+              size={22}
+              color={currentIndex === sortedDetails.length - 1 ? "#9CA3AF" : "#202244"}
+            />
+          </button>
         </div>
       </Box>
 

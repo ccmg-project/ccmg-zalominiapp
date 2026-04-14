@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { Page, Box, Button } from "zmp-ui";
+import { Page, Box } from "zmp-ui";
 import { useNavigate, useParams } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
 import { serviceContainer } from "@/services/ServiceContainer";
 import { Essay } from "@/types/Essay";
-import { Loading } from "@/components/common";
+import { Loading, NavigateActions } from "@/components/common";
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
@@ -77,7 +77,11 @@ const EssayDetailPage = () => {
     }
   };
 
-  const handleNextQuestion = () => {
+  const handlePrev = () => {
+    if (currentIndex > 0) swiper?.slidePrev();
+  };
+
+  const handleNext = () => {
     if (currentIndex < allEssays.length - 1) {
       swiper?.slideNext();
     } else {
@@ -283,6 +287,16 @@ const EssayDetailPage = () => {
           </>
         )}
       </Box>
+
+      {/* Điều hướng Prev/Next giữa các đề văn */}
+      <NavigateActions
+        onPrev={handlePrev}
+        onNext={handleNext}
+        isFirst={currentIndex === 0}
+        isLast={currentIndex === allEssays.length - 1}
+        hideReview
+        hideBookmark
+      />
     </Page>
   );
 };
