@@ -125,11 +125,11 @@ const CourseHubPage = () => {
         </Box>
 
         {/* Info label at bottom */}
-        <Box className="mt-12 text-center px-10">
+        {/* <Box className="mt-12 text-center px-10">
            <Text className="text-[11px] text-gray-400 italic leading-relaxed">
              {t("courses.hub.footerInfo")}
            </Text>
-        </Box>
+        </Box> */}
       </Box>
 
       {/* Dev Modal */}
