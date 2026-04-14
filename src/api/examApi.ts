@@ -50,13 +50,11 @@ export const examApi = {
       // console.log("📚 Fetching exam list from API...");
       const response = await apiClient.get<any>(API_ENDPOINTS.EXAMS.BASE);
 
-      // Handle wrapped response (e.g., { success: true, data: [...] })
-      const rawExams = Array.isArray(response.data)
-        ? response.data
-        : response.data.data;
+      // response.data is the body { success, data, ... }
+      const rawExams = response.data.data || [];
 
       if (!Array.isArray(rawExams)) {
-        console.error("❌ API response is not an array:", response.data);
+        console.error("❌ API response data is not an array:", response.data);
         return [];
       }
 
@@ -87,10 +85,11 @@ export const examApi = {
       // console.log("📖 Fetching exam detail from API for:", id);
 
       // Fetch specific exam by ID using the endpoint structure provided by user
-      const response = await apiClient.get<IRawExam>(
+      const response = await apiClient.get<any>(
         API_ENDPOINTS.EXAMS.BY_ID(id),
       );
-      const rawExam = response.data;
+      const result = response.data;
+      const rawExam = result.data;
 
       if (rawExam) {
         // console.log("✅ Exam detail found:", rawExam.name);
@@ -170,11 +169,11 @@ export const examApi = {
         questionOrder: payload.questionOrder,
       };
 
-      const response = await apiClient.post<IExamResult>(
-        API_ENDPOINTS.EXAMS.SUBMIT,
+      const response = await apiClient.post<any>(
+        API_ENDPOINTS.EXAMS.SUBMIT(payload.examId),
         submitData,
       );
-      const result = response.data;
+      const result = response.data.data;
 
       // Chỉ invalidate history cache — giữ lại cache /exams list để UX nhanh hơn
       invalidateCacheByPattern("/exams/history");
@@ -195,10 +194,10 @@ export const examApi = {
   getHistory: async (): Promise<IExamHistoryStatistics> => {
     try {
       // console.log("📊 Fetching exam statistics...");
-      const response = await apiClient.get<IExamHistoryStatistics>(
+      const response = await apiClient.get<any>(
         API_ENDPOINTS.EXAMS.STATISTICS,
       );
-      return response.data;
+      return response.data.data;
     } catch (error) {
       console.error("❌ Error fetching exam statistics:", error);
       // Return default values on error
@@ -216,11 +215,11 @@ export const examApi = {
    */
   getHistoryByExam: async (examId: string): Promise<any[]> => {
     try {
-      const response = await apiClient.get<any[]>(
+      const response = await apiClient.get<any>(
         API_ENDPOINTS.EXAMS.HISTORY_BY_EXAM(examId),
         { cache: false } as any,
       );
-      return response.data;
+      return response.data.data || [];
     } catch (error) {
       console.error(`❌ Error fetching exam history for ${examId}:`, error);
       return [];
@@ -232,12 +231,13 @@ export const examApi = {
    */
   getHistoryList: async (): Promise<IExamHistory[]> => {
     try {
-      const response = await apiClient.get<any[]>(API_ENDPOINTS.EXAMS.HISTORY);
+      const response = await apiClient.get<any>(API_ENDPOINTS.EXAMS.HISTORY);
+      const data = response.data.data || [];
 
       // Transform backend response to frontend interface if needed
       // Assuming backend returns: [{ _id, examId: { name, ... }, score, ... }]
       // And we need IExamHistory
-      return response.data.map((item: any) => ({
+      return data.map((item: any) => ({
         id: item.id || item._id,
         examId: item.examId?._id || item.examId,
         examName: item.examName || item.examId?.name || "Unknown Exam",
@@ -271,10 +271,10 @@ export const examApi = {
     historyId: string,
   ): Promise<IExamHistoryDetailData | null> => {
     try {
-      const response = await apiClient.get<IExamHistoryDetailData>(
+      const response = await apiClient.get<any>(
         API_ENDPOINTS.EXAMS.HISTORY_DETAIL(historyId),
       );
-      return response.data;
+      return response.data.data;
     } catch (error) {
       console.error("❌ Error fetching exam history detail:", error);
       return null;
@@ -294,8 +294,8 @@ export const examApi = {
    */
   getCompletedExamIds: async (): Promise<Set<string>> => {
     try {
-      const response = await apiClient.get<any[]>(API_ENDPOINTS.EXAMS.HISTORY);
-      const items: any[] = Array.isArray(response.data) ? response.data : [];
+      const response = await apiClient.get<any>(API_ENDPOINTS.EXAMS.HISTORY);
+      const items: any[] = response.data.data || [];
 
       if (items.length > 0) {
         console.log(

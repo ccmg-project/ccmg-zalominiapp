@@ -23,8 +23,8 @@ export class CourseService {
                 }
             });
 
-            // Handle wrapped response if necessary
-            const data = Array.isArray(response) ? response : (response.data || []);
+            // Server response structure: { success: true, data: [...], ... }
+            const data = response.data || [];
 
             return data.map((item: any) => ({
                 ...item,
@@ -47,7 +47,7 @@ export class CourseService {
                 method: 'GET'
             });
 
-            const data = Array.isArray(response) ? response : (response.data || []);
+            const data = response.data || [];
 
             return data.map((item: any) => ({
                 ...item,

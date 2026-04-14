@@ -16,9 +16,10 @@ export class UserService {
   async getMe(): Promise<UserModel | null> {
     try {
       const response = await apiRequest<any>({
-        url: API_ENDPOINTS.USERS.ME,
+        url: API_ENDPOINTS.AUTH.ME, // Use Auth ME for current profile
         method: 'GET'
       });
+      // response is already the body { success, data, ... }
       return response?.data || null;
     } catch (error) {
       console.error("Error fetching current user profile:", error);
@@ -41,7 +42,7 @@ export class UserService {
     updates: Partial<UserModel>,
   ): Promise<UserModel> {
     const response = await apiRequest<any>({
-      url: API_ENDPOINTS.USERS.UPDATE,
+      url: API_ENDPOINTS.USERS.UPDATE, // Updated to static route /v1/users/me
       method: 'PATCH',
       data: updates
     });

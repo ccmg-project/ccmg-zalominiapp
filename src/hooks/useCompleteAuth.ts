@@ -66,9 +66,9 @@ export const useCompleteAuth = () => {
         console.log("🔵 Showing user info optimistically...");
         const optimisticUser = {
           uid: "", // Sẽ được cập nhật từ backend
-          zaloId: authData.userInfo.id,
-          userName: authData.userInfo.name,
-          avatar: authData.userInfo.avatar,
+          zaloId: authData.userInfo?.id || "",
+          userName: authData.userInfo?.name || "",
+          avatar: authData.userInfo?.avatar || "",
         } as StoredUser;
 
         setState((prev) => ({
@@ -88,6 +88,8 @@ export const useCompleteAuth = () => {
         serviceContainer.authService.saveAuthData({
           accessToken: authData.accessToken,
           phoneToken: authData.phoneToken,
+          backendToken: response.data.backendToken,
+          refreshToken: response.data.refreshToken,
           user: finalUser,
         });
 
