@@ -18,6 +18,7 @@ export interface IQuestion {
   correctIndex: string; // "A", "B", "C", or "D"
   explanation?: string;
   youtubeLink?: string;
+  audioUrl?: string; // Tích hợp phát Audio 
   displayOrder?: string[]; // Used for shuffling answers locally
 }
 
@@ -110,6 +111,7 @@ export interface IRawQuestion {
     options: IRawOption[];
     category: string;
     explanation: string;
+    audioUrl?: string;
   };
 }
 
