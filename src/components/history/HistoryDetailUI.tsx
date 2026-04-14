@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { Page, Box, Icon, useSnackbar } from "zmp-ui";
+import { Page, Box, useSnackbar } from "zmp-ui";
 
 import CustomButton from "@/components/drawer/CustomButton";
 import HistoryHeader from "./HistoryHeader";
@@ -20,7 +20,7 @@ import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
 import { useAdVideo } from "@/hooks/useAdVideo";
 import { usePageAdRateLimit } from "@/hooks/usePageAdRateLimit";
-import { RiListCheck, RiEyeOffLine, RiLightbulbLine } from "@remixicon/react";
+import { RiListCheck, RiEyeOffLine, RiLightbulbLine, RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
 
 interface HistoryDetailUIProps {
   data: IExamHistoryDetailData;
@@ -320,8 +320,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                 : "!bg-[#C8D9E6] !text-[#202244]"
             }`}
             icon={
-              <Icon
-                icon="zi-arrow-left"
+              <RiArrowLeftSLine
                 size={24}
                 className="mr-2"
                 style={{ color: currentIndex === 0 ? "#9CA3AF" : "#202244" }}
@@ -350,8 +349,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                 : "!bg-[#C8D9E6] !text-[#202244]"
             }`}
             icon={
-              <Icon
-                icon="zi-arrow-right"
+              <RiArrowRightSLine
                 size={24}
                 className="ml-2"
                 style={{

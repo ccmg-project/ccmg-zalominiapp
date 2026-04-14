@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { Box, Text, Icon } from "zmp-ui";
+import { Box, Text} from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
+import { RiArrowUpSLine } from "@remixicon/react";
 
 interface FAQItemProps {
   question: string;
@@ -26,13 +27,16 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
         >
           {question}
         </Text>
-        <Icon
-          icon={expanded ? "zi-chevron-up" : "zi-chevron-down"}
+        <span
+          style={{
+            color: designSystem.colors.bottomNav.selectedIcon,
+          }}
           className={`transition-transform duration-300 ${
             expanded ? "rotate-180" : ""
           }`}
-          style={{ color: designSystem.colors.bottomNav.selectedIcon }}
-        />
+        >
+          <RiArrowUpSLine size={24} />
+        </span>
       </Box>
 
       <Box
