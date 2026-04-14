@@ -1,8 +1,8 @@
 import React from "react";
-import { Box, Icon, Text, useNavigate } from "zmp-ui";
+import { Box, Text, useNavigate } from "zmp-ui";
 
 import { designSystem } from "@/constants/designSystem";
-import { RemixiconComponentType } from "@remixicon/react";
+import { RemixiconComponentType, RiArrowRightSLine } from "@remixicon/react";
 
 interface MenuItem {
   label: string;
@@ -49,10 +49,9 @@ const AccountMenu: React.FC<{ items: MenuItem[] }> = ({ items }) => {
             >
               {item.label}
             </Text.Title>
-            <Icon
-              icon="zi-chevron-right"
+            <RiArrowRightSLine
               style={{ color: designSystem.colors.gray[400] }}
-              size={20}
+              size={24}
             />
           </Box>
         );

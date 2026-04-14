@@ -1,10 +1,11 @@
 import React from "react";
-import { Box, Text, Icon, Avatar } from "zmp-ui";
+import { Box, Text, Avatar } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { serviceContainer } from "@/services/ServiceContainer";
 import { t } from "@/i18n";
 import { isRealName } from "@/utils/checkRealName";
+import { RiArrowLeftSLine, RiUserLine } from "@remixicon/react";
 
 interface DrawerHeaderProps {
   userName?: string;
@@ -30,8 +31,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
         className="cursor-pointer mb-6"
         style={{ width: "fit-content" }}
       >
-        <Icon
-          icon="zi-chevron-left"
+        <RiArrowLeftSLine
           size={24}
           style={{ color: designSystem.colors.gray[600] }}
         />
@@ -46,8 +46,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
           {isLoggedIn && userAvatar ? (
             <Avatar src={userAvatar} className="w-full h-full object-cover" />
           ) : (
-            <Icon
-              icon="zi-user"
+            <RiUserLine
               size={32}
               style={{ color: designSystem.colors.brand.secondary }}
             />

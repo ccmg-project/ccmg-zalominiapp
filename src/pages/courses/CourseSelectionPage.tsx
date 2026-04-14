@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Page, Box } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { mockCourses } from "@/mock/data";
@@ -5,10 +6,16 @@ import CourseCard from "@/components/course/CourseCard";
 import PageHeader from "@/components/common/PageHeader";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
+import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 
 const CourseSelectionPage = () => {
   const navigate = useNavigate();
-  
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const { savePosition } = useScrollRestoration(
+    "course-selection",
+    scrollRef as React.RefObject<HTMLElement>,
+  );
+
   // Filter for Gresa topics (Chuyên đề 1-16)
   const topics = mockCourses.filter(c => c.source === "Gresa");
 
@@ -23,7 +30,11 @@ const CourseSelectionPage = () => {
         backgroundColor={designSystem.colors.background.primary}
       />
       
-      <Box className="flex-1 overflow-y-auto px-4 py-4 pb-24 no-scrollbar">
+      <Box
+        ref={scrollRef as any}
+        onScroll={savePosition}
+        className="flex-1 overflow-y-auto px-4 py-4 pb-24 no-scrollbar"
+      >
         <Box className="grid grid-cols-1 gap-4">
           {topics.map((topic, index) => (
             <CourseCard
