@@ -1,5 +1,6 @@
-import { Box, Text, Icon } from "zmp-ui";
+import { Box, Text } from "zmp-ui";
 import React from "react";
+import { RiArrowLeftLine } from "@remixicon/react";
 
 interface PageHeaderProps {
   title: string | React.ReactNode;
@@ -52,10 +53,15 @@ const PageHeader = ({
             onClick={onBackClick}
             className="absolute left-0 flex items-center justify-center w-10 h-10 z-10 cursor-pointer"
           >
-            <Icon
+            {/* <Icon
               icon="zi-arrow-left"
               style={{ color: textColor }}
               className="text-2xl"
+            /> */}
+            <RiArrowLeftLine
+              style={{ color: textColor }}
+              // className="text-2xl"
+              size={25}
             />
           </Box>
         )}

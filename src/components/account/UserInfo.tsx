@@ -1,9 +1,10 @@
 import React from "react";
-import { Avatar, Box, Icon, Text } from "zmp-ui";
+import { Avatar, Box, Text } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import { copyToClipboard } from "@/utils";
 import { CustomButton } from "../drawer";
+import { RiFileCopyLine, RiUserLine } from "@remixicon/react";
 
 interface UserinfoProps {
   user: {
@@ -38,8 +39,7 @@ const UserInfo: React.FC<UserinfoProps> = ({
               backgroundColor: designSystem.colors.brand.accent,
             }}
           >
-            <Icon
-              icon="zi-user"
+            <RiUserLine
               size={56}
               style={{ color: designSystem.colors.brand.secondary }}
             />
@@ -82,8 +82,7 @@ const UserInfo: React.FC<UserinfoProps> = ({
                 ID: {user.id}
               </Text>
 
-              <Icon
-                icon="zi-copy"
+              <RiFileCopyLine
                 style={{
                   color: designSystem.colors.bottomNav.unselectedIcon,
                   cursor: "pointer",

@@ -1,10 +1,14 @@
 import React from "react";
-import { Box, Text, Icon } from "zmp-ui";
+import { Box, Text } from "zmp-ui";
 
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
-import { RiMessage2Line, RiNotification3Line, RiPhoneLine } from "@remixicon/react";
-
+import {
+  RiArrowRightSLine,
+  RiMessage2Line,
+  RiNotification3Line,
+  RiPhoneLine,
+} from "@remixicon/react";
 
 interface SupportActionProps {
   icon: React.ReactNode;
@@ -75,8 +79,8 @@ const SupportAction: React.FC<SupportActionProps> = ({
         )}
       </Box>
     </Box>
-    <Icon
-      icon="zi-chevron-right"
+    <RiArrowRightSLine
+      size={20}
       style={{
         color: primary
           ? designSystem.colors.text.white
