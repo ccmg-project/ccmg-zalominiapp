@@ -29,7 +29,6 @@ export const BANNERIMAGES = [
   "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754050/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o_vy3jad.png",
   "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754051/banner3_csmcnm_qku8cb.jpg",
   banner1,
-  banner6,
   banner7,
 ];
 
@@ -68,7 +67,7 @@ export const mockCourses: Course[] = [
     "Chuyên đề 15: Tổ chức điều hành sàn giao dịch bất động sản",
     "Chuyên đề 16: Quy trình và kỹ năng điều hành sàn giao dịch bất động sản",
   ].map((title, i) => ({
-    source: "AutomationLand",
+    source: "Gresa",
     category: "Chuyên đề đào tạo",
     title: title,
     price: "FREE",

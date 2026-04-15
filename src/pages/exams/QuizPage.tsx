@@ -1,19 +1,21 @@
 import React, {
   useState,
   useCallback,
-  useMemo,
   useEffect,
   useRef,
 } from "react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { Swiper, SwiperSlide } from "swiper/react";
+import type { Swiper as SwiperType } from "swiper";
 import { useQuiz } from "@/hooks/useQuiz";
-import { QuizHeader, QuizActions, QuizModal, TImer } from "@/components/exams";
+import { QuizHeader, QuizModal, TImer } from "@/components/exams";
 import {
   QuestionReviewSheet,
   Loading,
   QuestionCard,
   AnswerOptions,
+  NavigateActions,
 } from "@/components/common";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import type { AnswerOptionItem } from "@/components/common";
@@ -22,7 +24,7 @@ import { t } from "@/i18n";
 
 /**
  * QuizPage Component
- * Displays exam questions and handles quiz-taking flow
+ * Displays exam questions with horizontal swipe navigation (Swiper)
  */
 const QuizPage: React.FC = () => {
   const { examId } = useParams<{ examId: string }>();
@@ -40,7 +42,7 @@ const QuizPage: React.FC = () => {
     error,
     selectAnswer,
     submitQuiz,
-    progress, // { answered, total }
+    progress,
     resumeSession,
     saveSession,
   } = useQuiz(examId || "", courseId);
@@ -49,11 +51,13 @@ const QuizPage: React.FC = () => {
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [showReview, setShowReview] = useState(false);
+  const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
 
   const currentQuestion = questions ? questions[currentQuestionIndex] : undefined;
 
   const { isBookmarked, toggleBookmark } = useBookmarks(currentQuestion?.id || "");
 
+  // Lưu bookmark câu hỏi hiện tại
   const handleBookmarkToggle = () => {
     if (!currentQuestion) return;
     toggleBookmark({
@@ -70,24 +74,26 @@ const QuizPage: React.FC = () => {
     });
   };
 
-  // Trạng thái hiển thị các Modal (Nộp bài, hết giờ, thoát...)
+  // Trạng thái các Modal
   const [modalType, setModalType] = useState<
     "none" | "incomplete" | "early" | "submit" | "timeup" | "exit" | "resume"
   >("none");
 
   const hasResumedRef = useRef(false);
 
-  // Khôi phục dữ liệu nếu flag isResume = true
+  // Khôi phục session nếu có
   useEffect(() => {
     if (isResume && !isLoading && exam && !hasResumedRef.current) {
       hasResumedRef.current = true;
-      const { lastIndex } = resumeSession(); // Flagged questions will be ignored/removed
+      const { lastIndex } = resumeSession();
       if (lastIndex > 0) {
         setCurrentQuestionIndex(lastIndex);
+        swiperInstance?.slideTo(lastIndex, 0); // 0ms = no animation khi restore
       }
     }
-  }, [isResume, isLoading, exam, resumeSession]);
+  }, [isResume, isLoading, exam, resumeSession, swiperInstance]);
 
+  // Auto-save session khi thay đổi câu trả lời hoặc index
   const prevAnswersRef = useRef(answers);
   const prevIndexRef = useRef(currentQuestionIndex);
   const lastSaveTimeRef = useRef(0);
@@ -100,7 +106,7 @@ const QuizPage: React.FC = () => {
       const isPeriodicSave = now - lastSaveTimeRef.current >= 5000;
 
       if (isAnswerChanged || isIndexChanged || isPeriodicSave) {
-        saveSession(answers, timeLeft, currentQuestionIndex, []); // Pass empty array for flags
+        saveSession(answers, timeLeft, currentQuestionIndex, []);
         lastSaveTimeRef.current = now;
         prevAnswersRef.current = answers;
         prevIndexRef.current = currentQuestionIndex;
@@ -108,22 +114,17 @@ const QuizPage: React.FC = () => {
     }
   }, [answers, currentQuestionIndex, saveSession, timeLeft]);
 
-  // Kiểm tra điều kiện & hiển thị Modal nộp bài tương ứng
+  // Kiểm tra điều kiện và hiển thị modal nộp bài
   const handlePreSubmit = () => {
     if (!exam || !questions || questions.length === 0) return;
-
-    // 1. Còn câu chưa làm (Trống đáp án)
     if (progress.answered < questions.length) {
       setModalType("incomplete");
       return;
     }
-
-    // 2. Còn dư nhiều thời gian (> 50%)
     const totalTime = exam.durationSeconds || 3600;
     if (timeLeft > totalTime * 0.5) {
       setModalType("early");
     } else {
-      // 3. Hiển thị xác nhận nộp mặc định
       setModalType("submit");
     }
   };
@@ -139,16 +140,12 @@ const QuizPage: React.FC = () => {
     }
   };
 
-  // Hẹn giờ tự động nộp bài (tránh bị reset khi re-render)
+  // Hẹn giờ tự động nộp khi hết giờ
   const autoSubmitTimerRef = useRef<any>(null);
 
-  // Xử lý khi hết giờ làm bài
   useEffect(() => {
     if (timeLeft === 0 && !isFinished && !isLoading && exam) {
-      // Hiển thị ngay Modal ép nộp
       setModalType("timeup");
-
-      // Cài đặt đếm lùi 3 giây để tự gọi hàm nộp
       if (!autoSubmitTimerRef.current) {
         autoSubmitTimerRef.current = setTimeout(() => {
           autoSubmitTimerRef.current = null;
@@ -158,59 +155,57 @@ const QuizPage: React.FC = () => {
     }
   }, [timeLeft, isFinished, isLoading, exam]);
 
-  const handleExit = () => {
-    setModalType("exit");
-  };
+  const handleExit = () => setModalType("exit");
+  const confirmExit = () => navigate(-1);
 
-  const confirmExit = () => {
-    navigate(-1);
-  };
-
-  // Format time
+  // Format thời gian
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
 
-  const isLastQuestion = questions
-    ? currentQuestionIndex === questions.length - 1
-    : false;
+  const isLastQuestion = questions ? currentQuestionIndex === questions.length - 1 : false;
   const isFirstQuestion = currentQuestionIndex === 0;
 
-  const currentAnswerOptions: AnswerOptionItem[] = useMemo(() => {
-    if (!currentQuestion) return [];
-    const order = currentQuestion.displayOrder || ["A", "B", "C", "D"];
-    const labels = ["A", "B", "C", "D", "E", "F"];
+  // Điều hướng câu hỏi qua Swiper
+  const handleNext = () => {
+    if (!isLastQuestion) swiperInstance?.slideNext();
+  };
 
+  const handlePrev = () => {
+    if (!isFirstQuestion) swiperInstance?.slidePrev();
+  };
+
+  // Khi Swiper chuyển slide → đồng bộ state
+  const handleSlideChange = (s: SwiperType) => {
+    setCurrentQuestionIndex(s.activeIndex);
+  };
+
+  // Khi QuestionReviewSheet chọn câu → jump thẳng tới slide
+  const handleSelectQuestion = useCallback(
+    (index: number) => {
+      setCurrentQuestionIndex(index);
+      swiperInstance?.slideTo(index);
+    },
+    [swiperInstance],
+  );
+
+  const handleReviewClose = useCallback(() => setShowReview(false), []);
+  const handleReview = () => setShowReview(true);
+
+  // Build đáp án cho từng câu
+  const buildAnswerOptions = (q: typeof currentQuestion): AnswerOptionItem[] => {
+    if (!q) return [];
+    const order = q.displayOrder || ["A", "B", "C", "D"];
+    const labels = ["A", "B", "C", "D", "E", "F"];
     return order
       .map((key, index) => ({
         key,
         label: labels[index] || labels[labels.length - 1],
-        text: (currentQuestion.answers as any)[key],
+        text: (q.answers as any)[key],
       }))
       .filter((opt) => opt.text && opt.text.toString().trim() !== "");
-  }, [currentQuestion]);
-
-  // Các hàm điều hướng câu hỏi
-  const handleNext = () => {
-    if (!isLastQuestion) setCurrentQuestionIndex((prev) => prev + 1);
   };
 
-  const handlePrev = () => {
-    if (!isFirstQuestion) setCurrentQuestionIndex((prev) => prev - 1);
-  };
-
-  // Đóng gói hàm cho QuestionReviewSheet (tránh re-render khi Timer chạy)
-  const handleReviewClose = useCallback(() => setShowReview(false), []);
-  const handleSelectQuestion = useCallback(
-    (index: number) => setCurrentQuestionIndex(index),
-    [],
-  );
-
-  // Mở danh sách bảng câu hỏi
-  const handleReview = () => {
-    setShowReview(true);
-  };
-
-  // Trạng thái đang tải dữ liệu
+  // Loading state
   if (isLoading) {
     return (
       <Page
@@ -222,7 +217,7 @@ const QuizPage: React.FC = () => {
     );
   }
 
-  // Trạng thái lỗi hoặc câu hỏi rỗng
+  // Error state
   if (error || !exam) {
     return (
       <Page
@@ -246,19 +241,17 @@ const QuizPage: React.FC = () => {
 
   return (
     <Page
-      className="relative flex flex-col h-screen"
+      className="relative flex flex-col h-screen !overflow-hidden"
       style={{ backgroundColor: designSystem.colors.brand.background }}
     >
+      {/* Header điều hướng + nút thoát */}
       <QuizHeader title={t("quiz.title")} onBack={handleExit} />
 
       {/* Header cố định gồm Đồng hồ & Thẻ câu hỏi */}
       <Box
-        className="flex-none px-4 z-10 shadow-sm relative"
-        style={{
-          backgroundColor: designSystem.colors.brand.background,
-        }}
+        className="flex-none px-4 z-10 shadow-sm"
+        style={{ backgroundColor: designSystem.colors.brand.background }}
       >
-        {/* Phần hiển thị Tiến độ và Timer */}
         <TImer
           minutes={minutes}
           seconds={seconds}
@@ -266,31 +259,52 @@ const QuizPage: React.FC = () => {
           total={questions.length}
           onSubmit={handlePreSubmit}
         />
-
-        {/* Nội dung câu hỏi */}
-        {currentQuestion && (
-          <QuestionCard
-            content={currentQuestion.content}
-            questionNumber={currentQuestionIndex + 1}
-            question={currentQuestion}
-          />
-        )}
       </Box>
 
-      {/* Danh sách các đáp án lựa chọn (Cuộn được) */}
-      <Box className="flex-1 overflow-y-auto px-4 pb-24 pt-2 no-scrollbar">
-        {currentQuestion && (
-          <AnswerOptions
-            options={currentAnswerOptions}
-            selectedAnswer={answers[currentQuestion.id]}
-            onSelectAnswer={(key) => selectAnswer(currentQuestion.id, key)}
-            disabled={isFinished}
-          />
-        )}
+      {/* Swiper: mỗi slide = QuestionCard + AnswerOptions cuộn dọc */}
+      <Box className="flex-1 overflow-hidden">
+        <Swiper
+          className="h-full"
+          onSwiper={setSwiperInstance}
+          initialSlide={currentQuestionIndex}
+          onSlideChange={handleSlideChange}
+          spaceBetween={12}
+          slidesPerView={1}
+          observer={true}
+          observeParents={true}
+        >
+          {questions.map((q, index) => {
+            const answerOptions = buildAnswerOptions(q);
+            return (
+              <SwiperSlide key={q.id} className="h-full">
+                <Box className="h-full overflow-y-auto pb-28 no-scrollbar">
+                  {/* Nội dung câu hỏi */}
+                  <Box className="px-4 pt-2">
+                    <QuestionCard
+                      content={q.content}
+                      questionNumber={index + 1}
+                      question={q}
+                    />
+                  </Box>
+
+                  {/* Danh sách đáp án */}
+                  <Box className="px-4 pt-2">
+                    <AnswerOptions
+                      options={answerOptions}
+                      selectedAnswer={answers[q.id]}
+                      onSelectAnswer={(key) => selectAnswer(q.id, key)}
+                      disabled={isFinished}
+                    />
+                  </Box>
+                </Box>
+              </SwiperSlide>
+            );
+          })}
+        </Swiper>
       </Box>
 
       {/* Thanh công cụ Footer điều hướng */}
-      <QuizActions
+      <NavigateActions
         onPrev={handlePrev}
         onNext={handleNext}
         onReview={handleReview}

@@ -9,7 +9,7 @@ import { useBookmarks } from "@/hooks/useBookmarks";
 
 import { Box, useSnackbar } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
-import { RiBookmarkLine,RiBookmarkFill } from "@remixicon/react";
+import { RiBookmarkFill, RiBookmarkLine } from "@remixicon/react";
 
 const BookmarkToggle: React.FC<{ question: BookmarkQuestion }> = ({
   question,
@@ -73,12 +73,12 @@ const PraticeBookmarkQuizPage: React.FC = () => {
       title={t("bookmarks.practice.title")}
       onQuit={() => navigate("/bookmarks", { replace: true })}
       onFinish={() => navigate("/bookmarks", { replace: true })}
-      quitTitle={t("bookmarks.practice.quitTitle")}
-      quitDesc={t("bookmarks.practice.quitDesc")}
-      completeTitle={t("bookmarks.practice.completeTitle")}
-      completeAlert={t("bookmarks.practice.completeAlert")}
-      continueButtonText={t("bookmarks.practice.continue")}
-      finishButtonText={t("bookmarks.practice.finish")}
+      quitTitle={t("common.quitTitle")}
+      quitDesc={t("common.quitDesc")}
+      completeTitle={t("common.completeTitle")}
+      completeAlert={t("common.completeAlert")}
+      continueButtonText={t("common.continue")}
+      finishButtonText={t("common.finish")}
       renderQuestionCardRight={(q) => <BookmarkToggle question={q} />}
     />
   );

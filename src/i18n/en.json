@@ -34,7 +34,15 @@
     "chatbot-name": "Q-Broker AI Assistant",
     "chatbot-status": "Online",
     "explanation": "Explain",
-    "askAI": "Ask AI"
+    "askAI": "Ask AI",
+    "continue":"Continue",
+    "finish":"Finish",
+    "practice": "Practice",
+    "quitTitle": "End practice?",
+    "quitDesc": "Your progress will not be lost. You can return anytime.",
+    "quitConfirm": "End",
+    "completeTitle": "Complete",
+    "completeAlert": "You have completed the practice!"
   },
   "home": {
     "greeting": "Hi",
@@ -83,7 +91,7 @@
   },
   "navigation": {
     "home": "Home",
-    "courses": "Courses",
+    "courses": "Topics",
     "exam": "Quiz",
     "essay": "Essay",
     "account": "Account",
@@ -236,8 +244,18 @@
   },
   "courses": {
     "title": "My Courses",
+    "practiceTitle": "Topics",
     "lessons": "lessons",
     "noCoursesFound": "No matching courses found",
+    "hub": {
+      "topicNotFoundDesc": "The topic does not exist.",
+      "selectCategory": "CHOOSE STUDY MODE",
+      "theoryTitle": "Theory Lessons",
+      "theoryDesc": "Study detailed legal regulations",
+      "practiceTitle": "Practice Quiz",
+      "practiceDesc": "Practice questions with detailed explanations",
+      "footerInfo": "Provided by CCMG Law Consulting. Content updated according to the latest legal regulations."
+    },
     "modal": {
       "viewOnWebsite": "View details on Website",
       "redirecting": "You are being redirected to website",
@@ -647,10 +665,7 @@
       "completeAlert": "Congratulations! You have completed the practice session!",
       "completeTitle": "Congratulations!",
       "continue": "Continue",
-      "finish": "Finish",
-      "quitTitle": "End practice?",
-      "quitDesc": "Your progress will not be lost. You can come back at any time.",
-      "quitConfirm": "End"
+      "finish": "Finish"
     }
   },
   "bookmarks": {
@@ -678,10 +693,12 @@
       "completeAlert": "Congratulations! You have completed the practice session!",
       "completeTitle": "Congratulations!",
       "continue": "Continue",
-      "finish": "Finish",
-      "quitTitle": "End practice?",
-      "quitDesc": "Your progress will not be lost. You can come back at any time.",
-      "quitConfirm": "End"
+      "finish": "Finish"
     }
+  },
+  "devModal": {
+    "title": "Notification",
+    "description": "This feature is currently under development and system testing. Please come back later!",
+    "button": "Got it"
   }
 }

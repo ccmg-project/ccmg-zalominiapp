@@ -45,12 +45,12 @@ const PracticeWrongAnswerPage: React.FC = () => {
       onAnswerCorrect={handleAnswerCorrect}
       onQuit={() => navigate("/wrong-questions", { replace: true })}
       onFinish={() => navigate("/wrong-questions", { replace: true })}
-      quitTitle={t("wrongQuestions.practice.quitTitle")}
-      quitDesc={t("wrongQuestions.practice.quitDesc")}
-      completeTitle={t("wrongQuestions.practice.completeTitle")}
-      completeAlert={t("wrongQuestions.practice.completeAlert")}
-      continueButtonText={t("wrongQuestions.practice.continue")}
-      finishButtonText={t("wrongQuestions.practice.finish")}
+      quitTitle={t("common.quitTitle")}
+      quitDesc={t("common.quitDesc")}
+      completeTitle={t("common.completeTitle")}
+      completeAlert={t("common.completeAlert")}
+      continueButtonText={t("common.continue")}
+      finishButtonText={t("common.finish")}
     />
   );
 };

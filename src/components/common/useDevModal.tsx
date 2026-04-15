@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, Box, Text, Button, Icon } from 'zmp-ui';
+import { t } from "@/i18n";
 
 // FIX NHANH: Định nghĩa Component ở ĐÂY (ngoài Hook)
 interface DevModalProps {
@@ -18,9 +19,9 @@ export const DevModalComponent: React.FC<DevModalProps> = ({ visible, onClose })
       <Box className="mb-4 p-3 rounded-full bg-blue-50">
         <Icon icon="zi-notif-ring" className="text-blue-500" />
       </Box>
-      <Text className="font-bold text-[18px] mb-2">Thông báo</Text>
+      <Text className="font-bold text-[18px] mb-2">{t("devModal.title")}</Text>
       <Text className="mb-6 text-gray-500 text-[14px]">
-        Tính năng này hiện đang trong quá trình phát triển và kiểm thử hệ thống. Vui lòng quay lại sau!
+        {t("devModal.description")}
       </Text>
       <Button
         fullWidth
@@ -28,7 +29,7 @@ export const DevModalComponent: React.FC<DevModalProps> = ({ visible, onClose })
         variant="primary"
         className="rounded-xl"
       >
-        Tôi đã hiểu
+        {t("devModal.button")}
       </Button>
     </Box>
   </Modal>
