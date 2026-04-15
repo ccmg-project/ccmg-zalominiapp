@@ -132,9 +132,6 @@ const AppContent = () => {
 
         <Route path="/dev/share-preview" element={<ShareCardPreview />}></Route>
 
-        {/* === COURSES === */}
-        <Route path="/courses/:courseIndex" element={<CourseDetailPage />} />
-
         {/* === EXAMS === */}
         <Route path="/exam" element={<ExamPage />} />
         <Route path="/exams/:examId/info" element={<ExamInfoPage />} />
