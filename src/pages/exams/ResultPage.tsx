@@ -72,14 +72,14 @@ const ResultPage: React.FC = () => {
       );
 
       openSnackbar({
-        text: "Chia sẻ thành công!",
+        text: t("common.shareSuccess"),
         type: "success",
         duration: 2000,
       });
     } catch (error) {
       console.error("Share achievement error:", error);
       openSnackbar({
-        text: "Không thể tạo ảnh chia sẻ. Vui lòng thử lại.",
+        text: t("common.shareError"),
         type: "error",
         duration: 3000,
       });
