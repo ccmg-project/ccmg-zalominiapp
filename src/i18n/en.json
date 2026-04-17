@@ -42,7 +42,9 @@
     "quitDesc": "Your progress will not be lost. You can return anytime.",
     "quitConfirm": "End",
     "completeTitle": "Complete",
-    "completeAlert": "You have completed the practice!"
+    "completeAlert": "You have completed the practice!",
+    "shareSuccess": "Share success!",
+    "shareError": "Unable to create share image. Please try again."
   },
   "home": {
     "greeting": "Hi",
