@@ -8,7 +8,6 @@ import CustomButton from "@/components/drawer/CustomButton";
 import { designSystem } from "@/constants/designSystem";
 import { RiMapPinLine, RiExternalLinkLine } from "@remixicon/react";
 
-
 interface CourseCardProps {
   course: Course;
   onClick?: () => void;

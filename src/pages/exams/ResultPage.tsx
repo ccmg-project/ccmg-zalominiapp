@@ -59,10 +59,9 @@ const ResultPage: React.FC = () => {
         "share-card-container",
       );
 
-      // 2. Upload to ImgBB (Auto-delete after 10 minutes for privacy)
-      const thumbUrl = await serviceContainer.imageService.uploadToImgBB(
+      // 2. Upload to AWS S3 (Auto-delete after 1 day set by S3 Lifecycle)
+      const thumbUrl = await serviceContainer.imageService.uploadToS3(
         base64,
-        600,
       );
 
       // 3. Share to Zalo Feed
@@ -71,6 +70,12 @@ const ResultPage: React.FC = () => {
         `${scoreOutOf10}/10`,
         thumbUrl,
       );
+
+      openSnackbar({
+        text: "Chia sẻ thành công!",
+        type: "success",
+        duration: 2000,
+      });
     } catch (error) {
       console.error("Share achievement error:", error);
       openSnackbar({
