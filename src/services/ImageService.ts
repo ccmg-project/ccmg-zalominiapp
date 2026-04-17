@@ -1,4 +1,5 @@
 import { domToPng } from "modern-screenshot";
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 export class ImageService {
   /**
@@ -30,47 +31,55 @@ export class ImageService {
   }
 
   /**
-   * Uploads an image to ImgBB
+   * Uploads an image to AWS S3
    * @param base64Image Base64 encoded image (with prefix like data:image/png;base64,...)
-   * @param expirationSeconds Optional seconds until the image is auto-deleted (60-15552000)
    * @returns The public URL of the uploaded image
    */
-  async uploadToImgBB(
-    base64Image: string,
-    expirationSeconds?: number,
-  ): Promise<string> {
-    const apiKey = import.meta.env.VITE_API_UPLOAD_KEY;
-    if (!apiKey) {
-      throw new Error("ImgBB API Key is not configured (VITE_API_UPLOAD_KEY)");
+  async uploadToS3(base64Image: string): Promise<string> {
+    const accessKeyId = import.meta.env.VITE_AWS_ACCESS_KEY_ID;
+    const secretAccessKey = import.meta.env.VITE_AWS_SECRET_ACCESS_KEY;
+    const region = import.meta.env.VITE_AWS_REGION;
+    const bucketName = import.meta.env.VITE_AWS_S3_BUCKET;
+
+    if (!accessKeyId || !secretAccessKey || !region || !bucketName) {
+      throw new Error("AWS S3 configuration is missing in .env");
     }
 
-    // Prepare content (ImgBB expects only the base64 data, not the prefix)
-    const base64Data = base64Image.replace(/^data:image\/\w+;base64,/, "");
-
-    const formData = new FormData();
-    formData.append("image", base64Data);
+    // Initialize S3 Client
+    const s3Client = new S3Client({
+      region,
+      credentials: {
+        accessKeyId,
+        secretAccessKey,
+      },
+    });
 
     try {
-      // Build URL with expiration if provided
-      let url = `https://api.imgbb.com/1/upload?key=${apiKey}`;
-      if (expirationSeconds) {
-        url += `&expiration=${expirationSeconds}`;
-      }
+      // Prepare content (Convert base64 to Uint8Array)
+      const base64Data = base64Image.replace(/^data:image\/\w+;base64,/, "");
+      const binaryData = Uint8Array.from(atob(base64Data), (c) =>
+        c.charCodeAt(0),
+      );
 
-      const response = await fetch(url, {
-        method: "POST",
-        body: formData,
+      const fileName = `share_${Date.now()}_${Math.random().toString(36).substring(7)}.png`;
+
+      const command = new PutObjectCommand({
+        Bucket: bucketName,
+        Key: `achivement-images/${fileName}`,
+        Body: binaryData,
+        ContentType: "image/png",
       });
 
-      const result = await response.json();
+      await s3Client.send(command);
 
-      if (result.success) {
-        return result.data.url;
-      } else {
-        throw new Error(result.error?.message || "Upload to ImgBB failed");
+      // Return CDN URL if configured, otherwise fallback to S3 URL
+      const cdnUrl = import.meta.env.VITE_AWS_S3_CDN_URL;
+      if (cdnUrl) {
+        return `${cdnUrl}/achivement-images/${fileName}`;
       }
+      return `https://${bucketName}.s3.${region}.amazonaws.com/achivement-images/${fileName}`;
     } catch (error) {
-      console.error("ImgBB Upload error:", error);
+      console.error("S3 Upload error:", error);
       throw error;
     }
   }

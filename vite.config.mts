@@ -9,7 +9,7 @@ export default () => {
     base: "./", // Quan trọng cho đường dẫn chunk
     plugins: [zaloMiniApp(), react()],
     build: {
-      target: "es2015",
+      target: "es2020",
       modulePreload: false, // Tắt preload để tránh lỗi "outside a module"
       assetsInlineLimit: 0,
       cssCodeSplit: false,

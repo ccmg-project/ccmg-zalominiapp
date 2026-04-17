@@ -361,8 +361,6 @@ const CourseDetailPage: React.FC = () => {
         textColor={designSystem.colors.text.primary}
       />
 
-
-
       <Box
         ref={scrollRef as any}
         onScroll={() => savePosition()}

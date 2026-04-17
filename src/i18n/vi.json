@@ -41,7 +41,9 @@
     "quitDesc": "Tiến trình luyện tập sẽ không bị mất. Bạn có thể quay lại bất cứ lúc nào.",
     "quitConfirm": "Kết thúc",
     "completeTitle": "Hoàn thành",
-    "completeAlert": "Bạn đã hoàn thành bài luyện tập!"
+    "completeAlert": "Bạn đã hoàn thành bài luyện tập!",
+    "shareSuccess": "Chia sẻ thành công!",
+    "shareError": "Không thể tạo ảnh chia sẻ. Vui lòng thử lại."
   },
   "home": {
     "greeting": "Chào",
