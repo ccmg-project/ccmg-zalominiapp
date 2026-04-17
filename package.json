@@ -23,6 +23,7 @@
     "test:coverage": "jest --coverage"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1031.0",
     "@react-icons/all-files": "^4.1.0",
     "@remixicon/react": "^4.9.0",
     "axios": "^1.13.2",
