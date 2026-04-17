@@ -1,17 +1,14 @@
 {
   "compilerOptions": {
     "noEmit": true,
-    "target": "es6",
+    "target": "es2020",
     "module": "esnext",
     "noImplicitAny": true,
     "preserveConstEnums": true,
     "jsx": "react-jsx",
     "lib": [
       "dom",
-      "es5",
-      "es6",
-      "es7",
-      "es2017"
+      "esnext"
     ],
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
