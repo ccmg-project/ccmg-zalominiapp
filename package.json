@@ -28,7 +28,6 @@
     "@remixicon/react": "^4.9.0",
     "axios": "^1.13.2",
     "driver.js": "^1.4.0",
-    "firebase": "^12.7.0",
     "framer-motion": "^12.35.2",
     "jotai": "^2.12.1",
     "lottie-react": "^2.4.1",
