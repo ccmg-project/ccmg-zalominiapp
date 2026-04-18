@@ -9,6 +9,7 @@ import { QuestionService } from "./QuestionService";
 import { AuthApiService } from "@/api/authApiService";
 import { ImageService } from "./ImageService";
 import { AdRateLimitService } from "./AdRateLimitService";
+import { AdService } from "./AdService";
 
 /**
  * Service Container
@@ -27,6 +28,7 @@ class ServiceContainer {
   public readonly questionService: QuestionService;
   public readonly imageService: ImageService;
   public readonly adRateLimitService: AdRateLimitService;
+  public readonly adService: AdService;
 
   private constructor() {
     console.log("🔧 Initializing ServiceContainer...");
@@ -43,6 +45,13 @@ class ServiceContainer {
     this.authApiService = new AuthApiService();
     this.imageService = new ImageService();
     this.adRateLimitService = new AdRateLimitService();
+    this.adService = new AdService();
+
+    // Setup Zalo Ads if Unit ID is available
+    const adUnitId = import.meta.env.VITE_ZALO_AD_UNIT_ID;
+    if (adUnitId) {
+      this.adService.setup(adUnitId);
+    }
 
     // DEV MODE: Clear persistent auth data on startup to test login flow
     // Only clear if not already cleared in this session to avoid clearing on hot reloads if possible
