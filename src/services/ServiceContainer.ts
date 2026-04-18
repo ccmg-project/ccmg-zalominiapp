@@ -5,8 +5,8 @@ import { ZaloSDKAuthProvider } from "./providers/ZaloSDKAuthProvider";
 import { IStorageService } from "./storage/IStorageService";
 import { LocalStorageService } from "./storage/LocalStorageService";
 import { EssayService } from "./EssayService";
-import { QuestionService } from "./QuestionService";
 import { AuthApiService } from "@/api/authApiService";
+import { AdService } from "./AdService";
 import { ImageService } from "./ImageService";
 import { AdRateLimitService } from "./AdRateLimitService";
 import { AdService } from "./AdService";
@@ -25,7 +25,7 @@ class ServiceContainer {
   public readonly storageService: IStorageService;
   public readonly essayService: EssayService;
   public readonly authApiService: AuthApiService;
-  public readonly questionService: QuestionService;
+  public readonly adService: AdService;
   public readonly imageService: ImageService;
   public readonly adRateLimitService: AdRateLimitService;
   public readonly adService: AdService;
@@ -41,11 +41,17 @@ class ServiceContainer {
     this.userService = new UserService();
     this.authService = new AuthService(this.storageService);
     this.essayService = new EssayService();
-    this.questionService = new QuestionService();
     this.authApiService = new AuthApiService();
+    this.adService = new AdService();
     this.imageService = new ImageService();
     this.adRateLimitService = new AdRateLimitService();
     this.adService = new AdService();
+
+    // Setup Zalo Ads if Unit ID is available
+    const adUnitId = import.meta.env.VITE_ZALO_AD_UNIT_ID;
+    if (adUnitId) {
+      this.adService.setup(adUnitId);
+    }
 
     // Setup Zalo Ads if Unit ID is available
     const adUnitId = import.meta.env.VITE_ZALO_AD_UNIT_ID;
