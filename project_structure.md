@@ -6,60 +6,55 @@ Tài liệu này cung cấp cái nhìn tổng quan chi tiết về cấu trúc f
 
 ```
 ccmg-zalominiapp/
-├── .env                    # Biến môi trường (Firebase config, API URLs)
+├── .env                    # Biến môi trường (S3 config, API URLs, Zalo Ads)
 ├── .gitignore              # Git ignore rules
 ├── package.json            # Dependencies và scripts
 ├── tailwind.config.js      # Cấu hình TailwindCSS
-├── vite.config.mts         # Cấu hình Vite build
-├── tsconfig.json           # Cấu hình TypeScript
-├── postcss.config.js       # Cấu hình PostCSS
+├── vite.config.mts         # Cấu hình Vite build (Target ES2020)
+├── tsconfig.json           # Cấu hình TypeScript (Target ES2020)
 ├── zmp-cli.json            # Cấu hình Zalo Mini Program CLI
 ├── app-config.json         # Cấu hình ứng dụng Zalo Mini App
 ├── index.html              # HTML entry point
-├── README.md               # Hướng dẫn development và deployment
-├── project_structure.md    # File này
-│
-├── www/                    # Build output directory (generated)
-│   └── ...
+├── project_structure.md    # File này (Nguồn chân lý)
 │
 └── src/                    # Source code
     ├── app.ts              # Entry point của ứng dụng
-    ├── firebase-config.ts  # Cấu hình và khởi tạo Firebase
+    │
+    ├── api/                # API Layer (Axios Adapters)
+    │   ├── client.ts       # Axios instance với interceptors và cache
+    │   ├── endpoints.ts    # Định nghĩa các route API
+    │   ├── authApiService.ts
+    │   └── examApi.ts      # Chứa logic fetch đề thi và lịch sử
+    │
+    ├── services/           # Logic nghiệp vụ & Services
+    │   ├── ServiceContainer.ts # Dependency Injection Container
+    │   ├── authService.ts
+    │   ├── ImageService.ts # Xử lý capture DOM và upload S3
+    │   └── AdService.ts    # Quản lý Zalo Ads SDK
     │
     ├── components/         # React Components
-    │   ├── layout.tsx      # Layout chính của app
-    │   ├── logo.tsx        # Logo component
-    │   └── clock.tsx       # Clock component
+    │   ├── common/         # Reusable UI (PageHeader, TabSwitch...)
+    │   ├── layout/         # App Layout, ErrorBoundary
+    │   ├── course/         # CourseCard, CourseSection...
+    │   └── exams/          # ShareCard, ResultActions...
     │
     ├── pages/              # Application Pages (Routes)
-    │   ├── index.tsx       # Trang chủ / Landing page
-    │   └── auth/           # Authentication Flow Pages
-    │       ├── Login.tsx   # Trang đăng nhập
-    │       └── Register.tsx # Trang đăng ký
+    │   ├── home/           # Trang chủ
+    │   ├── exams/          # Luồng thi thử (QuizPage, ResultPage...)
+    │   ├── courses/        # Danh sách và chi tiết khóa học
+    │   └── auth/           # Luồng xác thực
+    │
+    ├── hooks/              # Custom React Hooks
+    │   ├── useZaloOA.ts    # Tương tác Zalo Official Account
+    │   └── useZaloUser.ts  # Quản lý thông tin user Zalo
     │
     ├── types/              # TypeScript Type Definitions
-    │   ├── User.ts         # User model
-    │   ├── Course.ts       # Course model
-    │   ├── Topic.ts        # Topic model
-    │   ├── Exam.ts         # Exam model
-    │   ├── ExamHistory.ts  # Exam history model
-    │   ├── FlashcardSet.ts # Flashcard set model
-    │   ├── FlashcardCard.ts # Flashcard card model
-    │   ├── FlashcardProgress.ts # Flashcard progress tracking
-    │   ├── DictionaryTerm.ts # Dictionary term model
-    │   ├── models.ts       # Shared/common models
-    │   ├── userType.ts     # User type definitions
-    │   └── zmp-ui-snackbar.d.ts # Type definitions cho ZMP UI Snackbar
+    │   ├── User.ts
+    │   ├── Exam.ts
+    │   └── models.ts       # Gom nhóm export types
     │
-    ├── mock/               # Mock Data (Development)
-    │   └── data.ts         # Mock data cho testing/development
-    │
-    ├── css/                # Global Styles
-    │   ├── app.scss        # Main Sass file
-    │   └── tailwind.scss   # Tailwind directives
-    │
-    └── static/             # Static Assets
-        └── bg.svg          # Background SVG
+    └── mock/               # Mock Data (Development)
+        └── data.ts         # Dữ liệu mẫu cho Banner, Course
 ```
 
 ## 🏗 Tổng Quan Kiến Trúc
@@ -80,19 +75,18 @@ ccmg-zalominiapp/
 - **PostCSS**: Xử lý CSS với autoprefixer và preset-env.
 - **ZMP UI**: Sử dụng các component UI native của Zalo (`zmp-ui`) khi có thể để đảm bảo trải nghiệm giống native.
 
-### 4. Backend Integration
-- **Firebase (v12.7.0)**: 
-  - **Authentication**: Quản lý đăng nhập/đăng ký người dùng
-  - **Firestore**: Database cho courses, exams, flashcards, dictionary
-  - **Storage**: Lưu trữ media files (nếu cần)
-  - **Analytics**: Theo dõi user behavior
+### 4. Backend & Storage
+- **Custom Backend API**: Hệ thống API dựa trên Express/NestJS cung cấp dữ liệu Đề thi, Lịch sử và Xác thực.
+- **AWS S3 & CloudFront**: 
+  - **Storage**: Lưu trữ ảnh Share Card, video bài giảng.
+  - **CDN**: Sử dụng CloudFront để tăng tốc độ tải tài nguyên và vượt rào cản cache của Zalo.
+- **Zalo Advertising SDK**: Tích hợp quảng cáo Rewarded Video/Interstitial để tối ưu doanh thu.
 
 ### 5. Authentication Flow
-1. **Welcome/Landing Page**: Kiểm tra trạng thái đăng nhập
-2. **Zalo SDK Integration**: Sử dụng Zalo SDK để lấy thông tin user từ Zalo
-3. **Firebase Auth**: Xác thực người dùng qua Firebase Authentication
-4. **Session Management**: Quản lý phiên đăng nhập và refresh tokens
-5. **Protected Routes**: Các trang yêu cầu authentication sẽ redirect về Login nếu chưa đăng nhập
+1. **Zalo Auth**: Sử dụng Zalo SDK lấy `accessToken`.
+2. **Backend Sync**: Gửi Token lên Backend để lấy thông tin `user` và `backendToken`.
+3. **Session Management**: Quản lý phiên qua `storage.ts` và `authService.ts`.
+4. **Ad-Gate**: (Optional) Yêu cầu xem quảng cáo để mở khóa các tính năng premium.
 
 ### 6. Data Models
 Dự án sử dụng các models chính sau (định nghĩa trong `src/types/`):
@@ -114,15 +108,12 @@ Dự án sử dụng các models chính sau (định nghĩa trong `src/types/`):
 - **Domain-Specific**: Components chứa business logic cụ thể cho từng feature
 
 ### 8. Environment Configuration
-Các biến môi trường được quản lý trong `.env` (không commit lên Git):
-- `VITE_FIREBASE_API_KEY`: Firebase API key
-- `VITE_FIREBASE_AUTH_DOMAIN`: Firebase auth domain
-- `VITE_FIREBASE_DATABASE_URL`: Firebase database URL
-- `VITE_FIREBASE_PROJECT_ID`: Firebase project ID
-- `VITE_FIREBASE_STORAGE_BUCKET`: Firebase storage bucket
-- `VITE_FIREBASE_MESSAGING_SENDER_ID`: Firebase messaging sender ID
-- `VITE_FIREBASE_APP_ID`: Firebase app ID
-- `VITE_FIREBASE_MEASUREMENT_ID`: Firebase measurement ID
+Các biến môi trường được quản lý trong `.env`:
+- `VITE_API_BASE_URL`: Base URL của Backend API.
+- `VITE_AWS_S3_CDN_URL`: Domain CloudFront cho CDN.
+- `VITE_AWS_S3_BUCKET`: Tên bucket S3 lưu trữ ảnh/video.
+- `VITE_ZALO_AD_UNIT_ID`: Mã vùng quảng cáo Zalo Ads.
+- `VITE_ZALO_OA_ID`: ID của Zalo Official Account.
 
 ### 9. Code Conventions (Quy Tắc Cho AI)
 
@@ -270,22 +261,15 @@ zmp deploy
 ## 📝 Notes
 
 ### Current State
-- Dự án đang trong giai đoạn development
-- Authentication flow đã được implement với Login và Register pages
-- Firebase integration đã được setup
-- Mock data có sẵn cho testing
+- Dự án đã gỡ bỏ hoàn toàn Firebase.
+- Di chuyển lưu trữ sang AWS S3 + CloudFront CDN.
+- Tích hợp Zalo Ads SDK cho tính năng Rewarded Video.
+- Luồng thi thử và lịch sử đã kết nối với Backend API thật.
 
 ### Future Enhancements
-- Implement các trang chính: Courses, Exams, Flashcards, Dictionary
-- Thêm state management với Jotai atoms
-- Implement offline support
-- Thêm push notifications
-- Performance optimization
-
-### Known Issues
-- Cần verify Firebase connection trong production
-- Cần implement error boundaries
-- Cần thêm loading states cho async operations
+- Tối ưu hóa caching API nâng cao.
+- Thêm tính năng luyện tập offline cho Flashcards.
+- Hoàn thiện hệ thống thông báo đẩy (Push Notifications) qua Zalo OA.
 
 ---
 
