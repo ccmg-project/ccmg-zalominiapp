@@ -1,5 +1,3 @@
-import { Timestamp } from "firebase/firestore";
-
 export interface UserModel {
   uid: string;
   zaloId: string; // Required - unique identifier from Zalo
@@ -9,6 +7,6 @@ export interface UserModel {
   bod?: Date;
   gender?: string;
   phoneNumber?: string;
-  createdAt?: Timestamp | Date;
-  updatedAt?: Timestamp | Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
