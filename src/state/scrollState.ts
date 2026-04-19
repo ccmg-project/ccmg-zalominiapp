@@ -24,3 +24,10 @@ export const essayPageStateAtom = atom({
   activeTab: "Kiến thức cơ sở" as any,
   searchQuery: "",
 });
+
+/**
+ * Persisted state for ExamsPage (Trắc nghiệm)
+ */
+export const examPageStateAtom = atom({
+  activeTab: "CO_SO" as any, // Mặc định là Cơ sở
+});
