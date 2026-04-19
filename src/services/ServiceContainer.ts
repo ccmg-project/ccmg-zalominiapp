@@ -9,7 +9,6 @@ import { AuthApiService } from "@/api/authApiService";
 import { AdService } from "./AdService";
 import { ImageService } from "./ImageService";
 import { AdRateLimitService } from "./AdRateLimitService";
-import { AdService } from "./AdService";
 
 /**
  * Service Container
@@ -28,7 +27,6 @@ class ServiceContainer {
   public readonly adService: AdService;
   public readonly imageService: ImageService;
   public readonly adRateLimitService: AdRateLimitService;
-  public readonly adService: AdService;
 
   private constructor() {
     console.log("🔧 Initializing ServiceContainer...");
@@ -46,12 +44,6 @@ class ServiceContainer {
     this.imageService = new ImageService();
     this.adRateLimitService = new AdRateLimitService();
     this.adService = new AdService();
-
-    // Setup Zalo Ads if Unit ID is available
-    const adUnitId = import.meta.env.VITE_ZALO_AD_UNIT_ID;
-    if (adUnitId) {
-      this.adService.setup(adUnitId);
-    }
 
     // Setup Zalo Ads if Unit ID is available
     const adUnitId = import.meta.env.VITE_ZALO_AD_UNIT_ID;
