@@ -21,6 +21,7 @@ import { completedExamIdsAtom } from "@/state/userState";
 import { t } from "@/i18n";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
+import { examPageStateAtom } from "@/state/scrollState";
 
 /**
  * ExamPage Component
@@ -36,7 +37,11 @@ const ExamsPage = () => {
   const [completedIds, setCompletedIds] = useAtom(completedExamIdsAtom);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<ExamCategory>("CO_SO");
+  const [examPageState, setExamPageState] = useAtom(examPageStateAtom);
+  const activeTab = examPageState.activeTab;
+  const setActiveTab = (tab: ExamCategory) =>
+    setExamPageState((prev) => ({ ...prev, activeTab: tab }));
+
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [sortBy, setSortBy] = useState<SortFilter>("default");
   const [searchTerm, setSearchTerm] = useState("");
