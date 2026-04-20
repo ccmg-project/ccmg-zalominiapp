@@ -47,7 +47,7 @@ class ServiceContainer {
 
     // Setup Zalo Ads if Unit ID is available
     const adUnitId = import.meta.env.VITE_ZALO_AD_UNIT_ID;
-    if (adUnitId) {
+    if (adUnitId) {   
       this.adService.setup(adUnitId);
     }
 

@@ -4,13 +4,13 @@ import { adRateLimitService } from "./AdRateLimitService";
 /**
  * AdService
  * Wrapper for Zalo Advertising SDK.
- * Handles Reward/Interstitial ads with setup, loading, and display logic.
+ * Handles Reward/Interstitial ads as well as Banner ads (Middle/Bottom).
  */
 export class AdService {
   private adUnitId: string | null = null;
-  private readonly AD_ID = "ZMA_Reward"; // Standard ID for Reward Ads in ZMP
-  private isAdReady: boolean = false;
-  private isAdLoading: boolean = false;
+  private readonly DEFAULT_REWARD_ID = "ZMA_Reward"; 
+  private readyAds: Set<string> = new Set();
+  private loadingAds: Set<string> = new Set();
 
   /**
    * Initialize Ad configuration
@@ -18,127 +18,138 @@ export class AdService {
    */
   public setup(adUnitId: string): void {
     this.adUnitId = adUnitId;
-    console.log(`🔧 AdService: Setting up ad system. Target Zone ID: ${adUnitId}`);
+    console.log(`🔧 AdService: Setting up. Zone ID: ${adUnitId}`);
     
     try {
-      // setupAd takes no arguments in the current SDK
       setupAd();
-      console.log("✅ AdService: setupAd called");
+      console.log("✅ AdService: setupAd initialized");
     } catch (error) {
-      console.error("❌ AdService: Error during setupAd", error);
+      console.error("❌ AdService: setupAd error", error);
     }
   }
 
   /**
-   * Pre-load an advertisement before display
+   * Pre-load advertisements
+   * @param ids List of ad IDs to load (e.g., ["ZMA_Middle", "ZMA_Reward"])
    */
-  public async load(): Promise<boolean> {
-    if (this.isAdLoading || !this.adUnitId) return false;
-    
-    console.log(`📡 AdService: Loading advertisement for zone: ${this.adUnitId}...`);
-    this.isAdLoading = true;
+  public async load(ids: string[] = [this.DEFAULT_REWARD_ID]): Promise<boolean> {
+    if (!this.adUnitId) {
+      console.error("❌ AdService: No Zone ID configured. Call setup() first.");
+      return false;
+    }
+
+    // Filter out IDs already loading
+    const targetIds = ids.filter(id => !this.loadingAds.has(id));
+    if (targetIds.length === 0) return true;
+
+    targetIds.forEach(id => this.loadingAds.add(id));
+    console.log(`📡 AdService: Loading ads: ${targetIds.join(", ")}`);
 
     try {
       return new Promise((resolve) => {
         loadAd({
-          ids: [this.AD_ID],
+          ids: targetIds,
           config: {
-            // type: "",
-            // zoneId: this.adUnitId || "",
-            display: false,
+            display: true, // Auto-display for banners mapped to DIVs
           },
           success: (res) => {
             console.log("✅ AdService: loadAd successful", res);
-            this.isAdReady = true;
-            this.isAdLoading = false;
+            targetIds.forEach(id => {
+              this.readyAds.add(id);
+              this.loadingAds.delete(id);
+            });
             resolve(true);
           },
           fail: (err) => {
             console.error("❌ AdService: loadAd failed", err);
-            this.isAdReady = false;
-            this.isAdLoading = false;
+            targetIds.forEach(id => {
+              this.readyAds.delete(id);
+              this.loadingAds.delete(id);
+            });
             resolve(false);
           },
         });
       });
     } catch (error) {
-      console.error("❌ AdService: Unexpected error during loadAd", error);
-      this.isAdLoading = false;
+      console.error("❌ AdService: Unexpected error in loadAd", error);
+      targetIds.forEach(id => this.loadingAds.delete(id));
       return false;
     }
   }
 
   /**
-   * Display the advertisement to the user
-   * @param onComplete Callback when ad is finished/closed (optional)
+   * Display a Reward advertisement manually
+   * @param onComplete Callback when ad session ends
    */
   public async display(onComplete?: () => void): Promise<void> {
+    const id = this.DEFAULT_REWARD_ID;
+
     // 1. Check Rate Limit
     if (!adRateLimitService.shouldShowAd()) {
       const remaining = adRateLimitService.getRemainingTimeSeconds();
-      console.warn(`🕒 AdService: Ad skipped due to rate limit (${remaining}s remaining)`);
+      console.warn(`🕒 AdService: Reward ad throttled (${remaining}s left)`);
       if (onComplete) onComplete();
       return;
     }
 
     // 2. Check Readiness
-    if (!this.isAdReady) {
-      console.warn("⚠️ AdService: displayAd called but ad is not ready. Attempting to load...");
-      const loaded = await this.load();
+    if (!this.readyAds.has(id)) {
+      console.warn(`⚠️ AdService: ${id} not ready. Loading...`);
+      const loaded = await this.load([id]);
       if (!loaded) {
         if (onComplete) onComplete();
         return;
       }
     }
 
-    // 3. Display Ad
-    console.log("🎬 AdService: Displaying advertisement...");
+    // 3. Display Ad (Specific for Reward/Interstitial)
+    console.log(`🎬 AdService: Displaying ${id}...`);
     try {
       displayAd({
-        id: this.AD_ID,
+        id: id,
         success: () => {
-          console.log("✅ AdService: displayAd successful");
+          console.log(`✅ AdService: ${id} displayed`);
           adRateLimitService.recordAdFinished();
-          this.isAdReady = false; // Reset for next cycle
+          this.readyAds.delete(id); // Clear readiness after show
           if (onComplete) onComplete();
         },
         fail: (err) => {
-          console.error("❌ AdService: displayAd failed", err);
+          console.error(`❌ AdService: ${id} display failed`, err);
           if (onComplete) onComplete();
         },
       });
     } catch (error) {
-      console.error("❌ AdService: Error during displayAd", error);
+      console.error("❌ AdService: Error in displayAd", error);
       if (onComplete) onComplete();
     }
   }
 
   /**
-   * Force refresh the advertisement status
+   * Force refresh
    */
-  public refresh(): void {
-    console.log("♻️ AdService: Refreshing advertisement...");
+  public refresh(id: string = this.DEFAULT_REWARD_ID): void {
+    console.log(`♻️ AdService: Refreshing ${id}...`);
     try {
       refreshAd({
-        id: this.AD_ID,
+        id: id,
         success: () => {
-          console.log("✅ AdService: refreshAd successful");
-          this.load(); // Load immediately after refresh
+          console.log(`✅ AdService: ${id} refreshed`);
+          this.load([id]);
         },
         fail: (err) => {
-          console.error("❌ AdService: refreshAd failed", err);
+          console.error(`❌ AdService: ${id} refresh failed`, err);
         },
       });
     } catch (error) {
-      console.error("❌ AdService: Error during refreshAd", error);
+      console.error("❌ AdService: Error in refreshAd", error);
     }
   }
 
   /**
-   * Get current readiness status
+   * Check if specific ad is ready
    */
-  public isReady(): boolean {
-    return this.isAdReady;
+  public isReady(id: string = this.DEFAULT_REWARD_ID): boolean {
+    return this.readyAds.has(id);
   }
 }
 
