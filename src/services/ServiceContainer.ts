@@ -45,11 +45,8 @@ class ServiceContainer {
     this.adRateLimitService = new AdRateLimitService();
     this.adService = new AdService();
 
-    // Setup Zalo Ads if Unit ID is available
-    const adUnitId = import.meta.env.VITE_ZALO_AD_UNIT_ID;
-    if (adUnitId) {   
-      this.adService.setup(adUnitId);
-    }
+    // Khởi tạo AdService (Zalo SDK setupAd)
+    this.adService.setup();
 
     // DEV MODE: Clear persistent auth data on startup to test login flow
     // Only clear if not already cleared in this session to avoid clearing on hot reloads if possible

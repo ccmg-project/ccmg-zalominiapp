@@ -7,42 +7,33 @@ import { adRateLimitService } from "./AdRateLimitService";
  * Handles Reward/Interstitial ads as well as Banner ads (Middle/Bottom).
  */
 export class AdService {
-  private adUnitId: string | null = null;
-  private readonly DEFAULT_REWARD_ID = "ZMA_Reward"; 
+  // private adUnitId: string | null = null;
+  private readonly DEFAULT_REWARD_ID = "ZMA_Reward";
   private readyAds: Set<string> = new Set();
   private loadingAds: Set<string> = new Set();
 
   /**
-   * Initialize Ad configuration
-   * @param adUnitId The Zone ID from Zalo Ads Console
+   * Initialize Ad configuration (Zalo Ads SDK)
    */
-  public setup(adUnitId: string): void {
-    this.adUnitId = adUnitId;
-    console.log(`🔧 AdService: Setting up. Zone ID: ${adUnitId}`);
-    
-    try {
-      setupAd();
-      console.log("✅ AdService: setupAd initialized");
-    } catch (error) {
-      console.error("❌ AdService: setupAd error", error);
-    }
+  public setup(): void {
+    console.log(`🔧 AdService: Setting up`);
+    setupAd();
   }
 
   /**
    * Pre-load advertisements
    * @param ids List of ad IDs to load (e.g., ["ZMA_Middle", "ZMA_Reward"])
    */
-  public async load(ids: string[] = [this.DEFAULT_REWARD_ID]): Promise<boolean> {
-    if (!this.adUnitId) {
-      console.error("❌ AdService: No Zone ID configured. Call setup() first.");
-      return false;
-    }
+  public async load(
+    ids: string[] = [this.DEFAULT_REWARD_ID],
+  ): Promise<boolean> {
+    // Tải quảng cáo dựa trên ID (ví dụ: ZMA_Middle)
 
     // Filter out IDs already loading
-    const targetIds = ids.filter(id => !this.loadingAds.has(id));
+    const targetIds = ids.filter((id) => !this.loadingAds.has(id));
     if (targetIds.length === 0) return true;
 
-    targetIds.forEach(id => this.loadingAds.add(id));
+    targetIds.forEach((id) => this.loadingAds.add(id));
     console.log(`📡 AdService: Loading ads: ${targetIds.join(", ")}`);
 
     try {
@@ -54,7 +45,7 @@ export class AdService {
           },
           success: (res) => {
             console.log("✅ AdService: loadAd successful", res);
-            targetIds.forEach(id => {
+            targetIds.forEach((id) => {
               this.readyAds.add(id);
               this.loadingAds.delete(id);
             });
@@ -62,7 +53,7 @@ export class AdService {
           },
           fail: (err) => {
             console.error("❌ AdService: loadAd failed", err);
-            targetIds.forEach(id => {
+            targetIds.forEach((id) => {
               this.readyAds.delete(id);
               this.loadingAds.delete(id);
             });
@@ -72,7 +63,7 @@ export class AdService {
       });
     } catch (error) {
       console.error("❌ AdService: Unexpected error in loadAd", error);
-      targetIds.forEach(id => this.loadingAds.delete(id));
+      targetIds.forEach((id) => this.loadingAds.delete(id));
       return false;
     }
   }

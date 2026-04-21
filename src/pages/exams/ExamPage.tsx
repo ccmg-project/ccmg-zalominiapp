@@ -235,7 +235,7 @@ const ExamsPage = () => {
         </Box>
 
         {/* Zalo Ads Middle Banner */}
-        <AdBanner type="ZMA_Middle" />
+        <AdBanner type="ZMA_Reward" />
 
         <ExamFilter
           sortBy={sortBy}

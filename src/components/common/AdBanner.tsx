@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Box, Text } from "zmp-ui";
 import { adService } from "@/services/AdService";
-import { designSystem } from "@/constants/designSystem";
 
 interface AdBannerProps {
-  type: "ZMA_Middle" | "ZMA_Bottom" | "ZMA_Masthead";
+  type: "ZMA_Middle" | "ZMA_Bottom" | "ZMA_Masthead" | "ZMA_Fullscreen" | "ZMA_Reward";
   className?: string;
 }
 
@@ -39,10 +38,10 @@ export const AdBanner: React.FC<AdBannerProps> = ({ type, className = "" }) => {
   return (
     <Box className={`my-4 ${className}`}>
       {/* The ID where Zalo SDK will inject the ad content */}
-      <div 
-        id={type} 
+      <div
+        id={type}
         className="mx-auto overflow-hidden rounded-xl shadow-sm"
-        style={{ 
+        style={{
           minHeight: hasAd ? "100px" : "0px",
         }}
       >
