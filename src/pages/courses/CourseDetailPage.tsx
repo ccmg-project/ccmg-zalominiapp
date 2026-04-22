@@ -17,6 +17,7 @@ import {
   RiArrowUpSLine,
 } from "@remixicon/react";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
+import HtmlContent from "@/components/common/HtmlContent";
 
 const letters = [
   "a",
@@ -389,7 +390,13 @@ const CourseDetailPage: React.FC = () => {
 
         {/* Content sections */}
         <Box className="px-4 mt-2">
-          {content ? (
+          {idx === 0 ? (
+            <Box className="mb-6">
+              <HtmlContent
+                content={`<h1 class="ql-align-justify"><strong>CHƯƠNG MỞ ĐẦU</strong></h1><p class="ql-align-justify"></p><h3 class="ql-align-justify"><strong>Căn cứ theo Điều 3. Giải thích từ ngữ</strong></h3><p class="ql-align-justify"></p><p class="ql-align-justify">Trong Luật này, các từ ngữ dưới đây được hiểu như sau:</p><p class="ql-align-justify">1. <em>Kinh doanh bất động sản </em>là hoạt động nhằm mục đích tìm kiếm lợi nhuận thông qua việc bỏ vốn để tạo lập nhà ở, công trình xây dựng, quyền sử dụng đất đã có hạ tầng kỹ thuật trong dự án bất động sản để bán, chuyển nhượng; cho thuê, cho thuê lại, cho thuê mua nhà ở, công trình xây dựng; cho thuê, cho thuê lại quyền sử dụng đất đã có hạ tầng kỹ thuật trong dự án bất động sản; chuyển nhượng dự án bất động sản; kinh doanh dịch vụ bất động sản.</p><p class="ql-align-justify">2. <em>Kinh doanh dịch vụ bất động sản </em>bao gồm kinh doanh các dịch vụ: sàn giao dịch bất động sản, môi giới bất động sản, tư vấn bất động sản, quản lý bất động sản.</p><p class="ql-align-justify">3. <em>Dự án bất động sản </em>là dự án đầu tư xây dựng công trình để kinh doanh nhà ở, công trình xây dựng, quyền sử dụng đất đã có hạ tầng kỹ thuật được cơ.`}
+              />
+            </Box>
+          ) : content ? (
             <>
               {content.sections.map((section, i) => (
                 <SectionCard

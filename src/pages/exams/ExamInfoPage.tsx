@@ -83,17 +83,20 @@ const ExamInfoPage = () => {
             // Map backend data to HistoryItemProps
             const mappedHistory = historyResponse.map((item: any) => {
               const percentage =
-                item.percentage ||
-                (item.totalQuestions > 0
-                  ? (item.correctQuestions / item.totalQuestions) * 100
-                  : item.score);
+                item.score !== undefined 
+                  ? item.score 
+                  : item.percentage ||
+                    (item.totalQuestions > 0
+                      ? ((item.correctCount || item.correctQuestions || 0) / item.totalQuestions) * 100
+                      : 0);
 
               return {
                 id: item.id || item._id,
                 date: new Date(
-                  item.submittedAt || item.createdAt,
-                ).toLocaleDateString(currentLang === "vi" ? "vi-VN" : "en-US"),
-                score: item.correctQuestions,
+                  item.submissionTime || item.submittedAt || item.createdAt || Date.now()
+                ).toLocaleDateString(currentLang === "vi" ? "vi-VN" : "en-US", {
+                }),
+                score: item.correctCount || item.correctQuestions || 0,
                 totalScore: item.totalQuestions,
                 result: percentage >= 70 ? "pass" : "fail",
               };

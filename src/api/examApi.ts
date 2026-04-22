@@ -98,7 +98,7 @@ export const examApi = {
         const questionsRecord: Record<string, IQuestion> = {};
 
         if (rawExam.questions && Array.isArray(rawExam.questions)) {
-          rawExam.questions.forEach((qItem) => {
+          rawExam.questions.forEach((qItem:any) => {
             const q = qItem.questionId;
 
             // Transform options array to object { A: "text", ... }
@@ -107,7 +107,7 @@ export const examApi = {
 
             // Sort options by key to ensure A, B, C, D order if needed, though they seem to have keys
             if (q.options && Array.isArray(q.options)) {
-              q.options.forEach((opt) => {
+              q.options.forEach((opt:any) => {
                 answersObj[opt.key] = opt.text;
                 if (opt.isCorrect) {
                   correctIndex = opt.key;
@@ -161,11 +161,14 @@ export const examApi = {
     try {
       // console.log("📤 Submitting exam to backend:", payload.examId);
 
-      // Transform payload to match Backend DTO (SubmitExamDto)
+      // Map payload into SubmitExamDto structure for backend
       const submitData = {
-        examId: payload.examId,
-        answers: payload.answers,
-        startedAt: new Date().toISOString(), // Optional: add start time
+        correctCount: payload.correctCount,
+        totalQuestions: payload.totalQuestions,
+        timeTakenSeconds: payload.timeTakenSeconds,
+        userAnswers: payload.userAnswers,
+        startedAt: payload.startedAt,
+        submittedAt: payload.submittedAt || new Date().toISOString(),
         questionOrder: payload.questionOrder,
       };
 
@@ -247,16 +250,17 @@ export const examApi = {
           examId: item.examId?._id,
           score: item.score,
           totalQuestions: item.totalQuestions,
-          correctQuestions: item.correctQuestions || 0,
+          correctQuestions: item.correctCount || item.correctQuestions || 0,
+          correctCount: item.correctCount || item.correctQuestions || 0,
           percentage:
             item.totalQuestions > 0
               ? Math.round(
-                  ((item.correctQuestions || 0) / item.totalQuestions) * 100,
+                  ((item.correctCount || item.correctQuestions || 0) / item.totalQuestions) * 100,
                 )
               : item.score || 0,
           answers: [], // Summary list usually doesn't need detailed answers unless requested
         },
-        createdAt: new Date(item.submittedAt || item.createdAt),
+        createdAt: new Date(item.submissionTime || item.submittedAt || item.createdAt || Date.now()).toISOString(),
       }));
     } catch (error) {
       console.error("❌ Error fetching exam history list:", error);

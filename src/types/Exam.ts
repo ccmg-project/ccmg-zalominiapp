@@ -38,14 +38,18 @@ export interface IExamListItem {
  * Exam submission data from user
  */
 export interface IExamSubmission {
-  examId: string; // Added to support submission context
-  answers: Array<{
+  examId: string;
+  userAnswers: Array<{
     questionId: string;
     chosenOption: string;
     displayOrder?: string[];
   }>;
-  timeTaken: number; // in seconds
+  correctCount: number;
+  totalQuestions: number;
+  timeTakenSeconds: number;
   questionOrder?: string[];
+  startedAt?: string;
+  submittedAt?: string;
 }
 
 /**
@@ -59,6 +63,8 @@ export interface IExamResult {
   totalQuestions: number;
   percentage: number;
   correctQuestions?: number;
+  correctCount?: number;
+  timeTakenSeconds?: number;
   timeSpent?: number;
   answers: Array<{
     questionId: string;

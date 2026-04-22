@@ -40,7 +40,8 @@ export const API_ENDPOINTS = {
   TOPICS: {
     BASE: "/topics",
     BY_ID: (id: string) => `/topics/${id}`,
-    LESSONS: (courseId: string, topicId: string) => `/courses/${courseId}/topics/${topicId}/lessons`,
+    LESSONS: (courseId: string, topicId: string) =>
+      `/courses/${courseId}/topics/${topicId}/lessons`,
   },
 
   // Questions (MongoDB)
@@ -74,9 +75,9 @@ export const API_ENDPOINTS = {
 
   // Essays
   ESSAYS: {
-    BASE: "/essays",
-    BY_ID: (id: string) => `/essays/${id}`,
-    BY_CATEGORY: (category: string) => `/essays?category=${category}`,
+    BASE: "/v1/essays",
+    BY_ID: (id: string) => `/v1/essays/${id}`,
+    BY_CATEGORY: (category: string) => `/v1/essays?group=${category}`,
   },
 
   // Announcements

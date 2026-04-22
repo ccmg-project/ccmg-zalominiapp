@@ -50,19 +50,18 @@ class ServiceContainer {
       this.adService.setup(adUnitId);
     }
 
-    // DEV MODE: Clear persistent auth data on startup to test login flow
-    // Only clear if not already cleared in this session to avoid clearing on hot reloads if possible
+    // DEV MODE: Uncomment the block below if you need to clear persistent auth data on startup to test login flow
+    /*
     if (import.meta.env.DEV && !sessionStorage.getItem("dev_auth_cleared")) {
-      console.log("env dev", import.meta.env.DEV);
-      console.log(
-        "🔧 DEV MODE: Clearing persistent auth data for fresh start...",
-      );
+      console.log("🔧 DEV MODE: Clearing persistent auth data for fresh start...");
       this.storageService.removeItem("user");
       this.storageService.removeItem("zaloToken");
       this.storageService.removeItem("backendToken");
       this.storageService.removeItem("phoneToken");
       sessionStorage.setItem("dev_auth_cleared", "true");
     }
+    */
+
 
     console.log("✅ ServiceContainer initialized successfully");
   }

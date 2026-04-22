@@ -22,6 +22,8 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [startTime, setStartTime] = useState<Date | null>(null);
+
 
   const [endTime, setEndTime] = useState<number | null>(null);
 
@@ -171,6 +173,8 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
 
           const durationMs = (data.durationSeconds || 3600) * 1000;
           setEndTime(Date.now() + durationMs);
+          setStartTime(new Date());
+
           setTimeLeft(data.durationSeconds || 3600);
         } else {
           setError("Không tìm thấy đề thi");
@@ -226,30 +230,37 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
       setIsSubmitting(true);
       setIsFinished(true);
 
-      const timeTaken = exam.durationSeconds - timeLeft;
+      const timeTakenSeconds = exam.durationSeconds - timeLeft;
+      const totalQuestions = questions.length;
 
-      // Form dữ liệu nộp bài chuẩn API
-      const formattedAnswers = Object.entries(answers).map(([qId, option]) => {
-        const q = exam.questions[qId];
-        return {
-          questionId: qId,
-          chosenOption: option,
-          displayOrder: q?.displayOrder,
-        };
-      });
+      // Tính toán số câu đúng dựa trên answers hiện tại
+      const correctCount = questions.filter(q => answers[q.id] === q.correctIndex).length;
+
+      // Form dữ liệu nộp bài chuẩn API (SubmitExamDto)
+      const userAnswers = questions.map((q) => ({
+        questionId: q.id,
+        chosenOption: answers[q.id] || "", // Gửi chuỗi rỗng nếu chưa chọn
+        displayOrder: q.displayOrder,
+      }));
 
       const questionOrder = questions.map((q) => q.id);
 
       const result = await examApi.submit(
         {
           examId,
-          answers: formattedAnswers,
-          timeTaken,
+          userAnswers,
+          correctCount,
+          totalQuestions,
+          timeTakenSeconds,
           questionOrder,
+          startedAt: startTime?.toISOString(),
+          submittedAt: new Date().toISOString(),
         },
         user.id,
         courseId,
       );
+
+
 
       // Chỉ xoá LocalStorage nếu nộp mạng nhận báo thành công
       clearSavedSession();
@@ -276,7 +287,7 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
       });
 
       result.totalQuestions = allQuestions.length;
-      result.timeSpent = timeTaken;
+      result.timeSpent = timeTakenSeconds;
 
       setCompletedIds((prev) => new Set([...prev, examId]));
 
