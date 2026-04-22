@@ -247,6 +247,19 @@ const QuizPage: React.FC = () => {
       {/* Header điều hướng + nút thoát */}
       <QuizHeader title={t("quiz.title")} onBack={handleExit} />
 
+      {/* Thanh thể hiện tỷ lệ % số câu ĐÃ TRẢ LỜI */}
+      {questions && questions.length > 0 && (
+        <Box className="h-[3px] w-full relative z-20" style={{ backgroundColor: designSystem.colors.gray[100] }}>
+          <Box
+            className="h-full transition-all duration-300 ease-out"
+            style={{
+              backgroundColor: designSystem.colors.brand.interactive || designSystem.colors.brand.primary,
+              width: `${(progress.answered / questions.length) * 100}%`,
+            }}
+          />
+        </Box>
+      )}
+
       {/* Header cố định gồm Đồng hồ & Thẻ câu hỏi */}
       <Box
         className="flex-none px-4 z-10 shadow-sm"

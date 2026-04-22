@@ -1,9 +1,5 @@
 import { UserModel, Course } from "../types/models";
 
-import banner1 from "@/assets/images/banner1.jpg";
-import banner6 from "@/assets/images/banner6.jpg";
-import banner7 from "@/assets/images/banner7.jpg";
-
 const ALTOPICSIMAGES = [
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/cd1.png",
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/cd2.png",
@@ -29,7 +25,7 @@ export const BANNERIMAGES = [
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o_vy3jad.png",
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner3_csmcnm_qku8cb.jpg",
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner1_nx8afi_z01sf0.jpg",
-  banner7,
+  "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner7.jpg",
 ];
 
 export const mockBanners = BANNERIMAGES.map((img, index) => ({

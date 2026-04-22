@@ -96,14 +96,16 @@ export const ShareCard: React.FC<ShareCardProps> = ({
           <img
             src={VrLogo} // Đổi thành biến logo tương ứng
             alt="VR Logo"
-            className="h-14 object-contain"
+            crossOrigin="anonymous"
+            className="h-14 w-auto object-contain"
           />
 
           {/* Logo bên phải */}
           <img
             src={GresaLogo}
             alt="GRESA Logo"
-            className="h-14 object-contain"
+            crossOrigin="anonymous"
+            className="h-14 w-auto object-contain"
           />
         </Box>
 
@@ -153,6 +155,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
             <img
               src={QBrokerImage}
               alt="Watermark"
+              crossOrigin="anonymous"
               className="w-[110px] h-[110px] object-contain opacity-[0.08]"
             />
           </Box>
