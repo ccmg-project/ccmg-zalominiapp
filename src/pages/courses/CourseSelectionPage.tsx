@@ -16,8 +16,8 @@ const CourseSelectionPage = () => {
     scrollRef as React.RefObject<HTMLElement>,
   );
 
-  // Filter for Gresa topics (Chuyên đề 1-16)
-  const topics = mockCourses.filter(c => c.source === "Gresa");
+  // Filter for RETSAT topics (Chuyên đề 1-16)
+  const topics = mockCourses.filter(c => c.source === "RETSAT");
 
   return (
     <Page

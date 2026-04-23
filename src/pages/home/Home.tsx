@@ -70,7 +70,7 @@ const HomePage = () => {
         {/* <TopicSection onTopicClick={showDevModal} /> */}
         <CourseSection
           onCourseClick={showDevModal}
-          excludeSources={["Gresa"]}
+          includeSources={["GRESA", "CTS", "Eagle Academy"]}
         />
       </Box>
 

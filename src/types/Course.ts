@@ -1,5 +1,5 @@
 export interface Course {
-  source: "GRESA" | "TREBS" | "Gresa";
+  source: "GRESA" | "TREBS" | "CTS" | "RETSAT" | "Eagle Academy";
   category?: string;
   title: string;
   price: string;
@@ -9,4 +9,6 @@ export interface Course {
   language?: "Vietnamese" | "English" | "Thai";
   thumbnail: string;
   link?: string;
+  instructor?: string;
+  startDate?: string;
 }
