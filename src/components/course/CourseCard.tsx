@@ -6,7 +6,12 @@ import { Course } from "@/types/Course";
 import { t } from "@/i18n";
 import CustomButton from "@/components/drawer/CustomButton";
 import { designSystem } from "@/constants/designSystem";
-import { RiMapPinLine, RiExternalLinkLine } from "@remixicon/react";
+import {
+  RiMapPinLine,
+  RiExternalLinkLine,
+  RiUser3Line,
+  RiCalendarLine,
+} from "@remixicon/react";
 
 interface CourseCardProps {
   course: Course;
@@ -77,15 +82,35 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
             </Text>
           )}
 
-          <Text className="text-white font-bold text-[16px] leading-snug mb-2 line-clamp-2">
+          <Text className="text-white font-bold text-[16px] leading-snug mb-1 line-clamp-2">
             {course.title}
           </Text>
+          
+          {/* Instructor (New) */}
+          {course.instructor && (
+            <Box className="flex items-center gap-1.5 text-gray-300 mb-2">
+              <RiUser3Line size={14} style={{ color: designSystem.colors.brand.accent }} />
+              <Text className="text-[11px] font-medium italic opacity-90">
+                {course.instructor}
+              </Text>
+            </Box>
+          )}
 
           <Box className="flex items-center justify-between mt-1 gap-4">
             <Box className="flex flex-wrap items-center gap-x-3 gap-y-1 text-gray-300 text-[11px] overflow-hidden">
+              {/* Start Date (New) */}
+              {course.startDate && (
+                <Box className="flex items-center gap-1 whitespace-nowrap flex-shrink-0">
+                  <RiCalendarLine size={12} />
+                  <span>{course.startDate}</span>
+                </Box>
+              )}
               {/* Mode */}
               {course.learningMode && (
                 <Box className="flex items-center gap-1 whitespace-nowrap flex-shrink-0">
+                  {course.startDate && (
+                    <span className="w-1 h-1 rounded-full bg-gray-400"></span>
+                  )}
                   <RiMapPinLine size={12} />
                   <span>{course.learningMode}</span>
                 </Box>
