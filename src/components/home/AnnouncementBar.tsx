@@ -11,7 +11,6 @@ import { t } from "@/i18n";
 import DonationModal from "./DonationModal";
 import { RiNotification3Fill } from "@remixicon/react";
 
-
 interface AnnouncementBarProps {
   data: Announcement[];
 }
