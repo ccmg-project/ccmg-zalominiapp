@@ -14,11 +14,13 @@ interface CourseSectionProps {
   onViewAll?: () => void;
   onCourseClick?: (courseTitle: string) => void;
   excludeSources?: string[];
+  includeSources?: string[];
 }
 
 const CourseSection: React.FC<CourseSectionProps> = ({
   onCourseClick,
   excludeSources,
+  includeSources,
 }) => {
   const navigate = useNavigate();
   // Filter visibility state
@@ -29,12 +31,16 @@ const CourseSection: React.FC<CourseSectionProps> = ({
     return Array.from(
       new Set(
         mockCourses
-          .filter((c) => !excludeSources?.includes(c.source || ""))
+          .filter((c) => {
+            if (includeSources) return includeSources.includes(c.source || "");
+            if (excludeSources?.includes(c.source || "")) return false;
+            return true;
+          })
           .map((c) => c.source)
           .filter(Boolean),
       ),
     ) as string[];
-  }, [excludeSources]);
+  }, [excludeSources, includeSources]);
 
   const [activeTab, setActiveTab] = useState<string>(sources[0] || "");
 
@@ -69,8 +75,12 @@ const CourseSection: React.FC<CourseSectionProps> = ({
   // MAIN FILTERING LOGIC
   const activeCourses = useMemo(() => {
     return mockCourses.filter((c) => {
-      // 0. Exclude Sources
-      if (excludeSources?.includes(c.source || "")) return false;
+      // 0. Source Inclusion/Exclusion
+      if (includeSources) {
+        if (!includeSources.includes(c.source || "")) return false;
+      } else if (excludeSources?.includes(c.source || "")) {
+        return false;
+      }
 
       // 1. Source
       if (filters.source !== "All" && c.source !== filters.source) return false;
@@ -142,7 +152,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({
                 const originalIndex = mockCourses.findIndex(
                   (c) => c.title === course.title && c.source === course.source,
                 );
-                if (course.source === "Gresa" && originalIndex !== -1) {
+                if (course.source === "RETSAT" && originalIndex !== -1) {
                   navigate(`/courses/${originalIndex}`);
                 } else {
                   onCourseClick?.(course.title);

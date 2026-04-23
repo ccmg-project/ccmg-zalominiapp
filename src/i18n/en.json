@@ -245,7 +245,7 @@
     "errorLoadFailed": "An error occurred while loading data."
   },
   "courses": {
-    "title": "My Courses",
+    "title": "Explore Courses",
     "practiceTitle": "Topics",
     "lessons": "lessons",
     "noCoursesFound": "No matching courses found",
