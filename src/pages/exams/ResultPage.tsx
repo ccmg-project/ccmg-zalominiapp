@@ -16,9 +16,8 @@ import { BOTTOM_NAV_HEIGHT } from "@/constants/navConfig";
 // ShareCard Constants for Preview
 const SHARE_CARD_HEIGHT = 760;
 const SHARE_CARD_WIDTH = 500;
-const PREVIEW_SCALE = 0.65;
 
-const ResultPage: React.FC = () => {
+export const ResultPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { openSnackbar } = useSnackbar();
@@ -26,6 +25,35 @@ const ResultPage: React.FC = () => {
   const { handleShareToFeed } = useZaloOA();
   const { appInfo } = useGetAppInfo();
   const [isSharing, setIsSharing] = React.useState(false);
+
+  // Calculate dynamic scale based on screen size so card and buttons always fit
+  const [previewScale, setPreviewScale] = React.useState(0.65);
+
+  React.useEffect(() => {
+    const calculateScale = () => {
+      const screenHeight = window.innerHeight;
+      const screenWidth = window.innerWidth;
+
+      // Calculate available height: Screen height - Header (approx 60) - BottomNav (approx 80) - Buttons area (approx 150)
+      const availableHeight = screenHeight - 60 - 80 - 160;
+      // Calculate available width: Screen width with some padding
+      const availableWidth = screenWidth - 40;
+
+      const scaleByHeight = availableHeight / SHARE_CARD_HEIGHT;
+      const scaleByWidth = availableWidth / SHARE_CARD_WIDTH;
+
+      // Keep scale between 0.4 and 0.65 to ensure it looks good
+      const finalScale = Math.min(
+        Math.max(Math.min(scaleByHeight, scaleByWidth), 0.4),
+        0.65,
+      );
+      setPreviewScale(finalScale);
+    };
+
+    calculateScale();
+    window.addEventListener("resize", calculateScale);
+    return () => window.removeEventListener("resize", calculateScale);
+  }, []);
 
   const result = location.state?.result as IExamResult;
   if (!result) {
@@ -59,9 +87,7 @@ const ResultPage: React.FC = () => {
       );
 
       // 2. Upload to AWS S3 (Auto-delete after 1 day set by S3 Lifecycle)
-      const thumbUrl = await serviceContainer.imageService.uploadToS3(
-        base64,
-      );
+      const thumbUrl = await serviceContainer.imageService.uploadToS3(base64);
 
       // 3. Share to Zalo Feed
       await handleShareToFeed(
@@ -103,7 +129,6 @@ const ResultPage: React.FC = () => {
         onBackClick={() =>
           navigate(`/exams/${result.examId}/info`, { replace: true })
         }
-        backgroundColor={designSystem.colors.background.secondary}
         textColor={designSystem.colors.text.primary}
       />
 
@@ -119,8 +144,8 @@ const ResultPage: React.FC = () => {
         <Box
           className="mx-auto mt-4 overflow-hidden rounded-2xl shadow-lg border border-gray-100/50"
           style={{
-            width: `${SHARE_CARD_WIDTH * PREVIEW_SCALE}px`,
-            height: `${SHARE_CARD_HEIGHT * PREVIEW_SCALE}px`,
+            width: `${SHARE_CARD_WIDTH * previewScale}px`,
+            height: `${SHARE_CARD_HEIGHT * previewScale}px`,
             transform: "translateZ(0)",
             flexShrink: 0,
           }}
@@ -139,7 +164,7 @@ const ResultPage: React.FC = () => {
             timeString={timeString}
             qrCodeUrl={appInfo?.qrCodeUrl}
             isPreview={true}
-            scale={PREVIEW_SCALE}
+            scale={previewScale}
           />
         </Box>
         <ResultActions

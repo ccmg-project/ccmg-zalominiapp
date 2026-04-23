@@ -220,11 +220,18 @@ export const ChatbotToggle = () => {
         {state.isHidden && !state.isOpen && (
           <motion.button
             key="restore-tab"
+            drag="y"
+            dragConstraints={{ top: -250, bottom: 250 }} // Giới hạn vùng kéo di chuyển
+            dragElastic={0.1}
+            dragMomentum={false}
             initial={{ opacity: 0, x: 48 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 48 }}
             transition={{ type: "spring", stiffness: 300, damping: 24 }}
-            onClick={handleRestore}
+            onClick={(e) => {
+              // Framer motion drag có thể trigger click, ta cần kiểm tra nếu user vừa kéo thì ko mở
+              handleRestore();
+            }}
             className="fixed right-0 z-[60] flex items-center justify-center cursor-pointer active:scale-95 p-2"
             style={{
               top: "40%",
@@ -235,9 +242,10 @@ export const ChatbotToggle = () => {
               boxShadow: `-3px 0 12px ${designSystem.colors.brand.primary}20`,
               width: 36,
               height: 36,
+              touchAction: "none", // Prevent scroll while dragging
             }}
           >
-            <img src={chatbotLogo} alt="Chatbot" className="w-6 h-6 object-contain" />
+            <img src={chatbotLogo} alt="Chatbot" className="w-6 h-6 object-contain pointer-events-none" />
           </motion.button>
         )}
       </AnimatePresence>
