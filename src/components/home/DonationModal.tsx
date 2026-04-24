@@ -41,7 +41,7 @@ const DonationModal: React.FC<DonationModalProps> = ({ visible, onClose }) => {
         {/* QR Code Placeholder */}
         <Box className="w-48 h-48 bg-gray-100 rounded-2xl mb-4 flex items-center justify-center border-2 border-dashed border-gray-300 relative overflow-hidden">
           <img
-            src={"hhttps://d1ag5lbwvw0u26.cloudfront.net/common-images/payment-qr_buglrw_yeq5ac.png"}
+            src={"https://d1ag5lbwvw0u26.cloudfront.net/common-images/payment-qr_buglrw_yeq5ac.png"}
             alt="QR Donate"
             className="w-full h-full object-contain"
           />
