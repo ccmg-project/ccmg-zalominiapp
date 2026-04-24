@@ -105,22 +105,16 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
           {/* Provider Section */}
           <FilterSection title={t("courses.filter.provider")}>
             <Radio
-              label="RETSAT"
-              value="RETSAT"
-              checked={filters.source === "RETSAT"}
-              onChange={() => handleSourceChange("RETSAT")}
-            />
-            <Radio
               label="GRESA"
               value="GRESA"
               checked={filters.source === "GRESA"}
               onChange={() => handleSourceChange("GRESA")}
             />
             <Radio
-              label="CTS"
-              value="CTS"
-              checked={filters.source === "CTS"}
-              onChange={() => handleSourceChange("CTS")}
+              label="TREBS"
+              value="TREBS"
+              checked={filters.source === "TREBS"}
+              onChange={() => handleSourceChange("TREBS")}
             />
           </FilterSection>
 
