@@ -70,7 +70,7 @@ const HomePage = () => {
         {/* <TopicSection onTopicClick={showDevModal} /> */}
         <CourseSection
           onCourseClick={showDevModal}
-          includeSources={["GRESA", "CTS", "Eagle Academy"]}
+          includeSources={["GRESA", "TREBS"]}
         />
       </Box>
 

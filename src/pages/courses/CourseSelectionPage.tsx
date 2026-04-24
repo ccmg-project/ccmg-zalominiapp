@@ -17,19 +17,19 @@ const CourseSelectionPage = () => {
   );
 
   // Filter for RETSAT topics (Chuyên đề 1-16)
-  const topics = mockCourses.filter(c => c.source === "RETSAT");
+  const topics = mockCourses.filter((c) => c.source === "Gresa");
 
   return (
     <Page
       className="flex flex-col h-screen"
       style={{ backgroundColor: designSystem.colors.brand.background }}
     >
-      <PageHeader 
-        title={t("courses.practiceTitle")} 
+      <PageHeader
+        title={t("courses.practiceTitle")}
         showBackIcon={false}
         backgroundColor={designSystem.colors.background.primary}
       />
-      
+
       <Box
         ref={scrollRef as any}
         onScroll={savePosition}
@@ -42,7 +42,7 @@ const CourseSelectionPage = () => {
               course={topic}
               onClick={() => {
                 const globalIndex = mockCourses.findIndex(
-                  (c) => c.title === topic.title && c.source === topic.source
+                  (c) => c.title === topic.title && c.source === topic.source,
                 );
                 navigate(`/courses/${globalIndex}`);
               }}
