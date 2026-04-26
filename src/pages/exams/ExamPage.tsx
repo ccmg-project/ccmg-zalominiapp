@@ -14,7 +14,7 @@ import {
 import type { ExamCategory } from "@/components/exams";
 import type { StatusFilter } from "@/components/exams/ExamFilter";
 import type { SortFilter } from "@/components/exams/ExamFilter";
-import { Loading, SearchBar, AdBanner } from "@/components/common";
+import { Loading, SearchBar } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { TourService } from "@/services/TourService";
 import { completedExamIdsAtom } from "@/state/userState";
@@ -234,8 +234,6 @@ const ExamsPage = () => {
           />
         </Box>
 
-        {/* Zalo Ads Middle Banner */}
-        <AdBanner type="ZMA_Reward" />
 
         <ExamFilter
           sortBy={sortBy}
