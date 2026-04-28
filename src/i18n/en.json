@@ -61,6 +61,7 @@
     "quickActions": {
       "exam": "Quiz",
       "essay": "Essay",
+      "lessons": "Lessons",
       "history": "History",
       "support": "Support",
       "wrongQuestions": "Mistakes",

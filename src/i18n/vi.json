@@ -60,11 +60,12 @@
     "quickActions": {
       "exam": "Trắc nghiệm",
       "essay": "Tự luận",
+      "lessons": "Bài học",
       "history": "Lịch sử",
       "support": "Hỗ trợ",
       "wrongQuestions": "Câu sai",
       "bookmarks": "Đánh dấu",
-      "registration": "Phiếu đăng ký",
+      "registration": "Mẫu đơn",
       "vip": "Nâng cấp VIP"
     },
     "donate": {
