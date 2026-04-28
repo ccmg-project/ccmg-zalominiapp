@@ -3,10 +3,17 @@ import { Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { designSystem } from "@/constants/designSystem";
 
-
 import { useTranslation } from "@/i18n";
-import { RiPencilLine, RiFileTextLine, RiTimeLine, RiCustomerService2Line, RiCloseCircleLine, RiBookmarkLine } from "@remixicon/react";
-
+import {
+  RiPencilLine,
+  RiFileTextLine,
+  RiTimeLine,
+  RiCustomerService2Line,
+  RiCloseCircleLine,
+  RiBookmarkLine,
+  RiFileList3Line,
+  RiVipCrownLine,
+} from "@remixicon/react";
 
 interface QuickActionItem {
   id: string;
@@ -69,6 +76,22 @@ export const QuickActions: React.FC = () => {
       path: "/bookmarks",
       bgColor: "#F0F9FF", // Sky 50
       iconColor: "#0284C7", // Sky 600
+    },
+    {
+      id: "registration",
+      label: t("home.quickActions.registration"),
+      icon: RiFileList3Line,
+      path: "/registration",
+      bgColor: "#F1F5F9", // Slate 100
+      iconColor: "#475569", // Slate 600
+    },
+    {
+      id: "vip",
+      label: t("home.quickActions.vip"),
+      icon: RiVipCrownLine,
+      path: "/comming-soon",
+      bgColor: "#FFEDD5", // Orange 100
+      iconColor: "#EA580C", // Orange 600
     },
   ];
 
