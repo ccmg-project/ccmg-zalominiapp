@@ -1,12 +1,20 @@
 import React from "react";
 import { Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
-import { designSystem } from "@/constants/designSystem";
-
 
 import { useTranslation } from "@/i18n";
-import { RiPencilLine, RiFileTextLine, RiTimeLine, RiCustomerService2Line, RiCloseCircleLine, RiBookmarkLine } from "@remixicon/react";
-
+import { useDevModal, DevModalComponent } from "@/components/common/useDevModal";
+import {
+  RiPencilLine,
+  RiFileTextLine,
+  RiTimeLine,
+  RiCustomerService2Line,
+  RiCloseCircleLine,
+  RiBookmarkLine,
+  RiFileList3Line,
+  RiVipCrownLine,
+  RiBookOpenLine,
+} from "@remixicon/react";
 
 interface QuickActionItem {
   id: string;
@@ -20,6 +28,7 @@ interface QuickActionItem {
 export const QuickActions: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { visible, showDevModal, hideDevModal } = useDevModal();
 
   const QUICK_ACTIONS: QuickActionItem[] = [
     {
@@ -39,12 +48,12 @@ export const QuickActions: React.FC = () => {
       iconColor: "#15803D", // Green 700
     },
     {
-      id: "history",
-      label: t("home.quickActions.history"),
-      icon: RiTimeLine,
-      path: "/history",
-      bgColor: "#FEF3C7", // Amber 100
-      iconColor: "#B45309", // Amber 700
+      id: "lessons",
+      label: t("home.quickActions.lessons"),
+      icon: RiBookOpenLine,
+      path: "",
+      bgColor: "#FDF2F8", // Pink 50
+      iconColor: "#DB2777", // Pink 600
     },
     {
       id: "support",
@@ -70,7 +79,39 @@ export const QuickActions: React.FC = () => {
       bgColor: "#F0F9FF", // Sky 50
       iconColor: "#0284C7", // Sky 600
     },
+    {
+      id: "registration",
+      label: t("home.quickActions.registration"),
+      icon: RiFileList3Line,
+      path: "/registration",
+      bgColor: "#F1F5F9", // Slate 100
+      iconColor: "#475569", // Slate 600
+    },
+    {
+      id: "vip",
+      label: t("home.quickActions.vip"),
+      icon: RiVipCrownLine,
+      path: "",
+      bgColor: "#FFEDD5", // Orange 100
+      iconColor: "#EA580C", // Orange 600
+    },
+    {
+      id: "history",
+      label: t("home.quickActions.history"),
+      icon: RiTimeLine,
+      path: "/history",
+      bgColor: "#FEF9C3", // Yellow 100
+      iconColor: "#CA8A04", // Yellow 600
+    },
   ];
+
+  const handleActionClick = (action: QuickActionItem) => {
+    if (action.path === "") {
+      showDevModal();
+    } else {
+      navigate(action.path);
+    }
+  };
 
   return (
     <Box id="tour-categories" className="px-4 py-6">
@@ -82,25 +123,28 @@ export const QuickActions: React.FC = () => {
               key={action.id}
               className="flex flex-col items-center justify-center p-3 rounded-2xl active:scale-95 transition-transform"
               style={{
-                backgroundColor: designSystem.colors.background.primary,
-                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)",
-                border: "1px solid #F1F5F9",
+                backgroundColor: "white",
+                boxShadow: "0 8px 24px rgba(149, 157, 165, 0.08)",
+                border: "1px solid #F8FAFC",
+                minHeight: "105px"
               }}
-              onClick={() => navigate(action.path)}
+              onClick={() => handleActionClick(action)}
             >
               <Box
-                className="w-10 h-10 rounded-xl flex items-center justify-center mb-2"
+                className="w-12 h-12 rounded-2xl flex items-center justify-center mb-2"
                 style={{ backgroundColor: action.bgColor }}
               >
-                <IconComponent size={24} style={{ color: action.iconColor }} />
+                <IconComponent size={26} style={{ color: action.iconColor }} />
               </Box>
-              <Text className="font-bold text-[#202244] text-[13px] text-center line-clamp-1">
+              <Text className="font-bold text-[#202244] text-[13px] text-center leading-tight">
                 {action.label}
               </Text>
             </Box>
           );
         })}
       </Box>
+      <DevModalComponent visible={visible} onClose={hideDevModal} />
     </Box>
   );
 };
+

@@ -60,10 +60,13 @@
     "quickActions": {
       "exam": "Trắc nghiệm",
       "essay": "Tự luận",
+      "lessons": "Bài học",
       "history": "Lịch sử",
       "support": "Hỗ trợ",
       "wrongQuestions": "Câu sai",
-      "bookmarks": "Đánh dấu"
+      "bookmarks": "Đánh dấu",
+      "registration": "Mẫu đơn",
+      "vip": "Nâng cấp VIP"
     },
     "donate": {
       "announcement": "☕ Ủng hộ phát triển ứng dụng",

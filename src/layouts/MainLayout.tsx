@@ -35,6 +35,7 @@ import AppFeedback from "@/pages/account/AppFeedback";
 // import CoursesPage from "@/pages/CoursesPage";
 import ExamPage from "@/pages/exams/ExamPage";
 import QuizPage from "@/pages/exams/QuizPage";
+import { RegistrationFormsPage } from "@/pages/registration/RegistrationFormsPage";
 import ResultPage from "@/pages/exams/ResultPage";
 import EssayPage from "@/pages/essay/EssayPage";
 import EssayDetailPage from "@/pages/essay/EssayDetailPage";
@@ -175,6 +176,8 @@ const AppContent = () => {
         <Route path="/courses/:courseIndex/practice" element={<TopicQuizPage />} />
         <Route path="/flashcard" element={<CommingSoonPage />} />
         <Route path="/dictionary" element={<CommingSoonPage />} />
+        <Route path="/comming-soon" element={<CommingSoonPage />} />
+        <Route path="/registration" element={<RegistrationFormsPage />} />
       </AnimationRoutes>
 
       <BottomNav
