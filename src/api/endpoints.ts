@@ -6,10 +6,9 @@
 export const API_ENDPOINTS = {
   // Authentication
   AUTH: {
-    // AUTH API v0
-    LOGIN: "/auth/login",
-
-    //  AUTH API v1
+    // AUTH API v1 (NestJS)
+    LOGIN: "/v1/auth/login",
+    REGISTER: "/v1/auth/register",
     ZALO_LOGIN: "/v1/auth/zalo-login",
     REFRESH_TOKEN: "/v1/auth/refresh-token",
     LOGOUT: "/v1/auth/logout",
@@ -19,58 +18,47 @@ export const API_ENDPOINTS = {
 
   // Users
   USERS: {
-    //  USERS API v0
-    BASE: "/users",
-    PROFILE: "/users/profile",
-    BY_ID: (id: string) => `/users/${id}`,
-    BY_ZALO_ID: (zaloId: string) => `/users/zalo/${zaloId}`,
-    UPDATE: (id: string) => `/users/${id}`,
-    DELETE: (id: string) => `/users/${id}`,
-
-    //  USERS API v1
-    // BASE: "/v1/users",
-    // ME: "/v1/users/me",
-    // PROFILE: "/v1/users/me", // Alias for backward compatibility
-    // UPDATE: "/v1/users/me",
+    BASE: "/v1/users",
+    ME: "/v1/auth/me", // Server uses /v1/auth/me for current user
+    PROFILE: "/v1/auth/me",
+    UPDATE: "/v1/users/me", // Server uses PATCH /v1/users/me
+    BY_ID: (id: string) => `/v1/users/${id}`,
+    BY_ZALO_ID: (zaloId: string) => `/v1/users/zalo/${zaloId}`,
+    DELETE: (id: string) => `/v1/users/${id}`,
   },
 
   // Courses
   COURSES: {
-    BASE: "/courses",
-    BY_ID: (id: string) => `/courses/${id}`,
-    TOPICS: (courseId: string) => `/courses/${courseId}/topics`,
+    BASE: "/v1/courses",
+    BY_ID: (id: string) => `/v1/courses/${id}`,
+    TOPICS: (courseId: string) => `/courses/${courseId}/topics`, // Nested topics
+    EXAMS: (courseId: string) => `/v1/courses/${courseId}/exams`,
+    QUESTIONS: (courseId: string) => `/v1/courses/${courseId}/questions`,
   },
 
   // Topics
   TOPICS: {
     BASE: "/topics",
     BY_ID: (id: string) => `/topics/${id}`,
-    LESSONS: (topicId: string) => `/topics/${topicId}/lessons`,
+    LESSONS: (courseId: string, topicId: string) =>
+      `/courses/${courseId}/topics/${topicId}/lessons`,
   },
 
   // Questions (MongoDB)
   QUESTIONS: {
-    BASE: "/questions",
-    BY_ID: (id: string) => `/questions/${id}`,
-    BY_CATEGORY: (category: string) => `/questions?category=${category}`,
+    BASE: "/v1/questions",
+    BY_ID: (id: string) => `/v1/questions/${id}`,
   },
 
   // Exams
   EXAMS: {
-    BASE: "/exams",
-    BY_ID: (id: string) => `/exams/${id}`,
-    SUBMIT: "/exams/submit",
-    STATISTICS: "/exams/statistics",
-    HISTORY: "/exams/history",
-    HISTORY_BY_EXAM: (examId: string) => `/exams/${examId}/history`,
-    HISTORY_DETAIL: (historyId: string) => `/exams/history/${historyId}`,
-  },
-
-  // Flashcards
-  FLASHCARDS: {
-    SETS: "/flashcard-sets",
-    SET_BY_ID: (setId: string) => `/flashcard-sets/${setId}`,
-    CARDS: (setId: string) => `/flashcard-sets/${setId}/cards`,
+    BASE: "/v1/exams",
+    BY_ID: (id: string) => `/v1/exams/${id}`,
+    SUBMIT: (examId: string) => `/v1/exams/${examId}/submit`,
+    STATISTICS: "/v1/exams/statistics",
+    HISTORY: "/v1/users/me/exam-history", // Server uses this route
+    HISTORY_BY_EXAM: (examId: string) => `/v1/exams/${examId}/history`,
+    HISTORY_DETAIL: (historyId: string) => `/v1/exams/history/${historyId}`,
   },
 
   // Dictionary
@@ -87,9 +75,9 @@ export const API_ENDPOINTS = {
 
   // Essays
   ESSAYS: {
-    BASE: "/essays",
-    BY_ID: (id: string) => `/essays/${id}`,
-    BY_CATEGORY: (category: string) => `/essays?category=${category}`,
+    BASE: "/v1/essays",
+    BY_ID: (id: string) => `/v1/essays/${id}`,
+    BY_CATEGORY: (category: string) => `/v1/essays?group=${category}`,
   },
 
   // Announcements

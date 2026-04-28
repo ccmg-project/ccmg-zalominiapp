@@ -1,17 +1,18 @@
 import { IUserRepository } from './IUserRepository';
 import { FirebaseUserRepository } from './FirebaseUserRepository';
+import { ApiUserRepository } from './ApiUserRepository';
 
 /**
  * Database type configuration
  */
-export type DatabaseType = 'firebase' | 'mongodb' | 'postgresql';
+export type DatabaseType = 'firebase' | 'api' | 'mongodb' | 'postgresql';
 
 /**
  * Database configuration interface
  */
 export interface DatabaseConfig {
     type: DatabaseType;
-    config: any;
+    config?: any;
 }
 
 /**
@@ -30,11 +31,9 @@ export class RepositoryFactory {
             case 'firebase':
                 return new FirebaseUserRepository(config.config);
 
-            // Future implementations:
-            // case 'mongodb':
-            //     return new MongoDBUserRepository(config.config);
-            // case 'postgresql':
-            //     return new PostgreSQLUserRepository(config.config);
+            case 'api':
+            case 'mongodb': // NestJS server uses MongoDB
+                return new ApiUserRepository();
 
             default:
                 throw new Error(`Unsupported database type: ${config.type}`);

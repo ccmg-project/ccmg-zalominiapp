@@ -29,7 +29,14 @@ export interface LoginResponse {
       avatar: string;
       email?: string;
     };
-    backendToken: string;
+    tokens: {
+      accessToken: string;
+      refreshToken: string;
+      expiresIn: number;
+    };
+    // Legacy mapping (added during mapping)
+    backendToken?: string;
+    refreshToken?: string;
   };
   message?: string;
 }
@@ -41,9 +48,6 @@ export class AuthApiService {
 
   async loginWithZalo(authData: ZaloAuthData): Promise<LoginResponse> {
     try {
-      console.log("🔵 Sending auth data to backend...");
-
-      // Kiểm tra nếu token trống thì cảnh báo ngay ở FE
       if (!authData.accessToken) {
         console.warn("⚠️ Access Token rỗng! Kiểm tra lại Zalo SDK.");
       }
@@ -51,47 +55,57 @@ export class AuthApiService {
       const request: LoginRequest = {
         accessToken: authData.accessToken,
         phoneToken: authData.phoneToken,
+        ...(authData.userInfo && {
+          userInfo: {
+            zaloId: authData.userInfo.id,
+            name: authData.userInfo.name,
+            avatar: authData.userInfo.avatar,
+          },
+        }),
       };
 
-      if (authData.userInfo) {
-        request.userInfo = {
-          zaloId: authData.userInfo.id,
-          name: authData.userInfo.name,
-          avatar: authData.userInfo.avatar,
-        };
-      }
-
-      // Gọi API bằng apiClient để tự động handle headers và baseUrl
-      const response = await apiClient.post<LoginResponse>(
-        API_ENDPOINTS.AUTH.LOGIN,
+      const response = await apiClient.post<any>(
+        API_ENDPOINTS.AUTH.ZALO_LOGIN,
         request,
-        {
-          headers: {
-            // FIX LỖI 401: Thêm token vào Header theo chuẩn Bearer
-            "zalo-access-token": `Bearer ${authData.accessToken}`,
-          },
-        },
+        { headers: { "zalo-access-token": `Bearer ${authData.accessToken}` } },
       );
 
-      const data = response.data;
+      const apiResponse = response.data;
+      console.log("📦 RAW Backend Response:", JSON.stringify(apiResponse, null, 2));
 
-      // LOG ĐỂ DEBUG: Xem cấu trúc response thực tế từ backend
-      console.log("📦 RAW Backend Response:", JSON.stringify(data, null, 2));
-
-      if (data.success && data.data) {
-        console.log(
-          "✅ Login successful:",
-          data.data.user?.userName || "Unknown",
-        );
-      } else {
-        console.warn("⚠️ Login response success=false or missing data:", data);
+      if (!apiResponse.success || !apiResponse.data) {
+        console.warn("⚠️ Login response success=false or missing data:", apiResponse);
+        return apiResponse;
       }
 
-      return data;
+      return this.mapServerResponse(apiResponse);
     } catch (error: any) {
       console.error("❌ Error during login with Zalo:", error.message || error);
       throw error;
     }
+  }
+
+  /**
+   * Chuẩn hóa response từ server về format mà client mong đợi.
+   */
+  private mapServerResponse(apiResponse: any): LoginResponse {
+    const { user, tokens } = apiResponse.data;
+
+    const mappedUser = {
+      ...user,
+      userName: user.userName || user.name,
+    };
+
+    const mappedData = {
+      ...apiResponse.data,
+      user: mappedUser,
+      backendToken: tokens?.accessToken,
+      refreshToken: tokens?.refreshToken,
+    };
+
+    console.log("✅ Login successful:", mappedUser.userName || "Unknown");
+
+    return { ...apiResponse, data: mappedData };
   }
 
   /**

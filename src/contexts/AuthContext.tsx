@@ -1,5 +1,13 @@
-import React, { createContext, useContext, ReactNode } from "react";
-import { useZaloUser } from "@/hooks/useZaloUser";
+import React, { createContext, useContext, ReactNode, useEffect } from "react";
+import { useAtom } from "jotai";
+import { 
+  userAtom, 
+  userLoadingAtom, 
+  userErrorAtom, 
+  backendUserAtom 
+} from "@/state/userState";
+import { hasPhoneAtom } from "@/hooks/useZaloUser";
+import { serviceContainer } from "@/services/ServiceContainer";
 
 /**
  * Auth Context
@@ -14,7 +22,7 @@ interface User {
 }
 
 interface AuthContextType {
-  user: RiUserLine | null;
+  user: User | null;
   loading: boolean;
   error: string | null;
   isAuthenticated: boolean;
@@ -27,13 +35,84 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const { zaloUser: user, loading, error } = useZaloUser();
+  const [zaloUser, setZaloUser] = useAtom(userAtom);
+  const [backendUser, setBackendUser] = useAtom(backendUserAtom);
+  const [loading, setLoading] = useAtom(userLoadingAtom);
+  const [error, setError] = useAtom(userErrorAtom);
+  const [hasPhone, setHasPhone] = useAtom(hasPhoneAtom);
+
+  // 1. Sync hasPhone whenever backendUser profile changes
+  useEffect(() => {
+    const status = !!(backendUser && backendUser.phoneNumber);
+    if (status !== hasPhone) {
+      console.log("📱 [AuthProvider] Syncing hasPhone:", status);
+      setHasPhone(status);
+    }
+  }, [backendUser, hasPhone, setHasPhone]);
+
+  // 2. Initial load: check service for cached backend user
+  useEffect(() => {
+    if (!backendUser) {
+      const cached = serviceContainer.authService.getCurrentUser();
+      if (cached) {
+        console.log(
+          "📦 [AuthProvider] Loading cached backend user:",
+          cached.userName,
+        );
+        setBackendUser(cached);
+        setZaloUser({
+          id: cached.zaloId,
+          name: cached.userName,
+          avatar: cached.avatar || "",
+        });
+      }
+    }
+  }, []);
+
+  // 3. Silent auth: Runs once at root level to refresh session
+  useEffect(() => {
+    const silentAuth = async () => {
+      try {
+        setLoading(true);
+        const accessToken = await serviceContainer.zaloAuthProvider.getAccessToken();
+        if (!accessToken) {
+          console.warn("⚠️ [AuthProvider] Không lấy được accessToken từ Zalo SDK");
+          return;
+        }
+
+        const response = await serviceContainer.authApiService.loginWithZalo({ accessToken });
+
+        if (response?.data) {
+          const user = response.data.user;
+          serviceContainer.authService.saveAuthData({
+            accessToken,
+            backendToken: response.data.backendToken,
+            refreshToken: response.data.refreshToken,
+            user,
+          });
+          setBackendUser(user);
+          setZaloUser({
+            id: user.zaloId,
+            name: user.userName,
+            avatar: user.avatar || "",
+          });
+          console.log("✅ [AuthProvider] Silent auth thành công:", user.userName);
+        }
+      } catch (err: any) {
+        console.warn(`ℹ️ [AuthProvider] Silent auth thất bại: ${err?.message}`);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    silentAuth();
+  }, []);
 
   const value: AuthContextType = {
-    user,
+    user: zaloUser,
     loading,
     error,
-    isAuthenticated: !!user && user.id !== "guest",
+    isAuthenticated: !!zaloUser && zaloUser.id !== "guest",
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

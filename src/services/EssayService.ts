@@ -17,9 +17,10 @@ export class EssayService {
       const response = await apiRequest<any>({
         url: API_ENDPOINTS.ESSAYS.BASE,
         method: 'GET'
-      });
-      const items = response.data || response;
-      return (Array.isArray(items) ? items : []).map((item: any) => this.mapEssay(item));
+      });      
+      let data = response.data || response;
+      if (data && data.data) data = data.data;
+      return (Array.isArray(data) ? data : []).map((item: any) => this.mapEssay(item));
     } catch (error) {
       console.error("Error fetching all essays:", error);
       return [];
@@ -32,8 +33,9 @@ export class EssayService {
         url: API_ENDPOINTS.ESSAYS.BY_CATEGORY(categoryName),
         method: 'GET'
       });
-      const items = response.data || response;
-      return (Array.isArray(items) ? items : []).map((item: any) => this.mapEssay(item));
+      let data = response.data || response;
+      if (data && data.data) data = data.data;
+      return (Array.isArray(data) ? data : []).map((item: any) => this.mapEssay(item));
     } catch (error) {
       console.error("Error fetching essays by category:", error);
       return [];
@@ -56,7 +58,8 @@ export class EssayService {
         url: API_ENDPOINTS.ESSAYS.BY_ID(id),
         method: 'GET'
       });
-      const data = response.data || response;
+      let data = response.data || response;
+      if (data && data.data && !data.id && !data._id) data = data.data; // Avoid unwrapping if data itself is the object
       return data ? this.mapEssay(data) : null;
     } catch (error) {
       console.error("Error fetching essay by ID:", error);

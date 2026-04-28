@@ -61,20 +61,19 @@ export const ResultPage: React.FC = () => {
     return null;
   }
 
-  const correctCount =
-    typeof result.correctQuestions === "number"
-      ? result.correctQuestions
-      : Math.min(result.score, result.totalQuestions);
+  const correctCount = result.correctCount ?? result.correctQuestions ?? 0;
 
   const totalQuestions = result.totalQuestions || 0;
 
   const percentage =
-    totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+    result.percentage !== undefined 
+      ? result.percentage 
+      : (totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : result.score || 0);
 
   const scoreOutOf10 = ((correctCount / totalQuestions) * 10).toFixed(1);
   const passed = percentage >= 70; // Pass threshold: 70%
 
-  const timeSpent = result.timeSpent || 0;
+  const timeSpent = result.timeSpent || result.timeTakenSeconds || 0;
   const minutes = Math.floor(timeSpent / 60);
   const seconds = timeSpent % 60;
   const timeString = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
