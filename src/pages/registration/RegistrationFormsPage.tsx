@@ -1,16 +1,30 @@
 import React, { useState } from "react";
-import { Page, Box, Text, Header, Button, useSnackbar } from "zmp-ui";
-import { RiFilePaper2Line, RiDownload2Line } from "@remixicon/react";
+import { Page, Box, Header, Button, useSnackbar, useNavigate } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 
 import { PaperLayout } from "@/components/registration/PaperLayout";
 import { FormTemplate1 } from "@/components/registration/FormTemplate1";
-import { FormTemplate2 } from "@/components/registration/FormTemplate2";
-import { downloadFile, openDocument } from "zmp-sdk/apis";
+import { downloadFile } from "zmp-sdk/apis";
+
+import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
+import {
+  RiZoomInLine,
+  RiZoomOutLine,
+  RiRestartLine,
+  RiDownload2Line,
+} from "@remixicon/react";
+
+import {
+  RegistrationFormData,
+  defaultRegistrationData,
+} from "@/types/registration";
 
 export const RegistrationFormsPage: React.FC = () => {
-  const [selectedTemplate, setSelectedTemplate] = useState<1 | 2 | null>(null);
+  const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
+  const [formData, setFormData] = useState<RegistrationFormData>(
+    defaultRegistrationData,
+  );
 
   const handlePrint = async () => {
     openSnackbar({
@@ -27,13 +41,6 @@ export const RegistrationFormsPage: React.FC = () => {
         type: "success",
         duration: 3000,
       });
-      setTimeout(() => {
-        openDocument({
-          url: "https://62hynnl6xt.ucarecd.net/79c86bf5-22b5-41fa-9cd1-b912190943d8/NHGIHIUNNGTHUTTON.pdf",
-          edit: true,
-          download: true,
-        });
-      }, 1000);
     } catch (error) {
       openSnackbar({
         text: "Tải file thất bại!",
@@ -43,95 +50,94 @@ export const RegistrationFormsPage: React.FC = () => {
     }
   };
 
-  if (selectedTemplate) {
-    return (
-      <Page className="bg-[#f4f5f6]">
-        <Header
-          title={`Mẫu số ${selectedTemplate}`}
-          onBackClick={() => setSelectedTemplate(null)}
-          style={{ backgroundColor: designSystem.colors.background.primary }}
-        />
-
-        {/* Floating action bar */}
-        <Box
-          className="fixed bottom-0 left-0 right-0 p-4 shrink-0 shadow-md flex gap-3 z-[100]"
-          style={{ backgroundColor: "#ffffff" }}
-        >
-          <Button
-            className="flex-1 rounded-xl font-semibold"
-            variant="secondary"
-            onClick={() => setSelectedTemplate(null)}
-          >
-            Hủy bỏ
-          </Button>
-          <Button
-            className="flex-1 rounded-xl font-semibold flex justify-center items-center gap-2"
-            style={{ backgroundColor: designSystem.colors.brand.primary }}
-            onClick={handlePrint}
-          >
-            <RiDownload2Line size={18} />
-            Lưu / In PDF
-          </Button>
-        </Box>
-
-        <Box className="pb-24 pt-16 h-full overflow-y-auto">
-          <PaperLayout>
-            {selectedTemplate === 1 ? <FormTemplate1 /> : <FormTemplate2 />}
-          </PaperLayout>
-        </Box>
-      </Page>
-    );
-  }
-
   return (
-    <Page className="bg-[#f4f5f6]">
+    <Page className="bg-[#f4f5f6] h-screen flex flex-col overflow-hidden">
       <Header
-        title="Biểu mẫu Đăng ký"
+        title="Phiếu đăng ký"
         showBackIcon={true}
+        onBackClick={() => navigate(-1)}
         style={{ backgroundColor: designSystem.colors.background.primary }}
       />
-      <Box className="p-4 pt-20">
-        <Text className="text-[16px] font-bold mb-2">Chọn mẫu đơn đăng ký</Text>
-        <Text className="text-[13px] text-gray-500 mb-6 leading-relaxed">
-          Vui lòng chọn 1 trong 2 mẫu đơn dưới đây. Sau khi chọn, bạn có thể
-          điền trực tiếp thông tin lên văn bản và lưu lại.
-        </Text>
 
-        <div className="flex flex-col gap-4">
-          <div
-            className="bg-white rounded-xl p-4 shadow-sm active:scale-95 transition-transform border border-gray-100 flex items-center gap-4 cursor-pointer"
-            onClick={() => setSelectedTemplate(1)}
-          >
-            <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <RiFilePaper2Line size={24} />
+      <TransformWrapper
+        initialScale={0.5}
+        minScale={0.1}
+        maxScale={4}
+        centerOnInit={true}
+        limitToBounds={false}
+        panning={{
+          excluded: ["input"],
+        }}
+      >
+        {({ zoomIn, zoomOut, resetTransform }) => (
+          <>
+            {/* Control Buttons */}
+            <div className="fixed right-4 bottom-28 flex flex-col gap-2 z-[110]">
+              <button
+                onClick={() => zoomIn()}
+                className="w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center active:bg-gray-100"
+              >
+                <RiZoomInLine size={20} color="#374151" />
+              </button>
+              <button
+                onClick={() => zoomOut()}
+                className="w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center active:bg-gray-100"
+              >
+                <RiZoomOutLine size={20} color="#374151" />
+              </button>
+              <button
+                onClick={() => resetTransform()}
+                className="w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center active:bg-gray-100"
+              >
+                <RiRestartLine size={20} color="#374151" />
+              </button>
             </div>
-            <div>
-              <Text className="font-bold text-[14px] text-gray-800">
-                Mẫu đơn Cấp chứng chỉ
-              </Text>
-              <Text className="text-[12px] text-gray-500 line-clamp-2 mt-1">
-                Phụ lục dùng cho hồ sơ xin cấp chứng chỉ môi giới BĐS chuẩn.
-              </Text>
-            </div>
-          </div>
 
-          <div
-            className="bg-white rounded-xl p-4 shadow-sm active:scale-95 transition-transform border border-gray-100 flex items-center gap-4 cursor-pointer"
-            onClick={() => setSelectedTemplate(2)}
-          >
-            <div className="w-12 h-12 rounded-full bg-green-50 text-green-600 flex items-center justify-center shrink-0">
-              <RiFilePaper2Line size={24} />
-            </div>
-            <div>
-              <Text className="font-bold text-[14px] text-gray-800">
-                Mẫu đơn Sát hạch chung
-              </Text>
-              <Text className="text-[12px] text-gray-500 line-clamp-2 mt-1">
-                Dùng theo mẫu văn bản quy định của kỳ thi Sát hạch.
-              </Text>
-            </div>
+            <Box className="flex-1 overflow-hidden pt-12 relative bg-gray-200">
+              <TransformComponent
+                wrapperStyle={{
+                  width: "100%",
+                  height: "100%",
+                }}
+                contentStyle={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <div className="p-4">
+                  <PaperLayout>
+                    <FormTemplate1 data={formData} onChange={setFormData} />
+                  </PaperLayout>
+                </div>
+              </TransformComponent>
+            </Box>
+          </>
+        )}
+      </TransformWrapper>
+
+      {/* Floating action bar */}
+      <Box
+        className="p-4 shrink-0 shadow-md flex gap-3 z-[100] border-t border-gray-100"
+        style={{ backgroundColor: "#ffffff" }}
+      >
+        <Button
+          className="flex-1 rounded-xl font-semibold"
+          variant="secondary"
+          onClick={() => navigate(-1)}
+        >
+          Quay lại
+        </Button>
+        <Button
+          className="flex-1 rounded-xl font-semibold"
+          style={{ backgroundColor: designSystem.colors.brand.primary }}
+          onClick={handlePrint}
+        >
+          <div className="flex items-center justify-center gap-2">
+            <RiDownload2Line size={18} />
+            <span>In PDF</span>
           </div>
-        </div>
+        </Button>
       </Box>
     </Page>
   );
