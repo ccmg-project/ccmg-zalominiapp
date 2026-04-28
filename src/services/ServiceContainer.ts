@@ -43,12 +43,10 @@ class ServiceContainer {
     this.adService = new AdService();
     this.imageService = new ImageService();
     this.adRateLimitService = new AdRateLimitService();
+    this.adService = new AdService();
 
-    // Setup Zalo Ads if Unit ID is available
-    const adUnitId = import.meta.env.VITE_ZALO_AD_UNIT_ID;
-    if (adUnitId) {
-      this.adService.setup(adUnitId);
-    }
+    // Khởi tạo AdService (Zalo SDK setupAd)
+    this.adService.setup();
 
     // DEV MODE: Uncomment the block below if you need to clear persistent auth data on startup to test login flow
     /*

@@ -48,3 +48,5 @@ export class AdRateLimitService {
     return Math.ceil(remaining / 1000);
   }
 }
+
+export const adRateLimitService = new AdRateLimitService();
