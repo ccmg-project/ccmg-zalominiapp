@@ -1,94 +1,220 @@
 import React from "react";
 import { DottedInput } from "./DottedInput";
 
-export const FormTemplate1: React.FC = () => {
+import { RegistrationFormData } from "@/types/registration";
+
+interface FormTemplate1Props {
+  data: RegistrationFormData;
+  onChange: (data: RegistrationFormData) => void;
+}
+
+export const FormTemplate1: React.FC<FormTemplate1Props> = ({
+  data,
+  onChange,
+}) => {
+  const updateField = (field: keyof RegistrationFormData, value: any) => {
+    onChange({ ...data, [field]: value });
+  };
+
+  const capitalizeName = (name: string) => {
+    return name
+      .toLowerCase()
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  };
+
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    // Cập nhật giá trị thô trước để người dùng gõ mượt mà
+    updateField("fullName", value);
+  };
+
+  const handleNameBlur = () => {
+    // Chuẩn hóa dữ liệu (viết hoa chữ cái đầu mỗi từ) khi người dùng thoát khỏi input hoặc hoàn tất nhập
+    const capitalized = capitalizeName(data.fullName);
+    updateField("fullName", capitalized);
+  };
+
+  const updateIdentity = (
+    field: keyof RegistrationFormData["identity"],
+    value: string,
+  ) => {
+    onChange({
+      ...data,
+      identity: { ...data.identity, [field]: value },
+    });
+  };
+
   return (
-    <div className="flex flex-col text-[14px] sm:text-[15px] leading-relaxed">
-      {/* Header */}
-      <div className="flex justify-between items-start w-full font-bold mb-6">
-        <div className="text-center w-1/3 text-[13px]">
-          <p>BỘ XÂY DỰNG</p>
-          <p className="border-b border-black pb-1 inline-block">SỞ XÂY DỰNG.......</p>
+    <div className="flex flex-col text-[13px] sm:text-[14px] leading-relaxed text-black font-serif px-2">
+      {/* Phụ lục Header */}
+      <div className="text-center font-bold mb-4">
+        <p className="uppercase text-[12px]">PHỤ LỤC XXI</p>
+        <p className="uppercase mt-2 leading-tight">
+          MẪU ĐƠN ĐĂNG KÝ DỰ THI SÁT HẠCH CẤP CHỨNG CHỈ HÀNH NGHỀ MÔI GIỚI
+          <br /> BẤT ĐỘNG SẢN
+        </p>
+        <p className="font-normal italic text-[11px] mt-1">
+          (Kèm theo Nghị định số 96/2024/NĐ-CP ngày 24 tháng 7 năm 2024 của
+          Chính phủ)
+        </p>
+      </div>
+
+      <div className="flex justify-between items-start mb-8 mt-4">
+        {/* Photo Area */}
+        <div className="w-[120px] h-[150px] border border-black flex items-center justify-center text-center p-2 shrink-0">
+          <p className="text-[12px] leading-tight">(Ảnh 4x6)</p>
         </div>
-        <div className="text-center w-2/3">
-          <p>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
-          <p className="border-b border-black pb-1 inline-block">Độc lập - Tự do - Hạnh phúc</p>
+
+        {/* National Header */}
+        <div className="flex-1 text-center">
+          <p className="font-bold uppercase text-[13px]">
+            CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+          </p>
+          <p className="font-bold text-[13px] border-b border-black inline-block pb-0.5">
+            Độc lập - Tự do - Hạnh phúc
+          </p>
+          <div className="mt-4 italic flex justify-center items-center gap-1">
+            <span className="whitespace-nowrap">Ngày</span>
+            <DottedInput
+              width="40px"
+              value={data.day}
+              onChange={(e) => updateField("day", e.target.value)}
+              className="mb-0"
+            />
+            <span className="whitespace-nowrap">tháng</span>
+            <DottedInput
+              width="40px"
+              value={data.month}
+              onChange={(e) => updateField("month", e.target.value)}
+              className="mb-0"
+            />
+            <span className="whitespace-nowrap">năm</span>
+            <DottedInput
+              width="60px"
+              value={data.year}
+              onChange={(e) => updateField("year", e.target.value)}
+              className="mb-0"
+            />
+          </div>
         </div>
       </div>
 
-      {/* Date */}
-      <div className="text-right italic mb-8 mr-4 space-x-2">
-        <span>.......,</span> <span>ngày</span> <input className="w-8 border-b border-dotted border-black bg-transparent text-center focus:outline-none text-blue-700"/> 
-        <span>tháng</span> <input className="w-8 border-b border-dotted border-black bg-transparent text-center focus:outline-none text-blue-700"/> 
-        <span>năm</span> <input className="w-12 border-b border-dotted border-black bg-transparent text-center focus:outline-none text-blue-700"/>
+      {/* Main Title */}
+      <div className="text-center font-bold text-[15px] mb-6 px-4">
+        <p className="uppercase leading-tight">
+          ĐĂNG KÝ DỰ THI SÁT HẠCH CẤP CHỨNG CHỈ HÀNH NGHỀ MÔI GIỚI BẤT ĐỘNG SẢN
+        </p>
       </div>
 
-      {/* Title */}
-      <div className="text-center font-bold text-[18px] mb-8">
-        <p>ĐƠN ĐĂNG KÝ DỰ THI</p>
-        <p>SÁT HẠCH CẤP CHỨNG CHỈ HÀNH NGHỀ MÔI GIỚI BẤT ĐỘNG SẢN</p>
-      </div>
-
-      {/* Intro */}
-      <div className="flex flex-wrap items-center">
-        <span className="font-bold mr-2">Kính gửi:</span>
-        <div className="flex flex-col flex-1 pl-4">
-          <DottedInput label="- Sở Xây dựng:" placeholder="Nhập tên Sở Xây Dựng (VD: Hà Nội)" className="w-full" />
-          <DottedInput label="- Hội đồng thi sát hạch:" placeholder="Nhập tên hội đồng..." className="w-full" />
+      {/* Content Body */}
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center">
+          <span className="mr-2 italic">Kính gửi:</span>
+          <DottedInput
+            value={data.sendTo}
+            onChange={(e) => updateField("sendTo", e.target.value)}
+            className="flex-1 mb-0"
+          />
         </div>
-      </div>
-      
-      {/* Photo and Form body */}
-      <div className="flex mt-6 gap-6">
-        {/* Photo Box */}
-        <div className="w-[120px] shrink-0">
-          <div className="w-[100px] h-[130px] border border-black flex items-center justify-center text-gray-500 bg-gray-50 uppercase text-center text-xs p-2">
-            Ảnh 4x6<br/>(Chụp trong vòng 6 tháng)
+
+        <div className="space-y-1 mt-2">
+          <DottedInput
+            label="1. Họ và tên:"
+            value={data.fullName}
+            onChange={handleNameChange}
+            onBlur={handleNameBlur}
+            autoCapitalize="words"
+            style={{ textTransform: "capitalize" }}
+          />
+          <DottedInput
+            label="2. Ngày, tháng, năm sinh:"
+            value={data.dateOfBirth}
+            onChange={(e) => updateField("dateOfBirth", e.target.value)}
+          />
+          <DottedInput
+            label="3. Nơi sinh:"
+            value={data.placeOfBirth}
+            onChange={(e) => updateField("placeOfBirth", e.target.value)}
+          />
+          <DottedInput
+            label="4. Quốc tịch:"
+            value={data.nationality}
+            onChange={(e) => updateField("nationality", e.target.value)}
+          />
+
+          <div className="flex flex-col gap-1">
+            <DottedInput
+              label="5. CMND/CCCD/Thẻ căn cước theo quy định pháp luật về căn cước hoặc hộ chiếu số:"
+              value={data.identity.number}
+              onChange={(e) => updateIdentity("number", e.target.value)}
+            />
+            <div className="flex gap-4">
+              <DottedInput
+                label="cấp ngày:"
+                className="flex-1"
+                value={data.identity.issuedDate}
+                onChange={(e) => updateIdentity("issuedDate", e.target.value)}
+              />
+              <DottedInput
+                label="tại:"
+                className="flex-1"
+                value={data.identity.issuedPlace}
+                onChange={(e) => updateIdentity("issuedPlace", e.target.value)}
+              />
+            </div>
+          </div>
+
+          <DottedInput
+            label="6. Địa chỉ thường trú:"
+            value={data.permanentAddress}
+            onChange={(e) => updateField("permanentAddress", e.target.value)}
+          />
+          <DottedInput
+            label="7. Điện thoại liên hệ:"
+            value={data.phoneNumber}
+            onChange={(e) => updateField("phoneNumber", e.target.value)}
+          />
+
+          <div className="mt-2">
+            <span>8. Trình độ chuyên môn:</span>
+            <div className="flex mt-1">
+              <span className="ml-2">
+                - Văn bằng, chứng chỉ đã được cấp: (tốt nghiệp trung học phổ
+                thông trở lên)
+              </span>
+            </div>
+            <input
+              className="w-full border-b border-dotted border-black bg-transparent focus:outline-none mt-1"
+              value={data.education.description}
+              onChange={(e) =>
+                updateField("education", { description: e.target.value })
+              }
+            />
           </div>
         </div>
 
-        {/* Fields */}
-        <div className="flex-1 flex flex-col gap-1">
-          <span className="mb-2 italic">Sau khi nghiên cứu Điều kiện dự thi sát hạch cấp chứng chỉ hành nghề môi giới bất động sản, tôi tự nguyện đăng ký dự thi. Thông tin cá nhân của tôi gồm:</span>
-          
-          <DottedInput label="1. Họ và tên:" placeholder="Nhập họ và tên viết hoa" />
-          
-          <div className="flex gap-4">
-            <DottedInput label="2. Ngày sinh:" width="120px" placeholder="dd/mm/yyyy" className="flex-1" />
-            <DottedInput label="Nam/Nữ:" width="80px" className="flex-1" />
-          </div>
-          
-          <DottedInput label="3. Quê quán:" placeholder="Ghi theo giấy khai sinh" />
-          
-          <div className="flex gap-4">
-            <DottedInput label="4. CMND/CCCD số:" width="150px" className="flex-2"/>
-            <DottedInput label="Ngày cấp:" width="100px" placeholder="dd/mm/yyyy" className="flex-1"/>
-          </div>
-          <DottedInput label="Nơi cấp:" placeholder="Công an tỉnh/thành phố..." />
-          
-          <DottedInput label="5. Địa chỉ thường trú:" placeholder="Nhập địa chỉ của bạn" />
-          
-          <DottedInput label="6. Địa chỉ liên lạc:" placeholder="Nhập địa chỉ hiện tại" />
-          <DottedInput label="Điện thoại:" width="200px" />
-          
-          <DottedInput label="7. Nơi làm việc hiện nay:" placeholder="Tên công ty/đơn vị đang công tác (nếu có)" />
-          
-          <DottedInput label="8. Trình độ chuyên môn:" placeholder="Đại học / Cao đẳng / Trung cấp..." />
-
-          <p className="mt-4 mb-2">Tôi xin cam đoan những lời khai trên là hoàn toàn đúng sự thật. Nếu sai tôi xin chịu hoàn toàn trách nhiệm trước pháp luật.</p>
-        </div>
+        <p className="mt-4">
+          Tôi xin đăng ký dự thi sát hạch để được cấp chứng chỉ hành nghề môi
+          giới bất động sản.
+        </p>
       </div>
 
-      {/* Footer Signatures */}
-      <div className="flex justify-between mt-12 mb-20 px-8">
-        <div className="text-center">
-          {/* Empty left side */}
-        </div>
-        <div className="text-center font-bold">
-          <p>Người làm đơn</p>
-          <p className="font-normal italic text-sm">(Ký và ghi rõ họ tên)</p>
-          <div className="h-24"></div>
-          <input className="border-0 bg-transparent text-center font-bold text-blue-800 text-[16px] focus:outline-none" placeholder="Nhập họ tên đầy đủ" />
+      {/* Footer Signature */}
+      <div className="flex flex-col items-end mt-12 mb-20 pr-8">
+        <div className="text-center w-[200px]">
+          <p className="font-bold">Người làm đơn</p>
+          <p className="italic text-[12px] leading-tight">
+            (Ký và ghi rõ họ tên)
+          </p>
+          <div className="h-20"></div>
+          <input
+            className="w-full border-b border-dotted border-black bg-transparent text-center focus:outline-none font-bold uppercase"
+            placeholder="Nhập họ tên"
+            value={data.fullName}
+            onChange={(e) => updateField("fullName", e.target.value)}
+          />
         </div>
       </div>
     </div>

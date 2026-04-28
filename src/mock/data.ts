@@ -21,11 +21,13 @@ const ALTOPICSIMAGES = [
 
 export const BANNERIMAGES = [
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner2_g3qufr_oikrng.jpg",
+  "https://d1ag5lbwvw0u26.cloudfront.net/common-images/z7770977888893_87576bea9f975b4497ee064e7d7429a1.jpg",
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/Hoithao_VARS_Photobooth_v3_fzh7pt_m8k78e.jpg",
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o_vy3jad.png",
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner3_csmcnm_qku8cb.jpg",
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner1_nx8afi_z01sf0.jpg",
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner7.jpg",
+  "https://d1ag5lbwvw0u26.cloudfront.net/common-images/z7770977893914_6dd04a798e1464f8e4cf22e7f2212c46.jpg",
 ];
 
 export const mockBanners = BANNERIMAGES.map((img, index) => ({

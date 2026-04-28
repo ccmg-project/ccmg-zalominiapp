@@ -51,7 +51,7 @@ export const QuickActions: React.FC = () => {
       id: "lessons",
       label: t("home.quickActions.lessons"),
       icon: RiBookOpenLine,
-      path: "",
+      path: "/courses",
       bgColor: "#FDF2F8", // Pink 50
       iconColor: "#DB2777", // Pink 600
     },

@@ -169,15 +169,20 @@ const AppContent = () => {
           element={<PracticeQuizPage />}
         />
 
+        {/* === REGISTRATION === */}
+        <Route path="/registration" element={<RegistrationFormsPage />} />
+
+
         {/* === COURSES === */}
         <Route path="/courses" element={<CourseSelectionPage />} />
         <Route path="/courses/:courseIndex" element={<CourseHubPage />} />
         <Route path="/courses/:courseIndex/lessons" element={<CourseDetailPage />} />
         <Route path="/courses/:courseIndex/practice" element={<TopicQuizPage />} />
+
+        {/* === COMMINGSOON PAGE === */}
         <Route path="/flashcard" element={<CommingSoonPage />} />
         <Route path="/dictionary" element={<CommingSoonPage />} />
         <Route path="/comming-soon" element={<CommingSoonPage />} />
-        <Route path="/registration" element={<RegistrationFormsPage />} />
       </AnimationRoutes>
 
       <BottomNav
