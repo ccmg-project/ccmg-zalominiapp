@@ -61,8 +61,8 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           ))}
         </Box>
 
-        {/* 3. Version — cố định ở dưới cùng */}
-        <Box className="flex-none px-4 pb-6">
+        {/* 3. Version & Branding — cố định ở dưới cùng */}
+        <Box className="flex-none px-4 pb-8 flex flex-col items-center gap-3">
           <Text
             className="text-center block"
             style={{
@@ -72,6 +72,19 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           >
             {t("drawer.version")} 1.0.1
           </Text>
+          
+          <Box 
+            className="px-4 py-2 rounded-full flex items-center justify-center shadow-sm"
+            style={{ backgroundColor: designSystem.colors.brand.background }}
+          >
+            <Text
+              className="text-[11px] font-medium text-center flex items-center gap-1"
+              style={{ color: designSystem.colors.brand.primary }}
+            >
+              <span className="opacity-70">Powered by</span>
+              <span className="font-bold tracking-wider">Automationland.vn</span>
+            </Text>
+          </Box>
         </Box>
       </Box>
     </Sheet>
