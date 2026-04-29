@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Page, Box } from "zmp-ui";
 import { useNavigate, useLocation } from "react-router-dom";
 import { IExamResult } from "@/types/Exam";
@@ -12,6 +12,7 @@ import { serviceContainer } from "@/services/ServiceContainer";
 import { useGetAppInfo } from "@/hooks/useGetAppInfo";
 import { designSystem } from "@/constants/designSystem";
 import { BOTTOM_NAV_HEIGHT } from "@/constants/navConfig";
+import { requestAppRating } from "@/utils/rating";
 
 // ShareCard Constants for Preview
 const SHARE_CARD_HEIGHT = 760;
@@ -56,6 +57,7 @@ export const ResultPage: React.FC = () => {
   }, []);
 
   const result = location.state?.result as IExamResult;
+
   if (!result) {
     navigate("/exam");
     return null;
@@ -66,12 +68,24 @@ export const ResultPage: React.FC = () => {
   const totalQuestions = result.totalQuestions || 0;
 
   const percentage =
-    result.percentage !== undefined 
-      ? result.percentage 
-      : (totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : result.score || 0);
+    result.percentage !== undefined
+      ? result.percentage
+      : totalQuestions > 0
+        ? Math.round((correctCount / totalQuestions) * 100)
+        : result.score || 0;
 
   const scoreOutOf10 = ((correctCount / totalQuestions) * 10).toFixed(1);
   const passed = percentage >= 70; // Pass threshold: 70%
+
+  // Yêu cầu đánh giá thông minh: Chờ 3 giây để hiệu ứng hoàn tất, và chỉ yêu cầu nếu Đỗ
+  useEffect(() => {
+    if (passed) {
+      const timer = setTimeout(() => {
+        requestAppRating();
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [passed]);
 
   const timeSpent = result.timeSpent || result.timeTakenSeconds || 0;
   const minutes = Math.floor(timeSpent / 60);
