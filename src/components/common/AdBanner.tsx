@@ -3,7 +3,12 @@ import { Box, Text } from "zmp-ui";
 import { adService } from "@/services/AdService";
 
 interface AdBannerProps {
-  type: "ZMA_Middle" | "ZMA_Bottom" | "ZMA_Masthead" | "ZMA_Fullscreen" | "ZMA_Reward";
+  type:
+    | "ZMA_Middle"
+    | "ZMA_Bottom"
+    | "ZMA_Masthead"
+    | "ZMA_Fullscreen"
+    | "ZMA_Reward";
   className?: string;
 }
 
@@ -17,6 +22,18 @@ export const AdBanner: React.FC<AdBannerProps> = ({ type, className = "" }) => {
 
   useEffect(() => {
     const loadBanner = async () => {
+      // Clean up previous slot if exists to avoid "duplicated slot" error
+      // @ts-ignore
+      if (typeof AdtimaZMA !== "undefined" && AdtimaZMA.destroy) {
+        try {
+          // @ts-ignore
+          AdtimaZMA.destroy(type);
+          console.log(`🧹 AdBanner: Destroyed slot ${type}`);
+        } catch (e) {
+          console.warn(`⚠️ AdBanner: Failed to destroy slot ${type}`, e);
+        }
+      }
+
       try {
         const success = await adService.load([type]);
         setHasAd(success);
@@ -28,6 +45,15 @@ export const AdBanner: React.FC<AdBannerProps> = ({ type, className = "" }) => {
     };
 
     loadBanner();
+
+    // Cleanup on unmount
+    return () => {
+      // @ts-ignore
+      if (typeof AdtimaZMA !== "undefined" && AdtimaZMA.destroy) {
+        // @ts-ignore
+        AdtimaZMA.destroy(type);
+      }
+    };
   }, [type]);
 
   // If there's an error and we aren't showing the ad, don't render anything to save space
