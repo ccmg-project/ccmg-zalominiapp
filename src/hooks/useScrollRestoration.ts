@@ -23,19 +23,23 @@ export const useScrollRestoration = (
 
   // Restore scroll position when component mounts and data is ready
   useEffect(() => {
-    let timeoutId: NodeJS.Timeout;
     if (ready && ref.current && positions[key] !== undefined) {
-      // Small delays to ensure ZMP UI has finished its internal layout/animations
-      timeoutId = setTimeout(() => {
+      const targetScroll = positions[key];
+      
+      // Retry logic: Thực hiện cuộn nhiều lần trong 500ms đầu 
+      // để "đấu" lại hiện tượng Layout Shift khi Banner/Swiper load
+      let count = 0;
+      const intervalId = setInterval(() => {
         if (ref.current) {
-          ref.current.scrollTop = positions[key];
+          ref.current.scrollTop = targetScroll;
         }
-      }, 50); // Increased delay for stability
+        count++;
+        if (count >= 10) clearInterval(intervalId); // Chạy 10 lần trong 500ms
+      }, 50);
+
+      return () => clearInterval(intervalId);
     }
-    return () => {
-      if (timeoutId) clearTimeout(timeoutId);
-    };
-  }, [ready, key, ref, positions[key]]); // Use specific position as dependency
+  }, [ready, key, ref, positions[key]]); 
 
   // Save scroll position on unmount (as fallback)
   useEffect(() => {

@@ -52,6 +52,8 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
         <img
           src={course.thumbnail}
           alt={course.title}
+          decoding="async"
+          loading="eager"
           className={`w-full h-full object-cover transition-all duration-700 group-hover:scale-105 ${
             loaded ? "opacity-100" : "opacity-0"
           }`}

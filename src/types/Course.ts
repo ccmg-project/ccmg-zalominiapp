@@ -9,4 +9,6 @@ export interface Course {
   language?: "Vietnamese" | "English" | "Thai";
   thumbnail: string;
   link?: string;
+  startDate?: string;
+  instructor?: string;
 }

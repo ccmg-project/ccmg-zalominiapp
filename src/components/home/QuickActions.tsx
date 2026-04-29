@@ -3,7 +3,10 @@ import { Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 
 import { useTranslation } from "@/i18n";
-import { useDevModal, DevModalComponent } from "@/components/common/useDevModal";
+import {
+  useDevModal,
+  DevModalComponent,
+} from "@/components/common/useDevModal";
 import {
   RiPencilLine,
   RiFileTextLine,
@@ -48,22 +51,6 @@ export const QuickActions: React.FC = () => {
       iconColor: "#15803D", // Green 700
     },
     {
-      id: "lessons",
-      label: t("home.quickActions.lessons"),
-      icon: RiBookOpenLine,
-      path: "/courses",
-      bgColor: "#FDF2F8", // Pink 50
-      iconColor: "#DB2777", // Pink 600
-    },
-    {
-      id: "support",
-      label: t("home.quickActions.support"),
-      icon: RiCustomerService2Line,
-      path: "/account/support",
-      bgColor: "#F5F3FF", // Violet 100
-      iconColor: "#6D28D9", // Violet 700
-    },
-    {
       id: "wrongQuestions",
       label: t("home.quickActions.wrongQuestions"),
       icon: RiCloseCircleLine,
@@ -78,6 +65,14 @@ export const QuickActions: React.FC = () => {
       path: "/bookmarks",
       bgColor: "#F0F9FF", // Sky 50
       iconColor: "#0284C7", // Sky 600
+    },
+    {
+      id: "lessons",
+      label: t("home.quickActions.lessons"),
+      icon: RiBookOpenLine,
+      path: "/courses",
+      bgColor: "#FDF2F8", // Pink 50
+      iconColor: "#DB2777", // Pink 600
     },
     {
       id: "registration",
@@ -114,29 +109,29 @@ export const QuickActions: React.FC = () => {
   };
 
   return (
-    <Box id="tour-categories" className="px-4 py-6">
-      <Box className="grid grid-cols-3 gap-3">
+    <Box id="tour-categories" className="px-4 py-4">
+      <Box className="grid grid-cols-4 gap-2">
         {QUICK_ACTIONS.map((action) => {
           const IconComponent = action.icon;
           return (
             <Box
               key={action.id}
-              className="flex flex-col items-center justify-center p-3 rounded-2xl active:scale-95 transition-transform"
+              className="flex flex-col items-center justify-center p-2 rounded-xl active:scale-95 transition-transform"
               style={{
                 backgroundColor: "white",
-                boxShadow: "0 8px 24px rgba(149, 157, 165, 0.08)",
+                boxShadow: "0 4px 12px rgba(149, 157, 165, 0.05)",
                 border: "1px solid #F8FAFC",
-                minHeight: "105px"
+                minHeight: "85px",
               }}
               onClick={() => handleActionClick(action)}
             >
               <Box
-                className="w-12 h-12 rounded-2xl flex items-center justify-center mb-2"
+                className="w-10 h-10 rounded-xl flex items-center justify-center mb-1.5"
                 style={{ backgroundColor: action.bgColor }}
               >
-                <IconComponent size={26} style={{ color: action.iconColor }} />
+                <IconComponent size={20} style={{ color: action.iconColor }} />
               </Box>
-              <Text className="font-bold text-[#202244] text-[13px] text-center leading-tight">
+              <Text className="font-bold text-[#202244] text-[11px] text-center leading-tight">
                 {action.label}
               </Text>
             </Box>
@@ -147,4 +142,3 @@ export const QuickActions: React.FC = () => {
     </Box>
   );
 };
-
