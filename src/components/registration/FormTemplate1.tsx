@@ -75,24 +75,24 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
           <p className="font-bold text-[13px] border-b border-black inline-block pb-0.5">
             Độc lập - Tự do - Hạnh phúc
           </p>
-          <div className="mt-4 italic flex justify-center items-center gap-1">
-            <span className="whitespace-nowrap">Ngày</span>
+          <div className="mt-4 italic flex justify-center items-end gap-0.5">
+            <span className="whitespace-nowrap leading-[1.8]">Ngày</span>
             <DottedInput
-              width="40px"
+              width="32px"
               value={data.day}
               onChange={(e) => updateField("day", e.target.value)}
               className="mb-0"
             />
-            <span className="whitespace-nowrap">tháng</span>
+            <span className="whitespace-nowrap leading-[1.8]">tháng</span>
             <DottedInput
-              width="40px"
+              width="32px"
               value={data.month}
               onChange={(e) => updateField("month", e.target.value)}
               className="mb-0"
             />
-            <span className="whitespace-nowrap">năm</span>
+            <span className="whitespace-nowrap leading-[1.8]">năm</span>
             <DottedInput
-              width="60px"
+              width="52px"
               value={data.year}
               onChange={(e) => updateField("year", e.target.value)}
               className="mb-0"
@@ -110,13 +110,15 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
 
       {/* Content Body */}
       <div className="flex flex-col gap-2">
-        <div className="flex items-center">
-          <span className="mr-2 italic">Kính gửi:</span>
-          <DottedInput
-            value={data.sendTo}
-            onChange={(e) => updateField("sendTo", e.target.value)}
-            className="flex-1 mb-0"
-          />
+        <div className="flex justify-center">
+          <div className="flex items-center w-[80%] max-w-[400px]">
+            <span className="mr-2 italic whitespace-nowrap text-[15px]">Kính gửi:</span>
+            <DottedInput
+              value={data.sendTo}
+              onChange={(e) => updateField("sendTo", e.target.value)}
+              className="flex-1 mb-0"
+            />
+          </div>
         </div>
 
         <div className="space-y-1 mt-2">
@@ -148,6 +150,7 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
             <DottedInput
               label="5. CMND/CCCD/Thẻ căn cước theo quy định pháp luật về căn cước hoặc hộ chiếu số:"
               value={data.identity.number}
+              width="30px"
               onChange={(e) => updateIdentity("number", e.target.value)}
             />
             <div className="flex gap-4">
@@ -210,7 +213,7 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
           </p>
           <div className="h-20"></div>
           <input
-            className="w-full border-b border-dotted border-black bg-transparent text-center focus:outline-none font-bold uppercase"
+            className="w-full bg-transparent border-0 border-b border-dotted border-gray-600 focus:outline-none focus:border-b-2 focus:border-black rounded-none px-0.5 text-[15px] font-[500] text-black leading-[1.5] text-center"
             placeholder="Nhập họ tên"
             value={data.fullName}
             onChange={(e) => updateField("fullName", e.target.value)}
