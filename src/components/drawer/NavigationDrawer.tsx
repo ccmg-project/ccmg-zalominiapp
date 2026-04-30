@@ -7,6 +7,7 @@ import DrawerHeader from "./DrawerHeader";
 import DrawerMenuItem from "./DrawerMenuItem";
 import { useTranslation } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
+import { DesignedBy } from "../common";
 
 interface NavigationDrawerProps {
   visible: boolean;
@@ -61,8 +62,8 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           ))}
         </Box>
 
-        {/* 3. Version — cố định ở dưới cùng */}
-        <Box className="flex-none px-4 pb-6">
+        {/* 3. Version & Branding — cố định ở dưới cùng */}
+        <Box className="flex-none p-4 flex flex-col items-center gap-3">
           <Text
             className="text-center block"
             style={{
@@ -72,6 +73,8 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           >
             {t("drawer.version")} 1.0.1
           </Text>
+          
+          <DesignedBy className={"py-4"}/>
         </Box>
       </Box>
     </Sheet>

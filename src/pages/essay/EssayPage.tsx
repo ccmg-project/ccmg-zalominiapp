@@ -4,7 +4,7 @@ import EssayHeader from "@/components/layout/EssayHeader";
 import EssayCard from "@/components/sections/EssayCard";
 import { useEssayService } from "@/hooks/useEssayService";
 import { EssayGroup } from "@/types/Essay";
-import { Loading } from "@/components/common";
+import { DesignedBy, Loading } from "@/components/common";
 import { t } from "@/i18n";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
@@ -113,7 +113,11 @@ const EssayPage = () => {
             </p>
           </Box>
         )}
+
+      <DesignedBy/>
+
       </Box>
+
     </Page>
   );
 };

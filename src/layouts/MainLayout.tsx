@@ -172,12 +172,17 @@ const AppContent = () => {
         {/* === REGISTRATION === */}
         <Route path="/registration" element={<RegistrationFormsPage />} />
 
-
         {/* === COURSES === */}
         <Route path="/courses" element={<CourseSelectionPage />} />
         <Route path="/courses/:courseIndex" element={<CourseHubPage />} />
-        <Route path="/courses/:courseIndex/lessons" element={<CourseDetailPage />} />
-        <Route path="/courses/:courseIndex/practice" element={<TopicQuizPage />} />
+        <Route
+          path="/courses/:courseIndex/lessons"
+          element={<CourseDetailPage />}
+        />
+        <Route
+          path="/courses/:courseIndex/practice"
+          element={<TopicQuizPage />}
+        />
 
         {/* === COMMINGSOON PAGE === */}
         <Route path="/flashcard" element={<CommingSoonPage />} />
