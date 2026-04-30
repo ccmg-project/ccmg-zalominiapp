@@ -61,9 +61,7 @@ const BannerSection: React.FC<BannerSectionProps> = ({
               <img
                 src={banner.imageUrl}
                 alt={banner.title || "Banner"}
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-                  loadedImages[banner.id] ? "opacity-100" : "opacity-0"
-                }`}
+                className="absolute inset-0 w-full h-full object-cover"
                 loading={index === 0 ? "eager" : "lazy"}
                 onLoad={() => handleImageLoad(banner.id)}
                 onClick={() => onActionClick?.(banner)}
