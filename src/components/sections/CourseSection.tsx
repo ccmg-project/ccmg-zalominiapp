@@ -122,7 +122,7 @@ const CourseSection: React.FC<CourseSectionProps> = memo(
     }, [filters]);
 
     return (
-      <Box className="mt-6 px-4 pb-10">
+      <Box className="mt-6 px-4 pb-4">
         {/* Header with Filter Icon */}
 
         <SectionHeader

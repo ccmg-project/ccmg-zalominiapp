@@ -25,3 +25,4 @@ export { NavigateActions } from "./NavigateActions";
 export * from "./AskAIButton";
 export * from "./useDevModal";
 export * from "./AdBanner";
+export { default as DesignedBy } from "./DesignedBy";

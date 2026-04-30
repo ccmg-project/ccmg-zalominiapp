@@ -15,6 +15,7 @@ import {
   DevModalComponent,
 } from "@/components/common/useDevModal";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
+import { DesignedBy } from "@/components/common";
 
 const HomePage = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -60,7 +61,7 @@ const HomePage = () => {
       <Box
         ref={scrollContainerRef as any}
         onScroll={onScroll}
-        className="flex-1 overflow-y-auto pb-32 no-scrollbar"
+        className="flex-1 overflow-y-auto pb-20 no-scrollbar"
       >
         {/* Informational Banners */}
         <BannerSection data={mockBanners as any} />
@@ -72,6 +73,7 @@ const HomePage = () => {
           onCourseClick={showDevModal}
           includeSources={["GRESA", "TREBS"]}
         />
+        <DesignedBy />
       </Box>
 
       {/* Navigation Drawer */}
