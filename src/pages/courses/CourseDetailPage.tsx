@@ -11,11 +11,13 @@ import {
 } from "@/types/CourseContent";
 import { designSystem } from "@/constants/designSystem";
 import PageHeader from "@/components/common/PageHeader";
+import { DesignedBy } from "@/components/common";
 import {
   RiBookOpenLine,
   RiArrowDownSLine,
   RiArrowUpSLine,
 } from "@remixicon/react";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import HtmlContent from "@/components/common/HtmlContent";
 
@@ -322,8 +324,7 @@ const CourseDetailPage: React.FC = () => {
   const { courseIndex } = useParams<{ courseIndex: string }>();
   const navigate = useNavigate();
   const idx = parseInt(courseIndex || "0", 10);
-
-  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const { scrollContainerRef: scrollRef, handleScroll } = useScrollToTop(300);
   const { savePosition } = useScrollRestoration(
     `course_detail_scroll_${idx}`,
     scrollRef as React.RefObject<HTMLElement>,
@@ -364,7 +365,10 @@ const CourseDetailPage: React.FC = () => {
 
       <Box
         ref={scrollRef as any}
-        onScroll={() => savePosition()}
+        onScroll={(e) => {
+          handleScroll(e);
+          savePosition();
+        }}
         className="flex-1 overflow-y-auto no-scrollbar pb-20"
       >
         {/* Hero thumbnail */}
@@ -390,13 +394,7 @@ const CourseDetailPage: React.FC = () => {
 
         {/* Content sections */}
         <Box className="px-4 mt-2">
-          {idx === 0 ? (
-            <Box className="mb-6">
-              <HtmlContent
-                content={`<h1 class="ql-align-justify"><strong>CHƯƠNG MỞ ĐẦU</strong></h1><p class="ql-align-justify"></p><h3 class="ql-align-justify"><strong>Căn cứ theo Điều 3. Giải thích từ ngữ</strong></h3><p class="ql-align-justify"></p><p class="ql-align-justify">Trong Luật này, các từ ngữ dưới đây được hiểu như sau:</p><p class="ql-align-justify">1. <em>Kinh doanh bất động sản </em>là hoạt động nhằm mục đích tìm kiếm lợi nhuận thông qua việc bỏ vốn để tạo lập nhà ở, công trình xây dựng, quyền sử dụng đất đã có hạ tầng kỹ thuật trong dự án bất động sản để bán, chuyển nhượng; cho thuê, cho thuê lại, cho thuê mua nhà ở, công trình xây dựng; cho thuê, cho thuê lại quyền sử dụng đất đã có hạ tầng kỹ thuật trong dự án bất động sản; chuyển nhượng dự án bất động sản; kinh doanh dịch vụ bất động sản.</p><p class="ql-align-justify">2. <em>Kinh doanh dịch vụ bất động sản </em>bao gồm kinh doanh các dịch vụ: sàn giao dịch bất động sản, môi giới bất động sản, tư vấn bất động sản, quản lý bất động sản.</p><p class="ql-align-justify">3. <em>Dự án bất động sản </em>là dự án đầu tư xây dựng công trình để kinh doanh nhà ở, công trình xây dựng, quyền sử dụng đất đã có hạ tầng kỹ thuật được cơ.`}
-              />
-            </Box>
-          ) : content ? (
+          {content ? (
             <>
               {content.sections.map((section, i) => (
                 <SectionCard
@@ -463,6 +461,7 @@ const CourseDetailPage: React.FC = () => {
             </Box>
           )}
         </Box>
+        <DesignedBy />
       </Box>
     </Page>
   );
