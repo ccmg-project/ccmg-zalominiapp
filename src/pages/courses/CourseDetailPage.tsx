@@ -11,11 +11,13 @@ import {
 } from "@/types/CourseContent";
 import { designSystem } from "@/constants/designSystem";
 import PageHeader from "@/components/common/PageHeader";
+import { DesignedBy } from "@/components/common";
 import {
   RiBookOpenLine,
   RiArrowDownSLine,
   RiArrowUpSLine,
 } from "@remixicon/react";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 
 const letters = [
@@ -321,8 +323,7 @@ const CourseDetailPage: React.FC = () => {
   const { courseIndex } = useParams<{ courseIndex: string }>();
   const navigate = useNavigate();
   const idx = parseInt(courseIndex || "0", 10);
-
-  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const { scrollContainerRef: scrollRef, handleScroll } = useScrollToTop(300);
   const { savePosition } = useScrollRestoration(
     `course_detail_scroll_${idx}`,
     scrollRef as React.RefObject<HTMLElement>,
@@ -363,7 +364,10 @@ const CourseDetailPage: React.FC = () => {
 
       <Box
         ref={scrollRef as any}
-        onScroll={() => savePosition()}
+        onScroll={(e) => {
+          handleScroll(e);
+          savePosition();
+        }}
         className="flex-1 overflow-y-auto no-scrollbar pb-20"
       >
         {/* Hero thumbnail */}
@@ -456,6 +460,7 @@ const CourseDetailPage: React.FC = () => {
             </Box>
           )}
         </Box>
+        <DesignedBy />
       </Box>
     </Page>
   );

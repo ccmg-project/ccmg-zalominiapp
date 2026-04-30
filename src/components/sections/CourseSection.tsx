@@ -117,20 +117,21 @@ const CourseSection: React.FC<CourseSectionProps> = ({
     });
   }, [filters]);
 
-  return (
-    <Box className="mt-6 px-4 pb-10">
-      {/* Header with Filter Icon */}
-      <SectionHeader
-        title={t("courses.title")}
-        rightElement={
-          <div
-            onClick={() => setFilterVisible(true)}
-            className="p-2 rounded-full bg-[#C8D9E6] text-[#202244] active:bg-[#B8C9D6] transition-colors cursor-pointer"
-          >
-            <RiFilter3Line size={20} />
-          </div>
-        }
-      />
+    return (
+      <Box className="mt-6 px-4 pb-4">
+        {/* Header with Filter Icon */}
+
+        <SectionHeader
+          title={t("courses.title")}
+          rightElement={
+            <div
+              onClick={() => setFilterVisible(true)}
+              className="p-2 rounded-full bg-[#C8D9E6] text-[#202244] active:bg-[#B8C9D6] transition-colors cursor-pointer"
+            >
+              <RiFilter3Line size={20} />
+            </div>
+          }
+        />
 
       <Box className="mt-2">
         <TabSwitch

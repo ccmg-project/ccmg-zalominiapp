@@ -10,6 +10,7 @@ import { isRealName } from "@/utils/checkRealName";
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { serviceContainer } from "@/services/ServiceContainer";
 import { UserInfo, AccountMenu } from "@/components/account";
+import { DesignedBy } from "@/components/common";
 import {
   RemixiconComponentType,
   RiGlobalLine,
@@ -114,7 +115,7 @@ const Account = () => {
         style={{ borderBottom: "none" }}
       />
       <Box
-        className="flex-1 overflow-y-auto pb-32 no-scrollbar"
+        className="flex-1 overflow-y-auto pb-20 no-scrollbar"
         style={{ backgroundColor: designSystem.colors.brand.background }}
       >
 
@@ -132,6 +133,7 @@ const Account = () => {
         <Box id="tour-account-menu">
           <AccountMenu items={menuItems} />
         </Box>
+        <DesignedBy />
       </Box>
     </Page>
   );
