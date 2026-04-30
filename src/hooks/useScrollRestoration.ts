@@ -1,19 +1,32 @@
-import { useEffect } from "react";
-import { useAtom } from "jotai";
+import { useLayoutEffect, useEffect, useRef } from "react";
+import { useSetAtom, useAtomValue } from "jotai";
 import { scrollPositionsAtom } from "@/state/scrollState";
 
+/**
+ * Hook tối ưu để khôi phục và lưu vị trí cuộn.
+ * Sử dụng cơ chế throttle để tránh re-render liên tục gây giật lag.
+ */
 export const useScrollRestoration = (
   key: string,
   ref: React.RefObject<HTMLElement>,
   ready: boolean = true,
 ) => {
-  const [positions, setPositions] = useAtom(scrollPositionsAtom);
+  const setPositions = useSetAtom(scrollPositionsAtom);
+  // Chỉ lấy giá trị lúc khởi tạo, không đăng ký lắng nghe thay đổi liên tục
+  // để tránh việc re-render toàn bộ trang khi đang cuộn.
+  const positions = useAtomValue(scrollPositionsAtom);
+  const initialScrollRef = useRef<number | undefined>(positions[key]);
+  const lastSavedTime = useRef<number>(0);
 
-  // Function to save current scroll position
+  // Function lưu vị trí cuộn với cơ chế throttle (tối đa 5 lần/giây)
   const savePosition = () => {
     if (ref.current) {
+      const now = Date.now();
+      if (now - lastSavedTime.current < 200) return; // Throttle 200ms
+
       const scrollTop = ref.current.scrollTop;
-      // Only update if it actually changed to avoid redundant atom writes
+      lastSavedTime.current = now;
+
       setPositions((prev) => {
         if (prev[key] === scrollTop) return prev;
         return { ...prev, [key]: scrollTop };
@@ -21,29 +34,39 @@ export const useScrollRestoration = (
     }
   };
 
-  // Restore scroll position when component mounts and data is ready
-  useEffect(() => {
-    let timeoutId: NodeJS.Timeout;
-    if (ready && ref.current && positions[key] !== undefined) {
-      // Small delays to ensure ZMP UI has finished its internal layout/animations
-      timeoutId = setTimeout(() => {
+  // Khôi phục vị trí ngay lập tức khi mount
+  useLayoutEffect(() => {
+    if (ready && ref.current && initialScrollRef.current !== undefined) {
+      const targetScroll = initialScrollRef.current;
+      ref.current.scrollTop = targetScroll;
+
+      // Chạy thêm một vài frame nữa để "đấu" lại Layout Shift (nếu có)
+      let rafId: number;
+      let count = 0;
+      const adaptiveScroll = () => {
         if (ref.current) {
           ref.current.scrollTop = positions[key];
         }
-      }, 50); // Increased delay for stability
+        count++;
+        if (count < 5) rafId = requestAnimationFrame(adaptiveScroll);
+      };
+      rafId = requestAnimationFrame(adaptiveScroll);
+      return () => cancelAnimationFrame(rafId);
     }
-    return () => {
-      if (timeoutId) clearTimeout(timeoutId);
-    };
-  }, [ready, key, ref, positions[key]]); // Use specific position as dependency
+  }, [ready, key, ref]); // Không phụ thuộc vào 'positions' để tránh re-run
 
-  // Save scroll position on unmount (as fallback)
+  // Lưu lại vị trí khi unmount
   useEffect(() => {
-    return () => savePosition();
+    return () => {
+      if (ref.current) {
+        const scrollTop = ref.current.scrollTop;
+        setPositions((prev) => ({ ...prev, [key]: scrollTop }));
+      }
+    };
   }, [key, ref, setPositions]);
 
   return {
     savePosition,
-    savedPosition: positions[key] || 0,
+    savedPosition: initialScrollRef.current || 0,
   };
 };
