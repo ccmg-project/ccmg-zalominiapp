@@ -1,4 +1,5 @@
 import { Page, Box, Text } from "zmp-ui";
+import PageHeader from "@/components/common/PageHeader";
 
 import { useEffect } from "react";
 import { TourService } from "@/services/TourService";
@@ -106,21 +107,17 @@ const Account = () => {
 
   return (
     <Page className="relative flex flex-col h-screen">
+      <PageHeader
+        title={t("account.title")}
+        showBackIcon={true}
+        onBackClick={() => navigate("/")}
+        backgroundColor={designSystem.colors.brand.background}
+        style={{ borderBottom: "none" }}
+      />
       <Box
         className="flex-1 overflow-y-auto pb-20 no-scrollbar"
         style={{ backgroundColor: designSystem.colors.brand.background }}
       >
-        {/* Header Title */}
-        <Box className="pt-16 text-center">
-          <Text.Title size="xLarge" className="font-bold">
-            {t("account.title")}
-          </Text.Title>
-          {/* {tapCount > 0 && tapCount < 5 && (
-            <Text size="xSmall" className="text-gray-400 mt-1">
-              {5 - tapCount} lần nữa để reset tour
-            </Text>
-          )} */}
-        </Box>
 
         {/* User Profile */}
         <Box id="tour-account-profile">

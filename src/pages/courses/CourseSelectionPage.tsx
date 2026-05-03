@@ -27,7 +27,8 @@ const CourseSelectionPage = () => {
     >
       <PageHeader
         title={t("courses.practiceTitle")}
-        showBackIcon={false}
+        showBackIcon={true}
+        onBackClick={() => navigate("/")}
         backgroundColor={designSystem.colors.background.primary}
       />
 

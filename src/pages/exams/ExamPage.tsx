@@ -203,7 +203,11 @@ const ExamsPage = () => {
       className="relative flex flex-col h-screen"
       style={{ backgroundColor: designSystem.colors.brand.background }}
     >
-      <ExamHeader title={t("exams.title")} showBack={false}/>
+      <ExamHeader 
+        title={t("exams.title")} 
+        showBack={true} 
+        onBack={() => navigate("/")}
+      />
 
       {/* Tab Bar — Cơ sở / Chuyên môn */}
       <ExamTabBar
