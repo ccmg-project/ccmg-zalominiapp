@@ -37,3 +37,9 @@ export const userErrorAtom = atom<string | null>(null);
  * → ExamPage reactive ngay mà không cần refetch.
  */
 export const completedExamIdsAtom = atom<Set<string>>(new Set<string>());
+
+/**
+ * Atom theo dõi số lần click vào nút "Giải thích" trên toàn ứng dụng.
+ * Dùng để kiểm soát việc yêu cầu số điện thoại vào lần click thứ 3.
+ */
+export const explanationClickCountAtom = atom<number>(0);

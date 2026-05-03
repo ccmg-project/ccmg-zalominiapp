@@ -6,17 +6,17 @@ import {
   Explanation,
   CustomModal,
   AnswerOptionItem,
+  PhoneRequestModal2,
 } from "@/components/common";
-import AdModal from "@/components/common/AdModal";
-
 import { designSystem } from "@/constants/designSystem";
 import { CustomButton } from "@/components/drawer";
+
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
-import { useAdVideo } from "@/hooks/useAdVideo";
-import { usePageAdRateLimit } from "@/hooks/usePageAdRateLimit";
 import { IQuestion } from "@/types/Exam";
 import { RiLightbulbLine, RiEyeOffLine } from "@remixicon/react";
+import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
+import AdModal from "./AdModal";
 
 interface Option {
   key: string;
@@ -69,15 +69,20 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   const [isAnswering, setIsAnswering] = useState(true);
   const [showQuitModal, setShowQuitModal] = useState(false);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
-  // Explanation toggle state
-  const [showExplanation, setShowExplanation] = useState(false);
-  const [showAdModal, setShowAdModal] = useState(false);
-  const [unlockedExplanations, setUnlockedExplanations] = useState<string[]>(
-    [],
-  );
-  // Per-page ad rate limit — resets each time this component mounts
-  const { shouldShowAd, recordAdShown, incrementViewCount } = usePageAdRateLimit();
-  const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
+  const {
+    showExplanation,
+    setShowExplanation,
+    unlockedExplanations,
+    showPhoneModal,
+    setShowPhoneModal,
+    showAdModal,
+    setShowAdModal,
+    isRequestingPhone,
+    adVideoUrl,
+    handleExplanationClick,
+    handlePhoneRequest,
+    handleAdFinished,
+  } = useExplanationUnlock();
   const isProcessingRef = React.useRef(false);
 
   const currentQ = questions[currentIndex];
@@ -113,34 +118,9 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
     }, 50);
   };
 
-  const unlockExplanation = () => {
+  const handleExplanationClickInternal = () => {
     if (currentQ) {
-      setUnlockedExplanations((prev) => [...prev, currentQ.questionId]);
-      setShowExplanation(true);
-    }
-  };
-
-  const handleAdFinished = () => {
-    unlockExplanation();
-    recordAdShown();
-  };
-
-  const handleExplanationClick = () => {
-    if (showExplanation) {
-      setShowExplanation(false);
-    } else {
-      if (isExplanationUnlocked) {
-        setShowExplanation(true);
-      } else {
-        if (shouldShowAd()) {
-          refreshAd();
-          setShowAdModal(true);
-        } else {
-          // Track the free view attempt
-          incrementViewCount();
-          unlockExplanation();
-        }
-      }
+      handleExplanationClick(currentQ.questionId);
     }
   };
 
@@ -229,7 +209,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
           bottomActions={
             currentQ.explanation && (
               <button
-                onClick={handleExplanationClick}
+                onClick={handleExplanationClickInternal}
                 disabled={isAnswering}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
                   !isAnswering
@@ -337,8 +317,15 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       <AdModal
         visible={showAdModal}
         onClose={() => setShowAdModal(false)}
-        onAdFinished={handleAdFinished}
+        onAdFinished={() => currentQ && handleAdFinished(currentQ.questionId)}
         videoUrl={adVideoUrl}
+      />
+
+      <PhoneRequestModal2
+        visible={showPhoneModal}
+        onClose={() => setShowPhoneModal(false)}
+        onRequest={() => currentQ && handlePhoneRequest(currentQ.questionId)}
+        loading={isRequestingPhone}
       />
     </Page>
   );
