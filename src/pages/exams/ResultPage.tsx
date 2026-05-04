@@ -34,8 +34,8 @@ export const ResultPage: React.FC = () => {
       const screenHeight = window.innerHeight;
       const screenWidth = window.innerWidth;
 
-      // Calculate available height: Screen height - Header (approx 60) - BottomNav (approx 80) - Buttons area (approx 150)
-      const availableHeight = screenHeight - 60 - 80 - 160;
+      // Header ~60px, BottomNav ~50px, safe-area ~40px, Buttons area ~150px, extra buffer ~20px
+      const availableHeight = screenHeight - 60 - 50 - 40 - 150 - 20;
       // Calculate available width: Screen width with some padding
       const availableWidth = screenWidth - 40;
 
@@ -134,10 +134,10 @@ export const ResultPage: React.FC = () => {
 
       {/* Scrollable Content */}
       <Box
-        className="flex-1 flex flex-col justify-between overflow-y-auto no-scrollbar"
+        className="flex-1 flex flex-col gap-4 overflow-y-auto no-scrollbar"
         style={{
-          paddingTop: "calc(var(--zaui-safe-area-inset-top))",
-          paddingBottom: `calc(${BOTTOM_NAV_HEIGHT}px + var(--zaui-safe-area-inset-bottom) + 10px)`,
+          paddingTop: "8px",
+          paddingBottom: `calc(${BOTTOM_NAV_HEIGHT}px + var(--zaui-safe-area-inset-bottom, 20px) + 16px)`,
         }}
       >
         {/* Wrapper to clip the physical 500x760 size based on scale */}
