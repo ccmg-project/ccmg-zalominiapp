@@ -1,55 +1,48 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Page, Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { designSystem } from "@/constants/designSystem";
 import PageHeader from "@/components/common/PageHeader";
 import CustomModal from "@/components/common/Modal";
-import { useAuth } from "@/contexts";
-import {
-  wrongQuestionsService,
-  WrongQuestion,
-} from "@/services/wrongQuestionsService";
-
 import CustomButton from "@/components/drawer/CustomButton";
+import { useWrongQuestions } from "@/hooks/useWrongQuestions";
+import { Loading } from "@/components/common";
 import { t } from "@/i18n";
-import { RiInbox2Line  , RiPlayCircleLine  , RiDeleteBin6Line } from "@remixicon/react";
+import {
+  RiInbox2Line,
+  RiPlayCircleLine,
+  RiDeleteBin6Line,
+} from "@remixicon/react";
 
+/**
+ * Trang hiển thị danh sách câu hỏi hay làm sai của user.
+ * Dữ liệu được lấy từ API thay vì localStorage.
+ * Nút "Xóa tất cả" tạm thời pending chờ backend bổ sung endpoint.
+ */
 const WrongQuestionsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const [questions, setQuestions] = useState<WrongQuestion[]>([]);
+  const { total, isLoading, isClearAllAvailable, clearAll, refetch } =
+    useWrongQuestions();
   const [showClearModal, setShowClearModal] = useState(false);
-  const isFirstLoad = React.useRef(true);
 
-  useEffect(() => {
-    if (!isFirstLoad.current) return;
-    isFirstLoad.current = false;
+  const handleClearClick = () => setShowClearModal(true);
 
-    // Load wrong questions on mount
-    const data = wrongQuestionsService.getAll(user?.id);
-    setQuestions(data);
-  }, [user?.id]);
-
-  const handleClearClick = () => {
-    setShowClearModal(true);
-  };
-
-  const executeClear = () => {
-    wrongQuestionsService.clearAll(user?.id);
-    setQuestions([]);
+  const executeClear = async () => {
+    await clearAll();
     setShowClearModal(false);
+    refetch();
   };
 
-  const handleStartPractice = () => {
-    navigate("/wrong-questions/practice");
-  };
+  const handleStartPractice = () => navigate("/wrong-questions/practice");
+
+  if (isLoading) return <Loading />;
 
   return (
     <Page
       className="relative flex flex-col h-screen"
       style={{ backgroundColor: designSystem.colors.brand.background }}
     >
-      {/* Fixed Header Container */}
+      {/* Fixed Header */}
       <PageHeader
         title={
           <Box className="font-bold text-base leading-tight">
@@ -62,13 +55,13 @@ const WrongQuestionsPage: React.FC = () => {
         style={{ borderBottom: "none" }}
       />
 
-      {questions.length === 0 ? (
+      {total === 0 ? (
         <Box className="flex-1 flex flex-col items-center justify-center p-6 pb-32 text-center">
           <Box
             className="w-24 h-24 rounded-full flex items-center justify-center mb-6"
             style={{ backgroundColor: designSystem.colors.brand.blueLight }}
           >
-            <RiInbox2Line   size={48} color={designSystem.colors.brand.blue} />
+            <RiInbox2Line size={48} color={designSystem.colors.brand.blue} />
           </Box>
           <Text
             className="text-lg font-bold mb-2"
@@ -94,6 +87,7 @@ const WrongQuestionsPage: React.FC = () => {
         </Box>
       ) : (
         <Box className="flex-1 overflow-y-auto px-4 pt-4 pb-32 no-scrollbar">
+          {/* Thẻ thống kê */}
           <Box
             className="rounded-2xl p-5 mb-4 shadow-sm"
             style={{
@@ -104,15 +98,14 @@ const WrongQuestionsPage: React.FC = () => {
               {t("wrongQuestions.stats.total")}
             </Text>
             <Box className="flex items-baseline gap-2">
-              <Text className="text-white text-4xl font-black">
-                {questions.length}
-              </Text>
+              <Text className="text-white text-4xl font-black">{total}</Text>
               <Text className="text-white opacity-80 text-sm">
                 {t("wrongQuestions.stats.questions")}
               </Text>
             </Box>
           </Box>
 
+          {/* Header danh sách + nút xóa */}
           <Box className="flex items-center justify-between mb-4 mt-6">
             <Text
               className="font-bold text-base"
@@ -120,32 +113,41 @@ const WrongQuestionsPage: React.FC = () => {
             >
               {t("wrongQuestions.suggestions")}
             </Text>
-            <div
-              onClick={handleClearClick}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg active:scale-95 transition-all cursor-pointer"
-            >
-              <RiDeleteBin6Line size={14} color={designSystem.colors.text.error} />
-              <Text
-                className="text-xs font-semibold"
-                style={{ color: designSystem.colors.text.error }}
+
+            {/* TODO: Hiện nút khi isClearAllAvailable = true */}
+            {isClearAllAvailable && (
+              <div
+                onClick={handleClearClick}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg active:scale-95 transition-all cursor-pointer"
               >
-                {t("wrongQuestions.clearAll")}
-              </Text>
-            </div>
+                <RiDeleteBin6Line
+                  size={14}
+                  color={designSystem.colors.text.error}
+                />
+                <Text
+                  className="text-xs font-semibold"
+                  style={{ color: designSystem.colors.text.error }}
+                >
+                  {t("wrongQuestions.clearAll")}
+                </Text>
+              </div>
+            )}
           </Box>
 
+          {/* Card gợi ý luyện tập */}
           <Box
             className="rounded-2xl overflow-hidden shadow-sm mb-8"
-            style={{
-              backgroundColor: designSystem.colors.background.primary,
-            }}
+            style={{ backgroundColor: designSystem.colors.background.primary }}
           >
             <Box className="p-4 flex items-start gap-4">
               <Box
                 className="w-12 h-12 flex items-center justify-center rounded-xl flex-shrink-0"
                 style={{ backgroundColor: designSystem.colors.brand.blueLight }}
               >
-                <RiPlayCircleLine   size={24} color={designSystem.colors.brand.blue} />
+                <RiPlayCircleLine
+                  size={24}
+                  color={designSystem.colors.brand.blue}
+                />
               </Box>
               <Box className="flex-1">
                 <Text
@@ -176,7 +178,7 @@ const WrongQuestionsPage: React.FC = () => {
         </Box>
       )}
 
-      {/* Clear Confirmation Modal */}
+      {/* Modal xác nhận xóa — sẽ hoạt động khi isClearAllAvailable = true */}
       <CustomModal
         visible={showClearModal}
         title={t("wrongQuestions.clearAll")}
