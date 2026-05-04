@@ -45,7 +45,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
         position: "relative",
         width: "500px",
         height: "760px",
-        // overflow: "hidden",
+        overflow: "hidden", // Clip nội dung để không bleeding ra ngoài wrapper
         transform: `scale(${scale})`,
         transformOrigin: "top left",
       }
