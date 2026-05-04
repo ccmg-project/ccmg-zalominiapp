@@ -21,7 +21,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({
 }) => {
   return (
     <Box
-      className="flex flex-col gap-3 px-4 pt-4"
+      className="flex flex-col gap-3 px-4 pt-4 pb-2"
       style={{
         backgroundColor: designSystem.colors.background.secondary,
         zIndex: 10,
