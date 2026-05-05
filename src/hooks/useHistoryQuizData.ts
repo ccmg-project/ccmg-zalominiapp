@@ -35,24 +35,33 @@ export const useHistoryQuizData = (data: IExamHistoryDetailData) => {
     [sortedDetails],
   );
 
+  /**
+   * Map original key sang display label dựa trên displayOrder.
+   * Nếu displayOrder = ['C','A','D','B'] thì key 'C' → 'A', key 'A' → 'B', ...
+   */
+  const getDisplayLabel = (originalKey: string, displayOrder?: string[]): string => {
+    if (!displayOrder || displayOrder.length === 0) return originalKey;
+    const displayLabels = ["A", "B", "C", "D", "E", "F"];
+    const positionIndex = displayOrder.indexOf(originalKey);
+    return positionIndex !== -1 ? (displayLabels[positionIndex] ?? originalKey) : originalKey;
+  };
+
   const answers: Record<string, string> = useMemo(
     () =>
-      sortedDetails.reduce(
-        (acc, q) => ({ ...acc, [q.questionId]: q.chosenOption || "" }),
-        {},
-      ),
+      sortedDetails.reduce((acc, q) => {
+        const displayLabel = getDisplayLabel(q.chosenOption || "", q.displayOrder);
+        return { ...acc, [q.questionId]: displayLabel };
+      }, {}),
     [sortedDetails],
   );
 
   const correctAnswers: Record<string, string> = useMemo(
     () =>
-      sortedDetails.reduce(
-        (acc, q) => ({
-          ...acc,
-          [q.questionId]: q.options.find((o) => o.isCorrect)?.key || "",
-        }),
-        {},
-      ),
+      sortedDetails.reduce((acc, q) => {
+        const originalCorrectKey = q.options.find((o) => o.isCorrect)?.key || "";
+        const displayLabel = getDisplayLabel(originalCorrectKey, q.displayOrder);
+        return { ...acc, [q.questionId]: displayLabel };
+      }, {}),
     [sortedDetails],
   );
 
