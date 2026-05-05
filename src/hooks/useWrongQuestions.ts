@@ -1,5 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { wrongQuestionsApi, WrongQuestion } from "@/api/wrongQuestionsApi";
+import { invalidateCacheByPattern } from "@/api/client";
+import { API_ENDPOINTS } from "@/api/endpoints";
 
 /**
  * Shape tương thích với PracticeQuizView.
@@ -49,11 +52,19 @@ export const useWrongQuestions = () => {
     .map(mapForPractice)
     .filter(Boolean) as WrongQuestionForPractice[];
 
+  /**
+   * Fetch danh sách câu hỏi sai từ API.
+   * Xóa cache trước khi gọi để đảm bảo luôn lấy dữ liệu mới nhất,
+   * tránh tình trạng apiClient trả về cache cũ sau khi user submit exam.
+   */
   const fetchQuestions = useCallback(async () => {
+    invalidateCacheByPattern(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
     setIsLoading(true);
     setError(null);
     try {
       const { data, total: apiTotal } = await wrongQuestionsApi.getAll();
+      console.log(data);
+
       setRawData(data);
       setTotal(apiTotal);
     } catch {
@@ -63,9 +74,14 @@ export const useWrongQuestions = () => {
     }
   }, []);
 
+  const location = useLocation();
+
   useEffect(() => {
-    fetchQuestions();
-  }, [fetchQuestions]);
+    // Chỉ gọi API khi pathname thực sự là trang này
+    if (location.pathname === "/wrong-questions") {
+      fetchQuestions();
+    }
+  }, [location.pathname, fetchQuestions]);
 
   /**
    * Gọi khi user trả lời đúng một câu trong luyện tập.
@@ -75,7 +91,10 @@ export const useWrongQuestions = () => {
   const submitRetry = useCallback(
     async (recordId: string, chosenOption: string) => {
       try {
-        const result = await wrongQuestionsApi.submitRetry(recordId, chosenOption);
+        const result = await wrongQuestionsApi.submitRetry(
+          recordId,
+          chosenOption,
+        );
         if (result.success) {
           // Xóa khỏi danh sách local ngay lập tức để UI cập nhật nhanh
           setRawData((prev) => prev.filter((q) => q._id !== recordId));
@@ -92,8 +111,13 @@ export const useWrongQuestions = () => {
    * TODO: Kích hoạt khi backend bổ sung endpoint DELETE /v1/wrong-questions
    */
   const clearAll = useCallback(async () => {
-    await wrongQuestionsApi.clearAll();
-    // setRawData([]); // Bỏ comment khi API sẵn sàng
+    try {
+      await wrongQuestionsApi.clearAll();
+      setRawData([]);
+      setTotal(0);
+    } catch (err) {
+      console.error("Failed to clear all wrong questions", err);
+    }
   }, []);
 
   return {
@@ -105,6 +129,6 @@ export const useWrongQuestions = () => {
     submitRetry,
     clearAll,
     refetch: fetchQuestions,
-    isClearAllAvailable: false, // TODO: Đổi true khi backend xong
+    isClearAllAvailable: true,
   };
 };

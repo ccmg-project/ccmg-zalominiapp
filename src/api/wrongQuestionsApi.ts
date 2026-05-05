@@ -83,9 +83,12 @@ const submitRetry = async (
  * Hàm này sẽ được kích hoạt khi API sẵn sàng.
  */
 const clearAll = async (): Promise<void> => {
-  // TODO: Thay bằng API call khi backend sẵn sàng
-  // await apiClient.delete(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
-  console.warn("⏳ clearAll đang chờ backend bổ sung endpoint.");
+  try {
+    await apiClient.delete(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
+  } catch (error) {
+    console.error("❌ Lỗi khi xóa danh sách câu hỏi sai:", error);
+    throw error;
+  }
 };
 
 export const wrongQuestionsApi = {
