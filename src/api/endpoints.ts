@@ -92,6 +92,11 @@ export const API_ENDPOINTS = {
   ANNOUNCEMENTS: {
     ACTIVE: "/announcements/active",
   },
+
+  // Registration Forms
+  REGISTRATION: {
+    BASE: "/v1/registration",
+  },
 } as const;
 
 export default API_ENDPOINTS;
