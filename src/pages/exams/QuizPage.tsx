@@ -197,9 +197,11 @@ const QuizPage: React.FC = () => {
     if (!isFirstQuestion) swiperInstance?.slidePrev();
   };
 
-  // Khi Swiper chuyển slide → đồng bộ state
+  // Khi Swiper chuyển slide → đồng bộ state (trì hoãn re-render để tránh lag animation)
   const handleSlideChange = (s: SwiperType) => {
-    setCurrentQuestionIndex(s.activeIndex);
+    setTimeout(() => {
+      setCurrentQuestionIndex(s.activeIndex);
+    }, 0);
   };
 
   // Khi QuestionReviewSheet chọn câu → jump thẳng tới slide
