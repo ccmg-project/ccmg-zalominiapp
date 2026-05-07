@@ -3,6 +3,8 @@ import { Box, Sheet, Text } from "zmp-ui";
 import CustomButton from "@/components/drawer/CustomButton";
 import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
+// import { checkHasCrossReference } from "@/utils/quizHelpers";
+import { RiBookmarkFill, RiBookmarkLine } from "@remixicon/react";
 
 interface QuestionReviewSheetProps {
   visible: boolean;
@@ -14,6 +16,8 @@ interface QuestionReviewSheetProps {
   mode?: "quiz" | "history";
   correctAnswers?: Record<string, string>;
   currentIndex?: number;
+  bookmarkedIds?: string[];
+  onToggleBookmark?: (qIndex: number) => void;
 }
 
 export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = React.memo(({
@@ -25,9 +29,9 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = React.mem
   mode = "quiz",
   correctAnswers = {},
   currentIndex,
+  bookmarkedIds = [],
+  onToggleBookmark,
 }) => {
-  const options = ["A", "B", "C", "D"];
-
   return (
     <Sheet
       visible={visible}
@@ -41,8 +45,36 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = React.mem
         {/* Content Section */}
         <Box className="flex-1 overflow-y-auto px-6 py-4 pb-32 no-scrollbar">
           {questions.map((q, index) => {
-            const selectedAnswer = answers[q.id];
-            const correctAnswer = correctAnswers[q.id];
+            const rawSelectedAnswer = answers[q.id];
+            const rawCorrectAnswer = correctAnswers[q.id];
+            
+            // Check cross reference
+            const hasCrossReference = Object.values(q.answers || {}).some(
+              (text: any) => typeof text === "string" && /([A-F]\s*(và|,|&|\+)\s*[A-F]|đều đúng|đều sai|cả [234]|tất cả|phương án trên)/i.test(text)
+            );
+
+            let order = q.displayOrder || ["A", "B", "C", "D"];
+            if (hasCrossReference) {
+              order = Object.keys(q.answers || {}).sort();
+            }
+            
+            const labelsMap = ["A", "B", "C", "D", "E", "F"];
+            
+            // Tính số lượng đáp án hợp lệ (không trống)
+            const validAnswerCount = Object.values(q.answers || {}).filter(t => t && t.toString().trim() !== "").length;
+            const options = labelsMap.slice(0, validAnswerCount || 4);
+
+            // Hàm chuyển từ original key sang display label
+            const getLabel = (key: string | undefined) => {
+               if (!key) return undefined;
+               if (mode === "history") return key;
+               const position = order.indexOf(key);
+               return position !== -1 ? labelsMap[position] : key;
+            };
+
+            const selectedAnswer = getLabel(rawSelectedAnswer);
+            const correctAnswer = getLabel(rawCorrectAnswer);
+
             const isHistory = mode === "history";
             const isCurrent = currentIndex === index;
             const isUserCorrect = selectedAnswer === correctAnswer;
@@ -63,6 +95,8 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = React.mem
             const borderClass =
               isHistory && isCurrent ? "border-blue-400 border-2" : "border-b";
 
+            const isBookmarked = bookmarkedIds.includes(q.id);
+
             return (
               <Box
                 key={q.id}
@@ -71,7 +105,21 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = React.mem
                 } last:border-0 rounded-xl mb-1 ${rowStatusClass} ${borderClass}`}
               >
                 <Box className="flex items-center px-2 pr-4">
-                    {/* Mark logic removed */}
+                  {onToggleBookmark && (
+                    <Box
+                      className="pr-2 cursor-pointer active:opacity-70"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleBookmark(index);
+                      }}
+                    >
+                      {isBookmarked ? (
+                        <RiBookmarkFill className="w-5 h-5 text-yellow-500" />
+                      ) : (
+                        <RiBookmarkLine className="w-5 h-5 text-gray-300" />
+                      )}
+                    </Box>
+                  )}
                   <Box
                     className="w-16 flex items-center gap-1 flex-shrink-0 cursor-pointer active:opacity-70"
                     onClick={() => {
