@@ -17,6 +17,7 @@ import { IQuestion } from "@/types/Exam";
 import { RiLightbulbLine, RiEyeOffLine } from "@remixicon/react";
 import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
 import AdModal from "./AdModal";
+import { checkHasCrossReference } from "@/utils/quizHelpers";
 
 interface Option {
   key: string;
@@ -92,8 +93,20 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
 
   const answerOptions: AnswerOptionItem[] = useMemo(() => {
     if (!currentQ || !currentQ.options) return [];
+
+    const hasCrossReference = checkHasCrossReference(
+      currentQ.options.map((opt: Option) => opt.text)
+    );
+
+    let optionsToRender = currentQ.options;
+    if (hasCrossReference) {
+      optionsToRender = [...currentQ.options].sort((a, b) => a.key.localeCompare(b.key));
+    }
+
     const labels = ["A", "B", "C", "D", "E", "F"];
-    return currentQ.options.map((opt: Option, index: number) => ({
+    return optionsToRender
+      .filter((opt: Option) => opt.text && opt.text.trim() !== "")
+      .map((opt: Option, index: number) => ({
       key: opt.key,
       label: labels[index] || labels[labels.length - 1],
       text: opt.text,
