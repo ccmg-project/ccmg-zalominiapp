@@ -4,7 +4,7 @@ import { designSystem } from "@/constants/designSystem";
 
 import { PaperLayout } from "@/components/registration/PaperLayout";
 import { FormTemplate1 } from "@/components/registration/FormTemplate1";
-import { downloadFile } from "zmp-sdk/apis";
+import { downloadFile, openDocument } from "zmp-sdk/apis";
 
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import {
@@ -74,16 +74,26 @@ export const RegistrationFormsPage: React.FC = () => {
       const result = await registrationApi.generatePdf(formData);
 
       if (result && result.url) {
-        // 2. Sử dụng Zalo SDK để tải file về máy
-        await downloadFile({
+        // 2. Sử dụng Zalo SDK để tải file về máy ngầm (lưu vào thiết bị)
+        downloadFile({
           url: result.url,
         });
 
         openSnackbar({
-          text: "Tạo và tải file thành công!",
+          text: "Tải file thành công! Đang hiển thị tài liệu...",
           type: "success",
           duration: 3000,
         });
+
+        // 3. Sử dụng trực tiếp URL Public từ Server để mở tài liệu cho người dùng xem ngay
+        try {
+          await openDocument({
+            url: result.url,
+            title: "Phiếu đăng ký",
+          });
+        } catch (openErr) {
+          console.error("❌ Không thể hiển thị tài liệu trực tiếp:", openErr);
+        }
       } else {
         throw new Error("Không nhận được URL từ server");
       }

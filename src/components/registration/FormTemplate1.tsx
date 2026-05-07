@@ -75,13 +75,14 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
           <p className="font-bold text-[13px] border-b border-black inline-block pb-0.5">
             Độc lập - Tự do - Hạnh phúc
           </p>
-          <div className="mt-4 italic flex justify-center items-end gap-0.5">
+          <div className="mt-4 italic flex justify-center items-baseline gap-0.5">
             <span className="whitespace-nowrap leading-[1.8]">Ngày</span>
             <DottedInput
               width="32px"
               value={data.day}
               onChange={(e) => updateField("day", e.target.value)}
               className="mb-0"
+              style={{ textAlign: "center" }}
             />
             <span className="whitespace-nowrap leading-[1.8]">tháng</span>
             <DottedInput
@@ -89,6 +90,7 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
               value={data.month}
               onChange={(e) => updateField("month", e.target.value)}
               className="mb-0"
+              style={{ textAlign: "center" }}
             />
             <span className="whitespace-nowrap leading-[1.8]">năm</span>
             <DottedInput
@@ -96,6 +98,7 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
               value={data.year}
               onChange={(e) => updateField("year", e.target.value)}
               className="mb-0"
+              style={{ textAlign: "center" }}
             />
           </div>
         </div>
@@ -111,7 +114,7 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
       {/* Content Body */}
       <div className="flex flex-col gap-2">
         <div className="flex justify-center">
-          <div className="flex items-center w-[80%] max-w-[400px]">
+          <div className="flex items-baseline w-[80%] max-w-[400px]">
             <span className="mr-2 italic whitespace-nowrap text-[15px]">
               Kính gửi:
             </span>
