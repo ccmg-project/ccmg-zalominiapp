@@ -66,15 +66,18 @@ const EssayDetailPage = () => {
   }, [loading, !!essay]);
 
   const handleSlideChange = (s: SwiperType) => {
-    const newIndex = s.activeIndex;
-    setCurrentIndex(newIndex);
-    const currentEssay = allEssays[newIndex];
-    if (currentEssay && currentEssay.id !== activeId) {
-      setActiveId(currentEssay.id);
-      setEssay(currentEssay);
-      // Sync URL without triggering AnimationRoutes re-mount/animation
-      window.history.replaceState(null, "", `/essay/${currentEssay.id}`);
-    }
+    // Defer React state updates to prevent Swiper animation stuttering
+    setTimeout(() => {
+      const newIndex = s.activeIndex;
+      setCurrentIndex(newIndex);
+      const currentEssay = allEssays[newIndex];
+      if (currentEssay && currentEssay.id !== activeId) {
+        setActiveId(currentEssay.id);
+        setEssay(currentEssay);
+        // Sync URL without triggering AnimationRoutes re-mount/animation
+        window.history.replaceState(null, "", `/essay/${currentEssay.id}`);
+      }
+    }, 0);
   };
 
   const handlePrev = () => {
