@@ -7,6 +7,7 @@ import AdModal from "@/components/common/AdModal";
 import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
 import { useHistoryQuizData } from "@/hooks/useHistoryQuizData";
 import { getHistoryOptionStyles } from "@/utils/historyUtils";
+import { checkHasCrossReference } from "@/utils/quizHelpers";
 
 import { IExamHistoryDetailData, IHistoryDetailOption } from "@/api/examApi";
 import {
@@ -23,7 +24,6 @@ import { RiEyeOffLine, RiLightbulbLine } from "@remixicon/react";
 interface HistoryDetailUIProps {
   data: IExamHistoryDetailData;
 }
-
 
 export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -43,7 +43,8 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
     handleAdFinished,
   } = useExplanationUnlock();
 
-  const { sortedDetails, questions, answers, correctAnswers } = useHistoryQuizData(data);
+  const { sortedDetails, questions, answers, correctAnswers } =
+    useHistoryQuizData(data);
 
   useEffect(() => {
     setShowExplanation(false);
@@ -64,31 +65,42 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const isExplanationUnlocked =
     unlockedExplanations.includes(currentQuestionId);
 
-
   const answerOptions: AnswerOptionItem[] = React.useMemo(() => {
     if (!currentQ) return [];
 
-    const optionsToRender = currentQ.displayOrder
+    const hasCrossReference = checkHasCrossReference(
+      currentQ.options.map((opt) => opt.text),
+    );
+
+    let optionsToRender = currentQ.displayOrder
       ? (currentQ.displayOrder
           .map((key) => currentQ.options.find((o) => o.key === key))
           .filter(Boolean) as IHistoryDetailOption[])
       : currentQ.options;
 
-    return optionsToRender.map((opt, index) => {
-      const styles = getHistoryOptionStyles(opt, currentQ.chosenOption);
-      const labels = ["A", "B", "C", "D", "E", "F"];
-      const displayLabel = labels[index] || opt.key;
+    if (hasCrossReference) {
+      optionsToRender = [...currentQ.options].sort((a, b) =>
+        a.key.localeCompare(b.key),
+      );
+    }
 
-      return {
-        key: opt.key,
-        label: displayLabel,
-        text: opt.text,
-        isCorrect: opt.isCorrect,
-        className: `rounded-xl border-2 ${styles.container}`,
-        circleClassName: `w-8 h-8 rounded-xl ${styles.circle}`,
-        textClassName: `font-medium ${styles.text}`,
-      };
-    });
+    return optionsToRender
+      .filter((opt) => opt.text && opt.text.trim() !== "")
+      .map((opt, index) => {
+        const styles = getHistoryOptionStyles(opt, currentQ.chosenOption);
+        const labels = ["A", "B", "C", "D", "E", "F"];
+        const displayLabel = labels[index] || opt.key;
+
+        return {
+          key: opt.key,
+          label: displayLabel,
+          text: opt.text,
+          isCorrect: opt.isCorrect,
+          className: `rounded-xl border-2 ${styles.container}`,
+          circleClassName: `w-8 h-8 rounded-xl ${styles.circle}`,
+          textClassName: `font-medium ${styles.text}`,
+        };
+      });
   }, [currentQ]);
 
   return (

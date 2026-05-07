@@ -21,6 +21,7 @@ import { useBookmarks } from "@/hooks/useBookmarks";
 import type { AnswerOptionItem } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
+import { checkHasCrossReference } from "@/utils/quizHelpers";
 
 /**
  * QuizPage Component
@@ -55,7 +56,28 @@ const QuizPage: React.FC = () => {
 
   const currentQuestion = questions ? questions[currentQuestionIndex] : undefined;
 
-  const { isBookmarked, toggleBookmark } = useBookmarks(currentQuestion?.id || "");
+  const { isBookmarked, toggleBookmark, allBookmarks } = useBookmarks(currentQuestion?.id || "");
+
+  // Lấy danh sách ID các câu đã đánh dấu để truyền vào sheet
+  const bookmarkedIds = allBookmarks ? allBookmarks.map((b: any) => b.questionId) : [];
+
+  // Toggle bookmark từ bên trong sheet
+  const handleSheetBookmarkToggle = (index: number) => {
+    if (!questions) return;
+    const q = questions[index];
+    toggleBookmark({
+      questionId: q.id,
+      content: q.content,
+      options: [
+        { key: "A", text: (q.answers as any).A, isCorrect: q.correctIndex === "A" },
+        { key: "B", text: (q.answers as any).B, isCorrect: q.correctIndex === "B" },
+        { key: "C", text: (q.answers as any).C, isCorrect: q.correctIndex === "C" },
+        { key: "D", text: (q.answers as any).D, isCorrect: q.correctIndex === "D" },
+      ].filter((opt) => opt.text),
+      explanation: q.explanation || "",
+      addedAt: Date.now(),
+    });
+  };
 
   // Lưu bookmark câu hỏi hiện tại
   const handleBookmarkToggle = () => {
@@ -99,7 +121,8 @@ const QuizPage: React.FC = () => {
   const lastSaveTimeRef = useRef(0);
 
   useEffect(() => {
-    if (Object.keys(answers).length > 0) {
+    // Chỉ auto-save khi đề thi đã load xong, không yêu cầu bắt buộc phải có đáp án
+    if (exam && !isLoading) {
       const now = Date.now();
       const isAnswerChanged = prevAnswersRef.current !== answers;
       const isIndexChanged = prevIndexRef.current !== currentQuestionIndex;
@@ -112,7 +135,7 @@ const QuizPage: React.FC = () => {
         prevIndexRef.current = currentQuestionIndex;
       }
     }
-  }, [answers, currentQuestionIndex, saveSession, timeLeft]);
+  }, [answers, currentQuestionIndex, saveSession, timeLeft, exam, isLoading]);
 
   // Kiểm tra điều kiện và hiển thị modal nộp bài
   const handlePreSubmit = () => {
@@ -194,15 +217,29 @@ const QuizPage: React.FC = () => {
   // Build đáp án cho từng câu
   const buildAnswerOptions = (q: typeof currentQuestion): AnswerOptionItem[] => {
     if (!q) return [];
-    const order = q.displayOrder || ["A", "B", "C", "D"];
+    
+    // Kiểm tra xem có đáp án nào chứa từ khóa tham chiếu chéo không
+    const hasCrossReference = checkHasCrossReference(
+      Object.values(q.answers as any)
+    );
+
+    let order = q.displayOrder || ["A", "B", "C", "D"];
+    // Nếu có tham chiếu chéo, hủy trộn (fallback về A,B,C,D)
+    if (hasCrossReference) {
+      order = Object.keys(q.answers as any).sort();
+    }
+
     const labels = ["A", "B", "C", "D", "E", "F"];
     return order
+      .filter((key) => {
+        const text = (q.answers as any)[key];
+        return text && text.toString().trim() !== "";
+      })
       .map((key, index) => ({
         key,
         label: labels[index] || labels[labels.length - 1],
         text: (q.answers as any)[key],
-      }))
-      .filter((opt) => opt.text && opt.text.toString().trim() !== "");
+      }));
   };
 
   // Loading state
@@ -334,6 +371,8 @@ const QuizPage: React.FC = () => {
         questions={questions}
         answers={answers}
         onSelectQuestion={handleSelectQuestion}
+        bookmarkedIds={bookmarkedIds}
+        onToggleBookmark={handleSheetBookmarkToggle}
       />
 
       {/* Các loại Pop-up (Nộp bài, Thoát, Hết giờ...) */}

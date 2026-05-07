@@ -6,6 +6,7 @@ import QBrokerImage from "@/assets/images/Q-BROKER.png";
 
 import GresaLogo from "@/assets/images/Logo_GRESA.png";
 import VrLogo from "@/assets/images/Logo_vars.png";
+import VarLogo from "@/assets/images/Logo_VARS_KVMN.png"
 import { RiVerifiedBadgeLine } from "@remixicon/react";
 
 
@@ -92,21 +93,21 @@ export const ShareCard: React.FC<ShareCardProps> = ({
         />
 
         {/* Header - Centered GRESA Branding */}
-        <Box className="relative z-10 flex justify-between items-center mb-4">
+        <Box className="relative z-10 flex justify-center items-center mb-4">
           <img
-            src={VrLogo} // Đổi thành biến logo tương ứng
+            src={VarLogo} // Đổi thành biến logo tương ứng
             alt="VR Logo"
             crossOrigin="anonymous"
             className="h-14 w-auto object-contain"
           />
 
           {/* Logo bên phải */}
-          <img
+          {/* <img
             src={GresaLogo}
             alt="GRESA Logo"
             crossOrigin="anonymous"
             className="h-14 w-auto object-contain"
-          />
+          /> */}
         </Box>
 
         {/* Main Content Card (Glassmorphism) */}
