@@ -19,6 +19,10 @@ import {
   NavigateActions,
 } from "@/components/common";
 import { t } from "@/i18n";
+
+// swiper 
+import { Swiper, SwiperSlide } from "swiper/react";
+import type { Swiper as SwiperType } from "swiper";
 import { RiEyeOffLine, RiLightbulbLine } from "@remixicon/react";
 
 interface HistoryDetailUIProps {
@@ -28,6 +32,8 @@ interface HistoryDetailUIProps {
 export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [sheetVisible, setSheetVisible] = useState(false);
+  const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
+
   const {
     showExplanation,
     setShowExplanation,
@@ -51,57 +57,49 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   }, [currentIndex]);
 
   const currentQ = sortedDetails[currentIndex];
+  const currentQuestionId = currentQ?.questionId || "";
 
-  const handleNext = () => {
-    if (currentIndex < sortedDetails.length - 1)
-      setCurrentIndex(currentIndex + 1);
-  };
+  const handleNext = () => swiperInstance?.slideNext();
+  const handlePrev = () => swiperInstance?.slidePrev();
 
-  const handlePrev = () => {
-    if (currentIndex > 0) setCurrentIndex(currentIndex - 1);
-  };
-
-  const currentQuestionId = currentQ.questionId;
-  const isExplanationUnlocked =
-    unlockedExplanations.includes(currentQuestionId);
-
-  const answerOptions: AnswerOptionItem[] = React.useMemo(() => {
-    if (!currentQ) return [];
-
-    const hasCrossReference = checkHasCrossReference(
-      currentQ.options.map((opt) => opt.text),
-    );
-
-    let optionsToRender = currentQ.displayOrder
-      ? (currentQ.displayOrder
-          .map((key) => currentQ.options.find((o) => o.key === key))
-          .filter(Boolean) as IHistoryDetailOption[])
-      : currentQ.options;
-
-    if (hasCrossReference) {
-      optionsToRender = [...currentQ.options].sort((a, b) =>
-        a.key.localeCompare(b.key),
+  // Tối ưu hiệu năng: tính toán sẵn answer options cho toàn bộ các slide
+  const allAnswerOptions = React.useMemo(() => {
+    return sortedDetails.map((q) => {
+      const hasCrossReference = checkHasCrossReference(
+        q.options.map((opt) => opt.text),
       );
-    }
 
-    return optionsToRender
-      .filter((opt) => opt.text && opt.text.trim() !== "")
-      .map((opt, index) => {
-        const styles = getHistoryOptionStyles(opt, currentQ.chosenOption);
-        const labels = ["A", "B", "C", "D", "E", "F"];
-        const displayLabel = labels[index] || opt.key;
+      let optionsToRender = q.displayOrder
+        ? (q.displayOrder
+            .map((key) => q.options.find((o) => o.key === key))
+            .filter(Boolean) as IHistoryDetailOption[])
+        : q.options;
 
-        return {
-          key: opt.key,
-          label: displayLabel,
-          text: opt.text,
-          isCorrect: opt.isCorrect,
-          className: `rounded-xl border-2 ${styles.container}`,
-          circleClassName: `w-8 h-8 rounded-xl ${styles.circle}`,
-          textClassName: `font-medium ${styles.text}`,
-        };
-      });
-  }, [currentQ]);
+      if (hasCrossReference) {
+        optionsToRender = [...q.options].sort((a, b) =>
+          a.key.localeCompare(b.key),
+        );
+      }
+
+      return optionsToRender
+        .filter((opt) => opt.text && opt.text.trim() !== "")
+        .map((opt, index) => {
+          const styles = getHistoryOptionStyles(opt, q.chosenOption);
+          const labels = ["A", "B", "C", "D", "E", "F"];
+          const displayLabel = labels[index] || opt.key;
+
+          return {
+            key: opt.key,
+            label: displayLabel,
+            text: opt.text,
+            isCorrect: opt.isCorrect,
+            className: `rounded-xl border-2 ${styles.container}`,
+            circleClassName: `w-8 h-8 rounded-xl ${styles.circle}`,
+            textClassName: `font-medium ${styles.text}`,
+          };
+        });
+    });
+  }, [sortedDetails]);
 
   return (
     <Page className="bg-slate-50 relative flex flex-col h-screen">
@@ -112,49 +110,77 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         titleSize="normal"
       />
 
-      {/* Question Content */}
-      <Box className="px-4 pt-4 pb-24 flex-1 overflow-y-auto no-scrollbar">
-        <Box className="mt-4">
-          <QuestionCard
-            content={currentQ.content}
-            questionLabel={`${t("history.questionPrefix")} ${currentIndex + 1} :`}
-            labelClassName="font-bold text-base"
-            question={questions[currentIndex]}
-            bottomActions={
-              currentQ.explanation ? (
-                <button
-                  onClick={() => handleExplanationClick(currentQuestionId)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
-                    showExplanation
-                      ? "bg-orange-500 text-white hover:bg-orange-600"
-                      : isExplanationUnlocked
-                        ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
-                        : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
-                  }`}
-                >
-                  {showExplanation ? (
-                    <RiEyeOffLine size={14} />
-                  ) : (
-                    <RiLightbulbLine size={14} />
+      {/* Swiper Content */}
+      <Box className="flex-1 overflow-hidden">
+        <Swiper
+          className="h-full"
+          onSwiper={setSwiperInstance}
+          initialSlide={currentIndex}
+          onSlideChange={(s) => {
+            // Defer React re-render ra khỏi luồng animation của Swiper để chống khựng
+            setTimeout(() => {
+              setCurrentIndex(s.activeIndex);
+            }, 0);
+          }}
+          spaceBetween={12}
+          slidesPerView={1}
+          observer={true}
+          observeParents={true}
+        >
+          {sortedDetails.map((q, index) => {
+            const qId = q.questionId;
+            const isUnlocked = unlockedExplanations.includes(qId);
+            const isCurrent = currentIndex === index; // Optimize Explanation display
+
+            return (
+              <SwiperSlide key={qId} className="h-full">
+                <Box className="h-full overflow-y-auto pb-24 px-4 pt-4 no-scrollbar">
+                  <Box className="mt-4">
+                    <QuestionCard
+                      content={q.content}
+                      questionLabel={`${t("history.questionPrefix")} ${index + 1} :`}
+                      labelClassName="font-bold text-base"
+                      question={questions[index]}
+                      bottomActions={
+                        q.explanation ? (
+                          <button
+                            onClick={() => handleExplanationClick(qId)}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
+                              showExplanation && isCurrent
+                                ? "bg-orange-500 text-white hover:bg-orange-600"
+                                : isUnlocked
+                                  ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
+                                  : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
+                            }`}
+                          >
+                            {showExplanation && isCurrent ? (
+                              <RiEyeOffLine size={14} />
+                            ) : (
+                              <RiLightbulbLine size={14} />
+                            )}
+                            <span className="text-[12px] font-bold">Giải thích</span>
+                          </button>
+                        ) : undefined
+                      }
+                    />
+                  </Box>
+
+                  {q.explanation && showExplanation && isUnlocked && isCurrent && (
+                    <Explanation
+                      content={q.explanation}
+                      title={t("history.explanationTitle")}
+                    />
                   )}
-                  <span className="text-[12px] font-bold">Giải thích</span>
-                </button>
-              ) : undefined
-            }
-          />
-        </Box>
 
-        {currentQ.explanation && showExplanation && isExplanationUnlocked && (
-          <Explanation
-            content={currentQ.explanation}
-            title={t("history.explanationTitle")}
-          />
-        )}
-
-        {/* Options */}
-        <Box className="pb-4 mt-2">
-          <AnswerOptions options={answerOptions} disabled={true} />
-        </Box>
+                  {/* Options */}
+                  <Box className="pb-4 mt-2">
+                    <AnswerOptions options={allAnswerOptions[index]} disabled={true} />
+                  </Box>
+                </Box>
+              </SwiperSlide>
+            );
+          })}
+        </Swiper>
       </Box>
 
       {/* Bottom Navigation */}
@@ -177,6 +203,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         currentIndex={currentIndex}
         onSelectQuestion={(index) => {
           setCurrentIndex(index);
+          swiperInstance?.slideTo(index);
           setSheetVisible(false);
         }}
         mode="history"
