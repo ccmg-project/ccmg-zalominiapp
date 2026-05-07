@@ -232,9 +232,6 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
       const timeTakenSeconds = exam.durationSeconds - timeLeft;
       const totalQuestions = questions.length;
 
-      // Tính toán số câu đúng dựa trên answers hiện tại
-      const correctCount = questions.filter(q => answers[q.id] === q.correctIndex).length;
-
       // Form dữ liệu nộp bài chuẩn API (SubmitExamDto)
       const userAnswers = questions.map((q) => ({
         questionId: q.id,
@@ -248,8 +245,8 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
         {
           examId,
           userAnswers,
-          correctCount,
-          totalQuestions,
+          correctCount: 0, // Backend tự chấm lại từ Database nên Client gửi mặc định là 0 để qua DTO validation
+          totalQuestions,  // Tổng số câu hỏi thực tế trong phiên thi
           timeTakenSeconds,
           questionOrder,
           startedAt: startTime?.toISOString(),
