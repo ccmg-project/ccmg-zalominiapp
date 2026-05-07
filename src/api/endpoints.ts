@@ -80,6 +80,14 @@ export const API_ENDPOINTS = {
     BY_CATEGORY: (category: string) => `/v1/essays?group=${category}`,
   },
 
+  // Wrong Questions (Mistake Bank)
+  WRONG_QUESTIONS: {
+    BASE: "/v1/wrong-questions",
+    SUBMIT: (id: string) => `/v1/wrong-questions/${id}/submit`,
+    STATISTICS: "/v1/wrong-questions/statistics",
+    // TODO: clearAll — chờ backend bổ sung endpoint DELETE /v1/wrong-questions
+  },
+
   // Announcements
   ANNOUNCEMENTS: {
     ACTIVE: "/announcements/active",

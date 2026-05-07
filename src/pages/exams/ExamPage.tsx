@@ -14,7 +14,7 @@ import {
 import type { ExamCategory } from "@/components/exams";
 import type { StatusFilter } from "@/components/exams/ExamFilter";
 import type { SortFilter } from "@/components/exams/ExamFilter";
-import { Loading, SearchBar } from "@/components/common";
+import { Loading, SearchBar, DesignedBy } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { TourService } from "@/services/TourService";
 import { completedExamIdsAtom } from "@/state/userState";
@@ -203,7 +203,11 @@ const ExamsPage = () => {
       className="relative flex flex-col h-screen"
       style={{ backgroundColor: designSystem.colors.brand.background }}
     >
-      <ExamHeader title={t("exams.title")} showBack={false}/>
+      <ExamHeader 
+        title={t("exams.title")} 
+        showBack={true} 
+        onBack={() => navigate("/")}
+      />
 
       {/* Tab Bar — Cơ sở / Chuyên môn */}
       <ExamTabBar
@@ -218,7 +222,7 @@ const ExamsPage = () => {
           handleScroll(e); // hiển thị nút scroll-to-top
           savePosition();  // lưu vị trí để restore khi back
         }}
-        className="flex-1 overflow-y-auto pb-36 px-4 pt-4 no-scrollbar"
+        className="flex-1 overflow-y-auto pb-20 px-4 pt-4 no-scrollbar"
       >
         <ExamStatistics
           totalExams={totalExams}
@@ -247,6 +251,7 @@ const ExamsPage = () => {
           onExamClick={handleExamClick}
           onExamHover={(id, courseId) => examApi.prefetchDetail(id, courseId)}
         />
+        <DesignedBy />
       </Box>
     </Page>
   );

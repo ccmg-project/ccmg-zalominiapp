@@ -12,6 +12,8 @@ interface EssayHeaderProps {
   onSearchChange: (value: string) => void;
   activeTab: EssayGroup;
   onTabChange: (tab: EssayGroup) => void;
+  showBack?: boolean;
+  onBack?: () => void;
 }
 
 const EssayHeader: React.FC<EssayHeaderProps> = ({
@@ -19,6 +21,8 @@ const EssayHeader: React.FC<EssayHeaderProps> = ({
   onSearchChange,
   activeTab,
   onTabChange,
+  showBack = false,
+  onBack
 }) => {
   const tabs: TabItem<EssayGroup>[] = [
     { key: "Kiến thức cơ sở", label: t("essay.tabs.basic") },
@@ -30,8 +34,8 @@ const EssayHeader: React.FC<EssayHeaderProps> = ({
       {/* Title */}
       <PageHeader
         title={t("essay.title")}
-        variant="centered"
-        showBackIcon={false}
+        showBackIcon={showBack}
+        onBackClick={onBack}
         backgroundColor={designSystem.colors.background.primary}
         textColor={designSystem.colors.text.primary}
         sticky={false}

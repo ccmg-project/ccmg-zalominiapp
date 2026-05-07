@@ -1,10 +1,11 @@
 import { useMemo, useEffect } from "react";
 import { Page, Box } from "zmp-ui";
+import { useNavigate } from "react-router-dom";
 import EssayHeader from "@/components/layout/EssayHeader";
 import EssayCard from "@/components/sections/EssayCard";
 import { useEssayService } from "@/hooks/useEssayService";
 import { EssayGroup } from "@/types/Essay";
-import { Loading } from "@/components/common";
+import { DesignedBy, Loading } from "@/components/common";
 import { t } from "@/i18n";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
@@ -14,6 +15,7 @@ import { designSystem } from "@/constants/designSystem";
 import { TourService } from "@/services/TourService";
 
 const EssayPage = () => {
+  const navigate = useNavigate();
   const [pageState, setPageState] = useAtom(essayPageStateAtom);
   const { scrollContainerRef, handleScroll: internalHandleScroll } =
     useScrollToTop(300);
@@ -72,6 +74,8 @@ const EssayPage = () => {
         onSearchChange={setSearchQuery}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        showBack={true}
+        onBack={() => navigate("/")}
       />
 
       {/* Content */}
@@ -113,7 +117,11 @@ const EssayPage = () => {
             </p>
           </Box>
         )}
+
+      <DesignedBy/>
+
       </Box>
+
     </Page>
   );
 };
