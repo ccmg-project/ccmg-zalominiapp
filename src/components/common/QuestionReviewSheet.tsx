@@ -136,7 +136,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> = React.mem
                     </Text>
                   </Box>
 
-                  <Box className="flex-1 flex justify-between px-2">
+                  <Box className="flex-1 flex justify-start gap-x-6 gap-y-0 px-2">
                     {options.map((opt) => {
                       const isSelected = selectedAnswer === opt;
                       const isCorrect = correctAnswer === opt;
