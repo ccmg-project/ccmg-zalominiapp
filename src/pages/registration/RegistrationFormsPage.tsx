@@ -4,7 +4,7 @@ import { designSystem } from "@/constants/designSystem";
 
 import { PaperLayout } from "@/components/registration/PaperLayout";
 import { FormTemplate1 } from "@/components/registration/FormTemplate1";
-import { downloadFile } from "zmp-sdk/apis";
+import { downloadFile, openDocument } from "zmp-sdk/apis";
 
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import {
@@ -18,6 +18,7 @@ import {
   RegistrationFormData,
   defaultRegistrationData,
 } from "@/types/registration";
+import { registrationApi } from "@/api/registrationApi";
 
 export const RegistrationFormsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -25,28 +26,86 @@ export const RegistrationFormsPage: React.FC = () => {
   const [formData, setFormData] = useState<RegistrationFormData>(
     defaultRegistrationData,
   );
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const validateForm = () => {
+    if (!formData.fullName.trim()) return "Vui lòng nhập Họ và tên";
+    if (!formData.dateOfBirth.trim())
+      return "Vui lòng nhập Ngày, tháng, năm sinh";
+    if (!formData.placeOfBirth.trim()) return "Vui lòng nhập Nơi sinh";
+    if (!formData.nationality.trim()) return "Vui lòng nhập Quốc tịch";
+    if (!formData.identity.number.trim())
+      return "Vui lòng nhập Số định danh cá nhân/CMND";
+    if (!formData.identity.issuedDate.trim())
+      return "Vui lòng nhập Ngày cấp CMND";
+    if (!formData.identity.issuedPlace.trim())
+      return "Vui lòng nhập Nơi cấp CMND";
+    if (!formData.permanentAddress.trim())
+      return "Vui lòng nhập Địa chỉ thường trú";
+    if (!formData.phoneNumber.trim()) return "Vui lòng nhập Điện thoại liên hệ";
+    if (!formData.day.trim() || !formData.month.trim() || !formData.year.trim())
+      return "Vui lòng nhập Ngày, tháng, năm làm đơn";
+    if (!formData.sendTo.trim()) return "Vui lòng nhập Nơi kính gửi";
+    return null;
+  };
 
   const handlePrint = async () => {
-    openSnackbar({
-      text: "Đang tải file...",
-      type: "success",
-      duration: 3000,
-    });
-    try {
-      await downloadFile({
-        url: "https://62hynnl6xt.ucarecd.net/79c86bf5-22b5-41fa-9cd1-b912190943d8/NHGIHIUNNGTHUTTON.pdf",
-      });
+    if (isGenerating) return;
+
+    const errorMsg = validateForm();
+    if (errorMsg) {
       openSnackbar({
-        text: "Tải file thành công!",
-        type: "success",
-        duration: 3000,
-      });
-    } catch (error) {
-      openSnackbar({
-        text: "Tải file thất bại!",
+        text: errorMsg,
         type: "error",
         duration: 3000,
       });
+      return;
+    }
+
+    setIsGenerating(true);
+    openSnackbar({
+      text: "Đang khởi tạo tệp tin PDF, vui lòng đợi...",
+      type: "success",
+      duration: 3000,
+    });
+
+    try {
+      // 1. Gọi API Backend để tạo PDF và lấy URL
+      const result = await registrationApi.generatePdf(formData);
+
+      if (result && result.url) {
+        // 2. Sử dụng Zalo SDK để tải file về máy ngầm (lưu vào thiết bị)
+        downloadFile({
+          url: result.url,
+        });
+
+        openSnackbar({
+          text: "Tải file thành công! Đang hiển thị tài liệu...",
+          type: "success",
+          duration: 3000,
+        });
+
+        // 3. Sử dụng trực tiếp URL Public từ Server để mở tài liệu cho người dùng xem ngay
+        try {
+          await openDocument({
+            url: result.url,
+            title: "Phiếu đăng ký",
+          });
+        } catch (openErr) {
+          console.error("❌ Không thể hiển thị tài liệu trực tiếp:", openErr);
+        }
+      } else {
+        throw new Error("Không nhận được URL từ server");
+      }
+    } catch (error) {
+      console.error("❌ Lỗi khi in PDF:", error);
+      openSnackbar({
+        text: "Tạo file thất bại. Vui lòng kiểm tra lại kết nối!",
+        type: "error",
+        duration: 3000,
+      });
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -132,10 +191,12 @@ export const RegistrationFormsPage: React.FC = () => {
           className="flex-1 rounded-xl font-semibold"
           style={{ backgroundColor: designSystem.colors.brand.primary }}
           onClick={handlePrint}
+          loading={isGenerating}
+          disabled={isGenerating}
         >
           <div className="flex items-center justify-center gap-2">
             <RiDownload2Line size={18} />
-            <span>In PDF</span>
+            <span>{isGenerating ? "Đang tạo..." : "In PDF"}</span>
           </div>
         </Button>
       </Box>
