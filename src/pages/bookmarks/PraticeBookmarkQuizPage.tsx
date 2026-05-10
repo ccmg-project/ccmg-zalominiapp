@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { bookmarkService, BookmarkQuestion } from "@/services/bookmarkService";
 import { Loading } from "@/components/common";
-import { useAuth } from "@/contexts";
 import { PracticeQuizView } from "@/components/common";
 import { t } from "@/i18n";
 import { useBookmarks } from "@/hooks/useBookmarks";
+import { BookmarkQuestion } from "@/api/bookmarkApi";
 
 import { Box, useSnackbar } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
@@ -17,8 +16,8 @@ const BookmarkToggle: React.FC<{ question: BookmarkQuestion }> = ({
   const { isBookmarked, toggleBookmark } = useBookmarks(question?.questionId);
   const { openSnackbar } = useSnackbar();
 
-  const handleToggle = () => {
-    const nextState = toggleBookmark(question);
+  const handleToggle = async () => {
+    const nextState = await toggleBookmark(question);
     openSnackbar({
       text: nextState ? t("bookmarks.bookmarked") : t("bookmarks.unbookmarked"),
       type: "default",
@@ -50,26 +49,29 @@ const BookmarkToggle: React.FC<{ question: BookmarkQuestion }> = ({
 
 const PraticeBookmarkQuizPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const [questions, setQuestions] = useState<BookmarkQuestion[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  
+  // Sử dụng Hook useBookmarks tải danh sách câu hỏi lưu trực tiếp từ API Server
+  const { questions, isLoading } = useBookmarks();
+  const [practiceQuestions, setPracticeQuestions] = useState<BookmarkQuestion[]>([]);
+  const [isShuffled, setIsShuffled] = useState(false);
 
   useEffect(() => {
-    const data = bookmarkService.getAll(user?.id);
-    if (data.length === 0) {
-      alert(t("bookmarks.practice.emptyAlert"));
-      navigate("/bookmarks");
-      return;
+    if (!isLoading) {
+      if (questions.length === 0) {
+        alert(t("bookmarks.practice.emptyAlert"));
+        navigate("/bookmarks");
+        return;
+      }
+      setPracticeQuestions([...questions].sort(() => Math.random() - 0.5));
+      setIsShuffled(true);
     }
-    setQuestions([...data].sort(() => Math.random() - 0.5));
-    setIsLoading(false);
-  }, [user?.id, navigate]);
+  }, [isLoading, questions, navigate]);
 
-  if (isLoading) return <Loading />;
+  if (isLoading || !isShuffled) return <Loading />;
 
   return (
     <PracticeQuizView
-      questions={questions}
+      questions={practiceQuestions}
       title={t("bookmarks.practice.title")}
       onQuit={() => navigate("/bookmarks", { replace: true })}
       onFinish={() => navigate("/bookmarks", { replace: true })}

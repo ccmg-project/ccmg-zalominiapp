@@ -1,45 +1,52 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Page, Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { designSystem } from "@/constants/designSystem";
 import PageHeader from "@/components/common/PageHeader";
 import CustomModal from "@/components/common/Modal";
-import { useAuth } from "@/contexts";
-import { bookmarkService, BookmarkQuestion } from "@/services/bookmarkService";
+import { useBookmarks } from "@/hooks/useBookmarks";
+import { Loading } from "@/components/common";
 
 import CustomButton from "@/components/drawer/CustomButton";
 import { t } from "@/i18n";
-import { RiBookmarkLine, RiPlayCircleLine , RiDeleteBin6Line   } from "@remixicon/react";
+import { RiBookmarkLine, RiPlayCircleLine, RiDeleteBin6Line } from "@remixicon/react";
 
+/**
+ * Trang danh sách câu hỏi đã được lưu (Bookmark) bởi người dùng qua API
+ */
 const BookmarkedQuestionsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const [questions, setQuestions] = useState<BookmarkQuestion[]>([]);
+  
+  // Gọi Hook useBookmarks quản lý bất đồng bộ, loại bỏ hoàn toàn localStorage cũ
+  const {
+    questions,
+    total,
+    isLoading,
+    clearAll,
+  } = useBookmarks();
+
   const [showClearModal, setShowClearModal] = useState(false);
-  const isFirstLoad = React.useRef(true);
-
-  useEffect(() => {
-    if (!isFirstLoad.current) return;
-    isFirstLoad.current = false;
-
-    // Load bookmarked questions when userId is available
-    const data = bookmarkService.getAll(user?.id);
-    setQuestions(data);
-  }, [user?.id]);
 
   const handleClearClick = () => {
+    if (questions.length === 0) return;
     setShowClearModal(true);
   };
 
-  const executeClear = () => {
-    bookmarkService.clearAll(user?.id);
-    setQuestions([]);
-    setShowClearModal(false);
+  const executeClear = async () => {
+    try {
+      setShowClearModal(false);
+      await clearAll();
+    } catch (err) {
+      console.error("❌ Lỗi khi thực hiện xóa sạch bookmark:", err);
+    }
   };
 
   const handleStartPractice = () => {
     navigate("/bookmarks/practice");
   };
+
+  // Trạng thái tải dữ liệu đồng nhất tương tự WrongQuestionsPage
+  if (isLoading) return <Loading />;
 
   return (
     <Page
@@ -59,7 +66,7 @@ const BookmarkedQuestionsPage: React.FC = () => {
         style={{ borderBottom: "none" }}
       />
 
-      {questions.length === 0 ? (
+      {total === 0 ? (
         <Box className="flex-1 flex flex-col items-center justify-center p-6 pb-32 text-center">
           <Box
             className="w-24 h-24 rounded-full flex items-center justify-center mb-6"
@@ -102,7 +109,7 @@ const BookmarkedQuestionsPage: React.FC = () => {
             </Text>
             <Box className="flex items-baseline gap-2">
               <Text className="text-white text-4xl font-black">
-                {questions.length}
+                {total}
               </Text>
               <Text className="text-white opacity-80 text-sm">
                 {t("bookmarks.stats.questions")}
@@ -121,7 +128,7 @@ const BookmarkedQuestionsPage: React.FC = () => {
               onClick={handleClearClick}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg active:scale-95 transition-all cursor-pointer"
             >
-              <RiDeleteBin6Line   size={14} color={designSystem.colors.text.error} />
+              <RiDeleteBin6Line size={14} color={designSystem.colors.text.error} />
               <Text
                 className="text-xs font-semibold"
                 style={{ color: designSystem.colors.text.error }}
@@ -142,7 +149,7 @@ const BookmarkedQuestionsPage: React.FC = () => {
                 className="w-12 h-12 flex items-center justify-center rounded-xl flex-shrink-0"
                 style={{ backgroundColor: designSystem.colors.brand.blueLight }}
               >
-                <RiPlayCircleLine  size={24} color={designSystem.colors.brand.blue} />
+                <RiPlayCircleLine size={24} color={designSystem.colors.brand.blue} />
               </Box>
               <Box className="flex-1">
                 <Text
