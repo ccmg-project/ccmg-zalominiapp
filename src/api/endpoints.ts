@@ -48,6 +48,8 @@ export const API_ENDPOINTS = {
   QUESTIONS: {
     BASE: "/v1/questions",
     BY_ID: (id: string) => `/v1/questions/${id}`,
+    BOOKMARKED: "/v1/questions/bookmarked",
+    BOOKMARK_TOGGLE: (id: string) => `/v1/questions/${id}/bookmark`,
   },
 
   // Exams
