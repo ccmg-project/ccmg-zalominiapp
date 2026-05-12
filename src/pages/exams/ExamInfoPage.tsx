@@ -7,7 +7,7 @@ import { IExam } from "@/types/Exam";
 import { HistorySection } from "@/components/exams";
 import CustomButton from "@/components/drawer/CustomButton";
 import { useZaloUser } from "@/hooks/useZaloUser";
-import { Loading, PageHeader } from "@/components/common";
+import { Loading, PageHeader, ZoomableImage } from "@/components/common";
 import { t, getCurrentLanguage } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
 import { BANNERIMAGES } from "@/mock/data";
@@ -227,7 +227,7 @@ const ExamInfoPage = () => {
               <div className="absolute inset-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 animate-pulse" />
             )}
 
-            <img
+            <ZoomableImage
               src={randomBanner}
               alt="Exam Banner"
               className={`w-full h-full object-cover transition-opacity duration-700 ${
@@ -235,11 +235,11 @@ const ExamInfoPage = () => {
               }`}
               onLoad={() => setBannerLoaded(true)}
               onError={(e) => {
-                (e.target as HTMLImageElement).style.display = "none";
+                (e.currentTarget as HTMLImageElement).style.display = "none";
               }}
             />
             <div
-              className="absolute inset-0"
+              className="absolute inset-0 pointer-events-none"
               style={{
                 backgroundColor: `${designSystem.colors.brand.info.blue.icon}0D`,
               }}
