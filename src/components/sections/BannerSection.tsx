@@ -1,14 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import { Box } from "zmp-ui";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
+import { useImageViewer } from "@/hooks/useImageViewer";
+import { SmoothImageViewer } from "@/components/common";
 import "swiper/css";
 import "swiper/css/pagination";
 
 export interface Banner {
   id: string | number;
   imageUrl: string;
-  // Các field optional nếu bạn muốn hiển thị thêm text
   title?: string;
   subtitle?: string;
   discount?: string;
@@ -20,20 +21,37 @@ interface BannerSectionProps {
   onActionClick?: (banner: Banner) => void;
 }
 
+/**
+ * Component hiển thị danh sách banner/poster ở trang chủ
+ * Sử dụng SmoothImageViewer cao cấp cho trải nghiệm zoom tối đa.
+ */
 const BannerSection: React.FC<BannerSectionProps> = ({
   data = [],
   onActionClick,
 }) => {
-  const [loadedImages, setLoadedImages] = React.useState<Record<string | number, boolean>>({});
+  const [loadedImages, setLoadedImages] = useState<Record<string | number, boolean>>({});
+  const { openViewer, viewerProps } = useImageViewer();
 
   const handleImageLoad = (id: string | number) => {
-    setLoadedImages(prev => ({ ...prev, [id]: true }));
+    setLoadedImages((prev) => ({ ...prev, [id]: true }));
   };
 
-  // 1. Kiểm tra: Nếu không có dữ liệu thì không render gì cả (hoặc render Skeleton)
+  const handleBannerClick = (index: number, banner: Banner) => {
+    if (onActionClick) {
+      onActionClick(banner);
+    }
+    openViewer(index);
+  };
+
+
   if (!data || data.length === 0) {
     return null;
   }
+
+  const viewerImages = data.map((item) => ({
+    src: item.imageUrl,
+    alt: item.title || "Banner Image",
+  }));
 
   return (
     <Box className="mt-4 mx-4 rounded-[20px] overflow-hidden shadow-lg shadow-gray-200">
@@ -41,7 +59,7 @@ const BannerSection: React.FC<BannerSectionProps> = ({
         modules={[Autoplay, Pagination]}
         spaceBetween={0}
         slidesPerView={1}
-        loop={true}
+        loop={data.length > 1}
         autoplay={{
           delay: 3000,
           disableOnInteraction: false,
@@ -49,29 +67,38 @@ const BannerSection: React.FC<BannerSectionProps> = ({
         pagination={{ clickable: true }}
         className="h-48 w-full"
       >
-        {/* 2. Map trực tiếp từ props 'data' */}
         {data.map((banner, index) => (
           <SwiperSlide key={banner.id}>
-            <div className="relative w-full h-full bg-gray-100 overflow-hidden">
-              {/* Skeleton/Placeholder */}
+            <div
+              className="relative w-full h-full bg-gray-100 overflow-hidden cursor-pointer"
+              onClick={() => handleBannerClick(index, banner)}
+            >
               {!loadedImages[banner.id] && (
                 <div className="absolute inset-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 animate-pulse" />
               )}
-              
+
               <img
                 src={banner.imageUrl}
                 alt={banner.title || "Banner"}
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 active:scale-95"
                 loading={index === 0 ? "eager" : "lazy"}
                 onLoad={() => handleImageLoad(banner.id)}
-                onClick={() => onActionClick?.(banner)}
               />
             </div>
           </SwiperSlide>
         ))}
       </Swiper>
+
+      {/* Component hiển thị popup zoom siêu mượt mới */}
+      <SmoothImageViewer
+        {...viewerProps}
+        images={viewerImages}
+      />
     </Box>
   );
 };
 
 export default BannerSection;
+
+
+

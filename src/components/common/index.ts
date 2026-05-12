@@ -26,3 +26,5 @@ export * from "./AskAIButton";
 export * from "./useDevModal";
 // export * from "./AdBanner";
 export { default as DesignedBy } from "./DesignedBy";
+export { default as ZoomableImage } from "./ZoomableImage";
+export { default as SmoothImageViewer } from "./SmoothImageViewer";
