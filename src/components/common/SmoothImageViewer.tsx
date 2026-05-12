@@ -33,23 +33,21 @@ const ZoomSlide: React.FC<{
   onCloseRequest?: () => void;
 }> = ({ img, onZoomStateChange, onCloseRequest }) => {
   const [isZoomed, setIsZoomed] = useState(false);
+  const imgRef = React.useRef<HTMLImageElement>(null);
 
   const handleZoom = useCallback(
     (ref: ReactZoomPanPinchRef) => {
-      const zoomStatus = ref.state.scale > 1;
-      setIsZoomed(zoomStatus);
-      onZoomStateChange(zoomStatus);
+      // Dùng ngưỡng 1.01 thay cho 1 để tránh floating point errors
+      const zoomStatus = ref.state.scale > 1.01;
+      if (isZoomed !== zoomStatus) {
+        setIsZoomed(zoomStatus);
+        onZoomStateChange(zoomStatus);
+      }
     },
-    [onZoomStateChange],
+    [isZoomed, onZoomStateChange],
   );
 
-  // Cấp cứu: Bắt sự kiện click vào nền đen bao quanh ảnh
-  const handleBackgroundClick = (e: React.MouseEvent) => {
-    // Nếu không phóng to và click chính xác vào lớp Wrapper (không phải tag img)
-    if (!isZoomed && e.target === e.currentTarget) {
-      onCloseRequest?.();
-    }
-  };
+  const lastInteractionTimeRef = React.useRef<number>(0);
 
   return (
     <TransformWrapper
@@ -57,39 +55,105 @@ const ZoomSlide: React.FC<{
       minScale={1}
       maxScale={5}
       centerOnInit={true}
-      doubleClick={{ mode: "toggle" }}
+      // Vô hiệu hóa chế độ doubleClick mặc định của thư viện để tự handle hợp nhất Click/DoubleClick
+      doubleClick={{ disabled: true }}
       wheel={{ disabled: false }}
       pinch={{ step: 5 }}
       // QUAN TRỌNG: Vô hiệu hóa Panning khi chưa phóng to để Swiper có thể bắt sự kiện vuốt ngang
       panning={{ disabled: !isZoomed }}
-      onZoom={handleZoom}
-      onZoomStop={handleZoom}
-      onPanning={handleZoom}
+      // Dùng onTransform là EVENT MASTER: Bắt được TẤT CẢ thay đổi bao gồm cả manual setTransform
+      onTransform={handleZoom}
     >
-      <TransformComponent
-        wrapperStyle={{ width: "100vw", height: "100vh", overflow: "hidden" }}
-        contentStyle={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {/* Lớp Wrapper này chiếm toàn bộ diện tích Slide và gom ảnh vào giữa. Bấm vào đây nghĩa là bấm "ra ngoài" ảnh */}
-        <div
-          className="w-full h-full flex items-center justify-center cursor-default"
-          onClick={handleBackgroundClick}
-        >
-          <img
-            src={img.src}
-            alt={img.alt || "Gallery Image"}
-            className="max-w-full max-h-full object-contain pointer-events-auto select-none"
-            draggable={false}
-            loading="eager"
-          />
-        </div>
-      </TransformComponent>
+      {(utils) => {
+        // Định nghĩa handler tập trung, xử lý dựa trên Tọa Độ hình học thực tế
+        const handleContainerInteraction = (e: React.MouseEvent) => {
+          // 1. Ngăn spam click / Double tap quá nhanh (Debounce 300ms)
+          const now = Date.now();
+          if (now - lastInteractionTimeRef.current < 300) return;
+          lastInteractionTimeRef.current = now;
+
+          if (!imgRef.current || !utils.instance.contentComponent) return;
+
+          const rect = imgRef.current.getBoundingClientRect();
+          // Kiểm tra tọa độ click có nằm trong khung giới hạn của Ảnh hay không
+          const isInsideImage =
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom;
+
+          if (isInsideImage) {
+            // NGƯỜI DÙNG TÁC ĐỘNG VÀO ẢNH
+            if (isZoomed) {
+              // Đang zoom -> Trở về mặc định
+              utils.resetTransform(300);
+            } else {
+              // CHƯA ZOOM -> Thực hiện toán hình học: Zoom Pivot chính xác vào tọa độ click
+              const contentComponent = utils.instance.contentComponent;
+              const contentRect = contentComponent.getBoundingClientRect();
+              const currentScale = utils.state.scale;
+
+              // Lấy vị trí click tương đối với DOM thực tế, quy chuẩn hóa theo scale hiện tại
+              const mouseX = (e.clientX - contentRect.left) / currentScale;
+              const mouseY = (e.clientY - contentRect.top) / currentScale;
+
+              // Thiết lập target scale mong muốn (ví dụ: 2.5x)
+              const targetScale = 2.5;
+              const scaleDifference = targetScale - currentScale;
+
+              // Áp dụng công thức vector của thư viện: newPos = currentPos - mouseOffset * scaleDelta
+              const newPositionX = utils.state.positionX - mouseX * scaleDifference;
+              const newPositionY = utils.state.positionY - mouseY * scaleDifference;
+
+              // Kích hoạt di chuyển và phóng to siêu mượt ngay tại điểm chạm
+              utils.setTransform(
+                newPositionX,
+                newPositionY,
+                targetScale,
+                300,
+                "easeOut",
+              );
+            }
+          } else {
+            // NGƯỜI DÙNG CLICK VÀO NỀN ĐEN BAO QUANH
+            if (!isZoomed) {
+              // Chỉ đóng khi đang ở view 100%
+              onCloseRequest?.();
+            }
+          }
+        };
+
+        return (
+          <TransformComponent
+            wrapperStyle={{
+              width: "100vw",
+              height: "100vh",
+              overflow: "hidden",
+            }}
+            contentStyle={{
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <div
+              className="w-full h-full flex items-center justify-center cursor-default"
+              onClick={handleContainerInteraction}
+            >
+              <img
+                ref={imgRef}
+                src={img.src}
+                alt={img.alt || "Gallery Image"}
+                className="max-w-full max-h-full object-contain pointer-events-auto select-none"
+                draggable={false}
+                loading="eager"
+              />
+            </div>
+          </TransformComponent>
+        );
+      }}
     </TransformWrapper>
   );
 };
@@ -108,7 +172,7 @@ export const SmoothImageViewer: React.FC<SmoothImageViewerProps> = ({
 }) => {
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [isViewerZoomed, setIsViewerZoomed] = useState(false);
+  const [_, setIsViewerZoomed] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -170,71 +234,6 @@ export const SmoothImageViewer: React.FC<SmoothImageViewerProps> = ({
             </button>
             <div />
           </div>
-
-          {/* Nút Điều hướng TRÁI / PHẢI (Navigation Buttons) */}
-          <AnimatePresence>
-            {images.length > 1 && !isViewerZoomed && (
-              <>
-                {/* Nút Previous */}
-                <motion.button
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  onClick={(e) => {
-                    e.stopPropagation(); // NGĂN chặn đóng modal khi ấn nút điều hướng
-                    swiperInstance?.slidePrev();
-                  }}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 z-[999] bg-black/30 hover:bg-black/50 backdrop-blur-sm text-white w-10 h-10 rounded-full flex items-center justify-center p-0 border-none outline-none leading-none transition-all active:scale-90 shadow-md pointer-events-auto"
-                  aria-label="Previous image"
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M15 18L9 12L15 6"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </motion.button>
-
-                {/* Nút Next */}
-                <motion.button
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
-                  onClick={(e) => {
-                    e.stopPropagation(); // NGĂN chặn đóng modal khi ấn nút điều hướng
-                    swiperInstance?.slideNext();
-                  }}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 z-[999] bg-black/30 hover:bg-black/50 backdrop-blur-sm text-white w-10 h-10 rounded-full flex items-center justify-center p-0 border-none outline-none leading-none transition-all active:scale-90 shadow-md pointer-events-auto"
-                  aria-label="Next image"
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M9 6L15 12L9 18"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </motion.button>
-              </>
-            )}
-          </AnimatePresence>
 
           {/* Khu vực hiển thị Hình ảnh */}
           <div className="w-full h-full">
