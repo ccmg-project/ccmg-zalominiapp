@@ -57,11 +57,11 @@ const BottomNav: React.FC<BottomNavProps> = ({
   });
 
   const handleNavChange = (key: string) => {
+    onChange(key);
+
     const currentIndex = items.findIndex((item) => item.key === activeTab);
     const newIndex = items.findIndex((item) => item.key === key);
     const direction = newIndex > currentIndex ? "forward" : "backward";
-
-    onChange(key);
 
     // Navigate to the corresponding route
     const routeMap: Record<string, string> = {

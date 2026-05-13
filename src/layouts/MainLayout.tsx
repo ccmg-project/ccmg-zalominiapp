@@ -21,6 +21,7 @@ import { shouldShowBottomNav } from "@/constants/navConfig";
 import { AuthProvider } from "@/contexts";
 import { examApi } from "@/api/examApi";
 import HomePage from "@/pages/home/Home";
+import { mockCourses } from "@/mock/data";
 import {
   Account,
   CustomerSupport,
@@ -65,6 +66,17 @@ const AppContent = () => {
   // Prefetch exam list khi app khởi động — warm cache trước khi user vào tab Đề Thi
   useEffect(() => {
     examApi.getList().catch(() => {});
+  }, []);
+
+  // Giúp ảnh xuất hiện ngay tích tắc
+  useEffect(() => {
+    const preloadCourses = mockCourses.slice(0, 12);
+    preloadCourses.forEach((course) => {
+      if (course.thumbnail) {
+        const img = new Image();
+        img.src = course.thumbnail;
+      }
+    });
   }, []);
 
   // Routes yêu cầu đăng nhập → show modal khi session hết hạn

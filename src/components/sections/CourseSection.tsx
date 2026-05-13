@@ -145,57 +145,50 @@ const CourseSection: React.FC<CourseSectionProps> = memo(
           />
         </Box>
 
-        {/* Course Grid */}
-        <Box
-          className="mt-5 grid grid-cols-1 gap-3 transform-gpu"
-          style={{ WebkitOverflowScrolling: "touch" }}
-        >
-          {activeCourses.length > 0 ? (
-            activeCourses.map((course, index) => (
-              <CourseCard
-                key={`${course.title}-${index}`}
-                course={course}
-                onClick={() => {
-                  // Find the actual index in the original mockCourses array
-                  const originalIndex = mockCourses.findIndex(
-                    (c) =>
-                      c.title === course.title && c.source === course.source,
-                  );
-                  if (
-                    course.source === ("RETSAT" as string) &&
-                    originalIndex !== -1
-                  ) {
-                    navigate(`/courses/${originalIndex}`);
-                  } else {
-                    onCourseClick?.(course.title);
-                  }
-                }}
-                // onClick={() => onCourseClick?.(course.title)}
-              />
-            ))
-          ) : (
-            <Box className="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-300">
-              <Text className="text-gray-400 mb-2">
-                {t("courses.noCoursesFound")}
-              </Text>
-              <Text
-                className="text-blue-500 text-sm font-medium cursor-pointer"
-                onClick={() => {
-                  setFilters({
-                    source: sources[0] || "",
-                    price: [],
-                    level: [],
-                    mode: [],
-                    language: [],
-                  });
-                  if (sources.length > 0) setActiveTab(sources[0]);
-                }}
-              >
-                {t("courses.clearFilters")}
-              </Text>
-            </Box>
-          )}
-        </Box>
+      {/* Course Grid */}
+      <Box className="mt-5 grid grid-cols-1 gap-3">
+        {activeCourses.length > 0 ? (
+          activeCourses.map((course, index) => (
+            <CourseCard
+              key={`${course.title}-${index}`}
+              course={course}
+              onClick={() => {
+                // Find the actual index in the original mockCourses array
+                const originalIndex = mockCourses.findIndex(
+                  (c) => c.title === course.title && c.source === course.source,
+                );
+                if ((course.source as string) === "RETSAT" && originalIndex !== -1) {
+                  navigate(`/courses/${originalIndex}`);
+                } else {
+                  onCourseClick?.(course.title);
+                }
+              }}
+              // onClick={() => onCourseClick?.(course.title)}
+            />
+          ))
+        ) : (
+          <Box className="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+            <Text className="text-gray-400 mb-2">
+              {t("courses.noCoursesFound")}
+            </Text>
+            <Text
+              className="text-blue-500 text-sm font-medium cursor-pointer"
+              onClick={() => {
+                setFilters({
+                  source: sources[0] || "",
+                  price: [],
+                  level: [],
+                  mode: [],
+                  language: [],
+                });
+                if (sources.length > 0) setActiveTab(sources[0]);
+              }}
+            >
+              {t("courses.clearFilters")}
+            </Text>
+          </Box>
+        )}
+      </Box>
 
         {/* Filter Sidebar */}
         <CourseFilter
