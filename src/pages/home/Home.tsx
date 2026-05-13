@@ -3,7 +3,7 @@ import { Page, Box } from "zmp-ui";
 import { NavigationDrawer } from "@/components/drawer";
 import { HomeHeader, AnnouncementBar, QuickActions } from "@/components/home";
 import { BannerSection, CourseSection } from "@/components/sections";
-import { mockBanners } from "@/mock/data";
+// import { mockBanners } from "@/mock/data";
 import { useAnnouncements } from "@/hooks/useAnnouncements";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { designSystem } from "@/constants/designSystem";
@@ -16,24 +16,30 @@ import {
 } from "@/components/common/useDevModal";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { DesignedBy } from "@/components/common";
+import { useBanners } from "@/hooks/useBanners";
 
 const HomePage = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const { announcements } = useAnnouncements();
   const { scrollContainerRef, handleScroll } = useScrollToTop(300);
 
+  // Tải động danh sách banner từ MongoDB
+  const { banners, loading: bannersLoading } = useBanners("HOME");
+
   // Start Tour
   useEffect(() => {
     TourService.start("home");
   }, []);
 
-  // Preload banners
+  // Preload banners - Theo dõi sự thay đổi của banners thật từ API
   useEffect(() => {
-    mockBanners.forEach((banner) => {
-      const img = new Image();
-      img.src = banner.imageUrl;
-    });
-  }, []);
+    if (banners && banners.length > 0) {
+      banners.forEach((banner) => {
+        const img = new Image();
+        img.src = banner.imageUrl;
+      });
+    }
+  }, [banners]);
 
   // SỬA TẠI ĐÂY: Lấy đúng các thuộc tính mà Hook trả về
   const { visible, showDevModal, hideDevModal } = useDevModal();
@@ -63,8 +69,11 @@ const HomePage = () => {
         onScroll={onScroll}
         className="flex-1 overflow-y-auto pb-20 no-scrollbar"
       >
-        {/* Informational Banners */}
-        <BannerSection data={mockBanners as any} />
+        {/* Informational Banners - Hiển thị Skeleton mượt mà khi tải */}
+        <BannerSection 
+          data={banners as any} 
+          loading={bannersLoading}
+        />
 
         <QuickActions />
         {/* SỬA TẠI ĐÂY: Dùng showDevModal thay cho showComingSoon */}

@@ -99,6 +99,11 @@ export const API_ENDPOINTS = {
   REGISTRATION: {
     BASE: "/v1/registration",
   },
+
+  // Banners
+  BANNERS: {
+    ACTIVE: "/v1/banners/active",
+  },
 } as const;
 
 export default API_ENDPOINTS;
