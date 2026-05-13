@@ -1,11 +1,8 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
+import { useHybridMarquee } from "@/hooks/useHybridMarquee";
 import { Box, Text } from "zmp-ui";
-
 import api from "zmp-sdk";
 import { Announcement } from "@/types/Announcement";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, FreeMode } from "swiper/modules";
-import type { Swiper as SwiperType } from "swiper";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import DonationModal from "./DonationModal";
@@ -16,39 +13,52 @@ interface AnnouncementBarProps {
 }
 
 const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
-  const swiperRef = useRef<SwiperType | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
 
   if (data.length === 0 && !t("home.donate.announcement")) return null;
 
-  // Inject Donation slide
-  const donationAnnouncement: Announcement = {
+  // Cấu hình donation mặc định
+  const donationAnnouncement = React.useMemo<Announcement>(() => ({
     id: "donation-slide",
     title: t("home.donate.announcement"),
     actionText: t("home.donate.action"),
     isActive: true,
     priority: 999,
     targetUrl: "internal://donate",
-    type: "news", // Added missing property
-    startDate: new Date(), // Using Date object
-    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // Using Date object
-  };
+    type: "news",
+    startDate: new Date(),
+    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+  }), []);
 
-  // Create interleaved data: [Announcement, Donation, Announcement, Donation, ...]
-  const baseData: Announcement[] = [];
-  if (data.length > 0) {
-    data.forEach((item, index) => {
-      baseData.push({ ...donationAnnouncement, id: `donation-slide-${index}` });
-      baseData.push(item);
-    });
-  } else {
-    baseData.push(donationAnnouncement);
-  }
+  // Tạo mảng xen kẽ tin tức và donation
+  const baseData = React.useMemo<Announcement[]>(() => {
+    const base: Announcement[] = [];
+    if (data.length > 0) {
+      data.forEach((item, index) => {
+        base.push({ ...donationAnnouncement, id: `donation-slide-${index}` });
+        base.push(item);
+      });
+    } else {
+      base.push(donationAnnouncement);
+    }
+    return base;
+  }, [data, donationAnnouncement]);
 
-  const slides =
-    baseData.length < 5
-      ? [...baseData, ...baseData, ...baseData, ...baseData, ...baseData]
-      : baseData;
+  // Đảm bảo độ rộng dải chữ tràn màn hình cho vòng lặp
+  const slides = React.useMemo(() => {
+    const multiplyCount = Math.max(1, Math.ceil(12 / baseData.length));
+    return Array(multiplyCount).fill(baseData).flat();
+  }, [baseData]);
+
+  // Khởi chạy động cơ chuyển động hỗn hợp (Hybrid Animation Engine)
+  const {
+    containerRef,
+    innerFlexRef,
+    isHybridJSReady,
+    cssDuration,
+    handleInteractionStart,
+    handleInteractionEnd,
+  } = useHybridMarquee(slides.length);
 
   const handleAction = (item: Announcement) => {
     if (item.targetUrl === "internal://donate") {
@@ -63,11 +73,42 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
         url: item.targetUrl,
         config: { style: "bottomSheet" },
         fail: (err: unknown) => {
-          console.error("Lỗi:", err);
+          console.error("Lỗi mở Webview:", err);
         },
       });
     }
   };
+
+  // Render nhóm tin tức
+  const renderGroupItems = (groupKey: string) => (
+    <div className="flex shrink-0 items-center">
+      {slides.map((item, index) => (
+        <span
+          key={`${groupKey}-${item.id}-${index}`}
+          className="inline-flex items-center h-full px-6"
+        >
+          <Text
+            className="text-[13px] whitespace-nowrap select-none"
+            style={{ color: designSystem.colors.brand.announcement.text }}
+          >
+            {item.title}
+            {(item.actionText || item.targetUrl) && (
+              <span
+                className="text-blue-600 font-bold underline cursor-pointer ml-2"
+                onClick={(e) => {
+                  e.stopPropagation(); // Chặn lan truyền sự kiện
+                  handleAction(item);
+                }}
+              >
+                {item.actionText || t("common.viewNow")}
+              </span>
+            )}
+          </Text>
+          <span className="text-gray-400 ml-12">|</span>
+        </span>
+      ))}
+    </div>
+  );
 
   return (
     <Box
@@ -79,7 +120,7 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
         borderRadius: designSystem.borderRadius.sm,
       }}
     >
-      {/* Fixed Icon on the left */}
+      {/* Icon thông báo */}
       <div
         className="shrink-0 h-full px-3 flex items-center border-r z-10"
         style={{
@@ -87,72 +128,60 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
           borderColor: designSystem.colors.brand.announcement.border,
         }}
       >
-        <RiNotification3Fill  
+        <RiNotification3Fill
           size={18}
           className="animate-pulse"
           style={{ color: designSystem.colors.brand.announcement.icon }}
         />
       </div>
 
-      {/* Marquee Swiper */}
-      <div className="flex-1 overflow-hidden announcement-swiper">
-        <style>{`
-          .announcement-swiper .swiper-wrapper {
-            transition-timing-function: linear !important;
-          }
-        `}</style>
-        <Swiper
-          modules={[Autoplay, FreeMode]}
-          slidesPerView="auto"
-          loop={true}
-          loopAdditionalSlides={5}
-          speed={8000} // Slower, smoother speed for marquee
-          autoplay={{
-            delay: 0,
-            disableOnInteraction: false,
-          }}
-          freeMode={{
-            enabled: true,
-            momentum: false, // Prevents "flying" too far when dragged
-          }}
-          allowTouchMove={true}
-          onSwiper={(swiper) => {
-            swiperRef.current = swiper;
-          }}
+      {/* CSS Keyframe chạy độc lập trên GPU */}
+      <style>{`
+        @keyframes hybridMarquee {
+          0% { transform: translate3d(0, 0, 0); }
+          100% { transform: translate3d(-50%, 0, 0); }
+        }
+      `}</style>
+
+      {/* Vùng cuộn chữ */}
+      <div
+        ref={containerRef}
+        className="flex-1 overflow-x-auto no-scrollbar flex items-center h-full select-none cursor-grab active:cursor-grabbing"
+        style={{
+          touchAction: "pan-x", // Chỉ cuộn ngang
+          WebkitOverflowScrolling: "touch",
+          overflowX: isHybridJSReady ? "auto" : "hidden", // Khóa cuộn khi đang chạy CSS
+          willChange: "scroll-position",
+          transform: "translateZ(0)", // Tăng tốc phần cứng
+        }}
+        // Sự kiện pointer cho thao tác vuốt
+        onPointerDown={handleInteractionStart}
+        onPointerUp={handleInteractionEnd}
+        onPointerLeave={handleInteractionEnd}
+        onPointerCancel={handleInteractionEnd}
+      >
+        {/* Khối đệm hỗ trợ bàn giao CSS sang JS */}
+        <div
+          ref={innerFlexRef}
+          className="flex shrink-0 items-center h-full"
+          style={!isHybridJSReady ? {
+            animation: `hybridMarquee ${cssDuration}s linear infinite`,
+            willChange: "transform",
+          } : {}}
         >
-          {slides.map((item, index) => (
-            <SwiperSlide
-              key={`${item.id}-copy${index}`}
-              style={{ width: "auto" }}
-            >
-              <span className="inline-flex items-center h-full px-6">
-                <Text
-                  className="text-[13px] whitespace-nowrap"
-                  style={{ color: designSystem.colors.brand.announcement.text }}
-                >
-                  {item.title}
-                  {(item.actionText || item.targetUrl) && (
-                    <span
-                      className="text-blue-600 font-bold underline cursor-pointer ml-2"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleAction(item);
-                      }}
-                    >
-                      {item.actionText || t("common.viewNow")}
-                    </span>
-                  )}
-                </Text>
-                <span className="text-gray-400 ml-12">|</span>
-              </span>
-            </SwiperSlide>
-          ))}
-        </Swiper>
+          {/* Nhóm chính */}
+          {renderGroupItems("group-a")}
+          {/* Nhóm lặp nối đuôi */}
+          {renderGroupItems("group-b")}
+        </div>
       </div>
-      <DonationModal
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
-      />
+
+      {modalVisible && (
+        <DonationModal
+          visible={modalVisible}
+          onClose={() => setModalVisible(false)}
+        />
+      )}
     </Box>
   );
 };
