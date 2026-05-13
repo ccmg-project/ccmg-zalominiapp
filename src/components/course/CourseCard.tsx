@@ -7,10 +7,7 @@ import { t } from "@/i18n";
 import CustomButton from "@/components/drawer/CustomButton";
 import { designSystem } from "@/constants/designSystem";
 import {
-  RiMapPinLine,
   RiExternalLinkLine,
-  RiUser3Line,
-  RiCalendarLine,
 } from "@remixicon/react";
 
 interface CourseCardProps {
@@ -20,7 +17,6 @@ interface CourseCardProps {
 
 const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
   const [modalVisible, setModalVisible] = useState(false);
-  const [loaded, setLoaded] = useState(false);
 
   const handleCardClick = () => {
     if (course.link) {
@@ -45,17 +41,12 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
         onClick={handleCardClick}
         className="relative w-full aspect-[2/1] rounded-2xl overflow-hidden shadow-lg cursor-pointer group"
       >
-        {/* Background Image Skeleton */}
-        {!loaded && (
-          <div className="absolute inset-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 animate-pulse" />
-        )}
         <img
           src={course.thumbnail}
           alt={course.title}
           decoding="async"
-          loading="eager"
+          loading="lazy"
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-          onLoad={() => setLoaded(true)}
         />
 
         {/* Source Badge (Top Left) */}
@@ -87,26 +78,26 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
           </Text>
           
           {/* Instructor (New) */}
-          {course.instructor && (
+          {/* {course.instructor && (
             <Box className="flex items-center gap-1.5 text-gray-300 mb-2">
               <RiUser3Line size={14} style={{ color: designSystem.colors.brand.accent }} />
               <Text className="text-[11px] font-medium italic opacity-90">
                 {course.instructor}
               </Text>
             </Box>
-          )}
+          )} */}
 
           <Box className="flex items-center justify-between mt-1 gap-4">
             <Box className="flex flex-wrap items-center gap-x-3 gap-y-1 text-gray-300 text-[11px] overflow-hidden">
               {/* Start Date (New) */}
-              {course.startDate && (
+              {/* {course.startDate && (
                 <Box className="flex items-center gap-1 whitespace-nowrap flex-shrink-0">
                   <RiCalendarLine size={12} />
                   <span>{course.startDate}</span>
                 </Box>
-              )}
+              )} */}
               {/* Mode */}
-              {course.learningMode && (
+              {/* {course.learningMode && (
                 <Box className="flex items-center gap-1 whitespace-nowrap flex-shrink-0">
                   {course.startDate && (
                     <span className="w-1 h-1 rounded-full bg-gray-400"></span>
@@ -114,7 +105,7 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
                   <RiMapPinLine size={12} />
                   <span>{course.learningMode}</span>
                 </Box>
-              )}
+              )} */}
               {/* Level */}
               {course.level && (
                 <Box className="flex items-center gap-1 whitespace-nowrap flex-shrink-0">
@@ -159,61 +150,63 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
         </Box>
       </Box>
 
-      <Modal
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
-        mask
-        className="premium-modal"
-      >
-        <Box className="p-4 flex flex-col items-center text-center">
-          <Box
-            style={{ backgroundColor: designSystem.colors.brand.blueLight }}
-            className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
-          >
-            <RiExternalLinkLine
-              size={32}
-              style={{ color: designSystem.colors.brand.blue }}
-            />
-          </Box>
-          <Text
-            style={{ color: designSystem.colors.brand.primary }}
-            className="text-lg font-bold mb-2"
-          >
-            {t("courses.modal.viewOnWebsite")}
-          </Text>
-          <Text className="text-gray-500 text-[13px] leading-relaxed mb-6">
-            {t("courses.modal.redirecting")}{" "}
-            <span
-              className="font-bold"
-              style={{ color: designSystem.colors.brand.blue }}
+      {modalVisible && (
+        <Modal
+          visible={modalVisible}
+          onClose={() => setModalVisible(false)}
+          mask
+          className="premium-modal"
+        >
+          <Box className="p-4 flex flex-col items-center text-center">
+            <Box
+              style={{ backgroundColor: designSystem.colors.brand.blueLight }}
+              className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
             >
-              {course.source}
-            </span>{" "}
-            {t("courses.modal.forDetail")}
-            <span
-              style={{ color: designSystem.colors.brand.blue }}
-              className="font-bold"
+              <RiExternalLinkLine
+                size={32}
+                style={{ color: designSystem.colors.brand.blue }}
+              />
+            </Box>
+            <Text
+              style={{ color: designSystem.colors.brand.primary }}
+              className="text-lg font-bold mb-2"
             >
-              {" "}
-              "{course.title}"
-            </span>
-            .
-          </Text>
-          <Box className="flex flex-col w-full gap-2">
-            <CustomButton
-              label={t("courses.modal.continue")}
-              onClick={handleConfirmLink}
-              style={{ backgroundColor: designSystem.colors.brand.blue }}
-              className="!text-white"
-            />
-            <CustomButton
-              label={t("common.back")}
-              onClick={() => setModalVisible(false)}
-              className="bg-transparent !text-gray-400 shadow-none border-none"
-            />
+              {t("courses.modal.viewOnWebsite")}
+            </Text>
+            <Text className="text-gray-500 text-[13px] leading-relaxed mb-6">
+              {t("courses.modal.redirecting")}{" "}
+              <span
+                className="font-bold"
+                style={{ color: designSystem.colors.brand.blue }}
+              >
+                {course.source}
+              </span>{" "}
+              {t("courses.modal.forDetail")}
+              <span
+                style={{ color: designSystem.colors.brand.blue }}
+                className="font-bold"
+              >
+                {" "}
+                "{course.title}"
+              </span>
+              .
+            </Text>
+            <Box className="flex flex-col w-full gap-2">
+              <CustomButton
+                label={t("courses.modal.continue")}
+                onClick={handleConfirmLink}
+                style={{ backgroundColor: designSystem.colors.brand.blue }}
+                className="!text-white"
+              />
+              <CustomButton
+                label={t("common.back")}
+                onClick={() => setModalVisible(false)}
+                className="bg-transparent !text-gray-400 shadow-none border-none"
+              />
+            </Box>
           </Box>
-        </Box>
-      </Modal>
+        </Modal>
+      )}
     </React.Fragment>
   );
 };
