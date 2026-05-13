@@ -153,7 +153,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({
                 const originalIndex = mockCourses.findIndex(
                   (c) => c.title === course.title && c.source === course.source,
                 );
-                if (course.source === "RETSAT" && originalIndex !== -1) {
+                if ((course.source as string) === "RETSAT" && originalIndex !== -1) {
                   navigate(`/courses/${originalIndex}`);
                 } else {
                   onCourseClick?.(course.title);

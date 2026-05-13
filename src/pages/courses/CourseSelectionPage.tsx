@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import { Page, Box } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { mockCourses } from "@/mock/data";
