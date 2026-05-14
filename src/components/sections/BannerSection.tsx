@@ -29,7 +29,9 @@ const BannerSection: React.FC<BannerSectionProps> = ({
   data = [],
   onActionClick,
 }) => {
-  const [loadedImages, setLoadedImages] = useState<Record<string | number, boolean>>({});
+  const [loadedImages, setLoadedImages] = useState<
+    Record<string | number, boolean>
+  >({});
   const { openViewer, viewerProps } = useImageViewer();
 
   const handleImageLoad = (id: string | number) => {
@@ -42,7 +44,6 @@ const BannerSection: React.FC<BannerSectionProps> = ({
     }
     openViewer(index);
   };
-
 
   if (!data || data.length === 0) {
     return null;
@@ -65,7 +66,7 @@ const BannerSection: React.FC<BannerSectionProps> = ({
           disableOnInteraction: false,
         }}
         pagination={{ clickable: true }}
-        className="h-48 w-full"
+        className="h-48 w-full banner-swiper-container"
       >
         {data.map((banner, index) => (
           <SwiperSlide key={banner.id}>
@@ -89,16 +90,54 @@ const BannerSection: React.FC<BannerSectionProps> = ({
         ))}
       </Swiper>
 
+      <style>{`
+        /* Loại bỏ hoàn toàn mask bao quanh, trả lại giao diện thanh thoát */
+        .banner-swiper-container .swiper-pagination {
+          background: transparent !important; 
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          box-shadow: none !important;
+          padding: 0 !important;
+          
+          bottom: 12px !important;
+          width: auto !important;
+          left: 50% !important;
+          transform: translateX(-50%) !important;
+          
+          display: flex !important;
+          align-items: center;
+          justify-content: center;
+          line-height: 0;
+        }
+
+        /* Chấm tĩnh: Trắng sữa trong suốt + Bóng đổ chống chìm */
+        .banner-swiper-container .swiper-pagination-bullet {
+          width: 6px;
+          height: 6px;
+          background-color: rgba(255, 255, 255, 0.8) !important; /* Trắng trong trẻo */
+          opacity: 1;
+          margin: 0 3.5px !important;
+          transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+          border-radius: 999px;
+          
+          /* Bóng đổ viền mảnh tự nhiên để nổi bật trên nền trắng */
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); 
+        }
+
+        /* Thanh kẹo Active: Xanh thương hiệu (#2F5D8A) thuần khiết */
+        .banner-swiper-container .swiper-pagination-bullet-active {
+          width: 16px !important;
+          background-color: #2F5D8A !important; /* 🌟 Xanh thương hiệu đồng bộ Bottom Nav */
+          
+          /* Loại bỏ viền trắng, chỉ giữ lại bóng đổ nổi khối nhẹ */
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+        }
+      `}</style>
+
       {/* Component hiển thị popup zoom siêu mượt mới */}
-      <SmoothImageViewer
-        {...viewerProps}
-        images={viewerImages}
-      />
+      <SmoothImageViewer {...viewerProps} images={viewerImages} />
     </Box>
   );
 };
 
 export default BannerSection;
-
-
-

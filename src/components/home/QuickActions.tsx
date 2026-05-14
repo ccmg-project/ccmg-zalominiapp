@@ -8,10 +8,7 @@ import {
   DevModalComponent,
 } from "@/components/common/useDevModal";
 import {
-  RiPencilLine,
-  RiFileTextLine,
   RiTimeLine,
-  RiCustomerService2Line,
   RiCloseCircleLine,
   RiBookmarkLine,
   RiFileList3Line,
@@ -34,22 +31,6 @@ export const QuickActions: React.FC = () => {
   const { visible, showDevModal, hideDevModal } = useDevModal();
 
   const QUICK_ACTIONS: QuickActionItem[] = [
-    {
-      id: "exam",
-      label: t("home.quickActions.exam"),
-      icon: RiPencilLine,
-      path: "/exam",
-      bgColor: "#E0F2FE", // Sky 100
-      iconColor: "#0369A1", // Sky 700
-    },
-    {
-      id: "essay",
-      label: t("home.quickActions.essay"),
-      icon: RiFileTextLine,
-      path: "/essay",
-      bgColor: "#F0FDF4", // Green 100
-      iconColor: "#15803D", // Green 700
-    },
     {
       id: "wrongQuestions",
       label: t("home.quickActions.wrongQuestions"),
@@ -110,7 +91,7 @@ export const QuickActions: React.FC = () => {
 
   return (
     <Box id="tour-categories" className="px-4 py-4">
-      <Box className="grid grid-cols-4 gap-2">
+      <Box className="grid grid-cols-3 gap-3">
         {QUICK_ACTIONS.map((action) => {
           const IconComponent = action.icon;
           return (
