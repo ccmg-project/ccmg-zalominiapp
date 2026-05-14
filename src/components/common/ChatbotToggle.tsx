@@ -178,9 +178,14 @@ export const ChatbotToggle = () => {
   return (
     <>
       {/* Transparent overlay blocks all pointer events on the page while dragging */}
-      {isDragging && (
-        <div className="fixed inset-0 z-[58]" style={{ touchAction: "none" }} />
-      )}
+      <div 
+        className="fixed inset-0 z-[58]" 
+        style={{ 
+          touchAction: "none",
+          pointerEvents: isDragging ? "auto" : "none",
+          visibility: isDragging ? "visible" : "hidden"
+        }} 
+      />
 
       {/* Dismiss zone — fixed bottom center, no conflicting transform */}
       <AnimatePresence>
@@ -192,7 +197,11 @@ export const ChatbotToggle = () => {
             exit={{ opacity: 0, scale: 0.7 }}
             transition={{ duration: 0.2 }}
             className="fixed inset-x-0 z-[59] flex flex-col items-center gap-1 pointer-events-none"
-            style={{ bottom: DISMISS_ZONE_BOTTOM - 28 }}
+            style={{ 
+              bottom: DISMISS_ZONE_BOTTOM - 28,
+              willChange: "opacity, transform",
+              backfaceVisibility: "hidden"
+            }}
           >
             <motion.div
               animate={{ scale: isOverDismissZone ? 1.2 : 1 }}
@@ -201,13 +210,19 @@ export const ChatbotToggle = () => {
               style={{
                 backgroundColor: isOverDismissZone ? "#ef4444" : "rgba(32,34,68,0.6)",
                 boxShadow: isOverDismissZone ? "0 0 0 8px rgba(239,68,68,0.2)" : "none",
+                willChange: "transform, background-color, box-shadow"
               }}
             >
               <RiCloseLine size={24} color="white" />
             </motion.div>
             <span
               className="text-[11px] font-medium px-2 py-0.5 rounded-full"
-              style={{ backgroundColor: "rgba(32,34,68,0.6)", color: "white" }}
+              style={{ 
+                backgroundColor: "rgba(32,34,68,0.6)", 
+                color: "white",
+                backfaceVisibility: "hidden",
+                WebkitFontSmoothing: "antialiased"
+              }}
             >
               Thả để ẩn
             </span>
@@ -243,6 +258,8 @@ export const ChatbotToggle = () => {
               width: 36,
               height: 36,
               touchAction: "none", // Prevent scroll while dragging
+              willChange: "transform", // Cố định layer GPU, tránh lỗi xé ảnh (streak)
+              backfaceVisibility: "hidden",
             }}
           >
             <img src={chatbotLogo} alt="Chatbot" className="w-6 h-6 object-contain pointer-events-none" />
@@ -261,7 +278,7 @@ export const ChatbotToggle = () => {
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{
               opacity: state.isOpen ? 0 : (isInactive && !isTourHighlit) ? 0.4 : 1,
-              scale: 1,
+              scale: isOverDismissZone ? 0.75 : 1,
             }}
             exit={{ opacity: 0, scale: 0.3 }}
             transition={{ duration: 0.25 }}
@@ -270,7 +287,8 @@ export const ChatbotToggle = () => {
               y,
               pointerEvents: state.isOpen ? "none" : "auto",
               touchAction: "none",
-              scale: isOverDismissZone ? 0.75 : 1,
+              backfaceVisibility: "hidden", // Fix lỗi nhòe ảnh khi kéo
+              willChange: "transform", // Tối ưu phần cứng khi kéo
             }}
             onDragStart={handleDragStart}
             onDrag={handleDrag}
@@ -284,7 +302,11 @@ export const ChatbotToggle = () => {
             <img
               src={chatbotLogo}
               alt="CCMG Chatbot"
-              className="w-full h-full object-contain drop-shadow-lg"
+              className="w-full h-full object-contain"
+              style={{
+                filter: "drop-shadow(0 10px 15px rgba(0,0,0,0.1))",
+                willChange: "transform, filter",
+              }}
             />
           </motion.div>
         )}
