@@ -1,14 +1,16 @@
 import { useState, useEffect, useCallback } from "react";
+import { useAtom } from "jotai";
 import { bannerApi } from "@/api/bannerApi";
 import { Banner } from "@/types/Banner";
+import { bannersAtom } from "@/state/bannerState";
 
 /**
  * Hook quản lý state và tải danh sách Banner từ backend API
  * @param position Vị trí hiển thị Banner (Mặc định: "HOME")
  */
 export const useBanners = (position: string = "HOME") => {
-  const [banners, setBanners] = useState<Banner[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [banners, setBanners] = useAtom(bannersAtom);
+  const [loading, setLoading] = useState<boolean>(banners.length === 0);
   const [error, setError] = useState<Error | null>(null);
 
   const fetchBanners = useCallback(async () => {
