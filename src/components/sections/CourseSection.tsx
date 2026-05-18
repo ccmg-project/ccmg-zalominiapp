@@ -211,6 +211,6 @@ const CourseSection: React.FC<CourseSectionProps> = memo(
       />
     </Box>
   );
-};
+});
 
 export default CourseSection;
