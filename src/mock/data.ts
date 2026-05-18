@@ -184,7 +184,7 @@ export const mockCourses: Course[] = [
     price: "FREE",
     level: "Professional",
     lessons: null,
-    // learningMode: "Hybrid",
+    learningMode: "Online",
     language: "English",
     thumbnail:
       "https://d1ag5lbwvw0u26.cloudfront.net/common-images/Feng_Shui_Vastu_Shastra_and_Their_Impact_on_Real_Estate_Value_roeiha_pgrb2s.jpg"
@@ -197,7 +197,7 @@ export const mockCourses: Course[] = [
     price: "1,290 Baht/Per",
     level: "Professional",
     lessons: null,
-    // learningMode: "Offline",
+    learningMode: "Offline",
     language: "Thai",
     thumbnail:
       "https://d1ag5lbwvw0u26.cloudfront.net/common-images/Property_Trend_Legal_Guide_in_Phuket_2026_vos71i_bnujcl.jpg",
@@ -210,7 +210,7 @@ export const mockCourses: Course[] = [
     price: "990 Baht/Per",
     level: "Seminar",
     lessons: null,
-    // learningMode: "Offline",
+    learningMode: "Offline",
     language: "Thai",
     thumbnail:
       "https://d1ag5lbwvw0u26.cloudfront.net/common-images/Property_Trend_Legal_Guide_in_Pattaya_2026_luvkid_xl5kky.jpg",
@@ -223,7 +223,7 @@ export const mockCourses: Course[] = [
     price: "990 Baht/Per",
     level: "Professional",
     lessons: null,
-    // learningMode: "Offline",
+    learningMode: "Offline",
     language: "Thai",
     thumbnail:
       "https://d1ag5lbwvw0u26.cloudfront.net/common-images/Property_Trend_Legal_Guide_in_Chiang_Mai_2026_bptlbw_xhd8zc.jpg",
@@ -236,7 +236,7 @@ export const mockCourses: Course[] = [
     price: "990 Baht/Per",
     level: "Professional",
     lessons: null,
-    // learningMode: "Offline",
+    learningMode: "Offline",
     language: "Thai",
     thumbnail:
       "https://d1ag5lbwvw0u26.cloudfront.net/common-images/Property_Trend_Legal_Guide_in_Khon_Kaen_2026_wmoges_tphjno.jpg",
@@ -249,7 +249,7 @@ export const mockCourses: Course[] = [
     price: "990 Baht/Per",
     level: "Professional",
     lessons: null,
-    // learningMode: "Offline",
+    learningMode: "Offline",
     language: "Thai",
     thumbnail:
      "https://d1ag5lbwvw0u26.cloudfront.net/common-images/Property_Trend_Legal_Guide_in_Bangkok_2026_peofqg_i4u3cy.jpg"
