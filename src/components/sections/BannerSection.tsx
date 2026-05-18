@@ -8,7 +8,8 @@ import "swiper/css";
 import "swiper/css/pagination";
 
 export interface Banner {
-  id: string | number;
+  // id?: string | number;
+  _id?: string; // Hỗ trợ ID từ MongoDB
   imageUrl: string;
   title?: string;
   subtitle?: string;
@@ -18,6 +19,7 @@ export interface Banner {
 
 interface BannerSectionProps {
   data: Banner[];
+  loading?: boolean; // Thêm cờ quản lý trạng thái đang tải
   onActionClick?: (banner: Banner) => void;
 }
 
@@ -27,12 +29,13 @@ interface BannerSectionProps {
  */
 const BannerSection: React.FC<BannerSectionProps> = ({
   data = [],
+  loading = false,
   onActionClick,
 }) => {
-  const [loadedImages, setLoadedImages] = useState<Record<string | number, boolean>>({});
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
   const { openViewer, viewerProps } = useImageViewer();
 
-  const handleImageLoad = (id: string | number) => {
+  const handleImageLoad = (id: string) => {
     setLoadedImages((prev) => ({ ...prev, [id]: true }));
   };
 
@@ -43,7 +46,19 @@ const BannerSection: React.FC<BannerSectionProps> = ({
     openViewer(index);
   };
 
+  // 1. HIỂN THỊ SKELETON (KHUNG CHỜ) KHI ĐANG TẢI API ĐỂ CHỐNG GIẬT TRANG (CLS)
+  if (loading) {
+    return (
+      <Box className="mt-4 mx-4 h-48 rounded-[20px] overflow-hidden shadow-lg shadow-gray-100 bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 animate-pulse relative">
+        {/* Mô phỏng hiệu ứng sáng mờ nhẹ nhàng */}
+        {/* <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-xs font-medium tracking-wider opacity-40">
+          ĐANG TẢI BANNERS...
+        </div> */}
+      </Box>
+    );
+  }
 
+  // Nếu không đang tải mà cũng không có dữ liệu thì ẩn hoàn toàn
   if (!data || data.length === 0) {
     return null;
   }
@@ -61,32 +76,37 @@ const BannerSection: React.FC<BannerSectionProps> = ({
         slidesPerView={1}
         loop={data.length > 1}
         autoplay={{
-          delay: 3000,
+          delay: 4000,
           disableOnInteraction: false,
         }}
         pagination={{ clickable: true }}
         className="h-48 w-full"
       >
-        {data.map((banner, index) => (
-          <SwiperSlide key={banner.id}>
-            <div
-              className="relative w-full h-full bg-gray-100 overflow-hidden cursor-pointer"
-              onClick={() => handleBannerClick(index, banner)}
-            >
-              {!loadedImages[banner.id] && (
-                <div className="absolute inset-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 animate-pulse" />
-              )}
+        {data.map((banner, index) => {
+          // Phòng thủ an toàn: Nếu banner._id bị trống thì dùng chỉ số index để làm key, tránh trùng 'undefined'
+          const itemId = banner._id || String(index);
 
-              <img
-                src={banner.imageUrl}
-                alt={banner.title || "Banner"}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 active:scale-95"
-                loading={index === 0 ? "eager" : "lazy"}
-                onLoad={() => handleImageLoad(banner.id)}
-              />
-            </div>
-          </SwiperSlide>
-        ))}
+          return (
+            <SwiperSlide key={itemId}>
+              <div
+                className="relative w-full h-full bg-gray-100 overflow-hidden cursor-pointer"
+                onClick={() => handleBannerClick(index, banner)}
+              >
+                {!loadedImages[itemId] && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 animate-pulse" />
+                )}
+
+                <img
+                  src={banner.imageUrl}
+                  alt={banner.title || "Banner"}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 active:scale-95"
+                  loading={index === 0 ? "eager" : "lazy"}
+                  onLoad={() => handleImageLoad(itemId)}
+                />
+              </div>
+            </SwiperSlide>
+          );
+        })}
       </Swiper>
 
       {/* Component hiển thị popup zoom siêu mượt mới */}

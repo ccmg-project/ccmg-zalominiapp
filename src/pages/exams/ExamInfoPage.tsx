@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { examApi } from "@/api/examApi";
+import { bannerApi } from "@/api/bannerApi";
 import { IExam } from "@/types/Exam";
 
 import { HistorySection } from "@/components/exams";
@@ -12,6 +13,8 @@ import { t, getCurrentLanguage } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
 import { BANNERIMAGES } from "@/mock/data";
 import { RiTimeLine, RiQuestionLine, RiAlertLine } from "@remixicon/react";
+import { useAtomValue } from "jotai";
+import { bannersAtom } from "@/state/bannerState";
 
 const ExamInfoPage = () => {
   const { examId } = useParams();
@@ -24,16 +27,28 @@ const ExamInfoPage = () => {
 
   const [exam, setExam] = useState<IExam | null>(null);
   const [historyData, setHistoryData] = useState<any[]>([]);
+
+  // Lấy dữ liệu từ Cache/LocalStorage và chọn ảnh ngẫu nhiên (ổn định theo examId)
+  const cachedBanners = useAtomValue(bannersAtom);
+  const bannerUrl = useMemo(() => {
+    if (cachedBanners.length > 0) {
+      // Sử dụng examId để tạo seed ngẫu nhiên nhưng ổn định (tùy chọn)
+      // Ở đây dùng random đơn giản nhưng ổn định trong suốt vòng đời component
+      const randomIndex = Math.floor(Math.random() * cachedBanners.length);
+      return cachedBanners[randomIndex].imageUrl;
+    }
+    return BANNERIMAGES[0];
+  }, [examId, cachedBanners.length]);
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Random Banner Image (Stable mapped to examId)
+  // State quản lý việc load ảnh
   const [bannerLoaded, setBannerLoaded] = useState(false);
-  const randomBanner = useMemo(() => {
-    const randomIndex = Math.floor(Math.random() * BANNERIMAGES.length);
-    setBannerLoaded(false); // Reset when banner changes
-    return BANNERIMAGES[randomIndex];
-  }, [examId]);
+
+  useEffect(() => {
+    setBannerLoaded(false); // Reset khi banner thay đổi
+  }, [bannerUrl]);
 
   // Resume State
   const [hasSavedSession, setHasSavedSession] = useState(false);
@@ -69,12 +84,17 @@ const ExamInfoPage = () => {
 
       try {
         if (!exam) setIsLoading(true);
-        const [examDetailData, historyResponse] = await Promise.all([
-          examApi.getDetail(examId, courseId),
-          isAuthenticated
-            ? examApi.getHistoryByExam(examId)
-            : Promise.resolve([]),
-        ]);
+        const [examDetailData, historyResponse, bannerResponse] =
+          await Promise.all([
+            examApi.getDetail(examId, courseId),
+            isAuthenticated
+              ? examApi.getHistoryByExam(examId)
+              : Promise.resolve([]),
+            bannerApi.getActiveBanners("HOME"),
+          ]);
+
+        // Ghi chú: Dữ liệu banner mới sẽ được useBanners hook cập nhật vào atom ngầm
+        // Ở đây chúng ta chỉ lấy dữ liệu đã có sẵn trong atom để hiển thị tức thì
 
         if (examDetailData) {
           setExam(examDetailData);
@@ -83,19 +103,26 @@ const ExamInfoPage = () => {
             // Map backend data to HistoryItemProps
             const mappedHistory = historyResponse.map((item: any) => {
               const percentage =
-                item.score !== undefined 
-                  ? item.score 
+                item.score !== undefined
+                  ? item.score
                   : item.percentage ||
                     (item.totalQuestions > 0
-                      ? ((item.correctCount || item.correctQuestions || 0) / item.totalQuestions) * 100
+                      ? ((item.correctCount || item.correctQuestions || 0) /
+                          item.totalQuestions) *
+                        100
                       : 0);
 
               return {
                 id: item.id || item._id,
                 date: new Date(
-                  item.submissionTime || item.submittedAt || item.createdAt || Date.now()
-                ).toLocaleDateString(currentLang === "vi" ? "vi-VN" : "en-US", {
-                }),
+                  item.submissionTime ||
+                    item.submittedAt ||
+                    item.createdAt ||
+                    Date.now(),
+                ).toLocaleDateString(
+                  currentLang === "vi" ? "vi-VN" : "en-US",
+                  {},
+                ),
                 score: item.correctCount || item.correctQuestions || 0,
                 totalScore: item.totalQuestions,
                 result: percentage >= 70 ? "pass" : "fail",
@@ -228,8 +255,8 @@ const ExamInfoPage = () => {
             )}
 
             <ZoomableImage
-              src={randomBanner}
-              alt="Exam Banner"
+              src={bannerUrl || BANNERIMAGES[0]}
+              alt={exam?.name || "Exam Banner"}
               className={`w-full h-full object-cover transition-opacity duration-700 ${
                 bannerLoaded ? "opacity-100" : "opacity-0"
               }`}
@@ -254,7 +281,8 @@ const ExamInfoPage = () => {
               className="rounded-2xl p-4 flex items-center gap-3"
               style={{
                 backgroundColor: designSystem.colors.brand.info.amber.bg,
-                boxShadow: "0 4px 16px -4px rgba(245,158,11,0.25), 0 1px 4px rgba(0,0,0,0.05)",
+                boxShadow:
+                  "0 4px 16px -4px rgba(245,158,11,0.25), 0 1px 4px rgba(0,0,0,0.05)",
                 border: `1.5px solid ${designSystem.colors.brand.info.amber.icon}`,
               }}
             >
@@ -262,16 +290,26 @@ const ExamInfoPage = () => {
               <Box className="relative flex-shrink-0">
                 <Box
                   className="w-10 h-10 rounded-full flex items-center justify-center"
-                  style={{ backgroundColor: designSystem.colors.brand.info.amber.iconBg }}
+                  style={{
+                    backgroundColor:
+                      designSystem.colors.brand.info.amber.iconBg,
+                  }}
                 >
-                  <RiAlertLine size={22} style={{ color: designSystem.colors.brand.info.amber.iconDark }} />
+                  <RiAlertLine
+                    size={22}
+                    style={{
+                      color: designSystem.colors.brand.info.amber.iconDark,
+                    }}
+                  />
                 </Box>
               </Box>
 
               <Box className="flex-1 min-w-0">
                 <Text
                   className="text-xs font-black uppercase tracking-wider mb-0.5"
-                  style={{ color: designSystem.colors.brand.info.amber.textDark }}
+                  style={{
+                    color: designSystem.colors.brand.info.amber.textDark,
+                  }}
                 >
                   {t("quiz.modals.resume.title")}
                 </Text>
