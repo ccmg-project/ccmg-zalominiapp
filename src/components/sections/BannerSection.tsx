@@ -80,7 +80,7 @@ const BannerSection: React.FC<BannerSectionProps> = ({
           disableOnInteraction: false,
         }}
         pagination={{ clickable: true }}
-        className="h-48 w-full"
+        className="w-full aspect-video h-auto"
       >
         {data.map((banner, index) => {
           // Phòng thủ an toàn: Nếu banner._id bị trống thì dùng chỉ số index để làm key, tránh trùng 'undefined'
