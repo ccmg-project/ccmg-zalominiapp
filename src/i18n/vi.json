@@ -404,7 +404,15 @@
       "continue": "Làm tiếp"
     },
     "review": {
-      "backToQuiz": "QUAY LẠI LÀM BÀI"
+      "backToQuiz": "QUAY LẠI LÀM BÀI",
+      "titleHistory": "Chi tiết bài làm",
+      "titleQuiz": "Tổng quan bài làm",
+      "correct": "Trả lời đúng",
+      "incorrect": "Trả lời sai",
+      "unanswered": "Chưa trả lời",
+      "unviewed": "Chưa xem",
+      "answered": "Đã trả lời",
+      "viewedUnanswered": "Đã xem & chưa trả lời"
     },
     "result": {
       "title": "Kết quả trắc nghiệm",

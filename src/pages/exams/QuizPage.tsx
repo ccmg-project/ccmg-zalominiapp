@@ -53,16 +53,38 @@ const QuizPage: React.FC = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [showReview, setShowReview] = useState(false);
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
+  const [viewedIds, setViewedIds] = useState<Record<string, boolean>>({});
+
+  // Cập nhật danh sách câu hỏi đã xem (Prudential style)
+  useEffect(() => {
+    if (questions && questions.length > 0) {
+      setViewedIds((prev) => {
+        const next = { ...prev };
+        // 1. Tự động đánh dấu tất cả các câu đã có đáp án là đã xem
+        Object.keys(answers).forEach((id) => {
+          next[id] = true;
+        });
+        // 2. Đánh dấu câu hiện tại là đã xem
+        const currentId = questions[currentQuestionIndex]?.id;
+        if (currentId && !next[currentId]) {
+          next[currentId] = true;
+        }
+        return next;
+      });
+    }
+  }, [currentQuestionIndex, questions, answers]);
 
   const currentQuestion = questions ? questions[currentQuestionIndex] : undefined;
 
   const { isBookmarked, toggleBookmark, allBookmarks } = useBookmarks(currentQuestion?.id || "");
 
-  // Lấy danh sách ID các câu đã đánh dấu để truyền vào sheet
-  const bookmarkedIds = allBookmarks ? allBookmarks.map((b: any) => b.questionId) : [];
+  // Lấy danh sách ID các câu đã đánh dấu để truyền vào sheet (Memoize để tránh re-render)
+  const bookmarkedIds = React.useMemo(() => {
+    return allBookmarks ? allBookmarks.map((b: any) => b.questionId) : [];
+  }, [allBookmarks]);
 
-  // Toggle bookmark từ bên trong sheet
-  const handleSheetBookmarkToggle = (index: number) => {
+  // Toggle bookmark từ bên trong sheet (Memoize để tránh truyền hàm mới gây re-render)
+  const handleSheetBookmarkToggle = React.useCallback((index: number) => {
     if (!questions) return;
     const q = questions[index];
     toggleBookmark({
@@ -77,7 +99,7 @@ const QuizPage: React.FC = () => {
       explanation: q.explanation || "",
       addedAt: Date.now(),
     });
-  };
+  }, [questions, toggleBookmark]);
 
   // Lưu bookmark câu hỏi hiện tại
   const handleBookmarkToggle = () => {
@@ -375,6 +397,8 @@ const QuizPage: React.FC = () => {
         onSelectQuestion={handleSelectQuestion}
         bookmarkedIds={bookmarkedIds}
         onToggleBookmark={handleSheetBookmarkToggle}
+        currentIndex={currentQuestionIndex}
+        viewedIds={viewedIds}
       />
 
       {/* Các loại Pop-up (Nộp bài, Thoát, Hết giờ...) */}
