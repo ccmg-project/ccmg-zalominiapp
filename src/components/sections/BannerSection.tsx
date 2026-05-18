@@ -65,7 +65,7 @@ const BannerSection: React.FC<BannerSectionProps> = ({
           disableOnInteraction: false,
         }}
         pagination={{ clickable: true }}
-        className="h-48 w-full"
+        className="w-full aspect-video h-auto"
       >
         {data.map((banner, index) => (
           <SwiperSlide key={banner.id}>

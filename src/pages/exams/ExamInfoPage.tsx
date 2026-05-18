@@ -214,7 +214,7 @@ const ExamInfoPage = () => {
         {/* Banner Image */}
         <Box className="px-4 my-4">
           <Box
-            className="w-full h-48 rounded-[20px] flex items-center justify-center relative overflow-hidden shadow-lg shadow-gray-200"
+            className="w-full aspect-video h-auto rounded-[20px] flex items-center justify-center relative overflow-hidden shadow-lg shadow-gray-200"
             style={{
               background: `linear-gradient(135deg, ${designSystem.colors.brand.info.blue.bg} 0%, ${designSystem.colors.background.secondary} 100%)`,
             }}
