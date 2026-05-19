@@ -78,13 +78,11 @@ const submitRetry = async (
 };
 
 /**
- * Xóa toàn bộ danh sách câu hỏi sai.
- * TODO: Đang chờ backend bổ sung endpoint DELETE /v1/wrong-questions.
- * Hàm này sẽ được kích hoạt khi API sẵn sàng.
+ * Xóa toàn bộ danh sách câu hỏi sai của người dùng.
  */
 const clearAll = async (): Promise<void> => {
   try {
-    await apiClient.delete(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
+    await apiClient.delete(API_ENDPOINTS.WRONG_QUESTIONS.CLEAR_ALL);
   } catch (error) {
     console.error("❌ Lỗi khi xóa danh sách câu hỏi sai:", error);
     throw error;

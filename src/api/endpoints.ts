@@ -87,7 +87,7 @@ export const API_ENDPOINTS = {
     BASE: "/v1/wrong-questions",
     SUBMIT: (id: string) => `/v1/wrong-questions/${id}/submit`,
     STATISTICS: "/v1/wrong-questions/statistics",
-    // TODO: clearAll — chờ backend bổ sung endpoint DELETE /v1/wrong-questions
+    CLEAR_ALL: "/v1/wrong-questions/clear/all",
   },
 
   // Announcements

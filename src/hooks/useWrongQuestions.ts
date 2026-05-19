@@ -108,7 +108,7 @@ export const useWrongQuestions = () => {
   );
 
   /**
-   * TODO: Kích hoạt khi backend bổ sung endpoint DELETE /v1/wrong-questions
+   * Gọi API xóa toàn bộ danh sách câu hỏi sai của user.
    */
   const clearAll = useCallback(async () => {
     try {
