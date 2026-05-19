@@ -66,7 +66,7 @@ const toggle = async (
         data: { ids: [questionId] },
       });
     } else {
-      await apiClient.post(API_ENDPOINTS.BOOKMARKS.BASE, {
+      await apiClient.post(API_ENDPOINTS.BOOKMARKS.BULK, {
         ids: [questionId],
       });
     }
@@ -94,7 +94,7 @@ const clearAll = async (): Promise<void> => {
  */
 const bulkCreate = async (questionIds: string[]): Promise<void> => {
   try {
-    await apiClient.post(API_ENDPOINTS.BOOKMARKS.BASE, { ids: questionIds });
+    await apiClient.post(API_ENDPOINTS.BOOKMARKS.BULK, { ids: questionIds });
   } catch (error) {
     console.error("❌ Lỗi khi lưu hàng loạt câu hỏi bookmark:", error);
     throw error;

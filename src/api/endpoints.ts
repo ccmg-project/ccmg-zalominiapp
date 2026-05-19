@@ -93,7 +93,8 @@ export const API_ENDPOINTS = {
 
   // Bookmarks
   BOOKMARKS: {
-    BASE: "/v1/bookmarks/bulk",
+    BASE: "/v1/bookmarks",
+    BULK: "/v1/bookmarks/bulk",
     CLEAR_ALL: "/v1/bookmarks/clear/all",
   },
 
