@@ -35,7 +35,15 @@ const WrongQuestionsPage: React.FC = () => {
 
   const handleStartPractice = () => navigate("/wrong-questions/practice");
 
-  if (isLoading) return <Loading />;
+  if (isLoading)
+    return (
+      <Page
+        className="min-h-screen flex justify-center items-center"
+        style={{ backgroundColor: designSystem.colors.brand.background }}
+      >
+        <Loading />
+      </Page>
+    );
 
   return (
     <Page
