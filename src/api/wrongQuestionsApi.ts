@@ -89,9 +89,22 @@ const clearAll = async (): Promise<void> => {
   }
 };
 
+/**
+ * Thêm hàng loạt câu hỏi sai lên database (dùng khi di chuyển từ local storage).
+ */
+const bulkCreate = async (questionIds: string[]): Promise<void> => {
+  try {
+    await apiClient.post(API_ENDPOINTS.WRONG_QUESTIONS.BULK, { questionIds });
+  } catch (error) {
+    console.error("❌ Lỗi khi thêm hàng loạt câu hỏi sai:", error);
+    throw error;
+  }
+};
+
 export const wrongQuestionsApi = {
   getAll,
   getCount,
   submitRetry,
   clearAll,
+  bulkCreate,
 };

@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { wrongQuestionsApi, WrongQuestion } from "@/api/wrongQuestionsApi";
 import { invalidateCacheByPattern } from "@/api/client";
 import { API_ENDPOINTS } from "@/api/endpoints";
+import { useAuth } from "@/contexts";
 
 /**
  * Shape tương thích với PracticeQuizView.
@@ -42,6 +43,7 @@ const mapForPractice = (wq: WrongQuestion): WrongQuestionForPractice | null => {
  * - clearAll đang pending backend, tạm thời không khả dụng.
  */
 export const useWrongQuestions = () => {
+  const { user } = useAuth();
   const [rawData, setRawData] = useState<WrongQuestion[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -62,9 +64,31 @@ export const useWrongQuestions = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const { data, total: apiTotal } = await wrongQuestionsApi.getAll();
-      console.log(data);
+      // di chuyển data cũ (migration)
+      const storageKey = `wrong_questions_${user?.id || "default"}`;
+      const rawLocal = localStorage.getItem(storageKey);
+      if (rawLocal) {
+        const localQuestions = JSON.parse(rawLocal);
+        if (Array.isArray(localQuestions) && localQuestions.length > 0) {
+          const questionIds = localQuestions
+            .map((q: any) => q.questionId)
+            .filter(Boolean);
 
+          if (questionIds.length > 0) {
+            console.log("[MIGRATION] Phát hiện dữ liệu cũ, đang đẩy lên DB...", questionIds);
+            await wrongQuestionsApi.bulkCreate(questionIds);
+            console.log("[MIGRATION] Đẩy lên DB thành công!");
+          }
+          // Xóa dữ liệu local storage sau khi đẩy lên server thành công
+          localStorage.removeItem(storageKey);
+        }
+      }
+    } catch (migrationError) {
+      console.error("[MIGRATION] Thất bại:", migrationError);
+    }
+
+    try {
+      const { data, total: apiTotal } = await wrongQuestionsApi.getAll();
       setRawData(data);
       setTotal(apiTotal);
     } catch {
@@ -72,7 +96,7 @@ export const useWrongQuestions = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
   const location = useLocation();
 
