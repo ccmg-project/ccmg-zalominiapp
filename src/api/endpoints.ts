@@ -88,6 +88,13 @@ export const API_ENDPOINTS = {
     SUBMIT: (id: string) => `/v1/wrong-questions/${id}/submit`,
     STATISTICS: "/v1/wrong-questions/statistics",
     CLEAR_ALL: "/v1/wrong-questions/clear/all",
+    BULK: "/v1/wrong-questions/bulk",
+  },
+
+  // Bookmarks
+  BOOKMARKS: {
+    BASE: "/v1/bookmarks/bulk",
+    CLEAR_ALL: "/v1/bookmarks/clear/all",
   },
 
   // Announcements
