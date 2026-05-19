@@ -11,7 +11,7 @@ import { wrongQuestionsService } from "@/services/wrongQuestionsService";
  * Tuân thủ SRP (Đơn trách nhiệm) & DIP (Nghịch đảo phụ thuộc)
  * Có tích hợp dữ liệu User & lưu trữ LocalStorage
  */
-export const useQuiz = (examId: string, courseId: string = "course1") => {
+export const useQuiz = (examId: string, courseId: string = "course1", isResume: boolean = false) => {
   const { user } = useAuth();
   const [, setCompletedIds] = useAtom(completedExamIdsAtom);
   const [exam, setExam] = useState<IExam | null>(null);
@@ -146,13 +146,45 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
 
           // Kiểm tra xem có bài làm dở không
           const saved = localStorage.getItem(STORAGE_KEY);
+          let restored = false;
           if (saved) {
             try {
               const sessionData = JSON.parse(saved);
               const isFresh = Date.now() - sessionData.lastUpdated < 86400000;
               if (isFresh) {
                 setHasSavedSession(true);
-                setIsResumed(false);
+                if (isResume) {
+                  // Khôi phục thứ tự chọn và thứ tự đáp án ABCD ngay tại đây để tránh nháy màn hình
+                  const idToQuestion = new Map(
+                    Object.values(data.questions || {}).map((q) => [q.id, { ...q }]),
+                  );
+                  const restoredQuestions = sessionData.questionIds
+                    .map((id: string) => {
+                      const q = idToQuestion.get(id);
+                      if (q) {
+                        if (sessionData.displayOrders && sessionData.displayOrders[id]) {
+                          q.displayOrder = sessionData.displayOrders[id];
+                        }
+                        return q;
+                      }
+                      return null;
+                    })
+                    .filter(Boolean) as IQuestion[];
+
+                  if (restoredQuestions.length > 0) {
+                    setQuestions(restoredQuestions);
+                  }
+                  setAnswers(sessionData.answers || {});
+                  setTimeLeft(sessionData.timeLeft || data.durationSeconds);
+
+                  // Khớp lại đồng hồ với thời gian làm dở
+                  const newEndTime = Date.now() + sessionData.timeLeft * 1000;
+                  setEndTime(newEndTime);
+                  setIsResumed(true);
+                  restored = true;
+                } else {
+                  setIsResumed(false);
+                }
               } else {
                 localStorage.removeItem(STORAGE_KEY);
                 setIsResumed(true);
@@ -165,13 +197,15 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
             setIsResumed(true);
           }
 
-          // Khởi tạo thứ tự ngẫu nhiên ban đầu (sẽ bị đè nếu đã khôi phục ở trên)
-          const originalQuestions = Object.values(data.questions || {});
-          setQuestions([...originalQuestions].sort(() => Math.random() - 0.5));
+          if (!restored) {
+            // Khởi tạo thứ tự ngẫu nhiên ban đầu (chỉ khi không restore)
+            const originalQuestions = Object.values(data.questions || {});
+            setQuestions([...originalQuestions].sort(() => Math.random() - 0.5));
 
-          const durationMs = (data.durationSeconds || 3600) * 1000;
-          setEndTime(Date.now() + durationMs);
-          setTimeLeft(data.durationSeconds || 3600);
+            const durationMs = (data.durationSeconds || 3600) * 1000;
+            setEndTime(Date.now() + durationMs);
+            setTimeLeft(data.durationSeconds || 3600);
+          }
         } else {
           setError("Không tìm thấy đề thi");
         }
@@ -184,7 +218,7 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
     };
 
     loadExam();
-  }, [examId, courseId, STORAGE_KEY]);
+  }, [examId, courseId, STORAGE_KEY, isResume]);
 
   /**
    * Chọn một đáp án cho câu hỏi
