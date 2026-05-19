@@ -32,7 +32,9 @@ const BannerSection: React.FC<BannerSectionProps> = ({
   loading = false,
   onActionClick,
 }) => {
-  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
+  const [loadedImages, setLoadedImages] = useState<
+    Record<string | number, boolean>
+  >({});
   const { openViewer, viewerProps } = useImageViewer();
 
   const handleImageLoad = (id: string) => {
@@ -46,19 +48,6 @@ const BannerSection: React.FC<BannerSectionProps> = ({
     openViewer(index);
   };
 
-  // 1. HIỂN THỊ SKELETON (KHUNG CHỜ) KHI ĐANG TẢI API ĐỂ CHỐNG GIẬT TRANG (CLS)
-  if (loading) {
-    return (
-      <Box className="mt-4 mx-4 h-48 rounded-[20px] overflow-hidden shadow-lg shadow-gray-100 bg-gradient-to-r from-gray-50 via-gray-200 to-gray-50 animate-pulse relative">
-        {/* Mô phỏng hiệu ứng sáng mờ nhẹ nhàng */}
-        {/* <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-xs font-medium tracking-wider opacity-40">
-          ĐANG TẢI BANNERS...
-        </div> */}
-      </Box>
-    );
-  }
-
-  // Nếu không đang tải mà cũng không có dữ liệu thì ẩn hoàn toàn
   if (!data || data.length === 0) {
     return null;
   }
@@ -109,16 +98,54 @@ const BannerSection: React.FC<BannerSectionProps> = ({
         })}
       </Swiper>
 
+      <style>{`
+        /* Loại bỏ hoàn toàn mask bao quanh, trả lại giao diện thanh thoát */
+        .banner-swiper-container .swiper-pagination {
+          background: transparent !important; 
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          box-shadow: none !important;
+          padding: 0 !important;
+          
+          bottom: 12px !important;
+          width: auto !important;
+          left: 50% !important;
+          transform: translateX(-50%) !important;
+          
+          display: flex !important;
+          align-items: center;
+          justify-content: center;
+          line-height: 0;
+        }
+
+        /* Chấm tĩnh: Trắng sữa trong suốt + Bóng đổ chống chìm */
+        .banner-swiper-container .swiper-pagination-bullet {
+          width: 6px;
+          height: 6px;
+          background-color: rgba(255, 255, 255, 0.8) !important; /* Trắng trong trẻo */
+          opacity: 1;
+          margin: 0 3.5px !important;
+          transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+          border-radius: 999px;
+          
+          /* Bóng đổ viền mảnh tự nhiên để nổi bật trên nền trắng */
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); 
+        }
+
+        /* Thanh kẹo Active: Xanh thương hiệu (#2F5D8A) thuần khiết */
+        .banner-swiper-container .swiper-pagination-bullet-active {
+          width: 16px !important;
+          background-color: #2F5D8A !important; /* 🌟 Xanh thương hiệu đồng bộ Bottom Nav */
+          
+          /* Loại bỏ viền trắng, chỉ giữ lại bóng đổ nổi khối nhẹ */
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+        }
+      `}</style>
+
       {/* Component hiển thị popup zoom siêu mượt mới */}
-      <SmoothImageViewer
-        {...viewerProps}
-        images={viewerImages}
-      />
+      <SmoothImageViewer {...viewerProps} images={viewerImages} />
     </Box>
   );
 };
 
 export default BannerSection;
-
-
-
