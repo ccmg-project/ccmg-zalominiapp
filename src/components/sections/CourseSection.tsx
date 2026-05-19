@@ -28,7 +28,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({
 
   // Get unique sources for Tabs - Move up to use for initialization
   const sources = useMemo(() => {
-    return Array.from(
+    const unique = Array.from(
       new Set(
         mockCourses
           .filter((c) => {
@@ -40,13 +40,14 @@ const CourseSection: React.FC<CourseSectionProps> = ({
           .filter(Boolean),
       ),
     ) as string[];
+    return ["All", ...unique];
   }, [excludeSources, includeSources]);
 
-  const [activeTab, setActiveTab] = useState<string>(sources[0] || "");
+  const [activeTab, setActiveTab] = useState<string>("All");
 
   // Advanced Filter State
   const [filters, setFilters] = useState<FilterState>({
-    source: sources[0] || "",
+    source: "All",
     price: [],
     level: [],
     mode: [],
@@ -87,7 +88,7 @@ const CourseSection: React.FC<CourseSectionProps> = ({
 
       // 2. Price
       if (filters.price.length > 0) {
-        const isFree = c.price === "Miễn phí";
+        const isFree = c.price === "Miễn phí" || c.price?.toString().toUpperCase() === "FREE";
         const wantsFree = filters.price.includes("Free");
         const wantsPaid = filters.price.includes("Paid");
 
@@ -171,13 +172,13 @@ const CourseSection: React.FC<CourseSectionProps> = ({
               className="text-blue-500 text-sm font-medium cursor-pointer"
               onClick={() => {
                 setFilters({
-                  source: sources[0] || "",
+                  source: "All",
                   price: [],
                   level: [],
                   mode: [],
                   language: [],
                 });
-                if (sources.length > 0) setActiveTab(sources[0]);
+                setActiveTab("All");
               }}
             >
               {t("courses.clearFilters")}
@@ -196,13 +197,13 @@ const CourseSection: React.FC<CourseSectionProps> = ({
         }}
         onReset={() => {
           setFilters({
-            source: sources[0] || "",
+            source: "All",
             price: [],
             level: [],
             mode: [],
             language: [],
           });
-          if (sources.length > 0) setActiveTab(sources[0]);
+          setActiveTab("All");
         }}
       />
     </Box>
