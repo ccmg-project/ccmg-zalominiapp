@@ -22,6 +22,7 @@ import type { AnswerOptionItem } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import { checkHasCrossReference } from "@/utils/quizHelpers";
+import { useAuth } from "@/contexts";
 
 /**
  * QuizPage Component
@@ -32,6 +33,9 @@ const QuizPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const courseId = location.state?.courseId || "";
+
+  const isResume = location.state?.isResume || false;
+  const { user } = useAuth();
 
   const {
     exam,
@@ -46,11 +50,23 @@ const QuizPage: React.FC = () => {
     progress,
     resumeSession,
     saveSession,
-  } = useQuiz(examId || "", courseId);
+  } = useQuiz(examId || "", courseId, isResume);
 
-  const isResume = location.state?.isResume || false;
-
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => {
+    if (isResume) {
+      try {
+        const STORAGE_KEY = `exam_session_${user?.id || "guest"}_${examId}`;
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const sessionData = JSON.parse(saved);
+          return sessionData.lastQuestionIndex ?? 0;
+        }
+      } catch (e) {
+        console.error("Failed to read lastIndex synchronously:", e);
+      }
+    }
+    return 0;
+  });
   const [showReview, setShowReview] = useState(false);
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
   const [viewedIds, setViewedIds] = useState<Record<string, boolean>>({});
@@ -123,19 +139,12 @@ const QuizPage: React.FC = () => {
     "none" | "incomplete" | "early" | "submit" | "timeup" | "exit" | "resume"
   >("none");
 
-  const hasResumedRef = useRef(false);
-
-  // Khôi phục session nếu có
+  // Khôi phục slide nếu có bài làm dở khi Swiper sẵn sàng
   useEffect(() => {
-    if (isResume && !isLoading && exam && !hasResumedRef.current) {
-      hasResumedRef.current = true;
-      const { lastIndex } = resumeSession();
-      if (lastIndex > 0) {
-        setCurrentQuestionIndex(lastIndex);
-        swiperInstance?.slideTo(lastIndex, 0); // 0ms = no animation khi restore
-      }
+    if (isResume && !isLoading && exam && swiperInstance) {
+      swiperInstance.slideTo(currentQuestionIndex, 0); // 0ms = no animation khi restore
     }
-  }, [isResume, isLoading, exam, resumeSession, swiperInstance]);
+  }, [isResume, isLoading, exam, swiperInstance, currentQuestionIndex]);
 
   // Auto-save session khi thay đổi câu trả lời hoặc index
   const prevAnswersRef = useRef(answers);

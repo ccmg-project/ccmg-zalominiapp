@@ -54,31 +54,31 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> =
                   : t("quiz.review.titleQuiz")}
               </Text>
               {mode === "history" ? (
-                <Box className="flex flex-wrap gap-2 text-xs font-semibold mt-3">
-                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-green-200 bg-green-50 text-green-700">
+                <Box className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 text-[11px] font-semibold mt-3 whitespace-nowrap">
+                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-green-200 bg-green-50 text-green-700 flex-shrink-0">
                     <span className="w-2 h-2 rounded-full bg-green-500" />
                     {t("quiz.review.correct")}
                   </Box>
-                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-red-200 bg-red-50 text-red-600">
+                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-red-200 bg-red-50 text-red-600 flex-shrink-0">
                     <span className="w-2 h-2 rounded-full bg-red-500" />
                     {t("quiz.review.incorrect")}
                   </Box>
-                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50 text-orange-700">
+                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50 text-orange-700 flex-shrink-0">
                     <span className="w-2 h-2 rounded-full bg-orange-500" />
                     {t("quiz.review.unanswered")}
                   </Box>
                 </Box>
               ) : (
-                <Box className="flex flex-wrap gap-2 text-xs font-semibold mt-3">
-                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-gray-200 bg-white text-gray-500">
+                <Box className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 text-[11px] font-semibold mt-3 whitespace-nowrap">
+                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-gray-200 bg-white text-gray-500 flex-shrink-0">
                     <span className="w-2 h-2 rounded-full border border-gray-300 bg-white" />
                     {t("quiz.review.unviewed")}
                   </Box>
-                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-green-200 bg-green-50 text-green-700">
+                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-green-200 bg-green-50 text-green-700 flex-shrink-0">
                     <span className="w-2 h-2 rounded-full bg-green-500" />
                     {t("quiz.review.answered")}
                   </Box>
-                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-red-200 bg-red-50 text-red-600">
+                  <Box className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-red-200 bg-red-50 text-red-600 flex-shrink-0">
                     <span className="w-2 h-2 rounded-full bg-red-500" />
                     {t("quiz.review.viewedUnanswered")}
                   </Box>
@@ -165,16 +165,20 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> =
                 return (
                   <Box
                     key={q.id}
+                    onClick={() => {
+                      onSelectQuestion(index);
+                      onClose();
+                    }}
                     className={`${
                       isHistory ? "py-4" : "py-2.5"
-                    } last:border-0 rounded-xl mb-1.5 transition-all ${rowStatusClass} ${borderClass}`}
+                    } rounded-xl mb-1.5 transition-all cursor-pointer active:opacity-80 ${rowStatusClass} ${borderClass}`}
                   >
                     <Box className="flex items-center px-2 pr-4">
                       {onToggleBookmark && (
                         <Box
                           className="pr-2 cursor-pointer active:opacity-70"
                           onClick={(e) => {
-                            e.stopPropagation();
+                            e.stopPropagation(); // Chặn sự kiện click nổi bọt lên dòng để tránh nhảy câu
                             onToggleBookmark(index);
                           }}
                         >
@@ -185,13 +189,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> =
                           )}
                         </Box>
                       )}
-                      <Box
-                        className="w-16 flex items-center gap-1 flex-shrink-0 cursor-pointer active:opacity-70"
-                        onClick={() => {
-                          onSelectQuestion(index);
-                          onClose();
-                        }}
-                      >
+                      <Box className="w-16 flex items-center gap-1 flex-shrink-0">
                         <Text
                           className={`text-base font-bold tracking-tight truncate ${
                             isHistory ? "text-black" : "text-[#1F2937]"
@@ -228,11 +226,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> =
                           return (
                             <Box
                               key={opt}
-                              onClick={() => {
-                                onSelectQuestion(index);
-                                onClose();
-                              }}
-                              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${circleStatusClass}`}
+                              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${circleStatusClass}`}
                             >
                               <Text className="font-bold text-sm tracking-tighter">
                                 {opt}
