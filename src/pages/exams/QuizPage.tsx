@@ -22,6 +22,7 @@ import type { AnswerOptionItem } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import { checkHasCrossReference } from "@/utils/quizHelpers";
+import { useAuth } from "@/contexts";
 
 /**
  * QuizPage Component
@@ -32,6 +33,9 @@ const QuizPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const courseId = location.state?.courseId || "";
+
+  const isResume = location.state?.isResume || false;
+  const { user } = useAuth();
 
   const {
     exam,
@@ -46,23 +50,57 @@ const QuizPage: React.FC = () => {
     progress,
     resumeSession,
     saveSession,
-  } = useQuiz(examId || "", courseId);
+  } = useQuiz(examId || "", courseId, isResume);
 
-  const isResume = location.state?.isResume || false;
-
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => {
+    if (isResume) {
+      try {
+        const STORAGE_KEY = `exam_session_${user?.id || "guest"}_${examId}`;
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const sessionData = JSON.parse(saved);
+          return sessionData.lastQuestionIndex ?? 0;
+        }
+      } catch (e) {
+        console.error("Failed to read lastIndex synchronously:", e);
+      }
+    }
+    return 0;
+  });
   const [showReview, setShowReview] = useState(false);
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
+  const [viewedIds, setViewedIds] = useState<Record<string, boolean>>({});
+
+  // Cập nhật danh sách câu hỏi đã xem (Prudential style)
+  useEffect(() => {
+    if (questions && questions.length > 0) {
+      setViewedIds((prev) => {
+        const next = { ...prev };
+        // 1. Tự động đánh dấu tất cả các câu đã có đáp án là đã xem
+        Object.keys(answers).forEach((id) => {
+          next[id] = true;
+        });
+        // 2. Đánh dấu câu hiện tại là đã xem
+        const currentId = questions[currentQuestionIndex]?.id;
+        if (currentId && !next[currentId]) {
+          next[currentId] = true;
+        }
+        return next;
+      });
+    }
+  }, [currentQuestionIndex, questions, answers]);
 
   const currentQuestion = questions ? questions[currentQuestionIndex] : undefined;
 
   const { isBookmarked, toggleBookmark, allBookmarks } = useBookmarks(currentQuestion?.id || "");
 
-  // Lấy danh sách ID các câu đã đánh dấu để truyền vào sheet
-  const bookmarkedIds = allBookmarks ? allBookmarks.map((b: any) => b.questionId) : [];
+  // Lấy danh sách ID các câu đã đánh dấu để truyền vào sheet (Memoize để tránh re-render)
+  const bookmarkedIds = React.useMemo(() => {
+    return allBookmarks ? allBookmarks.map((b: any) => b.questionId) : [];
+  }, [allBookmarks]);
 
-  // Toggle bookmark từ bên trong sheet
-  const handleSheetBookmarkToggle = (index: number) => {
+  // Toggle bookmark từ bên trong sheet (Memoize để tránh truyền hàm mới gây re-render)
+  const handleSheetBookmarkToggle = React.useCallback((index: number) => {
     if (!questions) return;
     const q = questions[index];
     toggleBookmark({
@@ -77,7 +115,7 @@ const QuizPage: React.FC = () => {
       explanation: q.explanation || "",
       addedAt: Date.now(),
     });
-  };
+  }, [questions, toggleBookmark]);
 
   // Lưu bookmark câu hỏi hiện tại
   const handleBookmarkToggle = () => {
@@ -101,19 +139,12 @@ const QuizPage: React.FC = () => {
     "none" | "incomplete" | "early" | "submit" | "timeup" | "exit" | "resume"
   >("none");
 
-  const hasResumedRef = useRef(false);
-
-  // Khôi phục session nếu có
+  // Khôi phục slide nếu có bài làm dở khi Swiper sẵn sàng
   useEffect(() => {
-    if (isResume && !isLoading && exam && !hasResumedRef.current) {
-      hasResumedRef.current = true;
-      const { lastIndex } = resumeSession();
-      if (lastIndex > 0) {
-        setCurrentQuestionIndex(lastIndex);
-        swiperInstance?.slideTo(lastIndex, 0); // 0ms = no animation khi restore
-      }
+    if (isResume && !isLoading && exam && swiperInstance) {
+      swiperInstance.slideTo(currentQuestionIndex, 0); // 0ms = no animation khi restore
     }
-  }, [isResume, isLoading, exam, resumeSession, swiperInstance]);
+  }, [isResume, isLoading, exam, swiperInstance, currentQuestionIndex]);
 
   // Auto-save session khi thay đổi câu trả lời hoặc index
   const prevAnswersRef = useRef(answers);
@@ -375,6 +406,8 @@ const QuizPage: React.FC = () => {
         onSelectQuestion={handleSelectQuestion}
         bookmarkedIds={bookmarkedIds}
         onToggleBookmark={handleSheetBookmarkToggle}
+        currentIndex={currentQuestionIndex}
+        viewedIds={viewedIds}
       />
 
       {/* Các loại Pop-up (Nộp bài, Thoát, Hết giờ...) */}

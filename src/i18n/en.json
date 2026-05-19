@@ -409,7 +409,15 @@
       "continue": "Continue"
     },
     "review": {
-      "backToQuiz": "BACK TO QUIZ"
+      "backToQuiz": "BACK TO QUIZ",
+      "titleHistory": "Review Answers",
+      "titleQuiz": "Quiz Overview",
+      "correct": "Correct",
+      "incorrect": "Incorrect",
+      "unanswered": "Unanswered",
+      "unviewed": "Unviewed",
+      "answered": "Answered",
+      "viewedUnanswered": "Viewed & Unanswered"
     },
     "result": {
       "title": "Quiz Result",
