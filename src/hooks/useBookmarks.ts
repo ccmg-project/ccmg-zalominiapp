@@ -41,6 +41,31 @@ export const useBookmarks = (questionId?: string) => {
 
       invalidateCacheByPattern("bookmarked");
       setIsLoading(true);
+
+      try {
+        // di chuyển data cũ (migration)
+        const storageKey = `bookmarked_questions_${user?.id || "default"}`;
+        const rawLocal = localStorage.getItem(storageKey);
+        if (rawLocal) {
+          const localBookmarks = JSON.parse(rawLocal);
+          if (Array.isArray(localBookmarks) && localBookmarks.length > 0) {
+            const questionIds = localBookmarks
+              .map((q: any) => q.questionId)
+              .filter(Boolean);
+
+            if (questionIds.length > 0) {
+              console.log("[MIGRATION] Phát hiện dữ liệu bookmark cũ, đang đẩy lên DB...", questionIds);
+              await bookmarkApi.bulkCreate(questionIds);
+              console.log("[MIGRATION] Đẩy lên DB thành công!");
+            }
+            // Xóa dữ liệu local storage sau khi đẩy lên server thành công
+            localStorage.removeItem(storageKey);
+          }
+        }
+      } catch (migrationError) {
+        console.error("[MIGRATION] Thất bại:", migrationError);
+      }
+
       try {
         const { data, total: apiTotal } = await bookmarkApi.getAll();
         setQuestions(data);
@@ -160,7 +185,7 @@ export const useBookmarks = (questionId?: string) => {
     setTotal(0);
 
     try {
-      await bookmarkApi.clearAll(previousQuestions);
+      await bookmarkApi.clearAll();
     } catch (err) {
       console.error("❌ Lỗi khi xóa toàn bộ bookmark:", err);
       setQuestions(previousQuestions);

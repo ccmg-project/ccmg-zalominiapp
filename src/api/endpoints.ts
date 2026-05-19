@@ -91,6 +91,13 @@ export const API_ENDPOINTS = {
     BULK: "/v1/wrong-questions/bulk",
   },
 
+  // Bookmarks
+  BOOKMARKS: {
+    BASE: "/v1/bookmarks",
+    BULK: "/v1/bookmarks/bulk",
+    CLEAR_ALL: "/v1/bookmarks/clear/all",
+  },
+
   // Announcements
   ANNOUNCEMENTS: {
     ACTIVE: "/announcements/active",
