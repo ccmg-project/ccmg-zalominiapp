@@ -42,19 +42,19 @@ const CourseSection: React.FC<CourseSectionProps> = memo(
           .filter(Boolean),
       ),
     ) as string[];
-    return ["All", ...unique];
+    return unique;
   }, [excludeSources, includeSources]);
 
-  const [activeTab, setActiveTab] = useState<string>("All");
+  const [activeTab, setActiveTab] = useState<string>(() => sources[0] || "GRESA");
 
   // Advanced Filter State
-  const [filters, setFilters] = useState<FilterState>({
-    source: "All",
+  const [filters, setFilters] = useState<FilterState>(() => ({
+    source: sources[0] || "GRESA",
     price: [],
     level: [],
     mode: [],
     language: [],
-  });
+  }));
 
     // If filter source changes, update tab
     useLayoutEffect(() => {
@@ -72,7 +72,7 @@ const CourseSection: React.FC<CourseSectionProps> = memo(
     // Create tabs
     const tabs: Tab[] = sources.map((src) => ({
       key: src,
-      label: src === "All" ? t("courses.filter.all") : src,
+      label: src,
     }));
 
     // MAIN FILTERING LOGIC
@@ -200,13 +200,13 @@ const CourseSection: React.FC<CourseSectionProps> = memo(
         }}
         onReset={() => {
           setFilters({
-            source: "All",
+            source: sources[0] || "GRESA",
             price: [],
             level: [],
             mode: [],
             language: [],
           });
-          setActiveTab("All");
+          setActiveTab(sources[0] || "GRESA");
         }}
       />
     </Box>
