@@ -179,7 +179,7 @@ export const examApi = {
       const result = response.data.data;
 
       // Chỉ invalidate history cache — giữ lại cache /exams list để UX nhanh hơn
-      invalidateCacheByPattern("/exams/history");
+      invalidateCacheByPattern("exam-history");
       invalidateCacheByPattern("/exams/statistics");
 
       // console.log("✅ Exam submitted successfully");
