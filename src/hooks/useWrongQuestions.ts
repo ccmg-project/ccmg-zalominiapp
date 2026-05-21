@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
+import { atom, useAtom } from "jotai";
 import { wrongQuestionsApi, WrongQuestion } from "@/api/wrongQuestionsApi";
 import { invalidateCacheByPattern } from "@/api/client";
 import { API_ENDPOINTS } from "@/api/endpoints";
@@ -15,6 +16,12 @@ export interface WrongQuestionForPractice {
   options: { key: string; text: string; isCorrect: boolean }[];
   explanation?: string;
 }
+
+// --- Định nghĩa các Jotai Atoms dùng chung toàn cục ---
+const wrongQuestionsRawDataAtom = atom<WrongQuestion[]>([]);
+const wrongQuestionsTotalAtom = atom<number>(0);
+const wrongQuestionsIsLoadingAtom = atom<boolean>(true);
+const wrongQuestionsIsFirstLoadAtom = atom<boolean>(true);
 
 /**
  * Chuyển đổi WrongQuestion từ API sang shape mà PracticeQuizView kỳ vọng.
@@ -44,9 +51,10 @@ const mapForPractice = (wq: WrongQuestion): WrongQuestionForPractice | null => {
  */
 export const useWrongQuestions = () => {
   const { user } = useAuth();
-  const [rawData, setRawData] = useState<WrongQuestion[]>([]);
-  const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [rawData, setRawData] = useAtom(wrongQuestionsRawDataAtom);
+  const [total, setTotal] = useAtom(wrongQuestionsTotalAtom);
+  const [isLoading, setIsLoading] = useAtom(wrongQuestionsIsLoadingAtom);
+  const [isFirstLoad, setIsFirstLoad] = useAtom(wrongQuestionsIsFirstLoadAtom);
   const [error, setError] = useState<string | null>(null);
 
   // Danh sách câu hỏi đã transform sang shape PracticeQuizView cần
@@ -59,7 +67,12 @@ export const useWrongQuestions = () => {
    * Xóa cache trước khi gọi để đảm bảo luôn lấy dữ liệu mới nhất,
    * tránh tình trạng apiClient trả về cache cũ sau khi user submit exam.
    */
-  const fetchQuestions = useCallback(async () => {
+  const fetchQuestions = useCallback(async (force = false) => {
+    if (!isFirstLoad && !force) {
+      setIsLoading(false);
+      return;
+    }
+
     invalidateCacheByPattern(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
     setIsLoading(true);
     setError(null);
@@ -91,18 +104,22 @@ export const useWrongQuestions = () => {
       const { data, total: apiTotal } = await wrongQuestionsApi.getAll();
       setRawData(data);
       setTotal(apiTotal);
+      setIsFirstLoad(false);
     } catch {
       setError("Không thể tải danh sách câu hỏi sai.");
     } finally {
       setIsLoading(false);
     }
-  }, [user?.id]);
+  }, [user?.id, isFirstLoad, setRawData, setTotal, setIsFirstLoad, setIsLoading]);
 
   const location = useLocation();
 
   useEffect(() => {
-    // Chỉ gọi API khi pathname thực sự là trang này
-    if (location.pathname === "/wrong-questions") {
+    // Chỉ gọi API khi pathname thực sự là trang wrong-questions hoặc practice
+    if (
+      location.pathname === "/wrong-questions" ||
+      location.pathname === "/wrong-questions/practice"
+    ) {
       fetchQuestions();
     }
   }, [location.pathname, fetchQuestions]);
@@ -122,13 +139,14 @@ export const useWrongQuestions = () => {
         if (result.success) {
           // Xóa khỏi danh sách local ngay lập tức để UI cập nhật nhanh
           setRawData((prev) => prev.filter((q) => q._id !== recordId));
+          setTotal((prev) => Math.max(0, prev - 1));
         }
         return result;
       } catch {
         return { success: false, message: "Lỗi khi gửi câu trả lời." };
       }
     },
-    [],
+    [setRawData, setTotal],
   );
 
   /**
@@ -142,7 +160,7 @@ export const useWrongQuestions = () => {
     } catch (err) {
       console.error("Failed to clear all wrong questions", err);
     }
-  }, []);
+  }, [setRawData, setTotal]);
 
   return {
     questions,
@@ -152,7 +170,7 @@ export const useWrongQuestions = () => {
     total,
     submitRetry,
     clearAll,
-    refetch: fetchQuestions,
+    refetch: () => fetchQuestions(true),
     isClearAllAvailable: true,
   };
 };

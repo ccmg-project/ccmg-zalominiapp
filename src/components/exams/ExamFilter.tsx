@@ -101,6 +101,7 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
         maskClosable
         swipeToClose
         height="auto"
+        style={{ zIndex: 9999 }}
       >
         <Box className="px-4 pt-2 pb-8">
           {/* Sheet Header */}

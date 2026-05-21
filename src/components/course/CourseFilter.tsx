@@ -87,6 +87,7 @@ const CourseFilter: React.FC<CourseFilterProps> = ({
       handler
       swipeToClose
       height="80%"
+      style={{ zIndex: 9999 }}
     >
       <Box className="flex flex-col h-full bg-white relative">
         <Box className="px-4 py-3 border-b flex justify-between items-center">
