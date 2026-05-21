@@ -452,9 +452,12 @@
       "questions": "questions",
       "authenticating": "Authenticating...",
       "start": "Start Exam",
+      "back": "Back",
       "errors": {
         "missingId": "Missing exam info",
-        "loadFailed": "Failed to load exam info"
+        "loadFailed": "Failed to load exam info",
+        "generic": "An error occurred",
+        "notFound": "This exam was not found in the system"
       }
     }
   },
