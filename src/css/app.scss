@@ -4,6 +4,11 @@
   padding: 16px 16px 96px 16px;
 }
 
+/* Đảm bảo tất cả các Sheet (CourseFilter, ExamFilter, v.v.) luôn hiển thị đè lên trên BottomNav (zIndex: 50) */
+.zaui-sheet, .zmp-sheet {
+  z-index: 9999 !important;
+}
+
 .section-container {
   padding: 16px;
   background: #ffffff;

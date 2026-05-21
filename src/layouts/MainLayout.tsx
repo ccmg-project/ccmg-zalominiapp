@@ -60,8 +60,6 @@ import CourseHubPage from "@/pages/courses/CourseHubPage";
 const AppContent = () => {
   // const { zaloUser } = useZaloUser();
   const location = useLocation();
-  const navigate = useNavigate();
-  const [sessionModalVisible, setSessionModalVisible] = useState(false);
 
   // Prefetch exam list khi app khởi động — warm cache trước khi user vào tab Đề Thi
   useEffect(() => {
@@ -79,32 +77,6 @@ const AppContent = () => {
     });
   }, []);
 
-  // Routes yêu cầu đăng nhập → show modal khi session hết hạn
-  const ROUTES_REQUIRING_AUTH = ["/history"];
-  const locationRef = { current: location };
-  locationRef.current = location;
-
-  useEffect(() => {
-    const handleSessionExpired = () => {
-      const pathname = locationRef.current.pathname;
-      const requiresAuth = ROUTES_REQUIRING_AUTH.some((r) =>
-        pathname.startsWith(r),
-      );
-      if (requiresAuth) {
-        setSessionModalVisible(true);
-      }
-    };
-
-    window.addEventListener(
-      "sessionExpired",
-      handleSessionExpired as EventListener,
-    );
-    return () =>
-      window.removeEventListener(
-        "sessionExpired",
-        handleSessionExpired as EventListener,
-      );
-  }, []);
 
   // Derive active tab from current pathname so back-nav keeps BottomNav in sync
   const getActiveTab = (pathname: string): string => {
@@ -213,20 +185,6 @@ const AppContent = () => {
       <ChatbotPanel />
       <DictionaryModal />
 
-      <Modal
-        visible={sessionModalVisible}
-        title="Bạn chưa đăng nhập"
-        description="Vui lòng đăng nhập lại để có trải nghiệm học tập và ôn thi tốt nhất."
-        actions={[
-          {
-            text: "Quay lại trang chủ",
-            onClick: () => {
-              setSessionModalVisible(false);
-              navigate("/");
-            },
-          },
-        ]}
-      />
 
       {/* Socket notification listener - DISABLED */}
       {/* {zaloUser && <SocketListener userId={zaloUser.id} />} */}
