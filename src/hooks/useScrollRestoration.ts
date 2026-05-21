@@ -17,14 +17,18 @@ export const useScrollRestoration = (
   const positions = useAtomValue(scrollPositionsAtom);
   const initialScrollRef = useRef<number | undefined>(positions[key]);
   const lastSavedTime = useRef<number>(0);
+  const currentScrollTopRef = useRef<number>(positions[key] || 0);
 
   // Function lưu vị trí cuộn với cơ chế throttle (tối đa 5 lần/giây)
   const savePosition = () => {
     if (ref.current) {
-      const now = Date.now();
-      if (now - lastSavedTime.current < 200) return; // Throttle 200ms
-
       const scrollTop = ref.current.scrollTop;
+      currentScrollTopRef.current = scrollTop; // Luôn cập nhật vị trí mới nhất tức thì vào ref
+
+      const now = Date.now();
+      // Không throttle nếu scrollTop === 0 (quay lại đầu trang) để lưu trữ tức thì
+      if (scrollTop !== 0 && now - lastSavedTime.current < 200) return; // Throttle 200ms
+
       lastSavedTime.current = now;
 
       setPositions((prev) => {
@@ -58,12 +62,11 @@ export const useScrollRestoration = (
   // Lưu lại vị trí khi unmount
   useEffect(() => {
     return () => {
-      if (ref.current) {
-        const scrollTop = ref.current.scrollTop;
-        setPositions((prev) => ({ ...prev, [key]: scrollTop }));
-      }
+      // Sử dụng giá trị lưu trong currentScrollTopRef để tránh việc ref.current bị null hoặc DOM bị thu nhỏ lúc unmount
+      const latestScroll = currentScrollTopRef.current;
+      setPositions((prev) => ({ ...prev, [key]: latestScroll }));
     };
-  }, [key, ref, setPositions]);
+  }, [key, setPositions]);
 
   return {
     savePosition,

@@ -45,7 +45,15 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
       identity: { ...data.identity, [field]: value },
     });
   };
-
+  const handleNumericChange = (
+    field: keyof RegistrationFormData,
+    value: string,
+    maxLength: number,
+  ) => {
+    const cleanValue = value.replace(/[^0-9]/g, "").slice(0, maxLength);
+    onChange({ ...data, [field]: cleanValue });
+  };
+  
   return (
     <div className="flex flex-col text-[13px] sm:text-[14px] leading-relaxed text-black font-serif px-2">
       {/* Phụ lục Header */}
@@ -80,7 +88,9 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
             <DottedInput
               width="32px"
               value={data.day}
-              onChange={(e) => updateField("day", e.target.value)}
+              type="tel"
+              maxLength={2}
+              onChange={(e) => handleNumericChange("day", e.target.value, 2)}
               className="mb-0"
               style={{ textAlign: "center" }}
             />
@@ -88,7 +98,9 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
             <DottedInput
               width="32px"
               value={data.month}
-              onChange={(e) => updateField("month", e.target.value)}
+              type="tel"
+              maxLength={2}
+              onChange={(e) => handleNumericChange("month", e.target.value, 2)}
               className="mb-0"
               style={{ textAlign: "center" }}
             />
@@ -96,7 +108,9 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
             <DottedInput
               width="52px"
               value={data.year}
-              onChange={(e) => updateField("year", e.target.value)}
+              type="tel"
+              maxLength={4}
+              onChange={(e) => handleNumericChange("year", e.target.value, 4)}
               className="mb-0"
               style={{ textAlign: "center" }}
             />
@@ -161,6 +175,8 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
                 label="số:"
                 className="flex-[0.4] min-w-[100px] mb-0"
                 value={data.identity.number}
+                type="tel"
+                maxLength={15}
                 onChange={(e) => updateIdentity("number", e.target.value)}
               />
               <DottedInput
@@ -186,7 +202,9 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
           <DottedInput
             label={<span>7. Điện thoại liên hệ:</span>}
             value={data.phoneNumber}
-            onChange={(e) => updateField("phoneNumber", e.target.value)}
+            type="tel"
+            maxLength={11}
+            onChange={(e) => handleNumericChange("phoneNumber", e.target.value, 11)}
           />
 
           <div className="mt-2">
