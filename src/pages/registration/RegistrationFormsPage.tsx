@@ -80,9 +80,9 @@ export const RegistrationFormsPage: React.FC = () => {
         });
 
         openSnackbar({
-          text: "Tải file thành công! Đang hiển thị tài liệu...",
+          text: "Tải phiếu đăng ký thành công và đã lưu về máy!",
           type: "success",
-          duration: 3000,
+          duration: 4000,
         });
 
         // 3. Sử dụng trực tiếp URL Public từ Server để mở tài liệu cho người dùng xem ngay
