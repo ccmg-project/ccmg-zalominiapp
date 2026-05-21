@@ -450,9 +450,12 @@
       "questions": "câu hỏi",
       "authenticating": "Đang xác thực...",
       "start": "Bắt đầu làm bài",
+      "back": "Quay lại",
       "errors": {
         "missingId": "Thiếu thông tin đề thi",
-        "loadFailed": "Không thể tải thông tin đề thi"
+        "loadFailed": "Không thể tải thông tin đề thi",
+        "generic": "Đã xảy ra lỗi",
+        "notFound": "Không tìm thấy đề thi này trong hệ thống"
       }
     }
   },

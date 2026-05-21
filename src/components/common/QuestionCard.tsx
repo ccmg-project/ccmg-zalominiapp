@@ -92,11 +92,9 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
         >
           {parseText(content || "")}
         </Text>
-
         {(question || bottomActions) && (
           <Box className="flex items-center gap-3 pt-4 mt-2 border-t border-gray-100 flex-wrap justify-between">
-            <Box>
-              {/* Nút bật/tắt đọc Audio */}
+            {/* <Box>
               <button
                 onClick={handleToggleAudio}
                 className={`flex items-center justify-center w-8 h-8 rounded-full transition-all active:scale-95 shadow-sm border ${
@@ -112,7 +110,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
                   <RiVolumeUpLine size={18} />
                 )}
               </button>
-            </Box>
+            </Box> */}
             {bottomActions}
             {/* {question && <AskAIButton question={question} />} */}
           </Box>
