@@ -112,6 +112,11 @@ export const API_ENDPOINTS = {
   BANNERS: {
     ACTIVE: "/v1/banners/active",
   },
+
+  // Storage
+  STORAGE: {
+    PRESIGN_UPLOAD: "/v1/storage/presign-upload",
+  },
 } as const;
 
 export default API_ENDPOINTS;

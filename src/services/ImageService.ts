@@ -1,7 +1,7 @@
 import { domToPng } from "modern-screenshot";
-
-// Base URL của backend API — dùng để xin presigned URL upload S3
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import axios from "axios";
+import { apiRequest } from "@/api/client";
+import { API_ENDPOINTS } from "@/api/endpoints";
 
 export class ImageService {
   /**
@@ -20,10 +20,7 @@ export class ImageService {
 
       // Dùng domToPng (Lossless) để tránh nhiễu hạt và giữ độ nét chữ
       // Scale 2.5 là điểm cân bằng giữa chất lượng và hiệu năng Zalo Mini App
-      const dataUrl = await domToPng(node, {
-        scale: 2.5,
-      });
-
+      const dataUrl = await domToPng(node, { scale: 2.5 });
       return dataUrl;
     } catch (error) {
       console.error("Error generating image:", error);
@@ -32,66 +29,47 @@ export class ImageService {
   }
 
   /**
-   * Upload ảnh lên S3 thông qua cơ chế Presigned URL an toàn:
-   * 1. Gọi backend để xin presigned URL (AWS key chỉ nằm ở server)
-   * 2. Client dùng presigned URL để upload thẳng vào S3 (không qua server)
-   * 3. Trả về publicUrl để dùng khi share Zalo Feed
+   * Upload ảnh lên S3 qua Presigned PUT URL và nhận về link share ngắn hạn (1 giờ)
+   * 1. Gọi API trung tâm để nhận đồng thời presigned PUT URL và presigned GET URL
+   * 2. Thực hiện PUT blob trực tiếp lên S3 (Sử dụng fetch thô không kèm Auth header)
+   * 3. Trả về presignedGetUrl dùng làm ảnh share
    */
-  async uploadToS3(base64Image: string): Promise<string> {
-    // Bước 1: Xin presigned upload URL từ backend
-    const backendToken = this.getBackendToken();
-    const presignResponse = await fetch(`${API_BASE_URL}/v1/storage/presign-upload`, {
+  async uploadAndGetShareUrl(base64Image: string): Promise<string> {
+    // Bước 1: Xin presigned PUT & GET URL thông qua apiRequest chuẩn hóa
+    const { presignedPutUrl, presignedGetUrl } = await apiRequest<{
+      presignedPutUrl: string;
+      presignedGetUrl: string;
+      key: string;
+    }>({
+      url: API_ENDPOINTS.STORAGE.PRESIGN_UPLOAD,
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(backendToken ? { Authorization: `Bearer ${backendToken}` } : {}),
-      },
-      body: JSON.stringify({ contentType: "image/png" }),
+      data: { contentType: "image/png" },
     });
 
-    if (!presignResponse.ok) {
-      throw new Error(`Failed to get presigned URL: ${presignResponse.status}`);
-    }
-
-    const { presignedPutUrl, publicUrl } = await presignResponse.json();
-
     // Bước 2: Convert base64 → Blob để upload
-    const base64Data = base64Image.replace(/^data:image\/\w+;base64,/, "");
+    const blob = this.base64ToBlob(base64Image, "image/png");
+
+    // Bước 3: PUT thẳng vào S3 qua presigned URL
+    await axios.put(presignedPutUrl, blob, {
+      headers: {
+        "Content-Type": "image/png",
+      },
+    });
+
+    return presignedGetUrl;
+  }
+
+  // Chuyển đổi chuỗi base64 thành đối tượng Blob binary để chuẩn bị upload lên S3
+  private base64ToBlob(base64: string, mimeType: string): Blob {
+    const base64Data = base64.replace(/^data:image\/\w+;base64,/, "");
     const binaryStr = atob(base64Data);
     const bytes = new Uint8Array(binaryStr.length);
     for (let i = 0; i < binaryStr.length; i++) {
       bytes[i] = binaryStr.charCodeAt(i);
     }
-    const blob = new Blob([bytes], { type: "image/png" });
-
-    // Bước 3: Upload thẳng vào S3 qua presigned URL — không cần AWS key ở Client
-    const uploadResponse = await fetch(presignedPutUrl, {
-      method: "PUT",
-      body: blob,
-      headers: {
-        // Content-Type phải khớp với giá trị đã ký lúc tạo presigned URL
-        "Content-Type": "image/png",
-      },
-    });
-
-    if (!uploadResponse.ok) {
-      throw new Error(`S3 upload failed: ${uploadResponse.status}`);
-    }
-
-    return publicUrl;
-  }
-
-  /**
-   * Lấy backend JWT token từ localStorage để đính vào header Authorization
-   * Token được authService lưu với key "backendToken"
-   */
-  private getBackendToken(): string | null {
-    try {
-      return localStorage.getItem("backendToken");
-    } catch {
-      return null;
-    }
+    return new Blob([bytes], { type: mimeType });
   }
 }
 
 export const imageService = new ImageService();
+export default imageService;
