@@ -70,9 +70,6 @@ const HomePage = () => {
       >
         {/* Informational Banners - Hiển thị Skeleton mượt mà khi tải */}
         <BannerSection data={banners as any} loading={bannersLoading} />
-        <Box className="text-center text-lg font-bold p-4">
-          CCMG - TEST UPDATE
-        </Box>
 
         <QuickActions />
         {/* SỬA TẠI ĐÂY: Dùng showDevModal thay cho showComingSoon */}
