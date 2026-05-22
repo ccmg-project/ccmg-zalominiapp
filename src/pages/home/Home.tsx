@@ -62,7 +62,6 @@ const HomePage = () => {
       {/* Header */}
       <HomeHeader onMenuClick={() => setDrawerVisible(true)} />
       <AnnouncementBar data={announcements} />
-
       {/* Scrollable Content Area */}
       <Box
         ref={scrollContainerRef as any}
@@ -70,10 +69,10 @@ const HomePage = () => {
         className="flex-1 overflow-y-auto pb-20 no-scrollbar"
       >
         {/* Informational Banners - Hiển thị Skeleton mượt mà khi tải */}
-        <BannerSection 
-          data={banners as any} 
-          loading={bannersLoading}
-        />
+        <BannerSection data={banners as any} loading={bannersLoading} />
+        <Box className="text-center text-lg font-bold p-4">
+          CCMG - TEST UPDATE
+        </Box>
 
         <QuickActions />
         {/* SỬA TẠI ĐÂY: Dùng showDevModal thay cho showComingSoon */}

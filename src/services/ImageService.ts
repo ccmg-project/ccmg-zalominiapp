@@ -1,23 +1,24 @@
 import { domToPng } from "modern-screenshot";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+
+// Base URL của backend API — dùng để xin presigned URL upload S3
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export class ImageService {
   /**
-   * Generates a PNG image from a DOM element
-   * @param elementId The ID of the element to capture
-   * @returns Base64 string of the image
+   * Chụp ảnh từ một DOM element và trả về dạng base64 PNG
+   * Chờ font và ảnh tải xong trước khi chụp để đảm bảo chất lượng
    */
   async generateImage(elementId: string): Promise<string> {
     const node = document.getElementById(elementId);
     if (!node) throw new Error(`Element with id ${elementId} not found`);
 
     try {
-      // 1. Chờ font và ảnh tải xong hoàn toàn
+      // Chờ font và ảnh tải xong hoàn toàn
       await document.fonts.ready;
-      // 2. Delay đủ lâu để Zalo WebView render xong xuôi các layer
+      // Delay đủ lâu để Zalo WebView render xong xuôi các layer
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      // 3. Sử dụng domToPng (Lossless) để tránh nhiễu hạt và giữ độ nét chữ
+      // Dùng domToPng (Lossless) để tránh nhiễu hạt và giữ độ nét chữ
       // Scale 2.5 là điểm cân bằng giữa chất lượng và hiệu năng Zalo Mini App
       const dataUrl = await domToPng(node, {
         scale: 2.5,
@@ -31,56 +32,64 @@ export class ImageService {
   }
 
   /**
-   * Uploads an image to AWS S3
-   * @param base64Image Base64 encoded image (with prefix like data:image/png;base64,...)
-   * @returns The public URL of the uploaded image
+   * Upload ảnh lên S3 thông qua cơ chế Presigned URL an toàn:
+   * 1. Gọi backend để xin presigned URL (AWS key chỉ nằm ở server)
+   * 2. Client dùng presigned URL để upload thẳng vào S3 (không qua server)
+   * 3. Trả về publicUrl để dùng khi share Zalo Feed
    */
   async uploadToS3(base64Image: string): Promise<string> {
-    const accessKeyId = import.meta.env.VITE_AWS_ACCESS_KEY_ID;
-    const secretAccessKey = import.meta.env.VITE_AWS_SECRET_ACCESS_KEY;
-    const region = import.meta.env.VITE_AWS_REGION;
-    const bucketName = import.meta.env.VITE_AWS_S3_BUCKET;
+    // Bước 1: Xin presigned upload URL từ backend
+    const backendToken = this.getBackendToken();
+    const presignResponse = await fetch(`${API_BASE_URL}/v1/storage/presign-upload`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(backendToken ? { Authorization: `Bearer ${backendToken}` } : {}),
+      },
+      body: JSON.stringify({ contentType: "image/png" }),
+    });
 
-    if (!accessKeyId || !secretAccessKey || !region || !bucketName) {
-      throw new Error("AWS S3 configuration is missing in .env");
+    if (!presignResponse.ok) {
+      throw new Error(`Failed to get presigned URL: ${presignResponse.status}`);
     }
 
-    // Initialize S3 Client
-    const s3Client = new S3Client({
-      region,
-      credentials: {
-        accessKeyId,
-        secretAccessKey,
+    const { presignedPutUrl, publicUrl } = await presignResponse.json();
+
+    // Bước 2: Convert base64 → Blob để upload
+    const base64Data = base64Image.replace(/^data:image\/\w+;base64,/, "");
+    const binaryStr = atob(base64Data);
+    const bytes = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) {
+      bytes[i] = binaryStr.charCodeAt(i);
+    }
+    const blob = new Blob([bytes], { type: "image/png" });
+
+    // Bước 3: Upload thẳng vào S3 qua presigned URL — không cần AWS key ở Client
+    const uploadResponse = await fetch(presignedPutUrl, {
+      method: "PUT",
+      body: blob,
+      headers: {
+        // Content-Type phải khớp với giá trị đã ký lúc tạo presigned URL
+        "Content-Type": "image/png",
       },
     });
 
+    if (!uploadResponse.ok) {
+      throw new Error(`S3 upload failed: ${uploadResponse.status}`);
+    }
+
+    return publicUrl;
+  }
+
+  /**
+   * Lấy backend JWT token từ localStorage để đính vào header Authorization
+   * Token được authService lưu với key "backendToken"
+   */
+  private getBackendToken(): string | null {
     try {
-      // Prepare content (Convert base64 to Uint8Array)
-      const base64Data = base64Image.replace(/^data:image\/\w+;base64,/, "");
-      const binaryData = Uint8Array.from(atob(base64Data), (c) =>
-        c.charCodeAt(0),
-      );
-
-      const fileName = `share_${Date.now()}_${Math.random().toString(36).substring(7)}.png`;
-
-      const command = new PutObjectCommand({
-        Bucket: bucketName,
-        Key: `achivement-images/${fileName}`,
-        Body: binaryData,
-        ContentType: "image/png",
-      });
-
-      await s3Client.send(command);
-
-      // Return CDN URL if configured, otherwise fallback to S3 URL
-      const cdnUrl = import.meta.env.VITE_AWS_S3_CDN_URL;
-      if (cdnUrl) {
-        return `${cdnUrl}/achivement-images/${fileName}`;
-      }
-      return `https://${bucketName}.s3.${region}.amazonaws.com/achivement-images/${fileName}`;
-    } catch (error) {
-      console.error("S3 Upload error:", error);
-      throw error;
+      return localStorage.getItem("backendToken");
+    } catch {
+      return null;
     }
   }
 }
