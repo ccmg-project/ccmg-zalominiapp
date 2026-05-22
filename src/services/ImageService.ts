@@ -1,28 +1,26 @@
 import { domToPng } from "modern-screenshot";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import axios from "axios";
+import { apiRequest } from "@/api/client";
+import { API_ENDPOINTS } from "@/api/endpoints";
 
 export class ImageService {
   /**
-   * Generates a PNG image from a DOM element
-   * @param elementId The ID of the element to capture
-   * @returns Base64 string of the image
+   * Chụp ảnh từ một DOM element và trả về dạng base64 PNG
+   * Chờ font và ảnh tải xong trước khi chụp để đảm bảo chất lượng
    */
   async generateImage(elementId: string): Promise<string> {
     const node = document.getElementById(elementId);
     if (!node) throw new Error(`Element with id ${elementId} not found`);
 
     try {
-      // 1. Chờ font và ảnh tải xong hoàn toàn
+      // Chờ font và ảnh tải xong hoàn toàn
       await document.fonts.ready;
-      // 2. Delay đủ lâu để Zalo WebView render xong xuôi các layer
+      // Delay đủ lâu để Zalo WebView render xong xuôi các layer
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      // 3. Sử dụng domToPng (Lossless) để tránh nhiễu hạt và giữ độ nét chữ
+      // Dùng domToPng (Lossless) để tránh nhiễu hạt và giữ độ nét chữ
       // Scale 2.5 là điểm cân bằng giữa chất lượng và hiệu năng Zalo Mini App
-      const dataUrl = await domToPng(node, {
-        scale: 2.5,
-      });
-
+      const dataUrl = await domToPng(node, { scale: 2.5 });
       return dataUrl;
     } catch (error) {
       console.error("Error generating image:", error);
@@ -31,58 +29,47 @@ export class ImageService {
   }
 
   /**
-   * Uploads an image to AWS S3
-   * @param base64Image Base64 encoded image (with prefix like data:image/png;base64,...)
-   * @returns The public URL of the uploaded image
+   * Upload ảnh lên S3 qua Presigned PUT URL và nhận về link share ngắn hạn (1 giờ)
+   * 1. Gọi API trung tâm để nhận đồng thời presigned PUT URL và presigned GET URL
+   * 2. Thực hiện PUT blob trực tiếp lên S3 (Sử dụng fetch thô không kèm Auth header)
+   * 3. Trả về presignedGetUrl dùng làm ảnh share
    */
-  async uploadToS3(base64Image: string): Promise<string> {
-    const accessKeyId = import.meta.env.VITE_AWS_ACCESS_KEY_ID;
-    const secretAccessKey = import.meta.env.VITE_AWS_SECRET_ACCESS_KEY;
-    const region = import.meta.env.VITE_AWS_REGION;
-    const bucketName = import.meta.env.VITE_AWS_S3_BUCKET;
+  async uploadAndGetShareUrl(base64Image: string): Promise<string> {
+    // Bước 1: Xin presigned PUT & GET URL thông qua apiRequest chuẩn hóa
+    const { presignedPutUrl, presignedGetUrl } = await apiRequest<{
+      presignedPutUrl: string;
+      presignedGetUrl: string;
+      key: string;
+    }>({
+      url: API_ENDPOINTS.STORAGE.PRESIGN_UPLOAD,
+      method: "POST",
+      data: { contentType: "image/png" },
+    });
 
-    if (!accessKeyId || !secretAccessKey || !region || !bucketName) {
-      throw new Error("AWS S3 configuration is missing in .env");
-    }
+    // Bước 2: Convert base64 → Blob để upload
+    const blob = this.base64ToBlob(base64Image, "image/png");
 
-    // Initialize S3 Client
-    const s3Client = new S3Client({
-      region,
-      credentials: {
-        accessKeyId,
-        secretAccessKey,
+    // Bước 3: PUT thẳng vào S3 qua presigned URL
+    await axios.put(presignedPutUrl, blob, {
+      headers: {
+        "Content-Type": "image/png",
       },
     });
 
-    try {
-      // Prepare content (Convert base64 to Uint8Array)
-      const base64Data = base64Image.replace(/^data:image\/\w+;base64,/, "");
-      const binaryData = Uint8Array.from(atob(base64Data), (c) =>
-        c.charCodeAt(0),
-      );
+    return presignedGetUrl;
+  }
 
-      const fileName = `share_${Date.now()}_${Math.random().toString(36).substring(7)}.png`;
-
-      const command = new PutObjectCommand({
-        Bucket: bucketName,
-        Key: `achivement-images/${fileName}`,
-        Body: binaryData,
-        ContentType: "image/png",
-      });
-
-      await s3Client.send(command);
-
-      // Return CDN URL if configured, otherwise fallback to S3 URL
-      const cdnUrl = import.meta.env.VITE_AWS_S3_CDN_URL;
-      if (cdnUrl) {
-        return `${cdnUrl}/achivement-images/${fileName}`;
-      }
-      return `https://${bucketName}.s3.${region}.amazonaws.com/achivement-images/${fileName}`;
-    } catch (error) {
-      console.error("S3 Upload error:", error);
-      throw error;
+  // Chuyển đổi chuỗi base64 thành đối tượng Blob binary để chuẩn bị upload lên S3
+  private base64ToBlob(base64: string, mimeType: string): Blob {
+    const base64Data = base64.replace(/^data:image\/\w+;base64,/, "");
+    const binaryStr = atob(base64Data);
+    const bytes = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) {
+      bytes[i] = binaryStr.charCodeAt(i);
     }
+    return new Blob([bytes], { type: mimeType });
   }
 }
 
 export const imageService = new ImageService();
+export default imageService;

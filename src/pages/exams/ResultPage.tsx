@@ -81,19 +81,20 @@ export const ResultPage: React.FC = () => {
   const handleCustomShare = async () => {
     setIsSharing(true);
     try {
-      // 1. Generate image from ShareCard
+      // 1. Chụp ảnh từ ShareCard
       const base64 = await serviceContainer.imageService.generateImage(
-        "share-card-container",
+        "share-card-container"
       );
 
-      // 2. Upload to AWS S3 (Auto-delete after 1 day set by S3 Lifecycle)
-      const thumbUrl = await serviceContainer.imageService.uploadToS3(base64);
+      // 2. Upload lên S3 & Nhận về link GET presigned
+      const thumbUrl =
+        await serviceContainer.imageService.uploadAndGetShareUrl(base64);
 
-      // 3. Share to Zalo Feed
+      // 3. Share lên Zalo Feed với thumbnail vừa tạo
       await handleShareToFeed(
         result.examName || "hành nghề",
         `${scoreOutOf10}/10`,
-        thumbUrl,
+        thumbUrl
       );
 
       openSnackbar({
@@ -108,7 +109,7 @@ export const ResultPage: React.FC = () => {
         type: "error",
         duration: 3000,
       });
-      // Fallback share without custom thumb
+      // Fallback share không có thumbnail
       handleShareToFeed(result.examName || "bài thi", `${scoreOutOf10}/10`);
     } finally {
       setIsSharing(false);

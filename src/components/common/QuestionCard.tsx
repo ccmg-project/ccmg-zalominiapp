@@ -94,8 +94,8 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
         </Text>
         {(question || bottomActions) && (
           <Box className="flex items-center gap-3 pt-4 mt-2 border-t border-gray-100 flex-wrap justify-between">
-            {/* <Box>
-              <button
+            <Box>
+              {/* <button
                 onClick={handleToggleAudio}
                 className={`flex items-center justify-center w-8 h-8 rounded-full transition-all active:scale-95 shadow-sm border ${
                   isPlaying
@@ -109,8 +109,8 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
                 ) : (
                   <RiVolumeUpLine size={18} />
                 )}
-              </button>
-            </Box> */}
+              </button> */}
+            </Box>
             {bottomActions}
             {/* {question && <AskAIButton question={question} />} */}
           </Box>
