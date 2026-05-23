@@ -36,27 +36,44 @@ export class ImageService {
    */
   async uploadAndGetShareUrl(base64Image: string): Promise<string> {
     // Bước 1: Xin presigned PUT & GET URL thông qua apiRequest chuẩn hóa
-    const { presignedPutUrl, presignedGetUrl } = await apiRequest<{
-      presignedPutUrl: string;
-      presignedGetUrl: string;
-      key: string;
+    const response = await apiRequest<{
+      success: boolean;
+      data: {
+        presignedPutUrl: string;
+        presignedGetUrl: string;
+        key: string;
+      };
     }>({
       url: API_ENDPOINTS.STORAGE.PRESIGN_UPLOAD,
       method: "POST",
       data: { contentType: "image/png" },
     });
 
+    const { presignedPutUrl, presignedGetUrl } = response.data;
+
     // Bước 2: Convert base64 → Blob để upload
     const blob = this.base64ToBlob(base64Image, "image/png");
 
     // Bước 3: PUT thẳng vào S3 qua presigned URL
-    await axios.put(presignedPutUrl, blob, {
-      headers: {
-        "Content-Type": "image/png",
-      },
-    });
+    try {
+      const response = await fetch(presignedPutUrl, {
+        method: "PUT",
+        body: blob,
+        headers: {
+          "Content-Type": "image/png",
+        },
+      });
 
-    return presignedGetUrl;
+      if (!response.ok) {
+        throw new Error(`S3 AWS phản hồi lỗi status: ${response.status}`);
+      }
+
+      return presignedGetUrl;
+
+    } catch (s3Error) {
+      console.error("❌ Lỗi nghiêm trọng khi fetch PUT lên S3:", s3Error);
+      throw s3Error;
+    }
   }
 
   // Chuyển đổi chuỗi base64 thành đối tượng Blob binary để chuẩn bị upload lên S3

@@ -38,9 +38,10 @@ export const ShareCard: React.FC<ShareCardProps> = ({
   timeString,
 }) => {
   const isPassed = percentage >= 70;
-  
+
   // Xử lý avatar: Nếu không có hoặc là chuỗi rỗng thì để null để hiện Icon silhouette
-  const displayUserAvatar = userAvatar && userAvatar.trim() !== "" ? userAvatar : null;
+  const displayUserAvatar =
+    userAvatar && userAvatar.trim() !== "" ? userAvatar : null;
 
   const containerStyle: React.CSSProperties = isPreview
     ? {
@@ -94,21 +95,13 @@ export const ShareCard: React.FC<ShareCardProps> = ({
         />
 
         {/* Header - Centered GRESA Branding */}
-        <Box className="relative z-10 flex justify-center items-center mb-4">
+        <Box className="relative z-20 flex justify-center items-center mb-4">
           <img
             src={VarLogo} // Đổi thành biến logo tương ứng
             alt="VR Logo"
             crossOrigin="anonymous"
             className="h-14 w-auto object-contain"
           />
-
-          {/* Logo bên phải */}
-          {/* <img
-            src={GresaLogo}
-            alt="GRESA Logo"
-            crossOrigin="anonymous"
-            className="h-14 w-auto object-contain"
-          /> */}
         </Box>
 
         {/* Main Content Card (Glassmorphism) */}
@@ -132,11 +125,16 @@ export const ShareCard: React.FC<ShareCardProps> = ({
                     className="w-[96px] h-[96px] rounded-full border-[5px] border-white object-cover"
                   />
                 ) : (
-                  <Box 
+                  <Box
                     className="w-[96px] h-[96px] rounded-full border-[5px] border-white flex items-center justify-center"
-                    style={{ backgroundColor: designSystem.colors.brand.accent }}
+                    style={{
+                      backgroundColor: designSystem.colors.brand.accent,
+                    }}
                   >
-                    <RiUserLine size={48} style={{ color: designSystem.colors.brand.secondary }} />
+                    <RiUserLine
+                      size={48}
+                      style={{ color: designSystem.colors.brand.secondary }}
+                    />
                   </Box>
                 )}
               </Box>
