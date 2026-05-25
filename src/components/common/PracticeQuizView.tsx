@@ -18,22 +18,10 @@ import { RiLightbulbLine, RiEyeOffLine } from "@remixicon/react";
 import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
 import AdModal from "./AdModal";
 import { checkHasCrossReference } from "@/utils/quizHelpers";
-
-interface Option {
-  key: string;
-  text: string;
-  isCorrect: boolean;
-}
-
-interface Question {
-  questionId: string;
-  content: string;
-  options: Option[];
-  explanation?: string;
-}
+import { PracticeQuestion, PracticeOption } from "@/types/Practice";
 
 interface PracticeQuizViewProps {
-  questions: Question[];
+  questions: PracticeQuestion[];
   title: string;
   onAnswerCorrect?: (questionId: string, selectedKey: string) => void;
   onQuit: () => void;
@@ -95,7 +83,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
     if (!currentQ || !currentQ.options) return [];
 
     const hasCrossReference = checkHasCrossReference(
-      currentQ.options.map((opt: Option) => opt.text)
+      currentQ.options.map((opt: PracticeOption) => opt.text)
     );
 
     let optionsToRender = currentQ.options;
@@ -105,8 +93,8 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
 
     const labels = ["A", "B", "C", "D", "E", "F"];
     return optionsToRender
-      .filter((opt: Option) => opt.text && opt.text.trim() !== "")
-      .map((opt: Option, index: number) => ({
+      .filter((opt: PracticeOption) => opt.text && opt.text.trim() !== "")
+      .map((opt: PracticeOption, index: number) => ({
       key: opt.key,
       label: labels[index] || labels[labels.length - 1],
       text: opt.text,
@@ -124,7 +112,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       setIsAnswering(false);
       isProcessingRef.current = false;
 
-      const option = currentQ?.options?.find((opt: Option) => opt.key === key);
+      const option = currentQ?.options?.find((opt: PracticeOption) => opt.key === key);
       if (option?.isCorrect && onAnswerCorrect) {
         onAnswerCorrect(currentQ.questionId, key);
       }
@@ -158,7 +146,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       {} as any,
     ),
     correctIndex:
-      currentQ.options.find((o: Option) => o.isCorrect)?.key || "",
+      currentQ.options.find((o: PracticeOption) => o.isCorrect)?.key || "",
     explanation: currentQ.explanation || "",
   };
 

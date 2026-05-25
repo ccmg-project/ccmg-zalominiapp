@@ -1,84 +1,119 @@
-import { useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import PracticeQuizView from "@/components/common/PracticeQuizView";
 import { mockCourses } from "@/mock/data";
 import { t } from "@/i18n";
+import { questionApi } from "@/api/questionApi";
+import { Loading } from "@/components/common";
+import PageHeader from "@/components/common/PageHeader";
+import { Page, Box, Text } from "zmp-ui";
+import { RiInboxArchiveLine } from "@remixicon/react";
+import { designSystem } from "@/constants/designSystem";
+import { PracticeQuestion } from "@/types/Practice";
 
+// trang luyện tập thi thử theo từng Chuyên đề đào tạo
 const PraticeCourseQuizPage = () => {
   const { courseIndex } = useParams();
   const navigate = useNavigate();
   const topicIndex = parseInt(courseIndex || "0");
   const topic = mockCourses[topicIndex];
 
-  const questions = useMemo(
-    () => [
-      {
-        questionId: "6985b8c7cb4375c4c7e865e0",
-        content:
-          "Tại sao nhà môi giới bất động sản cần có kiến thức về các yếu tố ảnh hưởng đến cung, cầu BĐS (kinh tế vĩ mô, tài chính, xã hội...)?",
-        options: [
-          {
-            key: "A",
-            text: "Để có thể phân tích, dự báo xu hướng thị trường, từ đó tư vấn chiến lược phù hợp cho khách hàng.",
-            isCorrect: true,
-          },
-          {
-            key: "B",
-            text: "Để có chuyện nói với khách hàng.",
-            isCorrect: false,
-          },
-          {
-            key: "C",
-            text: "Để có thể tự đầu tư Bất động sản hiệu quả hơn.",
-            isCorrect: false,
-          },
-          {
-            key: "D",
-            text: "Chỉ để phục vụ việc thi lấy chứng chỉ.",
-            isCorrect: false,
-          },
-        ],
-        explanation: `Đáp án đúng: A
+  const [questions, setQuestions] = useState<PracticeQuestion[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-Căn cứ pháp lý:
-📌 khoản 1, Điều 64 - Luật kinh doanh bất động sản 2023:
+  /**
+   * Tự động gọi API lấy danh sách câu hỏi trắc nghiệm của chuyên đề hiện tại
+   */
+  useEffect(() => {
+    const fetchTopicQuestions = async () => {
+      try {
+        setIsLoading(true);
+        if (!topic) {
+          setQuestions([]);
+          return;
+        }
 
-"Doanh nghiệp kinh doanh dịch vụ môi giới bất động sản có các quyền sau đây:
-a) Thực hiện môi giới bất động sản theo quy định của Luật này;
-b) Yêu cầu các tổ chức, cá nhân có liên quan cung cấp hồ sơ, thông tin bất động sản thực hiện giao dịch;
-...
-e) Quyền khác theo hợp đồng."
+        // 1. Tải danh sách câu hỏi theo topicNumber (topicIndex + 1) từ API
+        const apiQuestions = await questionApi.getByTopic(topicIndex + 1, 40);
 
-📌 khoản 2, Điều 64 - Luật kinh doanh bất động sản 2023:
+        if (apiQuestions && apiQuestions.length > 0) {
+          // 2. Định dạng danh sách câu hỏi để truyền vào view luyện tập
+          const mappedQuestions: PracticeQuestion[] = apiQuestions.map((q) => ({
+            questionId: q._id,
+            content: q.content,
+            options: q.options.map((opt) => ({
+              key: opt.key,
+              text: opt.text,
+              isCorrect: opt.isCorrect,
+            })),
+            explanation: q.explanation,
+          }));
+          setQuestions(mappedQuestions);
+        } else {
+          setQuestions([]);
+        }
+      } catch (error) {
+        console.error("❌ Lỗi khi tải câu hỏi chuyên đề từ API:", error);
+        setQuestions([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-"Cá nhân hành nghề môi giới bất động sản có các quyền sau đây:
-a) Quyền quy định tại các điểm a, b, d và đ khoản 1 Điều này;
-b) Hưởng thù lao, hoa hồng môi giới bất động sản theo quy định tại Điều 63 của Luật này."
+    fetchTopicQuestions();
+  }, [topic, topicIndex]);
 
-Giải thích:
-Kiến thức về các yếu tố ảnh hưởng đến cung, cầu bất động sản (kinh tế vĩ mô, tài chính, xã hội) giúp nhà môi giới hiểu rõ bức tranh toàn cảnh của thị trường. Từ đó, họ có thể phân tích xu hướng, dự báo biến động giá cả và đưa ra những lời khuyên, chiến lược đầu tư, giao dịch phù hợp nhất với mục tiêu và tình hình tài chính của khách hàng. Điều này thể hiện vai trò tư vấn chuyên nghiệp của người môi giới, giúp khách hàng đưa ra quyết định sáng suốt và tối ưu hóa lợi ích.`,
-      },
-      {
-        questionId: "6985bee6cb4375c4c7e875dd",
-        content:
-          "Bảng giá đất theo Luật Đất đai 2024 được UBND cấp tỉnh xây dựng và ban hành với tần suất nào (áp dụng từ 01/01/2026)?",
-        options: [
-          { key: "A", text: "3 năm một lần.", isCorrect: false },
-          { key: "B", text: "5 năm một lần.", isCorrect: false },
-          { key: "C", text: "Hàng năm.", isCorrect: true },
-          { key: "D", text: "Khi có biến động lớn về giá.", isCorrect: false },
-        ],
-        explanation:
-          'Căn cứ Khoản 3 Điều 159 Luật Đất đai 2024) quy định về Bảng giá đất.\nĐây là một trong những thay đổi mang tính "cách mạng" nhất của Luật Đất đai 2024 so với Luật 2013 (vốn quy định 5 năm một lần). Kể từ ngày 01/01/2026, UBND cấp tỉnh có trách nhiệm xây dựng, trình Hội đồng nhân dân cùng cấp quyết định và công bố Bảng giá đất lần đầu. Sau đó, hằng năm, cơ quan chức năng phải rà soát, điều chỉnh, sửa đổi, bổ sung bảng giá đất để công bố và áp dụng từ ngày 01 tháng 01 của năm tiếp theo. Việc chuyển từ chu kỳ 5 năm sang cập nhật hằng năm giúp giá đất của Nhà nước sát với giá thị trường, khắc phục tình trạng "hai giá" gây thất thoát ngân sách và đẩy nhanh tiến độ giải phóng mặt bằng nhờ mức bồi thường thỏa đáng hơn cho người dân.',
-      },
-    ],
-    [topic],
-  );
+  if (isLoading) {
+    return (
+      <Page
+        className="flex items-center justify-center h-screen"
+        style={{ backgroundColor: designSystem.colors.brand.background }}
+      >
+        <Loading />
+      </Page>
+    );
+  }
+
+  if (!isLoading && questions.length === 0) {
+    return (
+      <Page
+        className="flex flex-col h-screen"
+        style={{ backgroundColor: designSystem.colors.background.secondary }}
+      >
+        <PageHeader
+          title={topic?.title?.split(":")[0] || t("common.practice")}
+          showBackIcon
+          onBackClick={() => navigate(`/courses/${courseIndex}`)}
+        />
+        <Box className="flex-1 flex flex-col items-center justify-center p-6 text-center animate-fade-in">
+          <Box 
+            className="w-24 h-24 rounded-full flex items-center justify-center mb-6"
+            style={{ backgroundColor: `${designSystem.colors.brand.primary}10` }}
+          >
+            <RiInboxArchiveLine size={48} color={designSystem.colors.brand.primary} className="opacity-80" />
+          </Box>
+          <Text className="font-bold text-lg mb-2" style={{ color: designSystem.colors.text.primary }}>
+            Chưa có câu hỏi
+          </Text>
+          <Text className="text-gray-500 text-[14px] leading-relaxed mb-8 px-4">
+            Chuyên đề này hiện đang được biên soạn và cập nhật thêm câu hỏi. Bạn vui lòng quay lại sau nhé!
+          </Text>
+          <button
+            onClick={() => navigate(`/courses/${courseIndex}`)}
+            className="px-8 py-3.5 text-white rounded-xl font-bold active:scale-[0.98] transition-all shadow-md"
+            style={{ backgroundColor: designSystem.colors.brand.primary }}
+          >
+            Quay lại chuyên đề
+          </button>
+        </Box>
+      </Page>
+    );
+  }
 
   return (
     <PracticeQuizView
       questions={questions}
-      title={topic?.title?.split(":")[0] || t("common.practice")} // Just show "Chuyên đề X" or title
+      title={topic?.title?.split(":")[0] || t("common.practice")}
       onQuit={() => navigate(`/courses/${courseIndex}`)}
       onFinish={() => navigate(`/courses/${courseIndex}`)}
       quitTitle={t("common.quitTitle")}
