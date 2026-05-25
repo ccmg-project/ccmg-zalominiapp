@@ -135,16 +135,10 @@ const CourseHubPage = () => {
             subtitle={t("courses.hub.practiceDesc")}
             icon={RiQuestionAnswerFill}
             color="#F59E0B" // Amber-500 from designSystem logic
-            onClick={showDevModal}
+            onClick={() => navigate(`/courses/${idx}/practice`)}
           />
         </Box>
 
-        {/* Info label at bottom */}
-        {/* <Box className="mt-12 text-center px-10">
-           <Text className="text-[11px] text-gray-400 italic leading-relaxed">
-             {t("courses.hub.footerInfo")}
-           </Text>
-        </Box> */}
         <DesignedBy />
       </Box>
 
