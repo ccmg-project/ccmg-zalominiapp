@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { atom, useAtom } from "jotai";
 import { wrongQuestionsApi, WrongQuestion } from "@/api/wrongQuestionsApi";
@@ -21,7 +21,7 @@ export interface WrongQuestionForPractice {
 const wrongQuestionsRawDataAtom = atom<WrongQuestion[]>([]);
 const wrongQuestionsTotalAtom = atom<number>(0);
 const wrongQuestionsIsLoadingAtom = atom<boolean>(true);
-const wrongQuestionsIsFirstLoadAtom = atom<boolean>(true);
+// Đã gỡ bỏ wrongQuestionsIsFirstLoadAtom vì state được theo dõi qua ref cục bộ để tránh lỗi đồng bộ
 
 /**
  * Chuyển đổi WrongQuestion từ API sang shape mà PracticeQuizView kỳ vọng.
@@ -54,8 +54,10 @@ export const useWrongQuestions = () => {
   const [rawData, setRawData] = useAtom(wrongQuestionsRawDataAtom);
   const [total, setTotal] = useAtom(wrongQuestionsTotalAtom);
   const [isLoading, setIsLoading] = useAtom(wrongQuestionsIsLoadingAtom);
-  const [isFirstLoad, setIsFirstLoad] = useAtom(wrongQuestionsIsFirstLoadAtom);
   const [error, setError] = useState<string | null>(null);
+
+  // Ref để theo dõi việc fetch trong chu trình mount hiện tại, tránh gọi API 2 lần (ví dụ trong React StrictMode)
+  const hasFetchedRef = useRef(false);
 
   // Danh sách câu hỏi đã transform sang shape PracticeQuizView cần
   const questions: WrongQuestionForPractice[] = rawData
@@ -64,65 +66,70 @@ export const useWrongQuestions = () => {
 
   /**
    * Fetch danh sách câu hỏi sai từ API.
-   * Xóa cache trước khi gọi để đảm bảo luôn lấy dữ liệu mới nhất,
-   * tránh tình trạng apiClient trả về cache cũ sau khi user submit exam.
+   * Xóa cache trước khi gọi để đảm bảo luôn lấy dữ liệu mới nhất.
    */
-  const fetchQuestions = useCallback(async (force = false) => {
-    if (!isFirstLoad && !force) {
-      setIsLoading(false);
-      return;
-    }
+  const fetchQuestions = useCallback(
+    async () => {
+      invalidateCacheByPattern(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
+      setIsLoading(true);
+      setError(null);
+      try {
+        // di chuyển data cũ (migration)
+        const storageKey = `wrong_questions_${user?.id || "default"}`;
+        const rawLocal = localStorage.getItem(storageKey);
+        if (rawLocal) {
+          const localQuestions = JSON.parse(rawLocal);
+          if (Array.isArray(localQuestions) && localQuestions.length > 0) {
+            const questionIds = localQuestions
+              .map((q: any) => q.questionId)
+              .filter(Boolean);
 
-    invalidateCacheByPattern(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
-    setIsLoading(true);
-    setError(null);
-    try {
-      // di chuyển data cũ (migration)
-      const storageKey = `wrong_questions_${user?.id || "default"}`;
-      const rawLocal = localStorage.getItem(storageKey);
-      if (rawLocal) {
-        const localQuestions = JSON.parse(rawLocal);
-        if (Array.isArray(localQuestions) && localQuestions.length > 0) {
-          const questionIds = localQuestions
-            .map((q: any) => q.questionId)
-            .filter(Boolean);
-
-          if (questionIds.length > 0) {
-            console.log("[MIGRATION] Phát hiện dữ liệu cũ, đang đẩy lên DB...", questionIds);
-            await wrongQuestionsApi.bulkCreate(questionIds);
-            console.log("[MIGRATION] Đẩy lên DB thành công!");
+            if (questionIds.length > 0) {
+              console.log(
+                "[MIGRATION] Phát hiện dữ liệu cũ, đang đẩy lên DB...",
+                questionIds,
+              );
+              await wrongQuestionsApi.bulkCreate(questionIds);
+              console.log("[MIGRATION] Đẩy lên DB thành công!");
+            }
+            // Xóa dữ liệu local storage sau khi đẩy lên server thành công
+            localStorage.removeItem(storageKey);
           }
-          // Xóa dữ liệu local storage sau khi đẩy lên server thành công
-          localStorage.removeItem(storageKey);
         }
+      } catch (migrationError) {
+        console.error("[MIGRATION] Thất bại:", migrationError);
       }
-    } catch (migrationError) {
-      console.error("[MIGRATION] Thất bại:", migrationError);
-    }
 
-    try {
-      const { data, total: apiTotal } = await wrongQuestionsApi.getAll();
-      setRawData(data);
-      setTotal(apiTotal);
-      setIsFirstLoad(false);
-    } catch {
-      setError("Không thể tải danh sách câu hỏi sai.");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user?.id, isFirstLoad, setRawData, setTotal, setIsFirstLoad, setIsLoading]);
+      try {
+        const { data, total: apiTotal } = await wrongQuestionsApi.getAll();
+        setRawData(data);
+        setTotal(apiTotal);
+      } catch {
+        setError("Không thể tải danh sách câu hỏi sai.");
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [user?.id, setRawData, setTotal, setIsLoading],
+  );
 
   const location = useLocation();
 
   useEffect(() => {
-    // Chỉ gọi API khi pathname thực sự là trang wrong-questions hoặc practice
-    if (
-      location.pathname === "/wrong-questions" ||
-      location.pathname === "/wrong-questions/practice"
-    ) {
+    // Đảm bảo chỉ fetch 1 lần duy nhất trong quá trình mount (kể cả StrictMode), bỏ qua các re-run do dependency thay đổi
+    if (hasFetchedRef.current) return;
+
+    if (location.pathname === "/wrong-questions") {
+      hasFetchedRef.current = true;
       fetchQuestions();
+    } else if (location.pathname === "/wrong-questions/practice") {
+      hasFetchedRef.current = true;
+      // Chỉ tải khi chưa có dữ liệu trong cache để tránh tải lại trùng lặp khi bắt đầu luyện tập
+      if (rawData.length === 0) {
+        fetchQuestions();
+      }
     }
-  }, [location.pathname, fetchQuestions]);
+  }, [location.pathname, fetchQuestions, rawData.length]);
 
   /**
    * Gọi khi user trả lời đúng một câu trong luyện tập.
@@ -170,7 +177,7 @@ export const useWrongQuestions = () => {
     total,
     submitRetry,
     clearAll,
-    refetch: () => fetchQuestions(true),
+    refetch: () => fetchQuestions(),
     isClearAllAvailable: true,
   };
 };
