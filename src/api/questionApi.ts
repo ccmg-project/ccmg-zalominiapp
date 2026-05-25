@@ -21,14 +21,19 @@ export const questionApi = {
    * @param topicNumber Số thứ tự chuyên đề (1-16)
    * @param limit Số lượng câu hỏi tối đa muốn lấy (mặc định 100)
    */
-  getByTopic: async (topicNumber: number, limit = 100): Promise<IQuestionResponse[]> => {
+  getByTopic: async (
+    topicNumber: number,
+    limit = 40,
+  ): Promise<IQuestionResponse[]> => {
     try {
-      const response = await apiClient.get<any>(API_ENDPOINTS.QUESTIONS.BASE, {
-        params: {
-          topicNumber,
-          limit,
+      const response = await apiClient.get<any>(
+        API_ENDPOINTS.QUESTIONS.PRATICE_TOPIC(topicNumber),
+        {
+          params: {
+            limit,
+          },
         },
-      });
+      );
       return response.data?.data || [];
     } catch (error) {
       console.error("❌ Lỗi khi tải câu hỏi theo chuyên đề từ API:", error);
