@@ -254,7 +254,7 @@
       "theoryTitle": "Bài học lý thuyết",
       "theoryDesc": "Học tập các quy định pháp luật chi tiết",
       "practiceTitle": "Luyện tập trắc nghiệm",
-      "practiceDesc": "Ôn luyện các câu hỏi có lời giải chi tiết",
+      "practiceDesc": "Mỗi lượt ôn tập lấy ngẫu nhiên 40 câu hỏi từ ngân hàng chuyên đề.",
       "footerInfo": "Cung cấp bởi CCMG Law Consulting. Nội dung được cập nhật theo quy định pháp luật mới nhất."
     },
     "modal": {
