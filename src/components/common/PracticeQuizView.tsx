@@ -1,11 +1,10 @@
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { Page, Box } from "zmp-ui";
 import {
   QuestionCard,
   AnswerOptions,
   Explanation,
   CustomModal,
-  AnswerOptionItem,
   PhoneRequestModal2,
 } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
@@ -19,6 +18,8 @@ import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
 import AdModal from "./AdModal";
 import { checkHasCrossReference } from "@/utils/quizHelpers";
 import { PracticeQuestion, PracticeOption } from "@/types/Practice";
+import { Swiper, SwiperSlide } from "swiper/react";
+import type { Swiper as SwiperType } from "swiper";
 
 interface PracticeQuizViewProps {
   questions: PracticeQuestion[];
@@ -54,8 +55,10 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   renderQuestionCardRight,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [isAnswering, setIsAnswering] = useState(true);
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
+  const [answeredStatus, setAnsweredStatus] = useState<Record<string, boolean>>({});
+  const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
+
   const [showQuitModal, setShowQuitModal] = useState(false);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const {
@@ -75,46 +78,51 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   const isProcessingRef = React.useRef(false);
 
   const currentQ = questions[currentIndex];
-  const isExplanationUnlocked = unlockedExplanations.includes(
-    currentQ?.questionId || "",
-  );
+  const isAnswering = currentQ ? !answeredStatus[currentQ.questionId] : true;
 
-  const answerOptions: AnswerOptionItem[] = useMemo(() => {
-    if (!currentQ || !currentQ.options) return [];
+  const allAnswerOptions = useMemo(() => {
+    return questions.map((q) => {
+      if (!q || !q.options) return [];
 
-    const hasCrossReference = checkHasCrossReference(
-      currentQ.options.map((opt: PracticeOption) => opt.text)
-    );
+      const hasCrossReference = checkHasCrossReference(
+        q.options.map((opt: PracticeOption) => opt.text)
+      );
 
-    let optionsToRender = currentQ.options;
-    if (hasCrossReference) {
-      optionsToRender = [...currentQ.options].sort((a, b) => a.key.localeCompare(b.key));
-    }
+      let optionsToRender = q.options;
+      if (hasCrossReference) {
+        optionsToRender = [...q.options].sort((a, b) => a.key.localeCompare(b.key));
+      }
 
-    const labels = ["A", "B", "C", "D", "E", "F"];
-    return optionsToRender
-      .filter((opt: PracticeOption) => opt.text && opt.text.trim() !== "")
-      .map((opt: PracticeOption, index: number) => ({
-      key: opt.key,
-      label: labels[index] || labels[labels.length - 1],
-      text: opt.text,
-      isCorrect: opt.isCorrect,
-    }));
-  }, [currentQ]);
+      const labels = ["A", "B", "C", "D", "E", "F"];
+      return optionsToRender
+        .filter((opt: PracticeOption) => opt.text && opt.text.trim() !== "")
+        .map((opt: PracticeOption, index: number) => ({
+          key: opt.key,
+          label: labels[index] || labels[labels.length - 1],
+          text: opt.text,
+          isCorrect: opt.isCorrect,
+        }));
+    });
+  }, [questions]);
 
   const handleOptionClick = (key: string) => {
-    if (!isAnswering || isProcessingRef.current) return;
+    const qId = currentQ?.questionId;
+    console.log("🎯 handleOptionClick:", { qId, key, isAnswering, isProcessing: isProcessingRef.current });
+    if (!qId || !isAnswering || isProcessingRef.current) return;
     isProcessingRef.current = true;
 
-    setSelectedOption(key);
+    setSelectedAnswers((prev) => ({ ...prev, [qId]: key }));
 
     setTimeout(() => {
-      setIsAnswering(false);
+      setAnsweredStatus((prev) => {
+        console.log("💾 Cập nhật answeredStatus cho:", qId);
+        return { ...prev, [qId]: true };
+      });
       isProcessingRef.current = false;
 
       const option = currentQ?.options?.find((opt: PracticeOption) => opt.key === key);
       if (option?.isCorrect && onAnswerCorrect) {
-        onAnswerCorrect(currentQ.questionId, key);
+        onAnswerCorrect(qId, key);
       }
     }, 50);
   };
@@ -126,33 +134,40 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   };
 
   const handleNext = useCallback(() => {
+    console.log("➡️ handleNext click:", { currentIndex, swiperActiveIndex: swiperInstance?.activeIndex, hasSwiper: !!swiperInstance });
     if (currentIndex < questions.length - 1) {
-      setCurrentIndex((prev) => prev + 1);
-      setSelectedOption(null);
-      setIsAnswering(true);
-      setShowExplanation(false);
+      if (swiperInstance) {
+        // Mở khóa tạm thời allowTouchMove trước khi slide để tránh webview Zalo bị freeze
+        swiperInstance.allowTouchMove = true;
+        swiperInstance.slideNext();
+      } else {
+        console.warn("⚠️ SwiperInstance is null!");
+      }
     } else {
       setShowCompleteModal(true);
     }
-  }, [currentIndex, questions.length]);
+  }, [currentIndex, questions.length, swiperInstance]);
+
+  const handleSlideChange = useCallback((s: SwiperType) => {
+    setTimeout(() => {
+      setCurrentIndex(s.activeIndex);
+      setShowExplanation(false);
+    }, 0);
+  }, []);
+
+  // Cập nhật allowTouchMove trực tiếp thông qua API của Swiper instance để tránh lỗi re-mount của React Swiper
+  useEffect(() => {
+    if (swiperInstance) {
+      console.log("🔄 Cấu hình swiper.allowTouchMove =", !isAnswering);
+      swiperInstance.allowTouchMove = !isAnswering;
+    }
+  }, [swiperInstance, isAnswering]);
 
   if (!currentQ) return null;
 
-  const mappedQuestion: IQuestion = {
-    id: currentQ.questionId,
-    content: currentQ.content,
-    answers: currentQ.options.reduce(
-      (acc, opt) => ({ ...acc, [opt.key]: opt.text }),
-      {} as any,
-    ),
-    correctIndex:
-      currentQ.options.find((o: PracticeOption) => o.isCorrect)?.key || "",
-    explanation: currentQ.explanation || "",
-  };
-
   return (
     <Page
-      className="flex flex-col h-screen relative pb-20"
+      className="flex flex-col h-screen relative !overflow-hidden"
       style={{ backgroundColor: designSystem.colors.brand.background }}
     >
       {/* Fixed Header Container */}
@@ -196,70 +211,110 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
         )}
       </Box>
 
-      {/* Main Content */}
-      <Box className="flex-1 overflow-y-auto px-4 py-6 no-scrollbar">
-        <QuestionCard
-          content={currentQ.content}
-          questionNumber={currentIndex + 1}
-          question={mappedQuestion}
-          rightContent={
-            <Box className="flex items-center gap-2">
-              {renderQuestionCardRight && renderQuestionCardRight(currentQ)}
-            </Box>
-          }
-          bottomActions={
-            currentQ.explanation && (
-              <button
-                onClick={handleExplanationClickInternal}
-                disabled={isAnswering}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
-                  !isAnswering
-                    ? showExplanation
-                      ? "bg-orange-500 text-white hover:bg-orange-600"
-                      : isExplanationUnlocked
-                        ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
-                        : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
-                    : "bg-gray-100 text-gray-400 cursor-not-allowed opacity-60"
-                }`}
-              >
-                {showExplanation ? (
-                  <RiEyeOffLine size={14} />
-                ) : (
-                  <RiLightbulbLine size={14} />
-                )}
-                <span className="text-[12px] font-bold">{t("common.explanation")}</span>
-              </button>
-            )
-          }
-        />
+      {/* Swiper Content */}
+      <Box className="flex-1 overflow-hidden">
+        <Swiper
+          className="h-full"
+          onSwiper={setSwiperInstance}
+          initialSlide={currentIndex}
+          onSlideChange={handleSlideChange}
+          spaceBetween={12}
+          slidesPerView={1}
+          observer={true}
+          observeParents={true}
+        >
+          {questions.map((q, index) => {
+            const currentAnswerOptions = allAnswerOptions[index];
+            const qId = q.questionId;
+            const qIsAnswering = !answeredStatus[qId];
+            const qSelectedOption = selectedAnswers[qId] || null;
+            const isExplanationUnlocked = unlockedExplanations.includes(qId);
+            const isCurrent = currentIndex === index;
 
-        {/* Explanation — only shows when toggled on AND unlocked via ad */}
-        {!isAnswering &&
-          showExplanation &&
-          isExplanationUnlocked &&
-          currentQ.explanation && (
-            <Explanation content={currentQ.explanation} />
-          )}
+            const mappedQuestion: IQuestion = {
+              id: qId,
+              content: q.content,
+              answers: q.options.reduce(
+                (acc, opt) => ({ ...acc, [opt.key]: opt.text }),
+                {} as any,
+              ),
+              correctIndex:
+                q.options.find((o: PracticeOption) => o.isCorrect)?.key || "",
+              explanation: q.explanation || "",
+            };
 
-        <Box className="mt-2">
-          <AnswerOptions
-            options={answerOptions}
-            selectedAnswer={selectedOption || undefined}
-            onSelectAnswer={handleOptionClick}
-            showResults={!isAnswering}
-            disabled={!isAnswering}
-          />
-        </Box>
+            return (
+              <SwiperSlide key={qId} className="h-full">
+                <Box className="h-full overflow-y-auto pb-28 px-4 py-6 no-scrollbar">
+                  <QuestionCard
+                    content={q.content}
+                    questionNumber={index + 1}
+                    question={mappedQuestion}
+                    rightContent={
+                      <Box className="flex items-center gap-2">
+                        {renderQuestionCardRight && renderQuestionCardRight(q)}
+                      </Box>
+                    }
+                    bottomActions={
+                      q.explanation && (
+                        <button
+                          onClick={handleExplanationClickInternal}
+                          disabled={qIsAnswering}
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
+                            !qIsAnswering
+                              ? showExplanation && isCurrent
+                                ? "bg-orange-500 text-white hover:bg-orange-600"
+                                : isExplanationUnlocked
+                                  ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
+                                  : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
+                              : "bg-gray-100 text-gray-400 cursor-not-allowed opacity-60"
+                          }`}
+                        >
+                          {showExplanation && isCurrent ? (
+                            <RiEyeOffLine size={14} />
+                          ) : (
+                            <RiLightbulbLine size={14} />
+                          )}
+                          <span className="text-[12px] font-bold">{t("common.explanation")}</span>
+                        </button>
+                      )
+                    }
+                  />
+
+                  {/* Explanation */}
+                  {!qIsAnswering &&
+                    showExplanation &&
+                    isExplanationUnlocked &&
+                    isCurrent &&
+                    q.explanation && (
+                      <Explanation content={q.explanation} />
+                    )}
+
+                  <Box className="mt-2">
+                    <AnswerOptions
+                      options={currentAnswerOptions}
+                      selectedAnswer={qSelectedOption || undefined}
+                      onSelectAnswer={handleOptionClick}
+                      showResults={!qIsAnswering}
+                      disabled={!qIsAnswering}
+                    />
+                  </Box>
+                </Box>
+              </SwiperSlide>
+            );
+          })}
+        </Swiper>
       </Box>
 
       {/* Footer Next Button */}
       <Box
-        className="fixed bottom-0 left-0 right-0 p-4"
+        className="fixed bottom-0 left-0 right-0 p-4 z-50"
         style={{
           backgroundColor: designSystem.colors.background.primary,
           borderTop: `1px solid ${designSystem.colors.gray[200]}`,
           boxShadow: "0 -4px 12px rgba(0,0,0,0.05)",
           paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
+          zIndex: 99,
         }}
       >
         <CustomButton

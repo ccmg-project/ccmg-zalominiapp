@@ -256,7 +256,7 @@
       "theoryTitle": "Theory Lessons",
       "theoryDesc": "Study detailed legal regulations",
       "practiceTitle": "Practice Quiz",
-      "practiceDesc": "Practice questions with detailed explanations",
+      "practiceDesc": "Each session randomly selects 40 questions from the topic bank.",
       "footerInfo": "Provided by CCMG Law Consulting. Content updated according to the latest legal regulations."
     },
     "modal": {
