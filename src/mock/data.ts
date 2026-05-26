@@ -20,7 +20,7 @@ const ALTOPICSIMAGES = [
 ];
 
 export const BANNERIMAGES = [
-  "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner2_g3qufr_oikrng.jpg",
+  "https://d1ag5lbwvw0u26.cloudfront.net/banners/1779767217737-ea3pxgh08pe.png",
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/Posterapp.png",
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/z7770977888893_87576bea9f975b4497ee064e7d7429a1.jpg",
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/Hoithao_VARS_Photobooth_v3_fzh7pt_m8k78e.jpg",
