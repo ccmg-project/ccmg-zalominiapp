@@ -70,8 +70,12 @@ export const RegistrationFormsPage: React.FC = () => {
     });
 
     try {
-      // 1. Gọi API Backend để tạo PDF và lấy URL
-      const result = await registrationApi.generatePdf(formData);
+      // 1. Gọi API Backend để tạo PDF và lấy URL (Đảm bảo chữ ký luôn khớp với Họ tên)
+      const submissionData = {
+        ...formData,
+        signatureName: formData.fullName,
+      };
+      const result = await registrationApi.generatePdf(submissionData);
 
       if (result && result.url) {
         // 2. Sử dụng Zalo SDK để tải file về máy ngầm (lưu vào thiết bị)
@@ -97,12 +101,29 @@ export const RegistrationFormsPage: React.FC = () => {
       } else {
         throw new Error("Không nhận được URL từ server");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("❌ Lỗi khi in PDF:", error);
+      
+      // Trích xuất thông báo lỗi chi tiết từ Backend
+      let errorMsg = "Tạo file thất bại. Vui lòng kiểm tra lại kết nối!";
+      
+      if (error.response?.data) {
+        const data = error.response.data;
+        if (typeof data.message === "string") {
+          errorMsg = data.message;
+        } else if (Array.isArray(data.message) && data.message.length > 0) {
+          errorMsg = data.message.join(", ");
+        } else if (data.error) {
+          errorMsg = data.error;
+        }
+      } else if (error.message) {
+        errorMsg = error.message;
+      }
+
       openSnackbar({
-        text: "Tạo file thất bại. Vui lòng kiểm tra lại kết nối!",
+        text: errorMsg,
         type: "error",
-        duration: 3000,
+        duration: 4000,
       });
     } finally {
       setIsGenerating(false);
