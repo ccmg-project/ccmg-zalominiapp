@@ -309,6 +309,7 @@ const QuizPage: React.FC = () => {
         key,
         label: labels[index] || labels[labels.length - 1],
         text: (q.answers as any)[key],
+        audioKey: q.optionAudioKeys?.[key], // Map audioKey cho từng đáp án A, B, C, D
       }));
   };
 
@@ -420,6 +421,7 @@ const QuizPage: React.FC = () => {
                       selectedAnswer={answers[q.id]}
                       onSelectAnswer={(key) => selectAnswer(q.id, key)}
                       disabled={isFinished}
+                      questionId={q.id}
                     />
                   </Box>
                 </Box>

@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Box } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { useParseText } from "@/hooks/useParseText";
+import { RiVolumeUpLine, RiStopCircleLine, RiLoader4Line } from "@remixicon/react";
+import { questionApi } from "@/api/questionApi";
 
 export interface AnswerOptionItem {
   key: string;       // The unique key for the option (e.g. "A", "B")
@@ -11,6 +13,7 @@ export interface AnswerOptionItem {
   className?: string; // Custom container Tailwind classes
   circleClassName?: string; // Custom circle Tailwind classes
   textClassName?: string; // Custom text Tailwind classes
+  audioKey?: string; // Optional audio key for S3
 }
 
 export interface AnswerOptionsProps {
@@ -19,6 +22,8 @@ export interface AnswerOptionsProps {
   onSelectAnswer?: (optionKey: string) => void;
   disabled?: boolean;
   showResults?: boolean; // If true, evaluates color based on isCorrect
+  questionId?: string;   // ID của câu hỏi hiện tại để lấy URL âm thanh cho đáp án
+  isActive?: boolean;    // Slide này có đang hiển thị trên màn hình không
 }
 
 const AnswerOptions: React.FC<AnswerOptionsProps> = ({
@@ -27,13 +32,166 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
   onSelectAnswer,
   disabled = false,
   showResults = false,
+  questionId,
+  isActive = true,
 }) => {
   const { parseText } = useParseText();
+  const [playingKey, setPlayingKey] = useState<string | null>(null);
+  const [loadingKey, setLoadingKey] = useState<string | null>(null);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Cache các đối tượng Audio đã preload sẵn cho từng đáp án của câu hỏi hiện tại
+  const cachedOptionAudiosRef = useRef<Record<string, HTMLAudioElement>>({}); 
 
   const handleSelect = (optionKey: string) => {
     if (!disabled && onSelectAnswer) {
       onSelectAnswer(optionKey);
     }
+  };
+
+  // Tự động tắt audio và dọn cache khi câu hỏi thay đổi (đổi slide)
+  useEffect(() => {
+    // Dọn cache Audio objects cũ trước
+    Object.values(cachedOptionAudiosRef.current).forEach((a) => a.pause());
+    cachedOptionAudiosRef.current = {};
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setPlayingKey(null);
+    setLoadingKey(null);
+  }, [questionId]);
+
+  // Prefetch ngầm Audio objects (preload=auto) khi slide trở thành active
+  // Mục đích: Khi user click nút play, file audio đã được tải sẵn → phát tức thì (giống QuestionCard)
+  useEffect(() => {
+    if (!isActive || !questionId) return;
+
+    // Chỉ prefetch nếu có đáp án có audio
+    const hasAudioOptions = options.some((opt) => opt.audioKey);
+    if (!hasAudioOptions) return;
+
+    // Bỏ qua nếu tất cả Audio object đã được cache rồi
+    const allCached = options
+      .filter((opt) => opt.audioKey)
+      .every((opt) => !!cachedOptionAudiosRef.current[opt.key]);
+    if (allCached) return;
+
+    // Gọi API ngầm không block UI
+    questionApi.getById(questionId).then((detail) => {
+      if (detail?.options) {
+        detail.options.forEach((opt: any) => {
+          if (opt.audioPresignedUrl && !cachedOptionAudiosRef.current[opt.key]) {
+            // Tạo Audio object và preload file ngay lập tức
+            const audio = new Audio(opt.audioPresignedUrl);
+            audio.preload = "auto";
+            cachedOptionAudiosRef.current[opt.key] = audio;
+          }
+        });
+      }
+    }).catch(() => {});
+  }, [isActive, questionId]);
+
+  // Tắt audio ngay lập tức nếu slide này bị vuốt đi nơi khác
+  useEffect(() => {
+    if (!isActive) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      setPlayingKey(null);
+    }
+  }, [isActive]);
+
+  // Lắng nghe sự kiện phát âm thanh toàn cục để tự tắt nếu có nguồn khác bắt đầu phát
+  useEffect(() => {
+    const handleGlobalPlay = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      const activeAudioId = customEvent.detail?.id;
+      // Nếu có nguồn âm thanh khác phát (không phải đáp án hiện tại của câu này)
+      if (activeAudioId && !activeAudioId.startsWith(`option-${questionId}-`)) {
+        if (audioRef.current) {
+          audioRef.current.pause();
+        }
+        setPlayingKey(null);
+      }
+    };
+
+    window.addEventListener("app-audio-play", handleGlobalPlay);
+    return () => {
+      window.removeEventListener("app-audio-play", handleGlobalPlay);
+    };
+  }, [questionId]);
+
+  // Dọn dẹp âm thanh khi component unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  const handlePlayOptionAudio = async (optionKey: string, e: React.MouseEvent) => {
+    e.stopPropagation(); // ⚠️ CHẶN SỰ KIỆN CHỌN ĐÁP ÁN!
+    // Nếu đang phát đáp án này thì dừng lại
+    if (playingKey === optionKey) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      setPlayingKey(null);
+      return;
+    }
+
+    // Dừng âm thanh đang phát khác (nếu có)
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+
+    let audio = cachedOptionAudiosRef.current[optionKey];
+
+    // Fallback: Nếu prefetch chưa kịp hoàn tất thì gọi API trực tiếp
+    if (!audio) {
+      if (!questionId) return;
+      setLoadingKey(optionKey);
+      try {
+        const detail = await questionApi.getById(questionId);
+        if (detail?.options) {
+          detail.options.forEach((opt: any) => {
+            if (opt.audioPresignedUrl && !cachedOptionAudiosRef.current[opt.key]) {
+              const a = new Audio(opt.audioPresignedUrl);
+              a.preload = "auto";
+              cachedOptionAudiosRef.current[opt.key] = a;
+            }
+          });
+        }
+        audio = cachedOptionAudiosRef.current[optionKey];
+      } catch (err) {
+        console.error("❌ Lỗi khi tải audio đáp án từ API:", err);
+      } finally {
+        setLoadingKey(null);
+      }
+    }
+
+    if (!audio) return;
+
+    audio.onended = () => setPlayingKey(null);
+    audio.onerror = () => {
+      // Tự sửa lỗi: Xóa cache nếu xảy ra lỗi tải file/hết hạn URL
+      delete cachedOptionAudiosRef.current[optionKey];
+      setPlayingKey(null);
+    };
+    audioRef.current = audio;
+
+    // Gửi sự kiện báo hiệu tất cả các nguồn âm thanh khác dừng lại
+    window.dispatchEvent(
+      new CustomEvent("app-audio-play", {
+        detail: { id: `option-${questionId}-${optionKey}` },
+      })
+    );
+
+    audio.play();
+    setPlayingKey(optionKey);
   };
 
   return (
@@ -90,12 +248,12 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
           ? {}
           : { color: textColor };
 
-        const defaultContainerClasses = `w-full text-left outline-none focus:outline-none flex flex-row items-center p-3 rounded-2xl shadow-sm border ${
+        const defaultContainerClasses = `w-full text-left outline-none focus:outline-none flex flex-row items-center p-3 rounded-2xl shadow-sm border relative ${
           disabled ? "cursor-default opacity-90" : "cursor-pointer"
-        }`;
+        } ${opt.audioKey ? "pr-12" : ""}`;
 
         const containerClasses = hasCustomStyles
-          ? `w-full text-left outline-none focus:outline-none flex flex-row items-center p-3 ${opt.className || ""}`
+          ? `w-full text-left outline-none focus:outline-none flex flex-row items-center p-3 relative ${opt.className || ""} ${opt.audioKey ? "pr-12" : ""}`
           : defaultContainerClasses;
 
         const defaultCircleClasses = "w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold mr-4 flex-shrink-0 transition-colors";
@@ -132,6 +290,25 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
             >
               {parseText(opt.text)}
             </Box>
+
+            {opt.audioKey && (
+              <Box
+                onClick={(e) => handlePlayOptionAudio(opt.key, e)}
+                className={`absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center border transition-all active:scale-90 shadow-sm z-10 ${
+                  playingKey === opt.key
+                    ? "bg-amber-100 text-amber-600 border-amber-200"
+                    : "bg-blue-50 text-blue-500 border-blue-100"
+                } ${loadingKey === opt.key ? "opacity-60" : ""}`}
+              >
+                {loadingKey === opt.key ? (
+                  <RiLoader4Line size={16} className="animate-spin" />
+                ) : playingKey === opt.key ? (
+                  <RiStopCircleLine size={16} className="animate-pulse" />
+                ) : (
+                  <RiVolumeUpLine size={16} />
+                )}
+              </Box>
+            )}
           </button>
         );
       })}
