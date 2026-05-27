@@ -1,9 +1,4 @@
-import React, {
-  useState,
-  useCallback,
-  useEffect,
-  useRef,
-} from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -48,7 +43,6 @@ const QuizPage: React.FC = () => {
     selectAnswer,
     submitQuiz,
     progress,
-    resumeSession,
     saveSession,
   } = useQuiz(examId || "", courseId, isResume);
 
@@ -90,9 +84,13 @@ const QuizPage: React.FC = () => {
     }
   }, [currentQuestionIndex, questions, answers]);
 
-  const currentQuestion = questions ? questions[currentQuestionIndex] : undefined;
+  const currentQuestion = questions
+    ? questions[currentQuestionIndex]
+    : undefined;
 
-  const { isBookmarked, toggleBookmark, allBookmarks } = useBookmarks(currentQuestion?.id || "");
+  const { isBookmarked, toggleBookmark, allBookmarks } = useBookmarks(
+    currentQuestion?.id || "",
+  );
 
   // Lấy danh sách ID các câu đã đánh dấu để truyền vào sheet (Memoize để tránh re-render)
   const bookmarkedIds = React.useMemo(() => {
@@ -100,22 +98,41 @@ const QuizPage: React.FC = () => {
   }, [allBookmarks]);
 
   // Toggle bookmark từ bên trong sheet (Memoize để tránh truyền hàm mới gây re-render)
-  const handleSheetBookmarkToggle = React.useCallback((index: number) => {
-    if (!questions) return;
-    const q = questions[index];
-    toggleBookmark({
-      questionId: q.id,
-      content: q.content,
-      options: [
-        { key: "A", text: (q.answers as any).A, isCorrect: q.correctIndex === "A" },
-        { key: "B", text: (q.answers as any).B, isCorrect: q.correctIndex === "B" },
-        { key: "C", text: (q.answers as any).C, isCorrect: q.correctIndex === "C" },
-        { key: "D", text: (q.answers as any).D, isCorrect: q.correctIndex === "D" },
-      ].filter((opt) => opt.text),
-      explanation: q.explanation || "",
-      addedAt: Date.now(),
-    });
-  }, [questions, toggleBookmark]);
+  const handleSheetBookmarkToggle = React.useCallback(
+    (index: number) => {
+      if (!questions) return;
+      const q = questions[index];
+      toggleBookmark({
+        questionId: q.id,
+        content: q.content,
+        options: [
+          {
+            key: "A",
+            text: (q.answers as any).A,
+            isCorrect: q.correctIndex === "A",
+          },
+          {
+            key: "B",
+            text: (q.answers as any).B,
+            isCorrect: q.correctIndex === "B",
+          },
+          {
+            key: "C",
+            text: (q.answers as any).C,
+            isCorrect: q.correctIndex === "C",
+          },
+          {
+            key: "D",
+            text: (q.answers as any).D,
+            isCorrect: q.correctIndex === "D",
+          },
+        ].filter((opt) => opt.text),
+        explanation: q.explanation || "",
+        addedAt: Date.now(),
+      });
+    },
+    [questions, toggleBookmark],
+  );
 
   // Lưu bookmark câu hỏi hiện tại
   const handleBookmarkToggle = () => {
@@ -124,11 +141,27 @@ const QuizPage: React.FC = () => {
       questionId: currentQuestion.id,
       content: currentQuestion.content,
       options: [
-        { key: "A", text: (currentQuestion.answers as any).A, isCorrect: currentQuestion.correctIndex === "A" },
-        { key: "B", text: (currentQuestion.answers as any).B, isCorrect: currentQuestion.correctIndex === "B" },
-        { key: "C", text: (currentQuestion.answers as any).C, isCorrect: currentQuestion.correctIndex === "C" },
-        { key: "D", text: (currentQuestion.answers as any).D, isCorrect: currentQuestion.correctIndex === "D" },
-      ].filter(opt => opt.text),
+        {
+          key: "A",
+          text: (currentQuestion.answers as any).A,
+          isCorrect: currentQuestion.correctIndex === "A",
+        },
+        {
+          key: "B",
+          text: (currentQuestion.answers as any).B,
+          isCorrect: currentQuestion.correctIndex === "B",
+        },
+        {
+          key: "C",
+          text: (currentQuestion.answers as any).C,
+          isCorrect: currentQuestion.correctIndex === "C",
+        },
+        {
+          key: "D",
+          text: (currentQuestion.answers as any).D,
+          isCorrect: currentQuestion.correctIndex === "D",
+        },
+      ].filter((opt) => opt.text),
       explanation: currentQuestion.explanation || "",
       addedAt: Date.now(),
     });
@@ -216,7 +249,9 @@ const QuizPage: React.FC = () => {
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
 
-  const isLastQuestion = questions ? currentQuestionIndex === questions.length - 1 : false;
+  const isLastQuestion = questions
+    ? currentQuestionIndex === questions.length - 1
+    : false;
   const isFirstQuestion = currentQuestionIndex === 0;
 
   // Điều hướng câu hỏi qua Swiper
@@ -248,12 +283,14 @@ const QuizPage: React.FC = () => {
   const handleReview = () => setShowReview(true);
 
   // Build đáp án cho từng câu
-  const buildAnswerOptions = (q: typeof currentQuestion): AnswerOptionItem[] => {
+  const buildAnswerOptions = (
+    q: typeof currentQuestion,
+  ): AnswerOptionItem[] => {
     if (!q) return [];
-    
+
     // Kiểm tra xem có đáp án nào chứa từ khóa tham chiếu chéo không
     const hasCrossReference = checkHasCrossReference(
-      Object.values(q.answers as any)
+      Object.values(q.answers as any),
     );
 
     let order = q.displayOrder || ["A", "B", "C", "D"];
@@ -320,11 +357,16 @@ const QuizPage: React.FC = () => {
 
       {/* Thanh thể hiện tỷ lệ % số câu ĐÃ TRẢ LỜI */}
       {questions && questions.length > 0 && (
-        <Box className="h-[3px] w-full relative z-20" style={{ backgroundColor: designSystem.colors.gray[100] }}>
+        <Box
+          className="h-[3px] w-full relative z-20"
+          style={{ backgroundColor: designSystem.colors.gray[100] }}
+        >
           <Box
             className="h-full transition-all duration-300 ease-out"
             style={{
-              backgroundColor: designSystem.colors.brand.interactive || designSystem.colors.brand.primary,
+              backgroundColor:
+                designSystem.colors.brand.interactive ||
+                designSystem.colors.brand.primary,
               width: `${(progress.answered / questions.length) * 100}%`,
             }}
           />
