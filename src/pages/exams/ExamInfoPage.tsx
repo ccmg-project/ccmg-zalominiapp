@@ -99,6 +99,28 @@ const ExamInfoPage = () => {
         if (examDetailData) {
           setExam(examDetailData);
 
+          // Kiểm tra chéo xem session đã lưu có bị lệch câu hỏi do đề thi bị update hay không
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            try {
+              const sessionData = JSON.parse(saved);
+              const apiQuestionIds = Object.keys(examDetailData.questions || {});
+              const savedQuestionIds = sessionData.questionIds || [];
+              
+              const isMatch = savedQuestionIds.length === apiQuestionIds.length && 
+                savedQuestionIds.every((id: string) => examDetailData.questions[id]);
+                
+              if (!isMatch) {
+                console.warn("⚠️ Phát hiện đề thi được Admin cập nhật mới. Đang xóa session làm dở cũ.");
+                localStorage.removeItem(STORAGE_KEY);
+                setHasSavedSession(false);
+              }
+            } catch (e) {
+              localStorage.removeItem(STORAGE_KEY);
+              setHasSavedSession(false);
+            }
+          }
+
           if (historyResponse && historyResponse.length > 0) {
             // Map backend data to HistoryItemProps
             const mappedHistory = historyResponse.map((item: any) => {
