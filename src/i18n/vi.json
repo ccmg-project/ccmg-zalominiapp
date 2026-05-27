@@ -251,10 +251,14 @@
     "hub": {
       "topicNotFoundDesc": "Chuyên đề không tồn tại.",
       "selectCategory": "LỰA CHỌN PHẦN HỌC",
-      "theoryTitle": "Bài học lý thuyết",
+      "theoryTitle": "Quy định pháp luật liên quan",
       "theoryDesc": "Học tập các quy định pháp luật chi tiết",
       "practiceTitle": "Luyện tập trắc nghiệm",
       "practiceDesc": "Mỗi lượt ôn tập lấy ngẫu nhiên 40 câu hỏi từ ngân hàng chuyên đề.",
+      "videoTitle": "Bài giảng video",
+      "videoDesc": "Video bài giảng chi tiết và sinh động từ chuyên gia.",
+      "interactiveTitle": "Bài học tương tác",
+      "interactiveDesc": "Học tập chủ động qua các trò chơi tương tác thú vị.",
       "footerInfo": "Cung cấp bởi CCMG Law Consulting. Nội dung được cập nhật theo quy định pháp luật mới nhất."
     },
     "modal": {
