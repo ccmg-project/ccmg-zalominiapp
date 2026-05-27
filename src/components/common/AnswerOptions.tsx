@@ -40,8 +40,8 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
   const [loadingKey, setLoadingKey] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  // Cache các presigned URL cho đáp án của câu hỏi hiện tại
-  const cachedOptionUrlsRef = useRef<Record<string, string>>({});
+  // Cache các đối tượng Audio đã preload sẵn cho từng đáp án của câu hỏi hiện tại
+  const cachedOptionAudiosRef = useRef<Record<string, HTMLAudioElement>>({}); 
 
   const handleSelect = (optionKey: string) => {
     if (!disabled && onSelectAnswer) {
@@ -51,7 +51,9 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
 
   // Tự động tắt audio và dọn cache khi câu hỏi thay đổi (đổi slide)
   useEffect(() => {
-    cachedOptionUrlsRef.current = {};
+    // Dọn cache Audio objects cũ trước
+    Object.values(cachedOptionAudiosRef.current).forEach((a) => a.pause());
+    cachedOptionAudiosRef.current = {};
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current = null;
@@ -59,6 +61,36 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
     setPlayingKey(null);
     setLoadingKey(null);
   }, [questionId]);
+
+  // Prefetch ngầm Audio objects (preload=auto) khi slide trở thành active
+  // Mục đích: Khi user click nút play, file audio đã được tải sẵn → phát tức thì (giống QuestionCard)
+  useEffect(() => {
+    if (!isActive || !questionId) return;
+
+    // Chỉ prefetch nếu có đáp án có audio
+    const hasAudioOptions = options.some((opt) => opt.audioKey);
+    if (!hasAudioOptions) return;
+
+    // Bỏ qua nếu tất cả Audio object đã được cache rồi
+    const allCached = options
+      .filter((opt) => opt.audioKey)
+      .every((opt) => !!cachedOptionAudiosRef.current[opt.key]);
+    if (allCached) return;
+
+    // Gọi API ngầm không block UI
+    questionApi.getById(questionId).then((detail) => {
+      if (detail?.options) {
+        detail.options.forEach((opt: any) => {
+          if (opt.audioPresignedUrl && !cachedOptionAudiosRef.current[opt.key]) {
+            // Tạo Audio object và preload file ngay lập tức
+            const audio = new Audio(opt.audioPresignedUrl);
+            audio.preload = "auto";
+            cachedOptionAudiosRef.current[opt.key] = audio;
+          }
+        });
+      }
+    }).catch(() => {});
+  }, [isActive, questionId]);
 
   // Tắt audio ngay lập tức nếu slide này bị vuốt đi nơi khác
   useEffect(() => {
@@ -102,7 +134,6 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
 
   const handlePlayOptionAudio = async (optionKey: string, e: React.MouseEvent) => {
     e.stopPropagation(); // ⚠️ CHẶN SỰ KIỆN CHỌN ĐÁP ÁN!
-    
     // Nếu đang phát đáp án này thì dừng lại
     if (playingKey === optionKey) {
       if (audioRef.current) {
@@ -117,23 +148,24 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
       audioRef.current.pause();
     }
 
-    let url = cachedOptionUrlsRef.current[optionKey];
+    let audio = cachedOptionAudiosRef.current[optionKey];
 
-    // Nếu chưa có URL trong bộ nhớ đệm thì gọi API lấy chi tiết câu hỏi để trích xuất URL
-    if (!url) {
+    // Fallback: Nếu prefetch chưa kịp hoàn tất thì gọi API trực tiếp
+    if (!audio) {
       if (!questionId) return;
       setLoadingKey(optionKey);
       try {
         const detail = await questionApi.getById(questionId);
-        if (detail && detail.options) {
-          // Lưu tất cả các presigned URL của các đáp án vào cache để dùng tức thì cho lần sau
+        if (detail?.options) {
           detail.options.forEach((opt: any) => {
-            if (opt.audioPresignedUrl) {
-              cachedOptionUrlsRef.current[opt.key] = opt.audioPresignedUrl;
+            if (opt.audioPresignedUrl && !cachedOptionAudiosRef.current[opt.key]) {
+              const a = new Audio(opt.audioPresignedUrl);
+              a.preload = "auto";
+              cachedOptionAudiosRef.current[opt.key] = a;
             }
           });
         }
-        url = cachedOptionUrlsRef.current[optionKey];
+        audio = cachedOptionAudiosRef.current[optionKey];
       } catch (err) {
         console.error("❌ Lỗi khi tải audio đáp án từ API:", err);
       } finally {
@@ -141,14 +173,12 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
       }
     }
 
-    if (!url) return;
+    if (!audio) return;
 
-    // Phát âm thanh thật sự
-    const audio = new Audio(url);
     audio.onended = () => setPlayingKey(null);
     audio.onerror = () => {
       // Tự sửa lỗi: Xóa cache nếu xảy ra lỗi tải file/hết hạn URL
-      cachedOptionUrlsRef.current[optionKey] = "";
+      delete cachedOptionAudiosRef.current[optionKey];
       setPlayingKey(null);
     };
     audioRef.current = audio;
