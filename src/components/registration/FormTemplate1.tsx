@@ -12,27 +12,44 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
   data,
   onChange,
 }) => {
+  // Hàm loại bỏ khoảng trắng thừa ở đầu chuỗi và khoảng trắng kép liên tiếp
+  const sanitizeInputString = (value: string) => {
+    let cleaned = value.replace(/^\s+/, ""); // Ngăn khoảng trắng đầu chuỗi
+    cleaned = cleaned.replace(/\s{2,}/g, " "); // Gộp các khoảng trắng kép liên tiếp
+    return cleaned;
+  };
+
   const updateField = (field: keyof RegistrationFormData, value: any) => {
-    onChange({ ...data, [field]: value });
+    let cleanedValue = value;
+    if (typeof value === "string") {
+      cleanedValue = sanitizeInputString(value);
+    } else if (value && typeof value === "object" && "description" in value) {
+      cleanedValue = {
+        ...value,
+        description: sanitizeInputString(value.description),
+      };
+    }
+    onChange({ ...data, [field]: cleanedValue });
   };
 
   const capitalizeName = (name: string) => {
     return name
       .toLowerCase()
       .split(" ")
+      .filter((word) => word.length > 0) // Loại bỏ từ rỗng khi có khoảng trắng thừa
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(" ");
   };
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
+    const value = sanitizeInputString(e.target.value);
     // Cập nhật cả fullName và signatureName để đồng bộ
     onChange({ ...data, fullName: value, signatureName: value });
   };
 
   const handleNameBlur = () => {
-    // Chuẩn hóa dữ liệu (viết hoa chữ cái đầu mỗi từ)
-    const capitalized = capitalizeName(data.fullName);
+    // Chuẩn hóa dữ liệu (viết hoa chữ cái đầu và loại bỏ khoảng trắng ở cuối)
+    const capitalized = capitalizeName(data.fullName.trim());
     onChange({ ...data, fullName: capitalized, signatureName: capitalized });
   };
 
@@ -40,16 +57,23 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
     field: keyof RegistrationFormData["identity"],
     value: string,
   ) => {
+    let cleaned = sanitizeInputString(value);
+    // Đối với số CMND/CCCD/Căn cước, KHÔNG CHO PHÉP NHẬP KHOẢNG TRẮNG NÀO
+    if (field === "number") {
+      cleaned = value.replace(/\s/g, "");
+    }
     onChange({
       ...data,
-      identity: { ...data.identity, [field]: value },
+      identity: { ...data.identity, [field]: cleaned },
     });
   };
+
   const handleNumericChange = (
     field: keyof RegistrationFormData,
     value: string,
     maxLength: number,
   ) => {
+    // Loại bỏ mọi ký tự không phải số và loại bỏ toàn bộ khoảng trắng
     const cleanValue = value.replace(/[^0-9]/g, "").slice(0, maxLength);
     onChange({ ...data, [field]: cleanValue });
   };
@@ -241,9 +265,9 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
           <div className="h-20"></div>
           <input
             className="w-full bg-transparent border-0 border-b border-dotted border-gray-600 focus:outline-none focus:border-b-2 focus:border-black rounded-none px-0.5 text-[15px] font-[500] text-black leading-[1.5] text-center"
-            placeholder="Nhập họ tên"
-            value={data.signatureName}
-            onChange={(e) => updateField("signatureName", e.target.value)}
+            placeholder="Họ tên người làm đơn"
+            value={data.fullName}
+            readOnly
           />
         </div>
       </div>
