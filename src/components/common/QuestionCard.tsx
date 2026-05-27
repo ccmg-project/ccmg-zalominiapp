@@ -48,14 +48,32 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   }, [question?.id]);
 
   // Prefetch presigned URL ngầm CHỈ khi câu hỏi này thực sự đang hiển thị trên màn hình
-  // Mục đích: Tránh việc 40 câu hỏi gọi API đồng thời gây sập server (DDoS)
+  // Mục đích: Tránh việc gọi API dồn dập khi vuốt nhanh qua các câu hỏi (Debounce 400ms)
   useEffect(() => {
     if (!question?.id || !question?.audioKey || !isActive) return;
-    questionApi.getById(question.id).then((detail) => {
-      if (detail?.audioPresignedUrl) {
-        cachedAudioUrlRef.current = detail.audioPresignedUrl;
-      }
-    });
+
+    // Đợi 400ms xem người dùng có thực sự dừng lại đọc câu hỏi này không
+    const timer = setTimeout(() => {
+      questionApi.getById(question.id).then((detail) => {
+        if (detail?.audioPresignedUrl) {
+          cachedAudioUrlRef.current = detail.audioPresignedUrl;
+
+          // Khởi tạo đối tượng Audio và bắt đầu preload (tải trước) về bộ nhớ đệm
+          const audio = new Audio(detail.audioPresignedUrl);
+          audio.preload = "auto"; // Trình duyệt tải trước file âm thanh ngay lập tức
+          audio.onended = () => setIsPlaying(false);
+          audio.onerror = () => {
+            // Tự phục hồi: Nếu URL hết hạn hoặc lỗi mạng, xóa cache để lần bấm sau sẽ tải lại URL mới
+            cachedAudioUrlRef.current = null;
+            audioRef.current = null;
+          };
+          audioRef.current = audio;
+        }
+      });
+    }, 400);
+
+    // Hủy bỏ tải nếu người dùng vuốt sang câu khác trước 400ms
+    return () => clearTimeout(timer);
   }, [question?.id, question?.audioKey, isActive]);
 
   // Tắt audio và dừng trạng thái phát ngay lập tức nếu slide này bị vuốt đi nơi khác
@@ -81,27 +99,31 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
       return;
     }
 
-    let url = cachedAudioUrlRef.current;
+    let audio = audioRef.current;
 
-    // Nếu chưa có URL trong cache thì gọi API lấy presigned URL
-    if (!url) {
+    // Trường hợp prefetch chưa kịp hoàn tất hoặc có lỗi mạng
+    if (!audio) {
       if (!question?.id) return;
       setIsLoadingAudio(true);
       const detail = await questionApi.getById(question.id);
       setIsLoadingAudio(false);
 
-      url = detail?.audioPresignedUrl || null;
+      const url = detail?.audioPresignedUrl || null;
       if (!url) return;
       cachedAudioUrlRef.current = url;
+
+      audio = new Audio(url);
+      audio.preload = "auto";
+      audio.onended = () => setIsPlaying(false);
+      audio.onerror = () => {
+        // Tự phục hồi: Nếu URL hết hạn hoặc lỗi mạng, xóa cache để lần bấm sau tải lại
+        cachedAudioUrlRef.current = null;
+        audioRef.current = null;
+      };
+      audioRef.current = audio;
     }
 
-    if (!audioRef.current || audioRef.current.src !== url) {
-      audioRef.current = new Audio(url);
-      // Khi đọc xong thì tự động tắt trạng thái playing
-      audioRef.current.onended = () => setIsPlaying(false);
-    }
-
-    audioRef.current.play();
+    audio.play();
     setIsPlaying(true);
   };
 
