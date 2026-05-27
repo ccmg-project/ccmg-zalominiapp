@@ -250,6 +250,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
                     content={q.content}
                     questionNumber={index + 1}
                     question={mappedQuestion}
+                    isActive={isCurrent}
                     rightContent={
                       <Box className="flex items-center gap-2">
                         {renderQuestionCardRight && renderQuestionCardRight(q)}

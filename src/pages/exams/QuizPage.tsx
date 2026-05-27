@@ -367,6 +367,7 @@ const QuizPage: React.FC = () => {
                       content={q.content}
                       questionNumber={index + 1}
                       question={q}
+                      isActive={index === currentQuestionIndex}
                     />
                   </Box>
 

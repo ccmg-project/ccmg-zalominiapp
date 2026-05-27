@@ -11,16 +11,17 @@ export interface IQuestionResponse {
   topicNumber?: number;
 }
 
-/**
- * Dịch vụ API quản lý câu hỏi
- * Kết nối với backend để thực hiện các thao tác lấy danh sách câu hỏi trắc nghiệm
- */
+// Kiểu dữ liệu trả về khi lấy chi tiết một câu hỏi, bao gồm presigned URL của audio
+export interface IQuestionDetailResponse extends IQuestionResponse {
+  audioKey?: string;
+  audioPresignedUrl?: string;
+  options: (IRawOption & { audioKey?: string; audioPresignedUrl?: string })[];
+}
+
+// Dịch vụ API quản lý câu hỏi
+// Kết nối với backend để thực hiện các thao tác lấy danh sách câu hỏi trắc nghiệm
 export const questionApi = {
-  /**
-   * Lấy danh sách câu hỏi theo số thứ tự của chuyên đề (topicNumber)
-   * @param topicNumber Số thứ tự chuyên đề (1-16)
-   * @param limit Số lượng câu hỏi tối đa muốn lấy (mặc định 100)
-   */
+  // Lấy danh sách câu hỏi theo số thứ tự của chuyên đề (topicNumber)
   getByTopic: async (
     topicNumber: number,
     limit = 40,
@@ -40,4 +41,18 @@ export const questionApi = {
       return [];
     }
   },
+
+  // Lấy chi tiết một câu hỏi theo ID, response bao gồm audioPresignedUrl (nếu có)
+  getById: async (id: string): Promise<IQuestionDetailResponse | null> => {
+    try {
+      const response = await apiClient.get<any>(
+        API_ENDPOINTS.QUESTIONS.BY_ID(id),
+      );
+      return response.data?.data || null;
+    } catch (error) {
+      console.error("❌ Lỗi khi tải chi tiết câu hỏi từ API:", error);
+      return null;
+    }
+  },
 };
+
