@@ -92,7 +92,6 @@ export const examApi = {
       const rawExam = result.data;
 
       if (rawExam) {
-        // console.log("✅ Exam detail found:", rawExam.name);
 
         // Transform questions array to Record<string, IQuestion>
         const questionsRecord: Record<string, IQuestion> = {};
@@ -126,18 +125,20 @@ export const examApi = {
               answers: answersObj as any, // Cast to required shape { A, B, C, D }
               correctIndex: correctIndex,
               explanation: q.explanation,
+              audioKey: q.audioKey,   // Map audioKey để QuestionCard biết câu hỏi có audio hay không
               displayOrder: displayOrder,
             };
           });
         }
 
-        return {
+        const transformed = {
           id: rawExam._id,
           name: rawExam.name,
           courseId: courseId,
           questions: questionsRecord,
           durationSeconds: rawExam.time, // API returns seconds
         };
+        return transformed;
       } else {
         console.warn("⚠️ Exam not found in API response");
         return null;

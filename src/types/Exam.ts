@@ -18,7 +18,8 @@ export interface IQuestion {
   correctIndex: string; // "A", "B", "C", or "D"
   explanation?: string;
   youtubeLink?: string;
-  audioUrl?: string; // Tích hợp phát Audio 
+  audioKey?: string;    // S3 key của file audio (nếu có)
+  audioUrl?: string;    // Tích hợp phát Audio
   displayOrder?: string[]; // Used for shuffling answers locally
 }
 
