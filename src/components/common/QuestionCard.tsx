@@ -29,6 +29,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   question,
   isActive = true, // Mặc định là true nếu không truyền
 }) => {
+
   const { parseText } = useParseText();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
@@ -86,6 +87,26 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
     }
   }, [isActive]);
 
+  // Lắng nghe sự kiện phát âm thanh toàn cục để tự tắt nếu có nguồn khác bắt đầu phát
+  useEffect(() => {
+    const handleGlobalPlay = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      const activeAudioId = customEvent.detail?.id;
+      // Nếu có nguồn âm thanh khác phát (không phải câu hỏi hiện tại này)
+      if (activeAudioId && activeAudioId !== `question-${question?.id}`) {
+        if (audioRef.current) {
+          audioRef.current.pause();
+        }
+        setIsPlaying(false);
+      }
+    };
+
+    window.addEventListener("app-audio-play", handleGlobalPlay);
+    return () => {
+      window.removeEventListener("app-audio-play", handleGlobalPlay);
+    };
+  }, [question?.id]);
+
   // Lấy presigned URL từ API rồi phát audio, cache URL lại để dùng cho lần bấm tiếp theo
   const handleToggleAudio = async () => {
     // Chặn click khi đang load để tránh gọi API trùng lặp
@@ -122,6 +143,13 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
       };
       audioRef.current = audio;
     }
+
+    // Gửi sự kiện báo hiệu tất cả các nguồn âm thanh khác dừng lại
+    window.dispatchEvent(
+      new CustomEvent("app-audio-play", {
+        detail: { id: `question-${question?.id}` },
+      })
+    );
 
     audio.play();
     setIsPlaying(true);

@@ -102,12 +102,16 @@ export const examApi = {
 
             // Transform options array to object { A: "text", ... }
             const answersObj: Record<string, string> = {};
+            const optionAudioKeysObj: Record<string, string> = {};
             let correctIndex = "";
 
             // Sort options by key to ensure A, B, C, D order if needed, though they seem to have keys
             if (q.options && Array.isArray(q.options)) {
               q.options.forEach((opt:any) => {
                 answersObj[opt.key] = opt.text;
+                if (opt.audioKey) {
+                  optionAudioKeysObj[opt.key] = opt.audioKey;
+                }
                 if (opt.isCorrect) {
                   correctIndex = opt.key;
                 }
@@ -126,6 +130,7 @@ export const examApi = {
               correctIndex: correctIndex,
               explanation: q.explanation,
               audioKey: q.audioKey,   // Map audioKey để QuestionCard biết câu hỏi có audio hay không
+              optionAudioKeys: optionAudioKeysObj, // Map audioKey cho từng đáp án A, B, C, D
               displayOrder: displayOrder,
             };
           });

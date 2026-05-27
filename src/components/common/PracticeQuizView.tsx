@@ -101,6 +101,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
           label: labels[index] || labels[labels.length - 1],
           text: opt.text,
           isCorrect: opt.isCorrect,
+          audioKey: opt.audioKey, // Map audioKey cho từng đáp án khi luyện tập
         }));
     });
   }, [questions]);
@@ -241,6 +242,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
               correctIndex:
                 q.options.find((o: PracticeOption) => o.isCorrect)?.key || "",
               explanation: q.explanation || "",
+              audioKey: q.audioKey, // Ánh xạ audioKey cho câu hỏi chính
             };
 
             return (
@@ -298,6 +300,8 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
                       onSelectAnswer={handleOptionClick}
                       showResults={!qIsAnswering}
                       disabled={!qIsAnswering}
+                      questionId={qId}
+                      isActive={isCurrent}
                     />
                   </Box>
                 </Box>

@@ -20,6 +20,7 @@ export interface IQuestion {
   youtubeLink?: string;
   audioKey?: string;    // S3 key của file audio (nếu có)
   audioUrl?: string;    // Tích hợp phát Audio
+  optionAudioKeys?: Record<string, string>; // Bảng ánh xạ audioKey cho từng đáp án A, B, C, D
   displayOrder?: string[]; // Used for shuffling answers locally
 }
 
