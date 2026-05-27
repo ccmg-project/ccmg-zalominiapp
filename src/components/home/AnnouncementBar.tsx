@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import { useHybridMarquee } from "@/hooks/useHybridMarquee";
 import { Box, Text } from "zmp-ui";
-import api from "zmp-sdk";
 import { Announcement } from "@/types/Announcement";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
-import DonationModal from "./DonationModal";
 import { RiNotification3Fill } from "@remixicon/react";
+import { copyToClipboard } from "@/utils";
+import DonationModal from "./DonationModal";
 
 interface AnnouncementBarProps {
   data: Announcement[];
@@ -18,17 +18,20 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
   if (data.length === 0 && !t("home.donate.announcement")) return null;
 
   // Cấu hình donation mặc định
-  const donationAnnouncement = React.useMemo<Announcement>(() => ({
-    id: "donation-slide",
-    title: t("home.donate.announcement"),
-    actionText: t("home.donate.action"),
-    isActive: true,
-    priority: 999,
-    targetUrl: "internal://donate",
-    type: "news",
-    startDate: new Date(),
-    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-  }), []);
+  const donationAnnouncement = React.useMemo<Announcement>(
+    () => ({
+      id: "donation-slide",
+      title: t("home.donate.announcement"),
+      actionText: t("home.donate.action"),
+      isActive: true,
+      priority: 999,
+      targetUrl: "internal://donate",
+      type: "news",
+      startDate: new Date(),
+      endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    }),
+    [],
+  );
 
   // Tạo mảng xen kẽ tin tức và donation
   const baseData = React.useMemo<Announcement[]>(() => {
@@ -68,14 +71,18 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
 
     if (item.onActionClick) {
       item.onActionClick();
-    } else if (item.targetUrl) {
-      api.openWebview({
-        url: item.targetUrl,
-        config: { style: "bottomSheet" },
-        fail: (err: unknown) => {
-          console.error("Lỗi mở Webview:", err);
-        },
-      });
+      return;
+    }
+
+    if (item.targetUrl) {
+      // Kiểm tra liên kết ngoài
+      const isExternal =
+        item.targetUrl.startsWith("http://") ||
+        item.targetUrl.startsWith("https://");
+
+      if (isExternal) {
+        copyToClipboard(item.targetUrl);
+      }
     }
   };
 
@@ -100,7 +107,7 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
                   handleAction(item);
                 }}
               >
-                {item.actionText || t("common.viewNow")}
+                {item.actionText || t("common.copyNow")}
               </span>
             )}
           </Text>
@@ -164,10 +171,14 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
         <div
           ref={innerFlexRef}
           className="flex shrink-0 items-center h-full"
-          style={!isHybridJSReady ? {
-            animation: `hybridMarquee ${cssDuration}s linear infinite`,
-            willChange: "transform",
-          } : {}}
+          style={
+            !isHybridJSReady
+              ? {
+                  animation: `hybridMarquee ${cssDuration}s linear infinite`,
+                  willChange: "transform",
+                }
+              : {}
+          }
         >
           {/* Nhóm chính */}
           {renderGroupItems("group-a")}

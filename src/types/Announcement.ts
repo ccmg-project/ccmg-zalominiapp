@@ -5,7 +5,7 @@ export interface Announcement {
     targetUrl: string;
     priority: number;
     isActive: boolean;
-    actionText:string;
+    actionText?: string;
     startDate: Date;
     endDate: Date;
     onActionClick?: () => void;
