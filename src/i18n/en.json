@@ -253,10 +253,14 @@
     "hub": {
       "topicNotFoundDesc": "The topic does not exist.",
       "selectCategory": "CHOOSE STUDY MODE",
-      "theoryTitle": "Theory Lessons",
+      "theoryTitle": "Related Legal Regulations",
       "theoryDesc": "Study detailed legal regulations",
       "practiceTitle": "Practice Quiz",
       "practiceDesc": "Each session randomly selects 40 questions from the topic bank.",
+      "videoTitle": "Video Lectures",
+      "videoDesc": "Detailed and engaging video lectures from experts.",
+      "interactiveTitle": "Interactive Lessons",
+      "interactiveDesc": "Active learning through fun interactive games.",
       "footerInfo": "Provided by CCMG Law Consulting. Content updated according to the latest legal regulations."
     },
     "modal": {

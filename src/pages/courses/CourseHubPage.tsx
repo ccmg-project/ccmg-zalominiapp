@@ -8,6 +8,8 @@ import {
   RiQuestionAnswerFill,
   RiArrowRightSLine,
   RiInformationLine,
+  RiVideoFill,
+  RiGamepadFill,
 } from "@remixicon/react";
 import { t } from "@/i18n";
 import {
@@ -136,6 +138,20 @@ const CourseHubPage = () => {
             icon={RiQuestionAnswerFill}
             color="#F59E0B" // Amber-500 from designSystem logic
             onClick={() => navigate(`/courses/${idx}/practice`)}
+          />
+          <HubCard
+            title={t("courses.hub.videoTitle")}
+            subtitle={t("courses.hub.videoDesc")}
+            icon={RiVideoFill}
+            color="#EF4444" // Red-500
+            onClick={showDevModal}
+          />
+          <HubCard
+            title={t("courses.hub.interactiveTitle")}
+            subtitle={t("courses.hub.interactiveDesc")}
+            icon={RiGamepadFill}
+            color="#8B5CF6" // Purple-500
+            onClick={showDevModal}
           />
         </Box>
 
