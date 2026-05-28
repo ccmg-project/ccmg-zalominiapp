@@ -733,5 +733,25 @@
       "dateOfBirthFormat": "Ngày tháng năm sinh không hợp lệ (định dạng dd/mm/yyyy)",
       "identityIssuedDateFormat": "Ngày cấp CMND không hợp lệ (định dạng dd/mm/yyyy)"
     }
+  },
+  "zaloLink": {
+    "title": "Liên kết tài khoản Zalo",
+    "description": "Để tham gia thi thử và lưu kết quả học tập, vui lòng liên kết thông tin tài khoản Zalo của bạn.",
+    "confirm": "Liên kết ngay",
+    "later": "Không, cảm ơn",
+    "benefits": {
+      "identity": {
+        "title": "Xác nhận danh tính",
+        "desc": "Thông tin thi sẽ được gắn với đúng tài khoản Zalo của bạn."
+      },
+      "history": {
+        "title": "Lưu lịch sử thi",
+        "desc": "Kết quả các lần thi sẽ được lưu vĩnh viễn, không bị mất dù đổi thiết bị."
+      },
+      "security": {
+        "title": "Bảo mật thông tin",
+        "desc": "Dữ liệu của bạn được bảo mật hoàn toàn và chỉ dùng cho mục đích học tập."
+      }
+    }
   }
 }

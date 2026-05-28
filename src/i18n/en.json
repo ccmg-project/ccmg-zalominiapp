@@ -744,5 +744,25 @@
       "dateOfBirthFormat": "Date of birth is invalid (format: dd/mm/yyyy)",
       "identityIssuedDateFormat": "ID issued date is invalid (format: dd/mm/yyyy)"
     }
+  },
+  "zaloLink": {
+    "title": "Link Zalo Account",
+    "description": "To take exams and save your learning progress, please link your Zalo account information.",
+    "confirm": "Link Now",
+    "later": "No, thanks",
+    "benefits": {
+      "identity": {
+        "title": "Verify Identity",
+        "desc": "Your exam records will be linked to your exact Zalo account."
+      },
+      "history": {
+        "title": "Save Exam History",
+        "desc": "Your exam results are saved permanently, even if you switch devices."
+      },
+      "security": {
+        "title": "Secure Data",
+        "desc": "Your data is fully protected and only used for learning purposes."
+      }
+    }
   }
 }
