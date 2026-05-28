@@ -2,6 +2,7 @@ import { Box, Text } from "zmp-ui";
 
 import { designSystem } from "@/constants/designSystem";
 import { RiCheckLine, RiCloseLine } from "@remixicon/react";
+import { t } from "@/i18n";
 
 interface HistoryItemProps {
   id: string; // Tích hợp id để dẫn tới trang chi tiết
@@ -94,7 +95,7 @@ const HistorySection: React.FC<HistorySectionProps> = ({ historyData, onItemClic
         className="font-bold mb-3"
         style={{ color: designSystem.colors.text.primary }}
       >
-        Lịch sử làm bài
+        {t('history.title')}
       </Text.Title>
       <Box
         className="p-4 rounded-xl flex items-center justify-center"
@@ -103,7 +104,7 @@ const HistorySection: React.FC<HistorySectionProps> = ({ historyData, onItemClic
           color: designSystem.colors.text.muted,
         }}
       >
-        <Text>Chưa có lịch sử làm bài</Text>
+        <Text>{t('history.empty')}</Text>
       </Box>
       </Box>
     );
@@ -116,7 +117,7 @@ const HistorySection: React.FC<HistorySectionProps> = ({ historyData, onItemClic
         className="font-bold mb-3"
         style={{ color: designSystem.colors.text.primary }}
       >
-        Lịch sử làm bài
+        {t('history.title')}
       </Text.Title>
       <Box>
         {historyData.map((item, index) => (
