@@ -718,5 +718,31 @@
     "title": "Notification",
     "description": "This feature is currently under development and system testing. Please come back later!",
     "button": "Got it"
+  },
+  "registration":{
+    "title": "Registration Form",
+    "back": "Back",
+    "generating": "Generating...",
+    "printPdf": "Export PDF",
+    "preparingPdf": "Preparing PDF file, please wait...",
+    "downloadSuccess": "Registration form downloaded and saved!",
+    "generateFailed": "Failed to generate file. Please check your connection!",
+    "validate": {
+      "fullName": "Please enter your Full Name",
+      "dateOfBirth": "Please enter your Date of Birth",
+      "placeOfBirth": "Please enter your Place of Birth",
+      "nationality": "Please enter your Nationality",
+      "identityNumber": "Please enter your ID/CCCD number",
+      "identityIssuedDate": "Please enter the ID Issued Date",
+      "identityIssuedPlace": "Please enter the ID Issued Place",
+      "permanentAddress": "Please enter your Permanent Address",
+      "phoneNumber": "Please enter your Phone Number",
+      "date": "Please enter the application date",
+      "sendTo": "Please enter the recipient",
+      "identityNumberFormat": "ID/CCCD number must be exactly 12 digits",
+      "phoneNumberFormat": "Phone number must be exactly 10 digits",
+      "dateOfBirthFormat": "Date of birth is invalid (format: dd/mm/yyyy)",
+      "identityIssuedDateFormat": "ID issued date is invalid (format: dd/mm/yyyy)"
+    }
   }
 }

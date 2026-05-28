@@ -707,5 +707,31 @@
     "title": "Thông báo",
     "description": "Tính năng này hiện đang trong quá trình phát triển và kiểm thử hệ thống. Vui lòng quay lại sau!",
     "button": "Tôi đã hiểu"
+  },
+  "registration":{
+    "title": "Phiếu đăng ký",
+    "back": "Quay lại",
+    "generating": "Đang tạo...",
+    "printPdf": "In PDF",
+    "preparingPdf": "Đang khởi tạo tệp tin PDF, vui lòng đợi...",
+    "downloadSuccess": "Tải phiếu đăng ký thành công và đã lưu về máy!",
+    "generateFailed": "Tạo file thất bại. Vui lòng kiểm tra lại kết nối!",
+    "validate": {
+      "fullName": "Vui lòng nhập Họ và tên",
+      "dateOfBirth": "Vui lòng nhập Ngày, tháng, năm sinh",
+      "placeOfBirth": "Vui lòng nhập Nơi sinh",
+      "nationality": "Vui lòng nhập Quốc tịch",
+      "identityNumber": "Vui lòng nhập Số định danh cá nhân/CMND",
+      "identityIssuedDate": "Vui lòng nhập Ngày cấp CMND",
+      "identityIssuedPlace": "Vui lòng nhập Nơi cấp CMND",
+      "permanentAddress": "Vui lòng nhập Địa chỉ thường trú",
+      "phoneNumber": "Vui lòng nhập Điện thoại liên hệ",
+      "date": "Vui lòng nhập Ngày, tháng, năm làm đơn",
+      "sendTo": "Vui lòng nhập Nơi kính gửi",
+      "identityNumberFormat": "Số CCCD/CMND phải có đúng 12 chữ số",
+      "phoneNumberFormat": "Số điện thoại phải có đúng 10 chữ số",
+      "dateOfBirthFormat": "Ngày tháng năm sinh không hợp lệ (định dạng dd/mm/yyyy)",
+      "identityIssuedDateFormat": "Ngày cấp CMND không hợp lệ (định dạng dd/mm/yyyy)"
+    }
   }
 }

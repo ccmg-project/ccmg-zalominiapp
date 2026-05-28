@@ -77,7 +77,12 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
     const cleanValue = value.replace(/[^0-9]/g, "").slice(0, maxLength);
     onChange({ ...data, [field]: cleanValue });
   };
-  
+
+  const currentDate = new Date();
+  const currentDay = String(currentDate.getDate()).padStart(2, "0");
+  const currentMonth = String(currentDate.getMonth() + 1).padStart(2, "0");
+  const currentYear = String(currentDate.getFullYear());
+
   return (
     <div className="flex flex-col text-[13px] sm:text-[14px] leading-relaxed text-black font-serif px-2">
       {/* Phụ lục Header */}
@@ -114,6 +119,7 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
               value={data.day}
               type="tel"
               maxLength={2}
+              placeholder={currentDay}
               onChange={(e) => handleNumericChange("day", e.target.value, 2)}
               className="mb-0"
               style={{ textAlign: "center" }}
@@ -124,6 +130,7 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
               value={data.month}
               type="tel"
               maxLength={2}
+              placeholder={currentMonth}
               onChange={(e) => handleNumericChange("month", e.target.value, 2)}
               className="mb-0"
               style={{ textAlign: "center" }}
@@ -134,6 +141,7 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
               value={data.year}
               type="tel"
               maxLength={4}
+              placeholder={currentYear}
               onChange={(e) => handleNumericChange("year", e.target.value, 4)}
               className="mb-0"
               style={{ textAlign: "center" }}
@@ -158,6 +166,7 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
             </span>
             <DottedInput
               value={data.sendTo}
+              placeholder="Sở Xây dựng tỉnh/thành phố..."
               onChange={(e) => updateField("sendTo", e.target.value)}
               className="flex-1 mb-0"
             />
@@ -168,6 +177,7 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
           <DottedInput
             label={<span>1. Họ và tên:</span>}
             value={data.fullName}
+            placeholder="Ví dụ: NGUYỄN VĂN A"
             onChange={handleNameChange}
             onBlur={handleNameBlur}
             autoCapitalize="words"
@@ -176,16 +186,20 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
           <DottedInput
             label={<span>2. Ngày, tháng, năm sinh:</span>}
             value={data.dateOfBirth}
+            placeholder="dd/mm/yyyy"
             onChange={(e) => updateField("dateOfBirth", e.target.value)}
           />
           <DottedInput
             label={<span>3. Nơi sinh:</span>}
             value={data.placeOfBirth}
+            className="w-full"
+            placeholder="Tỉnh / Thành phố nơi sinh"
             onChange={(e) => updateField("placeOfBirth", e.target.value)}
           />
           <DottedInput
             label={<span>4. Quốc tịch:</span>}
             value={data.nationality}
+            placeholder="Việt Nam"
             onChange={(e) => updateField("nationality", e.target.value)}
           />
 
@@ -201,12 +215,14 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
                 value={data.identity.number}
                 type="tel"
                 maxLength={15}
+                placeholder="12 chữ số"
                 onChange={(e) => updateIdentity("number", e.target.value)}
               />
               <DottedInput
                 label="cấp ngày:"
                 className="flex-[0.6] min-w-[100px] mb-0"
                 value={data.identity.issuedDate}
+                placeholder="dd/mm/yyyy"
                 onChange={(e) => updateIdentity("issuedDate", e.target.value)}
               />
             </div>
@@ -214,6 +230,7 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
               label="tại:"
               className="w-full mt-1 mb-0"
               value={data.identity.issuedPlace}
+              placeholder="Cục Cảnh sát QLHC về trật tự xã hội..."
               onChange={(e) => updateIdentity("issuedPlace", e.target.value)}
             />
           </div>
@@ -221,6 +238,8 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
           <DottedInput
             label={<span>6. Địa chỉ thường trú:</span>}
             value={data.permanentAddress}
+            className="w-full"
+            placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành..."
             onChange={(e) => updateField("permanentAddress", e.target.value)}
           />
           <DottedInput
@@ -228,7 +247,10 @@ export const FormTemplate1: React.FC<FormTemplate1Props> = ({
             value={data.phoneNumber}
             type="tel"
             maxLength={11}
-            onChange={(e) => handleNumericChange("phoneNumber", e.target.value, 11)}
+            placeholder="10 chữ số"
+            onChange={(e) =>
+              handleNumericChange("phoneNumber", e.target.value, 11)
+            }
           />
 
           <div className="mt-2">
