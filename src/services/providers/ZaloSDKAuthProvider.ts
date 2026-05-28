@@ -15,19 +15,31 @@ import {
  * Wrapper cho zmp-sdk để tuân thủ Dependency Inversion Principle
  */
 export class ZaloSDKAuthProvider implements IZaloAuthProvider {
-  /**
-   * Yêu cầu quyền truy cập từ user một cách tường minh
-   */
+  // Yêu cầu quyền truy cập từ user một cách tường minh cho cả thông tin cá nhân và số điện thoại
   async authorize(): Promise<void> {
     try {
-      console.log("🔵 Requesting Zalo userInfo permission...");
+      console.log("🔵 Requesting Zalo userInfo and phone permission...");
       await authorize({
-        scopes: ["scope.userInfo"],
+        scopes: ["scope.userInfo", "scope.userPhonenumber"],
       });
-      console.log("✅ Zalo userInfo permission granted");
+      console.log("✅ Zalo userInfo and phone permission granted");
     } catch (error) {
-      console.error("❌ Error requesting Zalo userInfo permission:", error);
+      console.error("❌ Error requesting Zalo userInfo and phone permission:", error);
       throw new Error("User denied or failed to authorize");
+    }
+  }
+
+  // Yêu cầu quyền truy cập chỉ riêng scope số điện thoại
+  async authorizePhone(): Promise<void> {
+    try {
+      console.log("🔵 Requesting Zalo phone permission only...");
+      await authorize({
+        scopes: ["scope.userPhonenumber"],
+      });
+      console.log("✅ Zalo phone permission granted");
+    } catch (error) {
+      console.error("❌ Error requesting Zalo phone permission:", error);
+      throw new Error("User denied or failed to authorize phone");
     }
   }
 
@@ -109,22 +121,11 @@ export class ZaloSDKAuthProvider implements IZaloAuthProvider {
     }
   }
 
-  /**
-   * Lấy phone number token từ Zalo SDK
-   * Không throw error nếu user từ chối, trả về null
-   */
+  // Lấy phone number token từ Zalo SDK
+  // Lưu ý: Caller phải gọi authorize() trước khi dùng hàm này
   async getPhoneNumberToken(): Promise<string | null> {
     try {
-      // QUAN TRỌNG: Phải gọi authorize trước để xin quyền
-      console.log("🔵 Requesting phone permission...");
-
-      const { authorize } = await import("zmp-sdk/apis");
-      await authorize({
-        scopes: ["scope.userPhonenumber"],
-      });
-
-      console.log("✅ Phone permission granted, fetching token...");
-
+      console.log("🔵 Fetching phone token...");
       const { token } = await getPhoneNumber({});
 
       if (!token) {
@@ -142,7 +143,6 @@ export class ZaloSDKAuthProvider implements IZaloAuthProvider {
       }
 
       console.warn("⚠️ Error getting phone token:", error);
-      // Không throw error, app vẫn hoạt động bình thường
       return null;
     }
   }
