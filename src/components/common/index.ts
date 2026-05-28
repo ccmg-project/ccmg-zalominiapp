@@ -9,6 +9,7 @@ export * from "./ChatMessageItem";
 export * from "./ChatbotPanel";
 export { default as PhoneRequestModal } from "./PhoneRequestModal";
 export { default as PhoneRequestModal2 } from "./PhoneRequestModal2";
+export { default as ZaloLinkModal } from "./ZaloLinkModal";
 export { default as FilterSection } from "./FilterSection";
 export { default as Loading } from "./Loading";
 export { default as TabBar } from "./TabBar";

@@ -8,8 +8,14 @@ import { IExam } from "@/types/Exam";
 import { HistorySection } from "@/components/exams";
 import CustomButton from "@/components/drawer/CustomButton";
 import { useZaloUser } from "@/hooks/useZaloUser";
-import { Loading, PageHeader, ZoomableImage } from "@/components/common";
+import {
+  Loading,
+  PageHeader,
+  ZoomableImage,
+  ZaloLinkModal,
+} from "@/components/common";
 import { t, getCurrentLanguage } from "@/i18n";
+import { isRealName } from "@/utils/checkRealName";
 import { designSystem } from "@/constants/designSystem";
 import { BANNERIMAGES } from "@/mock/data";
 import { RiTimeLine, RiQuestionLine, RiAlertLine } from "@remixicon/react";
@@ -20,10 +26,25 @@ const ExamInfoPage = () => {
   const { examId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { zaloUser, backendUser, loading: authLoading } = useZaloUser();
+  const {
+    zaloUser,
+    backendUser,
+    loading: authLoading,
+    updateProfile,
+  } = useZaloUser();
   const courseId = location.state?.courseId || "default-course";
   const isAuthenticated = !!backendUser;
   const currentLang = getCurrentLanguage();
+
+  // Kiểm tra user đã liên kết đầy đủ thông tin (tên thật + SĐT) chưa
+  const isFullyLinked =
+    isRealName(zaloUser?.name) && !!backendUser?.phoneNumber;
+  const [showLinkModal, setShowLinkModal] = useState(false);
+  const [isLinking, setIsLinking] = useState(false);
+  // Lưu hành động chờ thực hiện sau khi liên kết thành công
+  const [pendingAction, setPendingAction] = useState<"fresh" | "resume" | null>(
+    null,
+  );
 
   const [exam, setExam] = useState<IExam | null>(null);
   const [historyData, setHistoryData] = useState<any[]>([]);
@@ -84,14 +105,13 @@ const ExamInfoPage = () => {
 
       try {
         if (!exam) setIsLoading(true);
-        const [examDetailData, historyResponse, bannerResponse] =
-          await Promise.all([
-            examApi.getDetail(examId, courseId),
-            isAuthenticated
-              ? examApi.getHistoryByExam(examId)
-              : Promise.resolve([]),
-            bannerApi.getActiveBanners("HOME"),
-          ]);
+        const [examDetailData, historyResponse] = await Promise.all([
+          examApi.getDetail(examId, courseId),
+          isAuthenticated
+            ? examApi.getHistoryByExam(examId)
+            : Promise.resolve([]),
+          bannerApi.getActiveBanners("HOME"),
+        ]);
 
         // Ghi chú: Dữ liệu banner mới sẽ được useBanners hook cập nhật vào atom ngầm
         // Ở đây chúng ta chỉ lấy dữ liệu đã có sẵn trong atom để hiển thị tức thì
@@ -104,14 +124,21 @@ const ExamInfoPage = () => {
           if (saved) {
             try {
               const sessionData = JSON.parse(saved);
-              const apiQuestionIds = Object.keys(examDetailData.questions || {});
+              const apiQuestionIds = Object.keys(
+                examDetailData.questions || {},
+              );
               const savedQuestionIds = sessionData.questionIds || [];
-              
-              const isMatch = savedQuestionIds.length === apiQuestionIds.length && 
-                savedQuestionIds.every((id: string) => examDetailData.questions[id]);
-                
+
+              const isMatch =
+                savedQuestionIds.length === apiQuestionIds.length &&
+                savedQuestionIds.every(
+                  (id: string) => examDetailData.questions[id],
+                );
+
               if (!isMatch) {
-                console.warn("⚠️ Phát hiện đề thi được Admin cập nhật mới. Đang xóa session làm dở cũ.");
+                console.warn(
+                  "⚠️ Phát hiện đề thi được Admin cập nhật mới. Đang xóa session làm dở cũ.",
+                );
                 localStorage.removeItem(STORAGE_KEY);
                 setHasSavedSession(false);
               }
@@ -166,9 +193,19 @@ const ExamInfoPage = () => {
     fetchExamDetail();
   }, [examId, courseId, currentLang, isAuthenticated]);
 
+  // Kiểm tra điều kiện liên kết, nếu chưa đủ thì hiển thị modal trước
+  const guardAndGo = (action: "fresh" | "resume") => {
+    if (!isFullyLinked) {
+      setPendingAction(action);
+      setShowLinkModal(true);
+      return;
+    }
+    goToQuiz(action === "resume");
+  };
+
   const handleStartExam = () => {
     if (!examId) return;
-    goToQuiz(false);
+    guardAndGo("fresh");
   };
 
   const goToQuiz = (isResume: boolean) => {
@@ -178,13 +215,31 @@ const ExamInfoPage = () => {
   };
 
   const handleResume = () => {
-    goToQuiz(true);
+    guardAndGo("resume");
   };
 
   const handleStartFresh = () => {
     localStorage.removeItem(STORAGE_KEY);
     setHasSavedSession(false);
-    goToQuiz(false);
+    guardAndGo("fresh");
+  };
+
+  // Xử lý khi user nhấn "Liên kết ngay" trong modal
+  const handleLinkConfirm = async () => {
+    setIsLinking(true);
+    try {
+      const success = await updateProfile();
+      if (success) {
+        setShowLinkModal(false);
+        // Tự động thực hiện hành động đang chờ sau khi liên kết thành công
+        if (pendingAction) {
+          goToQuiz(pendingAction === "resume");
+        }
+      }
+    } finally {
+      setIsLinking(false);
+      setPendingAction(null);
+    }
   };
 
   // Loading State
@@ -469,6 +524,15 @@ const ExamInfoPage = () => {
           />
         )}
       </Box>
+      <ZaloLinkModal
+        visible={showLinkModal}
+        onClose={() => {
+          setShowLinkModal(false);
+          setPendingAction(null);
+        }}
+        onLink={handleLinkConfirm}
+        loading={isLinking}
+      />
     </Page>
   );
 };
