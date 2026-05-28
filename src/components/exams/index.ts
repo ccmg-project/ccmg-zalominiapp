@@ -7,6 +7,12 @@ export { ExamList } from "./ExamList";
 export { ExamTabBar } from "./ExamTabBar";
 export type { ExamCategory } from "./ExamTabBar";
 
+// Exam Info Page
+export { AlertBanner } from "./AlertBanner";
+export { BannerExamImage } from "./BannerExamImage";
+export { ExamOverview } from "./ExamOverview";
+export { ExamInfoFooter } from "./ExamInfoFooter";
+
 // Quiz Page Components
 export { QuizHeader } from "./QuizHeader";
 export { QuizQuestion, QuestionCard, AnswerOptions } from "./QuizQuestion";
