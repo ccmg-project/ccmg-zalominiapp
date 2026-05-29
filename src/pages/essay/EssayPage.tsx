@@ -1,11 +1,11 @@
 import { useMemo, useEffect } from "react";
-import { Page, Box } from "zmp-ui";
+import { Page, Box, Button } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import EssayHeader from "@/components/layout/EssayHeader";
 import EssayCard from "@/components/sections/EssayCard";
 import { useEssayService } from "@/hooks/useEssayService";
 import { EssayGroup } from "@/types/Essay";
-import { DesignedBy, Loading } from "@/components/common";
+import { DesignedBy, Loading, ZaloLinkModal } from "@/components/common";
 import { t } from "@/i18n";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
@@ -13,6 +13,8 @@ import { useAtom } from "jotai";
 import { essayPageStateAtom } from "@/state/scrollState";
 import { designSystem } from "@/constants/designSystem";
 import { TourService } from "@/services/TourService";
+import { useZaloGatekeeper } from "@/hooks/useZaloGatekeeper";
+import { RiLockUnlockLine } from "@remixicon/react";
 
 const EssayPage = () => {
   const navigate = useNavigate();
@@ -64,6 +66,25 @@ const EssayPage = () => {
     );
   }, [essays, searchQuery]);
 
+  // Khởi tạo Gatekeeper
+  const {
+    isFullyLinked,
+    showLinkModal,
+    requireLink,
+    cancelLink,
+    handleLinkConfirm,
+  } = useZaloGatekeeper();
+  const FREE_LIMIT = 5; // Cho phép xem 5 câu đầu
+  console.log(isFullyLinked);
+
+  // Lọc ra danh sách miễn phí và danh sách mồi nhử
+  const freeEssays = isFullyLinked
+    ? filteredEssays
+    : filteredEssays.slice(0, FREE_LIMIT);
+  const teaserEssays = isFullyLinked
+    ? []
+    : filteredEssays.slice(FREE_LIMIT, FREE_LIMIT + 2);
+
   return (
     <Page
       className="relative flex flex-col h-screen"
@@ -103,13 +124,63 @@ const EssayPage = () => {
             </p>
           </Box>
         ) : filteredEssays.length > 0 ? (
-          filteredEssays.map((essay, index) => (
-            <EssayCard
-              key={essay.id}
-              essay={essay}
-              questionNumber={index + 1}
-            />
-          ))
+          <>
+            {freeEssays.map((essay, index) => (
+              <EssayCard
+                key={essay.id}
+                essay={essay}
+                questionNumber={index + 1}
+              />
+            ))}
+
+            {/* Block Mồi Nhử (Teaser) bị làm nhòe */}
+            {!isFullyLinked && teaserEssays.length > 0 && (
+              <div className="relative mt-2 pb-6">
+                {/* Các phần tử mồi bị làm mờ */}
+                <div className="opacity-40 blur-[4px] pointer-events-none select-none">
+                  {teaserEssays.map((essay, index) => (
+                    <EssayCard
+                      key={essay.id}
+                      essay={essay}
+                      questionNumber={FREE_LIMIT + index + 1}
+                    />
+                  ))}
+                </div>
+
+                {/* Khối Overlay kêu gọi hành động */}
+                <div 
+                  className="absolute inset-0 flex flex-col items-center justify-center pt-10"
+                  style={{
+                    background: `linear-gradient(to top, ${designSystem.colors.brand.background} 30%, ${designSystem.colors.brand.background}D9 70%, transparent 100%)`
+                  }}
+                >
+                  <div className="bg-white px-6 py-5 rounded-2xl shadow-lg border border-blue-100 text-center max-w-[90%] w-full">
+                    <RiLockUnlockLine
+                      size={32}
+                      className="mx-auto mb-3 text-blue-500"
+                    />
+                    <p className="font-bold text-gray-800 mb-1">
+                      Mở khóa toàn bộ Bộ đề
+                    </p>
+                    <p className="text-sm text-gray-500 mb-4">
+                      Còn {filteredEssays.length - FREE_LIMIT} câu hỏi đang chờ
+                      bạn. Liên kết tài khoản Zalo để xem miễn phí.
+                    </p>
+                    <Button
+                      fullWidth
+                      className="font-semibold rounded-xl text-white"
+                      style={{
+                        backgroundColor: designSystem.colors.brand.primary,
+                      }}
+                      onClick={() => requireLink(() => {})}
+                    >
+                      Mở khóa ngay
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
         ) : (
           <Box className="text-center py-8">
             <p style={{ color: designSystem.colors.gray[500] }}>
@@ -118,10 +189,15 @@ const EssayPage = () => {
           </Box>
         )}
 
-      <DesignedBy/>
-
+        <DesignedBy />
       </Box>
 
+      {/* Modal Cấp Quyền Zalo */}
+      <ZaloLinkModal
+        visible={showLinkModal}
+        onClose={cancelLink}
+        onLink={handleLinkConfirm}
+      />
     </Page>
   );
 };
