@@ -74,7 +74,7 @@ const BookmarkedQuestionsPage: React.FC = () => {
         style={{ borderBottom: "none" }}
       />
 
-      {total === 0 ? (
+      {questions.length === 0 ? (
         <Box className="flex-1 flex flex-col items-center justify-center p-6 pb-32 text-center">
           <Box
             className="w-24 h-24 rounded-full flex items-center justify-center mb-6"
@@ -116,7 +116,7 @@ const BookmarkedQuestionsPage: React.FC = () => {
               {t("bookmarks.stats.total")}
             </Text>
             <Box className="flex items-baseline gap-2">
-              <Text className="text-white text-4xl font-black">{total}</Text>
+              <Text className="text-white text-4xl font-black">{questions.length}</Text>
               <Text className="text-white opacity-80 text-sm">
                 {t("bookmarks.stats.questions")}
               </Text>
