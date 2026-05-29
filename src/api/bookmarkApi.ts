@@ -11,6 +11,7 @@ export interface BookmarkQuestion {
   options: IHistoryDetailOption[];
   explanation?: string;
   addedAt?: number;
+  audioKey?: string;
 }
 
 /**
@@ -40,6 +41,7 @@ const getAll = async (
       options: q.options || [],
       explanation: q.explanation || "",
       addedAt: q.createdAt ? new Date(q.createdAt).getTime() : Date.now(),
+      audioKey: q.audio_key || q.audioKey || q.audioUrl,
     }));
 
     const total = responseData?.meta?.total ?? responseData?.data?.pagination?.total ?? data.length;
