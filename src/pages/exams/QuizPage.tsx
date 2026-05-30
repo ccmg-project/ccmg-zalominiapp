@@ -422,6 +422,7 @@ const QuizPage: React.FC = () => {
                       onSelectAnswer={(key) => selectAnswer(q.id, key)}
                       disabled={isFinished}
                       questionId={q.id}
+                      isActive={index === currentQuestionIndex}
                     />
                   </Box>
                 </Box>

@@ -97,6 +97,8 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
     if (!isActive) {
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.currentTime = 0; // Reset về 0
+        audioRef.current = null; // Bẻ gãy reference để ngăn chaining
       }
       setPlayingKey(null);
     }
@@ -132,12 +134,13 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
     };
   }, []);
 
-  const handlePlayOptionAudio = async (optionKey: string, e: React.MouseEvent) => {
+  const handlePlayOptionAudio = async (optionKey: string, optionLabel: string, e: React.MouseEvent) => {
     e.stopPropagation(); // ⚠️ CHẶN SỰ KIỆN CHỌN ĐÁP ÁN!
     // Nếu đang phát đáp án này thì dừng lại
     if (playingKey === optionKey) {
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.currentTime = 0;
       }
       setPlayingKey(null);
       return;
@@ -146,12 +149,13 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
     // Dừng âm thanh đang phát khác (nếu có)
     if (audioRef.current) {
       audioRef.current.pause();
+      audioRef.current.currentTime = 0;
     }
 
-    let audio = cachedOptionAudiosRef.current[optionKey];
+    let mainAudio = cachedOptionAudiosRef.current[optionKey];
 
-    // Fallback: Nếu prefetch chưa kịp hoàn tất thì gọi API trực tiếp
-    if (!audio) {
+    // Fallback: Nếu prefetch chưa kịp hoàn tất thì gọi API trực tiếp để lấy Main Audio
+    if (!mainAudio) {
       if (!questionId) return;
       setLoadingKey(optionKey);
       try {
@@ -165,7 +169,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
             }
           });
         }
-        audio = cachedOptionAudiosRef.current[optionKey];
+        mainAudio = cachedOptionAudiosRef.current[optionKey];
       } catch (err) {
         console.error("❌ Lỗi khi tải audio đáp án từ API:", err);
       } finally {
@@ -173,15 +177,17 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
       }
     }
 
-    if (!audio) return;
+    if (!mainAudio) return;
 
-    audio.onended = () => setPlayingKey(null);
-    audio.onerror = () => {
-      // Tự sửa lỗi: Xóa cache nếu xảy ra lỗi tải file/hết hạn URL
-      delete cachedOptionAudiosRef.current[optionKey];
-      setPlayingKey(null);
-    };
-    audioRef.current = audio;
+    // --- Logic Audio Chaining (Prefix A,B,C,D -> Main S3) ---
+    // Đường dẫn trỏ tới CDN
+    const baseUrl = import.meta.env.VITE_S3_STATIC_SOUNDS_URL;
+    const prefixUrl = `${baseUrl}/label_${optionLabel.toUpperCase()}.mp3`;
+    const prefixAudio = new Audio(prefixUrl);
+    prefixAudio.preload = "auto";
+
+    // Gán ref cho audio đang phát hiện tại là prefix
+    audioRef.current = prefixAudio;
 
     // Gửi sự kiện báo hiệu tất cả các nguồn âm thanh khác dừng lại
     window.dispatchEvent(
@@ -190,8 +196,49 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
       })
     );
 
-    audio.play();
+    // Cập nhật UI sang trạng thái playing
     setPlayingKey(optionKey);
+
+    let isMainAudioTriggered = false;
+
+    // Hàm phụ trách phát S3 Audio khi Prefix kết thúc hoặc bị lỗi
+    const playMainAudio = () => {
+      if (isMainAudioTriggered) return;
+      
+      // Bắt buộc audioRef.current phải đang khớp với prefixAudio (chứng tỏ user chưa chuyển câu hay bấm tắt)
+      if (audioRef.current === prefixAudio) {
+        isMainAudioTriggered = true; // Đánh dấu đã kích hoạt để không bị gọi trùng
+        mainAudio.onended = () => setPlayingKey(null);
+        mainAudio.onerror = () => {
+          delete cachedOptionAudiosRef.current[optionKey];
+          setPlayingKey(null);
+        };
+        audioRef.current = mainAudio;
+        mainAudio.currentTime = 0; // Luôn reset về giây 0 trước khi phát
+        mainAudio.play().catch((err) => {
+          console.error("iOS có thể chặn chuỗi audio (Autoplay Block):", err);
+          setPlayingKey(null);
+        });
+      }
+    };
+
+    // Kích hoạt sớm (Overlap 0.2s) để ăn bớt khoảng lặng giữa 2 audio
+    prefixAudio.ontimeupdate = () => {
+      if (prefixAudio.duration > 0 && prefixAudio.duration - prefixAudio.currentTime <= 0.2) {
+        playMainAudio();
+      }
+    };
+
+    // Vẫn giữ onended làm fallback an toàn (phòng trường hợp timeupdate bị skip)
+    prefixAudio.onended = playMainAudio;
+
+    // Nếu không tìm thấy file A.mp3 (hoặc chưa chuẩn bị), tự động skip và phát thẳng S3 Audio
+    prefixAudio.onerror = playMainAudio;
+
+    prefixAudio.play().catch(() => {
+      // Trình duyệt chặn prefix, nhảy sang main luôn
+      playMainAudio();
+    });
   };
 
   return (
@@ -293,7 +340,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
 
             {opt.audioKey && (
               <Box
-                onClick={(e) => handlePlayOptionAudio(opt.key, e)}
+                onClick={(e) => handlePlayOptionAudio(opt.key, opt.label, e)}
                 className={`absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center border transition-all active:scale-90 shadow-sm z-10 ${
                   playingKey === opt.key
                     ? "bg-amber-100 text-amber-600 border-amber-200"
