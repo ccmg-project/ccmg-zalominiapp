@@ -19,6 +19,8 @@ import {
   defaultRegistrationData,
 } from "@/types/registration";
 import { registrationApi } from "@/api/registrationApi";
+import { validateForm } from "@/utils/validate";
+import { t } from "@/i18n";
 
 export const RegistrationFormsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -28,31 +30,10 @@ export const RegistrationFormsPage: React.FC = () => {
   );
   const [isGenerating, setIsGenerating] = useState(false);
 
-  const validateForm = () => {
-    if (!formData.fullName.trim()) return "Vui lòng nhập Họ và tên";
-    if (!formData.dateOfBirth.trim())
-      return "Vui lòng nhập Ngày, tháng, năm sinh";
-    if (!formData.placeOfBirth.trim()) return "Vui lòng nhập Nơi sinh";
-    if (!formData.nationality.trim()) return "Vui lòng nhập Quốc tịch";
-    if (!formData.identity.number.trim())
-      return "Vui lòng nhập Số định danh cá nhân/CMND";
-    if (!formData.identity.issuedDate.trim())
-      return "Vui lòng nhập Ngày cấp CMND";
-    if (!formData.identity.issuedPlace.trim())
-      return "Vui lòng nhập Nơi cấp CMND";
-    if (!formData.permanentAddress.trim())
-      return "Vui lòng nhập Địa chỉ thường trú";
-    if (!formData.phoneNumber.trim()) return "Vui lòng nhập Điện thoại liên hệ";
-    if (!formData.day.trim() || !formData.month.trim() || !formData.year.trim())
-      return "Vui lòng nhập Ngày, tháng, năm làm đơn";
-    if (!formData.sendTo.trim()) return "Vui lòng nhập Nơi kính gửi";
-    return null;
-  };
-
   const handlePrint = async () => {
     if (isGenerating) return;
 
-    const errorMsg = validateForm();
+    const errorMsg = validateForm(formData);
     if (errorMsg) {
       openSnackbar({
         text: errorMsg,
@@ -64,14 +45,18 @@ export const RegistrationFormsPage: React.FC = () => {
 
     setIsGenerating(true);
     openSnackbar({
-      text: "Đang khởi tạo tệp tin PDF, vui lòng đợi...",
+      text: t("registration.preparingPdf"),
       type: "success",
       duration: 3000,
     });
 
     try {
-      // 1. Gọi API Backend để tạo PDF và lấy URL
-      const result = await registrationApi.generatePdf(formData);
+      // 1. Gọi API Backend để tạo PDF và lấy URL (Đảm bảo chữ ký luôn khớp với Họ tên)
+      const submissionData = {
+        ...formData,
+        signatureName: formData.fullName,
+      };
+      const result = await registrationApi.generatePdf(submissionData);
 
       if (result && result.url) {
         // 2. Sử dụng Zalo SDK để tải file về máy ngầm (lưu vào thiết bị)
@@ -80,9 +65,9 @@ export const RegistrationFormsPage: React.FC = () => {
         });
 
         openSnackbar({
-          text: "Tải file thành công! Đang hiển thị tài liệu...",
+          text: t("registration.downloadSuccess"),
           type: "success",
-          duration: 3000,
+          duration: 4000,
         });
 
         // 3. Sử dụng trực tiếp URL Public từ Server để mở tài liệu cho người dùng xem ngay
@@ -97,12 +82,29 @@ export const RegistrationFormsPage: React.FC = () => {
       } else {
         throw new Error("Không nhận được URL từ server");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("❌ Lỗi khi in PDF:", error);
+      
+      // Trích xuất thông báo lỗi chi tiết từ Backend
+      let errorMsg = t("registration.generateFailed");
+      
+      if (error.response?.data) {
+        const data = error.response.data;
+        if (typeof data.message === "string") {
+          errorMsg = data.message;
+        } else if (Array.isArray(data.message) && data.message.length > 0) {
+          errorMsg = data.message.join(", ");
+        } else if (data.error) {
+          errorMsg = data.error;
+        }
+      } else if (error.message) {
+        errorMsg = error.message;
+      }
+
       openSnackbar({
-        text: "Tạo file thất bại. Vui lòng kiểm tra lại kết nối!",
+        text: errorMsg,
         type: "error",
-        duration: 3000,
+        duration: 4000,
       });
     } finally {
       setIsGenerating(false);
@@ -112,7 +114,7 @@ export const RegistrationFormsPage: React.FC = () => {
   return (
     <Page className="bg-[#f4f5f6] h-screen flex flex-col overflow-hidden">
       <Header
-        title="Phiếu đăng ký"
+        title={t("registration.title")}
         showBackIcon={true}
         onBackClick={() => navigate(-1)}
         style={{ backgroundColor: designSystem.colors.background.primary }}
@@ -185,7 +187,7 @@ export const RegistrationFormsPage: React.FC = () => {
           variant="secondary"
           onClick={() => navigate(-1)}
         >
-          Quay lại
+          {t("registration.back")}
         </Button>
         <Button
           className="flex-1 rounded-xl font-semibold"
@@ -196,7 +198,7 @@ export const RegistrationFormsPage: React.FC = () => {
         >
           <div className="flex items-center justify-center gap-2">
             <RiDownload2Line size={18} />
-            <span>{isGenerating ? "Đang tạo..." : "In PDF"}</span>
+            <span>{isGenerating ? t("registration.generating") : t("registration.printPdf")}</span>
           </div>
         </Button>
       </Box>

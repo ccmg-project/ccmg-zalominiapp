@@ -11,7 +11,8 @@ import {
 } from "@/types/CourseContent";
 import { designSystem } from "@/constants/designSystem";
 import PageHeader from "@/components/common/PageHeader";
-import { DesignedBy } from "@/components/common";
+import { DesignedBy, ZoomableImage } from "@/components/common";
+
 import {
   RiBookOpenLine,
   RiArrowDownSLine,
@@ -141,8 +142,8 @@ const RenderBlock: React.FC<{
 
   if (block.type === "image" && block.url) {
     return (
-      <Box className="mb-4 rounded-xl overflow-hidden">
-        <img
+      <Box className="mb-4 rounded-xl overflow-hidden cursor-pointer">
+        <ZoomableImage
           src={block.url}
           alt={block.caption || "Hình minh họa"}
           className="w-full object-contain"
@@ -151,6 +152,7 @@ const RenderBlock: React.FC<{
             maxHeight: "220px",
           }}
         />
+
         {block.caption && (
           <Box className="px-3 py-2">
             <Text
@@ -372,25 +374,26 @@ const CourseDetailPage: React.FC = () => {
         className="flex-1 overflow-y-auto no-scrollbar pb-20"
       >
         {/* Hero thumbnail */}
-        <Box className="relative h-44 overflow-hidden">
-          <img
+        <Box className="relative h-44 overflow-hidden cursor-pointer active:opacity-95 transition-opacity">
+          <ZoomableImage
             src={course.thumbnail}
             alt={course.title}
             className="w-full h-full object-cover"
           />
           <div
-            className="absolute inset-0"
+            className="absolute inset-0 pointer-events-none"
             style={{
               background:
                 "linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.65))",
             }}
           />
-          <Box className="absolute bottom-0 left-0 right-0 p-4">
+          <Box className="absolute bottom-0 left-0 right-0 p-4 pointer-events-none">
             <Text className="text-white font-bold text-base leading-snug">
               {course.title}
             </Text>
           </Box>
         </Box>
+
 
         {/* Content sections */}
         <Box className="px-4 mt-2">

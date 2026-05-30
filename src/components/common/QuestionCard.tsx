@@ -5,7 +5,8 @@ import { t } from "@/i18n";
 import { useParseText } from "@/hooks/useParseText";
 import { IQuestion } from "@/types/Exam";
 import { AskAIButton } from "./AskAIButton";
-import { RiVolumeUpLine, RiStopCircleLine } from "@remixicon/react";
+import { RiVolumeUpLine, RiStopCircleLine, RiLoader4Line } from "@remixicon/react";
+import { questionApi } from "@/api/questionApi";
 
 export interface QuestionCardProps {
   content: string;
@@ -15,6 +16,7 @@ export interface QuestionCardProps {
   rightContent?: React.ReactNode;
   bottomActions?: React.ReactNode;
   question?: IQuestion;
+  isActive?: boolean; // Prop mới để biết câu hỏi này có đang hiển thị thực tế trên màn hình hay không
 }
 
 const QuestionCard: React.FC<QuestionCardProps> = ({
@@ -25,13 +27,19 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   rightContent,
   bottomActions,
   question,
+  isActive = true, // Mặc định là true nếu không truyền
 }) => {
+
   const { parseText } = useParseText();
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Cache presigned URL để không phải gọi API lại mỗi lần bấm nút
+  const cachedAudioUrlRef = useRef<string | null>(null);
 
-  // Clear/Pause audio khi component bị unmount hoặc người dùng vuốt sang câu hỏi khác
+  // Clear/Pause audio và xóa cache khi chuyển sang câu hỏi khác
   useEffect(() => {
+    cachedAudioUrlRef.current = null;
     return () => {
       if (audioRef.current) {
         audioRef.current.pause();
@@ -40,27 +48,115 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
     };
   }, [question?.id]);
 
-  const handleToggleAudio = () => {
+  // Prefetch presigned URL ngầm CHỈ khi câu hỏi này thực sự đang hiển thị trên màn hình
+  // Mục đích: Tránh việc gọi API dồn dập khi vuốt nhanh qua các câu hỏi (Debounce 400ms)
+  useEffect(() => {
+    if (!question?.id || !question?.audioKey || !isActive) return;
+
+    // Đợi 400ms xem người dùng có thực sự dừng lại đọc câu hỏi này không
+    const timer = setTimeout(() => {
+      questionApi.getById(question.id).then((detail) => {
+        if (detail?.audioPresignedUrl) {
+          cachedAudioUrlRef.current = detail.audioPresignedUrl;
+
+          // Khởi tạo đối tượng Audio và bắt đầu preload (tải trước) về bộ nhớ đệm
+          const audio = new Audio(detail.audioPresignedUrl);
+          audio.preload = "auto"; // Trình duyệt tải trước file âm thanh ngay lập tức
+          audio.onended = () => setIsPlaying(false);
+          audio.onerror = () => {
+            // Tự phục hồi: Nếu URL hết hạn hoặc lỗi mạng, xóa cache để lần bấm sau sẽ tải lại URL mới
+            cachedAudioUrlRef.current = null;
+            audioRef.current = null;
+          };
+          audioRef.current = audio;
+        }
+      });
+    }, 400);
+
+    // Hủy bỏ tải nếu người dùng vuốt sang câu khác trước 400ms
+    return () => clearTimeout(timer);
+  }, [question?.id, question?.audioKey, isActive]);
+
+  // Tắt audio và dừng trạng thái phát ngay lập tức nếu slide này bị vuốt đi nơi khác
+  useEffect(() => {
+    if (!isActive) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      setIsPlaying(false);
+    }
+  }, [isActive]);
+
+  // Lắng nghe sự kiện phát âm thanh toàn cục để tự tắt nếu có nguồn khác bắt đầu phát
+  useEffect(() => {
+    const handleGlobalPlay = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      const activeAudioId = customEvent.detail?.id;
+      // Nếu có nguồn âm thanh khác phát (không phải câu hỏi hiện tại này)
+      if (activeAudioId && activeAudioId !== `question-${question?.id}`) {
+        if (audioRef.current) {
+          audioRef.current.pause();
+        }
+        setIsPlaying(false);
+      }
+    };
+
+    window.addEventListener("app-audio-play", handleGlobalPlay);
+    return () => {
+      window.removeEventListener("app-audio-play", handleGlobalPlay);
+    };
+  }, [question?.id]);
+
+  // Lấy presigned URL từ API rồi phát audio, cache URL lại để dùng cho lần bấm tiếp theo
+  const handleToggleAudio = async () => {
+    // Chặn click khi đang load để tránh gọi API trùng lặp
+    if (isLoadingAudio) return;
+
     if (isPlaying) {
       if (audioRef.current) {
         audioRef.current.pause();
       }
       setIsPlaying(false);
-    } else {
-      // Nếu question?.audioUrl không có, sử dụng 1 file MP3 demo để test thử (âm thanh tiếng ngựa hí của W3Schools)
-      const url =
-        question?.audioUrl || "https://www.w3schools.com/html/horse.mp3";
-
-      if (!audioRef.current || audioRef.current.src !== url) {
-        audioRef.current = new Audio(url);
-        // Khi đọc xong thì tự động tắt trạng thái playing
-        audioRef.current.onended = () => setIsPlaying(false);
-      }
-
-      audioRef.current.play();
-      setIsPlaying(true);
+      return;
     }
+
+    let audio = audioRef.current;
+
+    // Trường hợp prefetch chưa kịp hoàn tất hoặc có lỗi mạng
+    if (!audio) {
+      if (!question?.id) return;
+      setIsLoadingAudio(true);
+      const detail = await questionApi.getById(question.id);
+      setIsLoadingAudio(false);
+
+      const url = detail?.audioPresignedUrl || null;
+      if (!url) return;
+      cachedAudioUrlRef.current = url;
+
+      audio = new Audio(url);
+      audio.preload = "auto";
+      audio.onended = () => setIsPlaying(false);
+      audio.onerror = () => {
+        // Tự phục hồi: Nếu URL hết hạn hoặc lỗi mạng, xóa cache để lần bấm sau tải lại
+        cachedAudioUrlRef.current = null;
+        audioRef.current = null;
+      };
+      audioRef.current = audio;
+    }
+
+    // Gửi sự kiện báo hiệu tất cả các nguồn âm thanh khác dừng lại
+    window.dispatchEvent(
+      new CustomEvent("app-audio-play", {
+        detail: { id: `question-${question?.id}` },
+      })
+    );
+
+    audio.play();
+    setIsPlaying(true);
   };
+
+  // Chỉ hiển thị nút audio nếu câu hỏi có audioKey (có file audio trên S3)
+  const hasAudio = Boolean(question?.audioKey);
 
   return (
     <Box className="w-full">
@@ -92,26 +188,29 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
         >
           {parseText(content || "")}
         </Text>
-
         {(question || bottomActions) && (
           <Box className="flex items-center gap-3 pt-4 mt-2 border-t border-gray-100 flex-wrap justify-between">
             <Box>
-              {/* Nút bật/tắt đọc Audio */}
-              <button
-                onClick={handleToggleAudio}
-                className={`flex items-center justify-center w-8 h-8 rounded-full transition-all active:scale-95 shadow-sm border ${
-                  isPlaying
-                    ? "bg-amber-100 text-amber-600 border-amber-200"
-                    : "bg-blue-50 text-blue-500 border-blue-100"
-                }`}
-                title="Nghe câu hỏi"
-              >
-                {isPlaying ? (
-                  <RiStopCircleLine size={18} className="animate-pulse" />
-                ) : (
-                  <RiVolumeUpLine size={18} />
-                )}
-              </button>
+              {hasAudio && (
+                <button
+                  onClick={handleToggleAudio}
+                  disabled={isLoadingAudio}
+                  className={`flex items-center justify-center w-8 h-8 rounded-full transition-all active:scale-95 shadow-sm border ${
+                    isPlaying
+                      ? "bg-amber-100 text-amber-600 border-amber-200"
+                      : "bg-blue-50 text-blue-500 border-blue-100"
+                  } ${isLoadingAudio ? "opacity-50 cursor-not-allowed" : ""}`}
+                  title="Nghe câu hỏi"
+                >
+                  {isLoadingAudio ? (
+                    <RiLoader4Line size={18} className="animate-spin" />
+                  ) : isPlaying ? (
+                    <RiStopCircleLine size={18} className="animate-pulse" />
+                  ) : (
+                    <RiVolumeUpLine size={18} />
+                  )}
+                </button>
+              )}
             </Box>
             {bottomActions}
             {/* {question && <AskAIButton question={question} />} */}

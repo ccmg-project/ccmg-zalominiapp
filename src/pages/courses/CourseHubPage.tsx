@@ -8,16 +8,19 @@ import {
   RiQuestionAnswerFill,
   RiArrowRightSLine,
   RiInformationLine,
+  RiVideoFill,
+  RiGamepadFill,
 } from "@remixicon/react";
 import { t } from "@/i18n";
 import {
   useDevModal,
   DevModalComponent,
 } from "@/components/common/useDevModal";
-import { DesignedBy } from "@/components/common";
+import { DesignedBy, ZoomableImage } from "@/components/common";
 
 const CourseHubPage = () => {
   const { courseIndex } = useParams();
+
   const navigate = useNavigate();
   const idx = parseInt(courseIndex || "0");
   const topic = mockCourses[idx];
@@ -85,20 +88,20 @@ const CourseHubPage = () => {
       <Box className="flex-1 overflow-y-auto px-4 pb-24 no-scrollbar">
         {/* Hub Hero */}
         <Box
-          className="mt-6 relative overflow-hidden shadow-2xl"
+          className="mt-6 relative overflow-hidden shadow-2xl group active:scale-[0.98] transition-all duration-300"
           style={{
             height: "200px",
             borderRadius: designSystem.borderRadius.xl,
           }}
         >
-          <img
+          <ZoomableImage
             src={topic.thumbnail}
             alt={topic.title}
             className="w-full h-full object-cover"
           />
-          <Box className="absolute inset-0 bg-gradient-to-tr from-black/80 via-black/40 to-transparent" />
+          <Box className="absolute inset-0 bg-gradient-to-tr from-black/80 via-black/40 to-transparent pointer-events-none" />
 
-          <Box className="absolute top-4 left-4 flex flex-wrap gap-2">
+          <Box className="absolute top-4 left-4 flex flex-wrap gap-2 pointer-events-none">
             <Box className="bg-white/20 backdrop-blur-md px-2 py-1 rounded-lg border border-white/30">
               <Text className="text-white text-[10px] font-bold uppercase tracking-wider">
                 {topic.source}
@@ -106,12 +109,13 @@ const CourseHubPage = () => {
             </Box>
           </Box>
 
-          <Box className="absolute bottom-6 left-6 right-6">
+          <Box className="absolute bottom-6 left-6 right-6 pointer-events-none">
             <Text className="text-white font-extrabold text-xl leading-tight drop-shadow-sm">
               {topic.title}
             </Text>
           </Box>
         </Box>
+
 
         <Box className="mt-8 mb-4 px-1 flex items-center justify-between">
           <Text className="text-[11px] font-black uppercase text-gray-400 tracking-[0.15em]">
@@ -133,16 +137,24 @@ const CourseHubPage = () => {
             subtitle={t("courses.hub.practiceDesc")}
             icon={RiQuestionAnswerFill}
             color="#F59E0B" // Amber-500 from designSystem logic
+            onClick={() => navigate(`/courses/${idx}/practice`)}
+          />
+          <HubCard
+            title={t("courses.hub.videoTitle")}
+            subtitle={t("courses.hub.videoDesc")}
+            icon={RiVideoFill}
+            color="#EF4444" // Red-500
+            onClick={showDevModal}
+          />
+          <HubCard
+            title={t("courses.hub.interactiveTitle")}
+            subtitle={t("courses.hub.interactiveDesc")}
+            icon={RiGamepadFill}
+            color="#8B5CF6" // Purple-500
             onClick={showDevModal}
           />
         </Box>
 
-        {/* Info label at bottom */}
-        {/* <Box className="mt-12 text-center px-10">
-           <Text className="text-[11px] text-gray-400 italic leading-relaxed">
-             {t("courses.hub.footerInfo")}
-           </Text>
-        </Box> */}
         <DesignedBy />
       </Box>
 

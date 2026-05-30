@@ -27,18 +27,26 @@ const PracticeWrongAnswerPage: React.FC = () => {
    * Gửi tất cả câu đã làm đúng lên server để đánh dấu SOLVED.
    * Fire-and-forget: không block navigation.
    */
-  const flushPendingSolved = useCallback(() => {
+
+  // Gửi tất cả câu đã làm đúng lên server để đánh dấu SOLVED.
+  const flushPendingSolved = useCallback(async () => {
     const pending = pendingSolvedRef.current;
     if (pending.length === 0) return;
 
     // Reset ngay để tránh gửi nhiều lần
     pendingSolvedRef.current = [];
 
-    pending.forEach(({ recordId, chosenOption }) => {
-      wrongQuestionsApi.submitRetry(recordId, chosenOption).catch(() => {
-        // Bỏ qua lỗi — không block UX
-      });
-    });
+    try {
+      await Promise.all(
+        pending.map(({ recordId, chosenOption }) =>
+          wrongQuestionsApi.submitRetry(recordId, chosenOption).catch((err) => {
+            console.error("Lỗi khi gửi câu trả lời đúng cho bản ghi:", recordId, err);
+          })
+        )
+      );
+    } catch (err) {
+      console.error("Lỗi hệ thống khi flush pending solved:", err);
+    }
   }, []);
 
   /**
@@ -47,9 +55,16 @@ const PracticeWrongAnswerPage: React.FC = () => {
    */
   useEffect(() => {
     return () => {
-      flushPendingSolved();
+      // Fire-and-forget trong unmount cleanup vì không thể chặn được vòng đời React
+      const pending = pendingSolvedRef.current;
+      if (pending.length > 0) {
+        pendingSolvedRef.current = [];
+        pending.forEach(({ recordId, chosenOption }) => {
+          wrongQuestionsApi.submitRetry(recordId, chosenOption).catch(() => {});
+        });
+      }
     };
-  }, [flushPendingSolved]);
+  }, []);
 
   if (isLoading) return <Loading />;
 
@@ -71,8 +86,8 @@ const PracticeWrongAnswerPage: React.FC = () => {
    * Gọi API đánh dấu SOLVED, xóa cache rồi mới navigate.
    * Xóa cache để WrongQuestionsPage fetch lại số câu mới nhất.
    */
-  const handleFinish = () => {
-    flushPendingSolved();
+  const handleFinish = async () => {
+    await flushPendingSolved();
     invalidateCacheByPattern(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
     navigate("/wrong-questions", { replace: true });
   };
@@ -80,8 +95,8 @@ const PracticeWrongAnswerPage: React.FC = () => {
   /**
    * Thoát giữa chừng: ghi nhận câu đúng, xóa cache rồi navigate.
    */
-  const handleQuit = () => {
-    flushPendingSolved();
+  const handleQuit = async () => {
+    await flushPendingSolved();
     invalidateCacheByPattern(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
     navigate("/wrong-questions", { replace: true });
   };

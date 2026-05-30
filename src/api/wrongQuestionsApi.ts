@@ -78,15 +78,25 @@ const submitRetry = async (
 };
 
 /**
- * Xóa toàn bộ danh sách câu hỏi sai.
- * TODO: Đang chờ backend bổ sung endpoint DELETE /v1/wrong-questions.
- * Hàm này sẽ được kích hoạt khi API sẵn sàng.
+ * Xóa toàn bộ danh sách câu hỏi sai của người dùng.
  */
 const clearAll = async (): Promise<void> => {
   try {
-    await apiClient.delete(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
+    await apiClient.delete(API_ENDPOINTS.WRONG_QUESTIONS.CLEAR_ALL);
   } catch (error) {
     console.error("❌ Lỗi khi xóa danh sách câu hỏi sai:", error);
+    throw error;
+  }
+};
+
+/**
+ * Thêm hàng loạt câu hỏi sai lên database (dùng khi di chuyển từ local storage).
+ */
+const bulkCreate = async (questionIds: string[]): Promise<void> => {
+  try {
+    await apiClient.post(API_ENDPOINTS.WRONG_QUESTIONS.BULK, { questionIds });
+  } catch (error) {
+    console.error("❌ Lỗi khi thêm hàng loạt câu hỏi sai:", error);
     throw error;
   }
 };
@@ -96,4 +106,5 @@ export const wrongQuestionsApi = {
   getCount,
   submitRetry,
   clearAll,
+  bulkCreate,
 };

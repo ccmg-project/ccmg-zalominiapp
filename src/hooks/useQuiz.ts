@@ -10,7 +10,11 @@ import { completedExamIdsAtom } from "@/state/userState";
  * Tuân thủ SRP (Đơn trách nhiệm) & DIP (Nghịch đảo phụ thuộc)
  * Có tích hợp dữ liệu User & lưu trữ LocalStorage
  */
-export const useQuiz = (examId: string, courseId: string = "course1") => {
+export const useQuiz = (
+  examId: string,
+  courseId: string = "course1",
+  isResume: boolean = false,
+) => {
   const { user } = useAuth();
   const [, setCompletedIds] = useAtom(completedExamIdsAtom);
   const [exam, setExam] = useState<IExam | null>(null);
@@ -23,7 +27,6 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [startTime, setStartTime] = useState<Date | null>(null);
 
-
   const [endTime, setEndTime] = useState<number | null>(null);
 
   // Key tĩnh để lưu trữ bộ nhớ đệm
@@ -32,9 +35,13 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
   const [hasSavedSession, setHasSavedSession] = useState(false);
   const [isResumed, setIsResumed] = useState(false);
 
-
   const saveSession = useCallback(
-    (currentAnswers: Record<string, string>, currentTime: number, lastQuestionIndex?: number, flaggedQuestionIds?: string[]) => {
+    (
+      currentAnswers: Record<string, string>,
+      currentTime: number,
+      lastQuestionIndex?: number,
+      flaggedQuestionIds?: string[],
+    ) => {
       if (isFinished || isLoading || !exam || (hasSavedSession && !isResumed))
         return;
 
@@ -42,12 +49,15 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
         answers: currentAnswers,
         timeLeft: currentTime,
         questionIds: questions.map((q) => q.id),
-        displayOrders: questions.reduce((acc, q) => {
-          if (q.displayOrder) {
-            acc[q.id] = q.displayOrder;
-          }
-          return acc;
-        }, {} as Record<string, string[]>),
+        displayOrders: questions.reduce(
+          (acc, q) => {
+            if (q.displayOrder) {
+              acc[q.id] = q.displayOrder;
+            }
+            return acc;
+          },
+          {} as Record<string, string[]>,
+        ),
         lastQuestionIndex: lastQuestionIndex ?? 0,
         flaggedQuestions: flaggedQuestionIds || [],
         lastUpdated: Date.now(),
@@ -62,7 +72,15 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
         }
       }, 10);
     },
-    [STORAGE_KEY, isFinished, isLoading, exam, questions, hasSavedSession, isResumed],
+    [
+      STORAGE_KEY,
+      isFinished,
+      isLoading,
+      exam,
+      questions,
+      hasSavedSession,
+      isResumed,
+    ],
   );
 
   /**
@@ -74,8 +92,10 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
     setIsResumed(true); // Allow fresh auto-saving
   }, [STORAGE_KEY]);
 
-  
-  const resumeSession = useCallback((): { lastIndex: number; flaggedQuestions: string[] } => {
+  const resumeSession = useCallback((): {
+    lastIndex: number;
+    flaggedQuestions: string[];
+  } => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (!saved || !exam) return { lastIndex: 0, flaggedQuestions: [] };
@@ -99,7 +119,10 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
         })
         .filter(Boolean) as IQuestion[];
 
-      if (restoredQuestions.length > 0) {
+      if (
+        restoredQuestions.length > 0 &&
+        restoredQuestions.length === Object.keys(exam.questions || {}).length
+      ) {
         setQuestions(restoredQuestions);
         // Đồng bộ ngược lại vào Exam để lúc nộp bài dùng đúng thứ tự cũ
         setExam((prev) => {
@@ -110,6 +133,12 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
           });
           return { ...prev, questions: newQuestions };
         });
+      } else if (restoredQuestions.length > 0) {
+        console.warn(
+          "⚠️ Phát hiện sai lệch câu hỏi giữa LocalStorage và Backend (do đề thi mới cập nhật). Đang làm mới...",
+        );
+        localStorage.removeItem(STORAGE_KEY);
+        return { lastIndex: 0, flaggedQuestions: [] };
       }
 
       setAnswers(sessionData.answers || {});
@@ -147,13 +176,62 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
 
           // Kiểm tra xem có bài làm dở không
           const saved = localStorage.getItem(STORAGE_KEY);
+          let restored = false;
           if (saved) {
             try {
               const sessionData = JSON.parse(saved);
               const isFresh = Date.now() - sessionData.lastUpdated < 86400000;
               if (isFresh) {
                 setHasSavedSession(true);
-                setIsResumed(false);
+                if (isResume) {
+                  // Khôi phục thứ tự chọn và thứ tự đáp án ABCD ngay tại đây để tránh nháy màn hình
+                  const idToQuestion = new Map(
+                    Object.values(data.questions || {}).map((q) => [
+                      q.id,
+                      { ...q },
+                    ]),
+                  );
+                  const restoredQuestions = sessionData.questionIds
+                    .map((id: string) => {
+                      const q = idToQuestion.get(id);
+                      if (q) {
+                        if (
+                          sessionData.displayOrders &&
+                          sessionData.displayOrders[id]
+                        ) {
+                          q.displayOrder = sessionData.displayOrders[id];
+                        }
+                        return q;
+                      }
+                      return null;
+                    })
+                    .filter(Boolean) as IQuestion[];
+
+                  if (
+                    restoredQuestions.length > 0 &&
+                    restoredQuestions.length ===
+                      Object.keys(data.questions || {}).length
+                  ) {
+                    setQuestions(restoredQuestions);
+                    setAnswers(sessionData.answers || {});
+                    setTimeLeft(sessionData.timeLeft || data.durationSeconds);
+
+                    // Khớp lại đồng hồ với thời gian làm dở
+                    const newEndTime = Date.now() + sessionData.timeLeft * 1000;
+                    setEndTime(newEndTime);
+                    setIsResumed(true);
+                    restored = true;
+                  } else {
+                    console.warn(
+                      "⚠️ Phát hiện sai lệch số lượng câu hỏi (do đề thi mới cập nhật). Tự động xóa phiên làm dở cũ.",
+                    );
+                    localStorage.removeItem(STORAGE_KEY);
+                    setHasSavedSession(false);
+                    setIsResumed(true);
+                  }
+                } else {
+                  setIsResumed(false);
+                }
               } else {
                 localStorage.removeItem(STORAGE_KEY);
                 setIsResumed(true);
@@ -166,15 +244,17 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
             setIsResumed(true);
           }
 
-          // Khởi tạo thứ tự ngẫu nhiên ban đầu (sẽ bị đè nếu đã khôi phục ở trên)
-          const originalQuestions = Object.values(data.questions || {});
-          setQuestions([...originalQuestions].sort(() => Math.random() - 0.5));
+          if (!restored) {
+            // Khởi tạo thứ tự ngẫu nhiên ban đầu (chỉ khi không restore)
+            const originalQuestions = Object.values(data.questions || {});
+            setQuestions(
+              [...originalQuestions].sort(() => Math.random() - 0.5),
+            );
 
-          const durationMs = (data.durationSeconds || 3600) * 1000;
-          setEndTime(Date.now() + durationMs);
-          setStartTime(new Date());
-
-          setTimeLeft(data.durationSeconds || 3600);
+            const durationMs = (data.durationSeconds || 3600) * 1000;
+            setEndTime(Date.now() + durationMs);
+            setTimeLeft(data.durationSeconds || 3600);
+          }
         } else {
           setError("Không tìm thấy đề thi");
         }
@@ -187,7 +267,7 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
     };
 
     loadExam();
-  }, [examId, courseId, STORAGE_KEY]);
+  }, [examId, courseId, STORAGE_KEY, isResume]);
 
   /**
    * Chọn một đáp án cho câu hỏi
@@ -246,7 +326,7 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
           examId,
           userAnswers,
           correctCount: 0, // Backend tự chấm lại từ Database nên Client gửi mặc định là 0 để qua DTO validation
-          totalQuestions,  // Tổng số câu hỏi thực tế trong phiên thi
+          totalQuestions, // Tổng số câu hỏi thực tế trong phiên thi
           timeTakenSeconds,
           questionOrder,
           startedAt: startTime?.toISOString(),
@@ -255,8 +335,6 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
         user.id,
         courseId,
       );
-
-
 
       // Chỉ xoá LocalStorage nếu nộp mạng nhận báo thành công
       clearSavedSession();
@@ -286,7 +364,6 @@ export const useQuiz = (examId: string, courseId: string = "course1") => {
       result.timeSpent = timeTakenSeconds;
 
       setCompletedIds((prev) => new Set([...prev, examId]));
-
 
       return result;
     } catch (err: any) {

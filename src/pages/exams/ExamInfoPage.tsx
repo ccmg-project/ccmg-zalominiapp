@@ -1,126 +1,70 @@
 import { useEffect, useState, useMemo } from "react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { examApi } from "@/api/examApi";
-import { IExam } from "@/types/Exam";
-
-import { HistorySection } from "@/components/exams";
-import CustomButton from "@/components/drawer/CustomButton";
+import {
+  AlertBanner,
+  HistorySection,
+  BannerExamImage,
+  ExamOverview,
+  ExamInfoFooter,
+} from "@/components/exams";
 import { useZaloUser } from "@/hooks/useZaloUser";
-import { Loading, PageHeader } from "@/components/common";
+import { Loading, PageHeader, ZaloLinkModal } from "@/components/common";
 import { t, getCurrentLanguage } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
 import { BANNERIMAGES } from "@/mock/data";
-import { RiTimeLine, RiQuestionLine, RiAlertLine } from "@remixicon/react";
+import { RiAlertLine } from "@remixicon/react";
+import { useAtomValue } from "jotai";
+import { bannersAtom } from "@/state/bannerState";
+import { useZaloGatekeeper } from "@/hooks/useZaloGatekeeper";
+import { useExamDetail } from "@/hooks/useExamDetail";
 
 const ExamInfoPage = () => {
   const { examId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const { zaloUser, backendUser, loading: authLoading } = useZaloUser();
+
   const courseId = location.state?.courseId || "default-course";
   const isAuthenticated = !!backendUser;
   const currentLang = getCurrentLanguage();
 
-  const [exam, setExam] = useState<IExam | null>(null);
-  const [historyData, setHistoryData] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Sử dụng Hook Gatekeeper
+  const {
+    showLinkModal,
+    isLinking,
+    requireLink,
+    handleLinkConfirm,
+    cancelLink,
+  } = useZaloGatekeeper();
 
-  // Random Banner Image (Stable mapped to examId)
-  const [bannerLoaded, setBannerLoaded] = useState(false);
-  const randomBanner = useMemo(() => {
-    const randomIndex = Math.floor(Math.random() * BANNERIMAGES.length);
-    setBannerLoaded(false); // Reset when banner changes
-    return BANNERIMAGES[randomIndex];
-  }, [examId]);
+  // Sử dụng Hook Fetch Data
+  const {
+    exam,
+    historyData,
+    isLoading,
+    error,
+    hasSavedSession,
+    setHasSavedSession,
+    STORAGE_KEY,
+  } = useExamDetail(examId, courseId, currentLang, isAuthenticated, zaloUser?.id);
 
-  // Resume State
-  const [hasSavedSession, setHasSavedSession] = useState(false);
-
-  const STORAGE_KEY = `exam_session_${zaloUser?.id || "guest"}_${examId}`;
-
-  useEffect(() => {
-    // Check for saved session
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        const sessionData = JSON.parse(saved);
-        const isFresh = Date.now() - sessionData.lastUpdated < 86400000;
-        if (isFresh) {
-          setHasSavedSession(true);
-        }
-      } catch (e) {
-        localStorage.removeItem(STORAGE_KEY);
-      }
+  // Lấy dữ liệu từ Cache/LocalStorage và chọn ảnh ngẫu nhiên (ổn định theo examId)
+  const cachedBanners = useAtomValue(bannersAtom);
+  const bannerUrl = useMemo(() => {
+    if (cachedBanners.length > 0) {
+      const randomIndex = Math.floor(Math.random() * cachedBanners.length);
+      return cachedBanners[randomIndex].imageUrl;
     }
-  }, [STORAGE_KEY, examId]);
+    return BANNERIMAGES[0];
+  }, [examId, cachedBanners.length]);
+
+  // State quản lý việc load ảnh
+  const [bannerLoaded, setBannerLoaded] = useState(false);
 
   useEffect(() => {
-    const fetchExamDetail = async () => {
-      console.log(
-        `🔄 [ExamInfoPage] Fetching data for exam: ${examId}, key: ${location.key}`,
-      );
-      if (!examId) {
-        setError(t("quiz.info.errors.missingId"));
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        if (!exam) setIsLoading(true);
-        const [examDetailData, historyResponse] = await Promise.all([
-          examApi.getDetail(examId, courseId),
-          isAuthenticated
-            ? examApi.getHistoryByExam(examId)
-            : Promise.resolve([]),
-        ]);
-
-        if (examDetailData) {
-          setExam(examDetailData);
-
-          if (historyResponse && historyResponse.length > 0) {
-            // Map backend data to HistoryItemProps
-            const mappedHistory = historyResponse.map((item: any) => {
-              const percentage =
-                item.score !== undefined 
-                  ? item.score 
-                  : item.percentage ||
-                    (item.totalQuestions > 0
-                      ? ((item.correctCount || item.correctQuestions || 0) / item.totalQuestions) * 100
-                      : 0);
-
-              return {
-                id: item.id || item._id,
-                date: new Date(
-                  item.submissionTime || item.submittedAt || item.createdAt || Date.now()
-                ).toLocaleDateString(currentLang === "vi" ? "vi-VN" : "en-US", {
-                }),
-                score: item.correctCount || item.correctQuestions || 0,
-                totalScore: item.totalQuestions,
-                result: percentage >= 70 ? "pass" : "fail",
-              };
-            });
-            setHistoryData(mappedHistory);
-          }
-        } else {
-          setError(t("quiz.info.errors.notFound"));
-        }
-      } catch (err) {
-        console.error("Failed to load exam info:", err);
-        setError(t("quiz.info.errors.loadFailed"));
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchExamDetail();
-  }, [examId, courseId, currentLang, isAuthenticated]);
-
-  const handleStartExam = () => {
-    if (!examId) return;
-    goToQuiz(false);
-  };
+    setBannerLoaded(false); // Reset khi banner thay đổi
+  }, [bannerUrl]);
 
   const goToQuiz = (isResume: boolean) => {
     navigate(`/exams/${examId}/quiz`, {
@@ -128,14 +72,19 @@ const ExamInfoPage = () => {
     });
   };
 
+  const handleStartExam = () => {
+    if (!examId) return;
+    requireLink(() => goToQuiz(false));
+  };
+
   const handleResume = () => {
-    goToQuiz(true);
+    requireLink(() => goToQuiz(true));
   };
 
   const handleStartFresh = () => {
     localStorage.removeItem(STORAGE_KEY);
     setHasSavedSession(false);
-    goToQuiz(false);
+    requireLink(() => goToQuiz(false));
   };
 
   // Loading State
@@ -215,151 +164,18 @@ const ExamInfoPage = () => {
 
       <Box className="flex-1 overflow-y-auto pb-6 pt-2 no-scrollbar">
         {/* Banner Image */}
-        <Box className="px-4 my-4">
-          <Box
-            className="w-full h-48 rounded-[20px] flex items-center justify-center relative overflow-hidden shadow-lg shadow-gray-200"
-            style={{
-              background: `linear-gradient(135deg, ${designSystem.colors.brand.info.blue.bg} 0%, ${designSystem.colors.background.secondary} 100%)`,
-            }}
-          >
-            {/* Skeleton/Placeholder */}
-            {!bannerLoaded && (
-              <div className="absolute inset-0 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 animate-pulse" />
-            )}
+        <BannerExamImage
+          bannerUrl={bannerUrl}
+          exam={exam}
+          bannerLoaded={bannerLoaded}
+          setBannerLoaded={setBannerLoaded}
+        />
 
-            <img
-              src={randomBanner}
-              alt="Exam Banner"
-              className={`w-full h-full object-cover transition-opacity duration-700 ${
-                bannerLoaded ? "opacity-100" : "opacity-0"
-              }`}
-              onLoad={() => setBannerLoaded(true)}
-              onError={(e) => {
-                (e.target as HTMLImageElement).style.display = "none";
-              }}
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundColor: `${designSystem.colors.brand.info.blue.icon}0D`,
-              }}
-            />
-          </Box>
-        </Box>
-
-        {/* Resume Alert Banner — Option B: Amber warning tone */}
-        {hasSavedSession && (
-          <Box className="px-4 mb-4">
-            <Box
-              className="rounded-2xl p-4 flex items-center gap-3"
-              style={{
-                backgroundColor: designSystem.colors.brand.info.amber.bg,
-                boxShadow: "0 4px 16px -4px rgba(245,158,11,0.25), 0 1px 4px rgba(0,0,0,0.05)",
-                border: `1.5px solid ${designSystem.colors.brand.info.amber.icon}`,
-              }}
-            >
-              {/* Alert icon */}
-              <Box className="relative flex-shrink-0">
-                <Box
-                  className="w-10 h-10 rounded-full flex items-center justify-center"
-                  style={{ backgroundColor: designSystem.colors.brand.info.amber.iconBg }}
-                >
-                  <RiAlertLine size={22} style={{ color: designSystem.colors.brand.info.amber.iconDark }} />
-                </Box>
-              </Box>
-
-              <Box className="flex-1 min-w-0">
-                <Text
-                  className="text-xs font-black uppercase tracking-wider mb-0.5"
-                  style={{ color: designSystem.colors.brand.info.amber.textDark }}
-                >
-                  {t("quiz.modals.resume.title")}
-                </Text>
-                <Text
-                  className="text-xs leading-snug"
-                  style={{ color: designSystem.colors.brand.info.amber.text }}
-                >
-                  {t("quiz.modals.resume.message")}
-                </Text>
-              </Box>
-            </Box>
-          </Box>
-        )}
+        {/* Resume Alert Banner */}
+        {hasSavedSession && <AlertBanner />}
 
         {/* Exam Title & Stats */}
-        <Box className="px-4 mb-6">
-          <Text.Title
-            className="text-xl font-bold mb-4"
-            style={{ color: designSystem.colors.text.primary }}
-          >
-            {exam.name}
-          </Text.Title>
-
-          <Box className="space-y-3">
-            <Box
-              className="rounded-xl p-3 flex items-center gap-3"
-              style={{
-                backgroundColor: designSystem.colors.brand.info.blue.bg,
-              }}
-            >
-              <Box
-                className="w-8 h-8 rounded-full flex items-center justify-center"
-                style={{
-                  backgroundColor: designSystem.colors.background.primary,
-                  color: designSystem.colors.brand.info.blue.icon,
-                }}
-              >
-                <RiTimeLine size={16} />
-              </Box>
-              <Box>
-                <Text
-                  className="text-xs font-medium uppercase"
-                  style={{ color: designSystem.colors.text.muted }}
-                >
-                  {t("quiz.info.duration")}
-                </Text>
-                <Text
-                  className="text-sm font-semibold"
-                  style={{ color: designSystem.colors.text.primary }}
-                >
-                  {Math.floor(exam.durationSeconds / 60)}{" "}
-                  {t("quiz.info.minutes")}
-                </Text>
-              </Box>
-            </Box>
-
-            <Box
-              className="rounded-xl p-3 flex items-center gap-3"
-              style={{
-                backgroundColor: designSystem.colors.brand.info.purple.bg,
-              }}
-            >
-              <Box
-                className="w-8 h-8 rounded-full flex items-center justify-center"
-                style={{
-                  backgroundColor: designSystem.colors.background.primary,
-                  color: designSystem.colors.brand.info.purple.icon,
-                }}
-              >
-                <RiQuestionLine size={16} />
-              </Box>
-              <Box>
-                <Text
-                  className="text-xs font-medium uppercase"
-                  style={{ color: designSystem.colors.text.muted }}
-                >
-                  {t("quiz.info.questionCount")}
-                </Text>
-                <Text
-                  className="text-sm font-semibold"
-                  style={{ color: designSystem.colors.text.primary }}
-                >
-                  {questionCount} {t("quiz.info.questions")}
-                </Text>
-              </Box>
-            </Box>
-          </Box>
-        </Box>
+        <ExamOverview exam={exam} questionCount={questionCount} />
 
         {isAuthenticated && (
           <HistorySection
@@ -370,45 +186,20 @@ const ExamInfoPage = () => {
       </Box>
 
       {/* Footer Action */}
-      <Box
-        className="p-4 pb-safe-area mt-auto z-10"
-        style={{
-          backgroundColor: designSystem.colors.background.primary,
-          borderTop: `1px solid ${designSystem.colors.gray[100]}`,
-          boxShadow: "0 -4px 6px -1px rgba(0,0,0,0.05)",
-        }}
-      >
-        {authLoading ? (
-          <CustomButton
-            label={t("quiz.info.authenticating")}
-            onClick={() => {}}
-          />
-        ) : hasSavedSession ? (
-          <Box className="flex flex-col gap-2">
-            <CustomButton
-              label={t("quiz.modals.resume.confirm")}
-              onClick={handleResume}
-            />
-            <Button
-              className="w-full"
-              variant="tertiary"
-              size="large"
-              style={{
-                color: designSystem.colors.text.muted,
-                fontWeight: 500,
-              }}
-              onClick={handleStartFresh}
-            >
-              {t("quiz.modals.resume.cancel")}
-            </Button>
-          </Box>
-        ) : (
-          <CustomButton
-            label={t("quiz.info.start")}
-            onClick={handleStartExam}
-          />
-        )}
-      </Box>
+      <ExamInfoFooter
+        handleStartExam={handleStartExam}
+        handleResume={handleResume}
+        handleStartFresh={handleStartFresh}
+        authLoading={authLoading}
+        hasSavedSession={hasSavedSession}
+      />
+
+      <ZaloLinkModal
+        visible={showLinkModal}
+        onClose={cancelLink}
+        onLink={handleLinkConfirm}
+        loading={isLinking}
+      />
     </Page>
   );
 };

@@ -14,7 +14,7 @@
     "edit": "Edit",
     "viewMore": "View more",
     "back": "Back",
-    "viewNow": "View now",
+    "copyNow": "Copy link",
     "reload": "Reload",
     "tryAgain": "Please try again later",
     "loadingTopics": "Loading topics...",
@@ -253,10 +253,14 @@
     "hub": {
       "topicNotFoundDesc": "The topic does not exist.",
       "selectCategory": "CHOOSE STUDY MODE",
-      "theoryTitle": "Theory Lessons",
+      "theoryTitle": "Related Legal Regulations",
       "theoryDesc": "Study detailed legal regulations",
       "practiceTitle": "Practice Quiz",
-      "practiceDesc": "Practice questions with detailed explanations",
+      "practiceDesc": "Each session randomly selects 40 questions from the topic bank.",
+      "videoTitle": "Video Lectures",
+      "videoDesc": "Detailed and engaging video lectures from experts.",
+      "interactiveTitle": "Interactive Lessons",
+      "interactiveDesc": "Active learning through fun interactive games.",
       "footerInfo": "Provided by CCMG Law Consulting. Content updated according to the latest legal regulations."
     },
     "modal": {
@@ -409,7 +413,15 @@
       "continue": "Continue"
     },
     "review": {
-      "backToQuiz": "BACK TO QUIZ"
+      "backToQuiz": "BACK TO QUIZ",
+      "titleHistory": "Review Answers",
+      "titleQuiz": "Quiz Overview",
+      "correct": "Correct",
+      "incorrect": "Incorrect",
+      "unanswered": "Unanswered",
+      "unviewed": "Unviewed",
+      "answered": "Answered",
+      "viewedUnanswered": "Viewed & Unanswered"
     },
     "result": {
       "title": "Quiz Result",
@@ -444,9 +456,12 @@
       "questions": "questions",
       "authenticating": "Authenticating...",
       "start": "Start Exam",
+      "back": "Back",
       "errors": {
         "missingId": "Missing exam info",
-        "loadFailed": "Failed to load exam info"
+        "loadFailed": "Failed to load exam info",
+        "generic": "An error occurred",
+        "notFound": "This exam was not found in the system"
       }
     }
   },
@@ -703,5 +718,51 @@
     "title": "Notification",
     "description": "This feature is currently under development and system testing. Please come back later!",
     "button": "Got it"
+  },
+  "registration":{
+    "title": "Registration Form",
+    "back": "Back",
+    "generating": "Generating...",
+    "printPdf": "Export PDF",
+    "preparingPdf": "Preparing PDF file, please wait...",
+    "downloadSuccess": "Registration form downloaded and saved!",
+    "generateFailed": "Failed to generate file. Please check your connection!",
+    "validate": {
+      "fullName": "Please enter your Full Name",
+      "dateOfBirth": "Please enter your Date of Birth",
+      "placeOfBirth": "Please enter your Place of Birth",
+      "nationality": "Please enter your Nationality",
+      "identityNumber": "Please enter your ID/CCCD number",
+      "identityIssuedDate": "Please enter the ID Issued Date",
+      "identityIssuedPlace": "Please enter the ID Issued Place",
+      "permanentAddress": "Please enter your Permanent Address",
+      "phoneNumber": "Please enter your Phone Number",
+      "date": "Please enter the application date",
+      "sendTo": "Please enter the recipient",
+      "identityNumberFormat": "ID/CCCD number must be exactly 12 digits",
+      "phoneNumberFormat": "Phone number must be exactly 10 digits",
+      "dateOfBirthFormat": "Date of birth is invalid (format: dd/mm/yyyy)",
+      "identityIssuedDateFormat": "ID issued date is invalid (format: dd/mm/yyyy)"
+    }
+  },
+  "zaloLink": {
+    "title": "Link Zalo Account",
+    "description": "To take exams and save your learning progress, please link your Zalo account information.",
+    "confirm": "Link Now",
+    "later": "No, thanks",
+    "benefits": {
+      "identity": {
+        "title": "Verify Identity",
+        "desc": "Your exam records will be linked to your exact Zalo account."
+      },
+      "history": {
+        "title": "Save Exam History",
+        "desc": "Your exam results are saved permanently, even if you switch devices."
+      },
+      "security": {
+        "title": "Secure Data",
+        "desc": "Your data is fully protected and only used for learning purposes."
+      }
+    }
   }
 }

@@ -56,7 +56,7 @@ const PraticeBookmarkQuizPage: React.FC = () => {
   const [isShuffled, setIsShuffled] = useState(false);
 
   useEffect(() => {
-    if (!isLoading) {
+    if (!isLoading && !isShuffled) {
       if (questions.length === 0) {
         alert(t("bookmarks.practice.emptyAlert"));
         navigate("/bookmarks");
@@ -65,7 +65,7 @@ const PraticeBookmarkQuizPage: React.FC = () => {
       setPracticeQuestions([...questions].sort(() => Math.random() - 0.5));
       setIsShuffled(true);
     }
-  }, [isLoading, questions, navigate]);
+  }, [isLoading, isShuffled, questions, navigate]);
 
   if (isLoading || !isShuffled) return <Loading />;
 

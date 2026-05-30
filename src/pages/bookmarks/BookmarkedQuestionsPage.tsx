@@ -9,21 +9,20 @@ import { Loading } from "@/components/common";
 
 import CustomButton from "@/components/drawer/CustomButton";
 import { t } from "@/i18n";
-import { RiBookmarkLine, RiPlayCircleLine, RiDeleteBin6Line } from "@remixicon/react";
+import {
+  RiBookmarkLine,
+  RiPlayCircleLine,
+  RiDeleteBin6Line,
+} from "@remixicon/react";
 
 /**
  * Trang danh sách câu hỏi đã được lưu (Bookmark) bởi người dùng qua API
  */
 const BookmarkedQuestionsPage: React.FC = () => {
   const navigate = useNavigate();
-  
+
   // Gọi Hook useBookmarks quản lý bất đồng bộ, loại bỏ hoàn toàn localStorage cũ
-  const {
-    questions,
-    total,
-    isLoading,
-    clearAll,
-  } = useBookmarks();
+  const { questions, total, isLoading, clearAll } = useBookmarks();
 
   const [showClearModal, setShowClearModal] = useState(false);
 
@@ -46,7 +45,16 @@ const BookmarkedQuestionsPage: React.FC = () => {
   };
 
   // Trạng thái tải dữ liệu đồng nhất tương tự WrongQuestionsPage
-  if (isLoading) return <Loading />;
+  if (isLoading) {
+    return (
+      <Page
+        className="relative flex items-center justify-center h-screen"
+        style={{ backgroundColor: designSystem.colors.brand.background }}
+      >
+        <Loading />
+      </Page>
+    );
+  }
 
   return (
     <Page
@@ -66,7 +74,7 @@ const BookmarkedQuestionsPage: React.FC = () => {
         style={{ borderBottom: "none" }}
       />
 
-      {total === 0 ? (
+      {questions.length === 0 ? (
         <Box className="flex-1 flex flex-col items-center justify-center p-6 pb-32 text-center">
           <Box
             className="w-24 h-24 rounded-full flex items-center justify-center mb-6"
@@ -108,9 +116,7 @@ const BookmarkedQuestionsPage: React.FC = () => {
               {t("bookmarks.stats.total")}
             </Text>
             <Box className="flex items-baseline gap-2">
-              <Text className="text-white text-4xl font-black">
-                {total}
-              </Text>
+              <Text className="text-white text-4xl font-black">{questions.length}</Text>
               <Text className="text-white opacity-80 text-sm">
                 {t("bookmarks.stats.questions")}
               </Text>
@@ -128,7 +134,10 @@ const BookmarkedQuestionsPage: React.FC = () => {
               onClick={handleClearClick}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg active:scale-95 transition-all cursor-pointer"
             >
-              <RiDeleteBin6Line size={14} color={designSystem.colors.text.error} />
+              <RiDeleteBin6Line
+                size={14}
+                color={designSystem.colors.text.error}
+              />
               <Text
                 className="text-xs font-semibold"
                 style={{ color: designSystem.colors.text.error }}
@@ -149,7 +158,10 @@ const BookmarkedQuestionsPage: React.FC = () => {
                 className="w-12 h-12 flex items-center justify-center rounded-xl flex-shrink-0"
                 style={{ backgroundColor: designSystem.colors.brand.blueLight }}
               >
-                <RiPlayCircleLine size={24} color={designSystem.colors.brand.blue} />
+                <RiPlayCircleLine
+                  size={24}
+                  color={designSystem.colors.brand.blue}
+                />
               </Box>
               <Box className="flex-1">
                 <Text

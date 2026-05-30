@@ -48,6 +48,9 @@ export interface IZaloAuthProvider {
    */
   authorize(): Promise<void>;
 
+  // Yêu cầu quyền chỉ riêng scope số điện thoại
+  authorizePhone(): Promise<void>;
+
   /**
    * Lấy tất cả dữ liệu xác thực một lần
    * Gọi song song các APIs để tối ưu performance

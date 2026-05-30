@@ -47,6 +47,8 @@ export const API_ENDPOINTS = {
   // Questions (MongoDB)
   QUESTIONS: {
     BASE: "/v1/questions",
+    PRATICE_TOPIC: (topicNumber: number) =>
+      `/v1/questions/practice/topic/${topicNumber}`,
     BY_ID: (id: string) => `/v1/questions/${id}`,
     BOOKMARKED: "/v1/questions/bookmarked",
     BOOKMARK_TOGGLE: (id: string) => `/v1/questions/${id}/bookmark`,
@@ -65,9 +67,9 @@ export const API_ENDPOINTS = {
 
   // Dictionary
   DICTIONARY: {
-    BASE: "/dictionaries",
-    SEARCH: "/dictionaries/search",
-    BY_ID: (termId: string) => `/dictionaries/${termId}`,
+    BASE: "v1/dictionaries",
+    SEARCH: "/v1/dictionaries/search",
+    BY_ID: (termId: string) => `/v1/dictionaries/${termId}`,
   },
 
   // AI Chatbot
@@ -87,7 +89,15 @@ export const API_ENDPOINTS = {
     BASE: "/v1/wrong-questions",
     SUBMIT: (id: string) => `/v1/wrong-questions/${id}/submit`,
     STATISTICS: "/v1/wrong-questions/statistics",
-    // TODO: clearAll — chờ backend bổ sung endpoint DELETE /v1/wrong-questions
+    CLEAR_ALL: "/v1/wrong-questions/clear/all",
+    BULK: "/v1/wrong-questions/bulk",
+  },
+
+  // Bookmarks
+  BOOKMARKS: {
+    BASE: "/v1/bookmarks",
+    BULK: "/v1/bookmarks/bulk",
+    CLEAR_ALL: "/v1/bookmarks/clear/all",
   },
 
   // Announcements
@@ -98,6 +108,16 @@ export const API_ENDPOINTS = {
   // Registration Forms
   REGISTRATION: {
     BASE: "/v1/registration",
+  },
+
+  // Banners
+  BANNERS: {
+    ACTIVE: "/v1/banners/active",
+  },
+
+  // Storage
+  STORAGE: {
+    PRESIGN_UPLOAD: "/v1/storage/presign-upload",
   },
 } as const;
 

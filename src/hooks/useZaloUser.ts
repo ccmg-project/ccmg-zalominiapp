@@ -71,23 +71,29 @@ export const useZaloUser = () => {
     }
   };
 
-  /**
-   * Yêu cầu quyền truy cập Profile (Tên/Avatar) và cập nhật lên Backend
-   */
+  // Yêu cầu quyền truy cập Profile (Tên/Avatar) cùng với Số điện thoại và cập nhật lên Backend
   const updateProfile = async () => {
     try {
-      console.log("🔵 [useZaloUser] Updating profile with Zalo consent...");
+      console.log("🔵 [useZaloUser] Updating profile and phone with Zalo consent...");
       setLoading(true);
 
-      // 1. Authorize cụ thể cho scope userInfo
+      // 1. Yêu cầu cấp quyền cho cả scope userInfo và userPhonenumber cùng lúc
       await serviceContainer.zaloAuthProvider.authorize();
 
-      // 2. Lấy thông tin mới từ SDK
+      // 2. Lấy thông tin cá nhân mới từ SDK
       const userInfo = await serviceContainer.zaloAuthProvider.getUserInfo();
+
+      // 3. Lấy số điện thoại token (nếu user cho phép cấp quyền)
+      let phoneToken: string | null = null;
+      try {
+        phoneToken = await serviceContainer.zaloAuthProvider.getPhoneNumberToken();
+      } catch (phoneErr) {
+        console.warn("⚠️ [useZaloUser] Người dùng từ chối cấp quyền số điện thoại trong popup gộp:", phoneErr);
+      }
       const accessToken =
         await serviceContainer.zaloAuthProvider.getAccessToken();
 
-      // 3. Gửi lên backend để update user
+      // 4. Gửi dữ liệu đồng bộ lên backend để cập nhật user
       const response = await serviceContainer.authApiService.loginWithZalo({
         accessToken,
         userInfo: {
@@ -95,19 +101,21 @@ export const useZaloUser = () => {
           name: userInfo.name,
           avatar: userInfo.avatar,
         },
+        phoneToken: phoneToken || undefined,
       });
 
       if (response?.data) {
         const updatedUser = response.data.user;
-        // Lưu data mới
+        // Lưu dữ liệu xác thực mới vào bộ nhớ
         serviceContainer.authService.saveAuthData({
           accessToken,
+          phoneToken: phoneToken || undefined,
           backendToken: response.data.backendToken,
           refreshToken: response.data.refreshToken,
           user: updatedUser,
         });
 
-        // Update atoms
+        // Cập nhật trạng thái các Atom
         setBackendUser(updatedUser);
         setZaloUser({
           id: updatedUser.zaloId,
@@ -115,7 +123,7 @@ export const useZaloUser = () => {
           avatar: updatedUser.avatar || "",
         });
 
-        console.log("✅ [useZaloUser] Profile updated successfully");
+        console.log("✅ [useZaloUser] Profile and phone updated successfully");
         return true;
       }
       return false;
@@ -128,12 +136,14 @@ export const useZaloUser = () => {
     }
   };
 
-  /**
-   * Request phone number permission and link to account
-   */
+  // Yêu cầu quyền số điện thoại và liên kết với tài khoản
   const requestPhoneNumber = async () => {
     try {
       console.log("🔵 [useZaloUser] Requesting phone number token...");
+
+      // Gọi authorizePhone để chỉ xin quyền scope số điện thoại
+      await serviceContainer.zaloAuthProvider.authorizePhone();
+
       const phoneToken =
         await serviceContainer.zaloAuthProvider.getPhoneNumberToken();
       const accessToken =

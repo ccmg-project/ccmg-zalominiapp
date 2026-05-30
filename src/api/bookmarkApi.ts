@@ -11,6 +11,7 @@ export interface BookmarkQuestion {
   options: IHistoryDetailOption[];
   explanation?: string;
   addedAt?: number;
+  audioKey?: string;
 }
 
 /**
@@ -22,16 +23,16 @@ const getAll = async (
   limit = 100,
 ): Promise<{ data: BookmarkQuestion[]; total: number }> => {
   try {
-    const response = await apiClient.get<any>(API_ENDPOINTS.QUESTIONS.BOOKMARKED, {
+    const response = await apiClient.get<any>(API_ENDPOINTS.BOOKMARKS.BASE, {
       params: { page, limit },
-      cache: false, // Bỏ qua bộ đệm cache để luôn lấy dữ liệu mới nhất sau mutation
+      cache: false,
     } as any);
 
     const responseData = response.data;
-    const rawQuestions = Array.isArray(responseData?.data?.data)
-      ? responseData.data.data
-      : Array.isArray(responseData?.data)
+    const rawQuestions = Array.isArray(responseData?.data)
       ? responseData.data
+      : Array.isArray(responseData?.data?.data)
+      ? responseData.data.data
       : [];
 
     const data: BookmarkQuestion[] = rawQuestions.map((q: any) => ({
@@ -40,10 +41,10 @@ const getAll = async (
       options: q.options || [],
       explanation: q.explanation || "",
       addedAt: q.createdAt ? new Date(q.createdAt).getTime() : Date.now(),
+      audioKey: q.audio_key || q.audioKey || q.audioUrl,
     }));
 
-    // Lấy tổng số lượng thực tế từ metadata hoặc độ dài mảng
-    const total = responseData?.data?.pagination?.total ?? data.length;
+    const total = responseData?.meta?.total ?? responseData?.data?.pagination?.total ?? data.length;
 
     return { data, total };
   } catch (error) {
@@ -62,11 +63,14 @@ const toggle = async (
   isCurrentlyBookmarked: boolean,
 ): Promise<boolean> => {
   try {
-    const url = API_ENDPOINTS.QUESTIONS.BOOKMARK_TOGGLE(questionId);
     if (isCurrentlyBookmarked) {
-      await apiClient.delete(url);
+      await apiClient.delete(API_ENDPOINTS.BOOKMARKS.BASE, {
+        data: { ids: [questionId] },
+      });
     } else {
-      await apiClient.post(url);
+      await apiClient.post(API_ENDPOINTS.BOOKMARKS.BULK, {
+        ids: [questionId],
+      });
     }
     return !isCurrentlyBookmarked;
   } catch (error) {
@@ -76,24 +80,25 @@ const toggle = async (
 };
 
 /**
- * Xóa toàn bộ danh sách câu hỏi đã lưu
- * Thực hiện xóa song song và bắt lỗi độc lập cho từng phần tử để chống đổ sập tiến trình.
+ * Xóa toàn bộ danh sách câu hỏi đã lưu của user.
  */
-const clearAll = async (questions: BookmarkQuestion[]): Promise<void> => {
+const clearAll = async (): Promise<void> => {
   try {
-    await Promise.all(
-      questions.map(async (q) => {
-        try {
-          await apiClient.delete(
-            API_ENDPOINTS.QUESTIONS.BOOKMARK_TOGGLE(q.questionId),
-          );
-        } catch (e) {
-          console.warn(`⚠️ Failed to delete bookmark for question ${q.questionId}:`, e);
-        }
-      }),
-    );
+    await apiClient.delete(API_ENDPOINTS.BOOKMARKS.CLEAR_ALL);
   } catch (error) {
     console.error("❌ Lỗi khi xóa sạch danh sách bookmark:", error);
+    throw error;
+  }
+};
+
+/**
+ * Thêm hàng loạt câu hỏi đã lưu (dùng khi di chuyển từ local storage lên DB).
+ */
+const bulkCreate = async (questionIds: string[]): Promise<void> => {
+  try {
+    await apiClient.post(API_ENDPOINTS.BOOKMARKS.BULK, { ids: questionIds });
+  } catch (error) {
+    console.error("❌ Lỗi khi lưu hàng loạt câu hỏi bookmark:", error);
     throw error;
   }
 };
@@ -102,5 +107,6 @@ export const bookmarkApi = {
   getAll,
   toggle,
   clearAll,
+  bulkCreate,
 };
 

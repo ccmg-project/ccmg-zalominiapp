@@ -28,33 +28,33 @@ const CourseSection: React.FC<CourseSectionProps> = memo(
     // Filter visibility state
     const [filterVisible, setFilterVisible] = useState(false);
 
-    // Get unique sources for Tabs - Move up to use for initialization
-    const sources = useMemo(() => {
-      return Array.from(
-        new Set(
-          mockCourses
-            .filter((c) => {
-              if (includeSources)
-                return includeSources.includes(c.source || "");
-              if (excludeSources?.includes(c.source || "")) return false;
-              return true;
-            })
-            .map((c) => c.source)
-            .filter(Boolean),
-        ),
-      ) as string[];
-    }, [excludeSources, includeSources]);
+  // Get unique sources for Tabs - Move up to use for initialization
+  const sources = useMemo(() => {
+    const unique = Array.from(
+      new Set(
+        mockCourses
+          .filter((c) => {
+            if (includeSources) return includeSources.includes(c.source || "");
+            if (excludeSources?.includes(c.source || "")) return false;
+            return true;
+          })
+          .map((c) => c.source)
+          .filter(Boolean),
+      ),
+    ) as string[];
+    return unique;
+  }, [excludeSources, includeSources]);
 
-    const [activeTab, setActiveTab] = useState<string>(sources[0] || "");
+  const [activeTab, setActiveTab] = useState<string>(() => sources[0] || "GRESA");
 
-    // Advanced Filter State
-    const [filters, setFilters] = useState<FilterState>({
-      source: sources[0] || "",
-      price: [],
-      level: [],
-      mode: [],
-      language: [],
-    });
+  // Advanced Filter State
+  const [filters, setFilters] = useState<FilterState>(() => ({
+    source: sources[0] || "GRESA",
+    price: [],
+    level: [],
+    mode: [],
+    language: [],
+  }));
 
     // If filter source changes, update tab
     useLayoutEffect(() => {
@@ -72,7 +72,7 @@ const CourseSection: React.FC<CourseSectionProps> = memo(
     // Create tabs
     const tabs: Tab[] = sources.map((src) => ({
       key: src,
-      label: src === "All" ? t("courses.filter.all") : src,
+      label: src,
     }));
 
     // MAIN FILTERING LOGIC
@@ -89,11 +89,11 @@ const CourseSection: React.FC<CourseSectionProps> = memo(
         if (filters.source !== "All" && c.source !== filters.source)
           return false;
 
-        // 2. Price
-        if (filters.price.length > 0) {
-          const isFree = c.price === "Miễn phí";
-          const wantsFree = filters.price.includes("Free");
-          const wantsPaid = filters.price.includes("Paid");
+      // 2. Price
+      if (filters.price.length > 0) {
+        const isFree = c.price === "Miễn phí" || c.price?.toString().toUpperCase() === "FREE";
+        const wantsFree = filters.price.includes("Free");
+        const wantsPaid = filters.price.includes("Paid");
 
           if (wantsFree && !wantsPaid && !isFree) return false;
           if (wantsPaid && !wantsFree && isFree) return false;
@@ -145,80 +145,72 @@ const CourseSection: React.FC<CourseSectionProps> = memo(
           />
         </Box>
 
-        {/* Course Grid */}
-        <Box
-          className="mt-5 grid grid-cols-1 gap-3 transform-gpu"
-          style={{ WebkitOverflowScrolling: "touch" }}
-        >
-          {activeCourses.length > 0 ? (
-            activeCourses.map((course, index) => (
-              <CourseCard
-                key={`${course.title}-${index}`}
-                course={course}
-                onClick={() => {
-                  // Find the actual index in the original mockCourses array
-                  const originalIndex = mockCourses.findIndex(
-                    (c) =>
-                      c.title === course.title && c.source === course.source,
-                  );
-                  if (
-                    course.source === ("RETSAT" as string) &&
-                    originalIndex !== -1
-                  ) {
-                    navigate(`/courses/${originalIndex}`);
-                  } else {
-                    onCourseClick?.(course.title);
-                  }
-                }}
-                // onClick={() => onCourseClick?.(course.title)}
-              />
-            ))
-          ) : (
-            <Box className="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-300">
-              <Text className="text-gray-400 mb-2">
-                {t("courses.noCoursesFound")}
-              </Text>
-              <Text
-                className="text-blue-500 text-sm font-medium cursor-pointer"
-                onClick={() => {
-                  setFilters({
-                    source: sources[0] || "",
-                    price: [],
-                    level: [],
-                    mode: [],
-                    language: [],
-                  });
-                  if (sources.length > 0) setActiveTab(sources[0]);
-                }}
-              >
-                {t("courses.clearFilters")}
-              </Text>
-            </Box>
-          )}
-        </Box>
-
-        {/* Filter Sidebar */}
-        <CourseFilter
-          visible={filterVisible}
-          onClose={() => setFilterVisible(false)}
-          initialFilters={filters}
-          onApply={(newFilters) => {
-            setFilters(newFilters);
-          }}
-          onReset={() => {
-            setFilters({
-              source: sources[0] || "",
-              price: [],
-              level: [],
-              mode: [],
-              language: [],
-            });
-            if (sources.length > 0) setActiveTab(sources[0]);
-          }}
-        />
+      {/* Course Grid */}
+      <Box className="mt-5 grid grid-cols-1 gap-3">
+        {activeCourses.length > 0 ? (
+          activeCourses.map((course, index) => (
+            <CourseCard
+              key={`${course.title}-${index}`}
+              course={course}
+              onClick={() => {
+                // Find the actual index in the original mockCourses array
+                const originalIndex = mockCourses.findIndex(
+                  (c) => c.title === course.title && c.source === course.source,
+                );
+                if ((course.source as string) === "RETSAT" && originalIndex !== -1) {
+                  navigate(`/courses/${originalIndex}`);
+                } else {
+                  onCourseClick?.(course.title);
+                }
+              }}
+              // onClick={() => onCourseClick?.(course.title)}
+            />
+          ))
+        ) : (
+          <Box className="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+            <Text className="text-gray-400 mb-2">
+              {t("courses.noCoursesFound")}
+            </Text>
+            <Text
+              className="text-blue-500 text-sm font-medium cursor-pointer"
+              onClick={() => {
+                setFilters({
+                  source: "All",
+                  price: [],
+                  level: [],
+                  mode: [],
+                  language: [],
+                });
+                setActiveTab("All");
+              }}
+            >
+              {t("courses.clearFilters")}
+            </Text>
+          </Box>
+        )}
       </Box>
-    );
-  },
-);
+
+      {/* Filter Sidebar */}
+      <CourseFilter
+        visible={filterVisible}
+        onClose={() => setFilterVisible(false)}
+        initialFilters={filters}
+        onApply={(newFilters) => {
+          setFilters(newFilters);
+        }}
+        onReset={() => {
+          setFilters({
+            source: sources[0] || "GRESA",
+            price: [],
+            level: [],
+            mode: [],
+            language: [],
+          });
+          setActiveTab(sources[0] || "GRESA");
+        }}
+      />
+    </Box>
+  );
+});
 
 export default CourseSection;

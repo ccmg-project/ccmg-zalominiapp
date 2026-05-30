@@ -41,14 +41,14 @@ export const ExamList: React.FC<ExamListProps> = ({
             }
           />
           {/* Cứ hễ qua món thứ 4 (index 3) thì bơm Quảng cáo vào giữa */}
-          {index === 3 && (
+          {/* {index === 3 && (
             <Box className="py-2">
               <Text className="text-[10px] text-gray-400 ml-2 mb-1">
                 Được tài trợ
               </Text>
               <AdBanner type="ZMA_Middle" />
             </Box>
-          )}
+          )} */}
         </React.Fragment>
       ))}
     </Box>

@@ -92,7 +92,6 @@ export const examApi = {
       const rawExam = result.data;
 
       if (rawExam) {
-        // console.log("✅ Exam detail found:", rawExam.name);
 
         // Transform questions array to Record<string, IQuestion>
         const questionsRecord: Record<string, IQuestion> = {};
@@ -103,12 +102,16 @@ export const examApi = {
 
             // Transform options array to object { A: "text", ... }
             const answersObj: Record<string, string> = {};
+            const optionAudioKeysObj: Record<string, string> = {};
             let correctIndex = "";
 
             // Sort options by key to ensure A, B, C, D order if needed, though they seem to have keys
             if (q.options && Array.isArray(q.options)) {
               q.options.forEach((opt:any) => {
                 answersObj[opt.key] = opt.text;
+                if (opt.audioKey) {
+                  optionAudioKeysObj[opt.key] = opt.audioKey;
+                }
                 if (opt.isCorrect) {
                   correctIndex = opt.key;
                 }
@@ -126,18 +129,21 @@ export const examApi = {
               answers: answersObj as any, // Cast to required shape { A, B, C, D }
               correctIndex: correctIndex,
               explanation: q.explanation,
+              audioKey: q.audioKey,   // Map audioKey để QuestionCard biết câu hỏi có audio hay không
+              optionAudioKeys: optionAudioKeysObj, // Map audioKey cho từng đáp án A, B, C, D
               displayOrder: displayOrder,
             };
           });
         }
 
-        return {
+        const transformed = {
           id: rawExam._id,
           name: rawExam.name,
           courseId: courseId,
           questions: questionsRecord,
           durationSeconds: rawExam.time, // API returns seconds
         };
+        return transformed;
       } else {
         console.warn("⚠️ Exam not found in API response");
         return null;
@@ -179,7 +185,7 @@ export const examApi = {
       const result = response.data.data;
 
       // Chỉ invalidate history cache — giữ lại cache /exams list để UX nhanh hơn
-      invalidateCacheByPattern("/exams/history");
+      invalidateCacheByPattern("exam-history");
       invalidateCacheByPattern("/exams/statistics");
 
       // console.log("✅ Exam submitted successfully");
