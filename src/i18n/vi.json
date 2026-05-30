@@ -563,6 +563,38 @@
       "exam_nav": {
         "title": "Trải nghiệm ngay!",
         "desc": "Khám phá trang chủ xong rồi, hãy trỏ sang tab Thi thử bên dưới để trải nghiệm ngay hệ thống ôn luyện nhé!"
+      },
+      "courses_nav": {
+        "title": "Học chuyên đề ngay!",
+        "desc": "Khám phá trang chủ xong rồi, hãy trỏ sang tab Chuyên đề bên dưới để bắt đầu học tập và ôn luyện theo từng phần nhé!"
+      }
+    },
+    "course_selection": {
+      "list": {
+        "title": "Danh sách chuyên đề",
+        "desc": "Toàn bộ chuyên đề ôn luyện được sắp xếp theo thứ tự. Chọn một chuyên đề để bắt đầu!"
+      },
+      "card": {
+        "title": "Thẻ chuyên đề",
+        "desc": "Mỗi thẻ là một chuyên đề học tập. Bấm vào để xem lý thuyết, làm bài tập và video bài giảng."
+      }
+    },
+    "course_hub": {
+      "hero": {
+        "title": "Chuyên đề đang học",
+        "desc": "Đây là tổng quan của chuyên đề bạn đã chọn."
+      },
+      "theory": {
+        "title": "Lý thuyết",
+        "desc": "Đọc và ôn lại toàn bộ lý thuyết của chuyên đề này."
+      },
+      "practice": {
+        "title": "Luyện tập",
+        "desc": "Thực hành với bộ câu hỏi trắc nghiệm theo chuyên đề để kiểm tra kiến thức."
+      },
+      "exam_nav": {
+        "title": "Thi thử ngay!",
+        "desc": "Đã nắm vững lý thuyết và làm bài luyện tập rồi, giờ hãy click sang tab Thi thử bên dưới để làm các bộ đề trắc nghiệm tổng hợp nhé!"
       }
     },
     "exam": {

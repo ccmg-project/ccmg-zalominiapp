@@ -17,6 +17,8 @@ import {
   DevModalComponent,
 } from "@/components/common/useDevModal";
 import { DesignedBy, ZoomableImage } from "@/components/common";
+import { useEffect } from "react";
+import { TourService } from "@/services/TourService";
 
 const CourseHubPage = () => {
   const { courseIndex } = useParams();
@@ -27,8 +29,13 @@ const CourseHubPage = () => {
 
   const { visible, showDevModal, hideDevModal } = useDevModal();
 
-  const HubCard = ({ title, subtitle, icon: Icon, onClick, color }: any) => (
+  useEffect(() => {
+    TourService.start("course-hub");
+  }, []);
+
+  const HubCard = ({ id, title, subtitle, icon: Icon, onClick, color }: any) => (
     <Box
+      id={id}
       onClick={onClick}
       className="bg-white rounded-2xl p-4 flex items-center gap-4 active:scale-[0.97] transition-all cursor-pointer"
       style={{
@@ -88,6 +95,7 @@ const CourseHubPage = () => {
       <Box className="flex-1 overflow-y-auto px-4 pb-24 no-scrollbar">
         {/* Hub Hero */}
         <Box
+          id="tour-course-hub-hero"
           className="mt-6 relative overflow-hidden shadow-2xl group active:scale-[0.98] transition-all duration-300"
           style={{
             height: "200px",
@@ -116,7 +124,6 @@ const CourseHubPage = () => {
           </Box>
         </Box>
 
-
         <Box className="mt-8 mb-4 px-1 flex items-center justify-between">
           <Text className="text-[11px] font-black uppercase text-gray-400 tracking-[0.15em]">
             {t("courses.hub.selectCategory")}
@@ -126,6 +133,7 @@ const CourseHubPage = () => {
 
         <Box className="flex flex-col gap-4">
           <HubCard
+            id="tour-course-hub-theory"
             title={t("courses.hub.theoryTitle")}
             subtitle={t("courses.hub.theoryDesc")}
             icon={RiBookOpenFill}
@@ -133,6 +141,7 @@ const CourseHubPage = () => {
             onClick={() => navigate(`/courses/${idx}/lessons`)}
           />
           <HubCard
+            id="tour-course-hub-practice"
             title={t("courses.hub.practiceTitle")}
             subtitle={t("courses.hub.practiceDesc")}
             icon={RiQuestionAnswerFill}
