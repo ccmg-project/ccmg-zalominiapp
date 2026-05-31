@@ -1,7 +1,7 @@
 import { domToPng } from "modern-screenshot";
-import axios from "axios";
 import { apiRequest } from "@/api/client";
 import { API_ENDPOINTS } from "@/api/endpoints";
+import { renderShareCard, ShareCardCanvasData } from "./ShareCardCanvasRenderer";
 
 export class ImageService {
   /**
@@ -26,6 +26,12 @@ export class ImageService {
       console.error("Error generating image:", error);
       throw error;
     }
+  }
+
+  // Tạo ảnh ShareCard bằng Canvas 2D API — hoạt động nhất quán trên mọi thiết bị
+  // Không phụ thuộc DOM capture, không bị lỗi SVG foreignObject trên WebView
+  async generateShareCardImage(data: ShareCardCanvasData): Promise<string> {
+    return renderShareCard(data);
   }
 
   /**
