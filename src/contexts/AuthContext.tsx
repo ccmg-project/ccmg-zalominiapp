@@ -91,10 +91,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             user,
           });
           setBackendUser(user);
+
+          // Lấy followedOA từ Zalo SDK để đồng bộ trạng thái quan tâm OA
+          let followedOA: boolean | undefined;
+          try {
+            const zaloUserInfo = await serviceContainer.zaloAuthProvider.getUserInfo();
+            followedOA = zaloUserInfo.followedOA;
+          } catch {
+            // Không ảnh hưởng đến auth nếu lấy getUserInfo thất bại
+          }
+
           setZaloUser({
             id: user.zaloId,
             name: user.userName,
             avatar: user.avatar || "",
+            followedOA,
           });
           console.log("✅ [AuthProvider] Silent auth thành công:", user.userName);
         }
