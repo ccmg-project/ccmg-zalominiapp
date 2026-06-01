@@ -148,6 +148,7 @@ const CustomerSupport = () => {
         visible={showOABenefits}
         onClose={() => setShowOABenefits(false)}
         onFollow={handleFollowOA}
+        isFollowedOA={isFollowOA}
       />
 
       {/* Phone Request Modal */}

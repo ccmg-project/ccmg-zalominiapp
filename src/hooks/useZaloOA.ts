@@ -1,10 +1,13 @@
 import { openChat, followOA } from "zmp-sdk";
 import { useSnackbar } from "zmp-ui";
+import { useSetAtom } from "jotai";
 import { openShareSheet, openPostFeed } from "zmp-sdk";
 import { t } from "@/i18n";
+import { userAtom } from "@/state/userState";
 
 export const useZaloOA = () => {
   const { openSnackbar } = useSnackbar();
+  const setZaloUser = useSetAtom(userAtom);
 
   const OA_ID = import.meta.env.VITE_ZALO_OA_ID;
   const APP_ID = import.meta.env.APP_ID;
@@ -35,6 +38,8 @@ export const useZaloOA = () => {
     }
     try {
       await followOA({ id: OA_ID });
+      // Cập nhật followedOA ngay vào atom để toàn app reactive
+      setZaloUser((prev) => (prev ? { ...prev, followedOA: true } : prev));
       openSnackbar({ text: t("support.follow_success"), type: "success" });
       if (onSuccess) onSuccess();
     } catch (error) {
