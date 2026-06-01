@@ -56,7 +56,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
         {isLoggedIn ? (
           /* Logged-in: show name or generic greeting */
           <Text
-            className="font-semibold"
+            className="text-center font-semibold"
             style={{
               fontSize: designSystem.typography.body.fontSize,
               color: "#204fd8",
@@ -69,7 +69,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({ onClose }) => {
         ) : (
           /* Not logged-in — silent auth is in progress or user is guest */
           <Text
-            className="font-semibold"
+            className="text-center font-semibold"
             style={{
               fontSize: designSystem.typography.body.fontSize,
               color: designSystem.colors.gray[500],
