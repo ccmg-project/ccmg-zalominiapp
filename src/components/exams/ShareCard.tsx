@@ -6,7 +6,6 @@ import QBrokerImage from "@/assets/images/Q-BROKER.png";
 
 import VarLogo from "@/assets/images/Logo_VARS_KVMN.png";
 import { RiVerifiedBadgeLine, RiUserLine } from "@remixicon/react";
-import { isRealName } from "@/utils/checkRealName";
 
 interface ShareCardProps {
   id?: string;
@@ -139,17 +138,26 @@ export const ShareCard: React.FC<ShareCardProps> = ({
                 )}
               </Box>
             </Box>
-            <div className="flex items-center gap-2">
-              <Text
-                className="font-black text-2xl tracking-tighter whitespace-nowrap"
-                style={{ color: designSystem.colors.brand.primary }}
+            <div className="flex flex-wrap items-center justify-center px-4 text-center max-w-[400px]">
+              <div
+                className="font-black text-2xl tracking-tighter text-center leading-tight"
+                style={{ 
+                  color: designSystem.colors.brand.primary,
+                  wordBreak: "break-word",
+                }}
               >
                 {userName}
-              </Text>
-              <RiVerifiedBadgeLine
-                size={24}
-                color={designSystem.colors.brand.mint}
-              />
+                <RiVerifiedBadgeLine
+                  size={24}
+                  color={designSystem.colors.brand.mint}
+                  style={{ 
+                    flexShrink: 0, 
+                    display: "inline-block", 
+                    verticalAlign: "middle",
+                    marginLeft: "6px"
+                  }}
+                />
+              </div>
             </div>
             <Text
               className="font-semibold text-[11px] mt-0.5 opacity-80 uppercase tracking-widest whitespace-nowrap"

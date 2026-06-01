@@ -1,7 +1,6 @@
 // Kích thước cố định của ảnh output (không phụ thuộc thiết bị)
 const CARD_W = 500;
 const CARD_H = 760;
-
 // Bảng màu khớp chính xác với designSystem.ts
 const C = {
   primary: "#202244", // Deep Navy (Title, Primary Text)
@@ -93,6 +92,49 @@ const roundRect = (
   ctx.closePath();
 };
 
+// Vẽ hình sao lượn sóng (rosette) đặc trưng của Verified Badge
+const drawRosette = (
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  points = 12,
+  depth = 1.8,
+) => {
+  ctx.beginPath();
+  const angleStep = (Math.PI * 2) / (points * 2);
+  for (let i = 0; i < points * 2; i++) {
+    const angle = i * angleStep;
+    const currR = r + (i % 2 === 0 ? depth : -depth);
+    const x = cx + Math.cos(angle) * currR;
+    const y = cy + Math.sin(angle) * currR;
+    if (i === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  }
+  ctx.closePath();
+  ctx.strokeStyle = C.mint;
+  ctx.lineWidth = 2.0;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Vẽ vector checkmark màu mint sắc nét chính xác ở giữa badge
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx - 4.5, cy - 0.5);
+  ctx.lineTo(cx - 1.5, cy + 2.5);
+  ctx.lineTo(cx + 4.5, cy - 4.0);
+  ctx.strokeStyle = C.mint;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  ctx.restore();
+};
+
 // Đo dòng chữ wrap text theo chiều rộng tối đa
 const measureWrappedLines = (
   ctx: CanvasRenderingContext2D,
@@ -113,6 +155,20 @@ const measureWrappedLines = (
   }
   if (line) lines.push(line);
   return lines;
+};
+
+// Cắt ngắn text nếu quá rộng trên canvas
+const truncateText = (
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string => {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let truncated = text;
+  while (truncated.length > 0 && ctx.measureText(truncated + "...").width > maxWidth) {
+    truncated = truncated.slice(0, -1);
+  }
+  return truncated + "...";
 };
 
 // Vẽ chữ wrapped căn giữa
@@ -273,7 +329,12 @@ export const renderShareCard = async (data: ShareCardCanvasData): Promise<string
   const AV_INNER_R = 48; // border 5px -> R = 48
   const AV_DIAM = 104;
 
-  const ITEM1_H = 8 + AV_DIAM + 4 + 28 + 2 + 14; // mt-2 + avatar + spacing + name + level
+  ctx.font = `900 22px ${FONT}`;
+  const nameLines = measureWrappedLines(ctx, userName, 380);
+  const NAME_LINE_H = 28;
+  const NAME_H = nameLines.length * NAME_LINE_H;
+
+  const ITEM1_H = 8 + AV_DIAM + 4 + NAME_H + 22; // mt-2 + avatar + spacing + name + level gap
   const ITEM2_H = 110; // Watermark w-[110px] h-[110px]
   ctx.font = `900 20px ${FONT}`;
   const examLines = measureWrappedLines(ctx, examName, 340);
@@ -298,31 +359,31 @@ export const renderShareCard = async (data: ShareCardCanvasData): Promise<string
   ctx.font = `900 22px ${FONT}`;
   ctx.fillStyle = C.primary;
   ctx.textBaseline = "middle";
-  const nameW = ctx.measureText(userName).width;
+  
+  const startNameY = AV_CY + AV_OUTER_R + 18;
   const BADGE_D = 20;
-  const nameRowW = nameW + 8 + BADGE_D;
-  const nameStartX = (CARD_W - nameRowW) / 2;
 
-  ctx.textAlign = "left";
-  ctx.fillText(userName, nameStartX, AV_CY + AV_OUTER_R + 18);
+  nameLines.forEach((line, i) => {
+    const lineY = startNameY + i * NAME_LINE_H + NAME_LINE_H / 2;
+    ctx.textAlign = "center";
+    ctx.fillText(line, CARD_W / 2, lineY);
 
-  const badgeCX = nameStartX + nameW + 8 + BADGE_D / 2;
-  const badgeCY = AV_CY + AV_OUTER_R + 18;
-  ctx.beginPath();
-  ctx.arc(badgeCX, badgeCY, BADGE_D / 2, 0, Math.PI * 2);
-  ctx.fillStyle = C.mint;
-  ctx.fill();
-  ctx.font = `bold 12px ${FONT}`;
-  ctx.fillStyle = C.white;
-  ctx.textAlign = "center";
-  ctx.fillText("✓", badgeCX, badgeCY);
+    // Chỉ vẽ verified badge ở cuối dòng cuối cùng
+    if (i === nameLines.length - 1) {
+      const lastLineW = ctx.measureText(line).width;
+      const badgeCX = CARD_W / 2 + lastLineW / 2 + 10 + BADGE_D / 2;
+      const badgeCY = lineY;
 
-  // Level
+      drawRosette(ctx, badgeCX, badgeCY, 10);
+    }
+  });
+
+  // Level (đặt Y tương đối theo chiều cao khối tên để không đè nhau)
   ctx.font = `600 11px ${FONT}`;
   ctx.fillStyle = C.secondary;
   ctx.globalAlpha = 0.8;
   ctx.textAlign = "center";
-  ctx.fillText("LEVEL: BRONZE", CARD_W / 2, AV_CY + AV_OUTER_R + 40);
+  ctx.fillText("LEVEL: BRONZE", CARD_W / 2, startNameY + NAME_H + 10);
   ctx.globalAlpha = 1;
 
   curY += ITEM1_H + gap;
