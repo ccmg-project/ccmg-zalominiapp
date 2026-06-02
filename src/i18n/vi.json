@@ -241,7 +241,11 @@
     "explanationTitle": "GIẢI THÍCH CHI TIẾT:",
     "reviewAnswers": "Xem lại câu trả lời",
     "errorNotFound": "Không tìm thấy chi tiết lịch sử làm bài.",
-    "errorLoadFailed": "Đã xảy ra lỗi khi tải dữ liệu."
+    "errorLoadFailed": "Đã xảy ra lỗi khi tải dữ liệu.",
+    "versionWarning": "⚠️ Bài thi thuộc phiên bản cũ nên chỉ hiển thị {{answered}}/{{total}} câu hỏi đã làm.",
+    "emptyDetailTitle": "Không có dữ liệu câu hỏi",
+    "emptyDetailDesc": "Bài thi này có điểm số là {{score}} điểm. Do nộp bài ngay khi bắt đầu hoặc sử dụng phiên bản cũ nên không có câu hỏi nào được lưu lại.",
+    "backToHistory": "Quay lại lịch sử"
   },
   "courses": {
     "title": "Khám phá khóa học",
