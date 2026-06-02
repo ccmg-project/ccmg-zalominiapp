@@ -12,4 +12,5 @@ export interface PracticeQuestion {
   options: PracticeOption[];
   explanation?: string;
   audioKey?: string; // S3 audio key cho câu hỏi chính trong phần Luyện tập
+  audioPresignedUrl?: string; // URL audio đã ký phát trực tiếp
 }

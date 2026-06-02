@@ -21,6 +21,7 @@ export interface IQuestion {
   audioKey?: string;    // S3 key của file audio (nếu có)
   audioUrl?: string;    // Tích hợp phát Audio
   optionAudioKeys?: Record<string, string>; // Bảng ánh xạ audioKey cho từng đáp án A, B, C, D
+  audioPresignedUrl?: string; // URL audio đã ký phát trực tiếp
   displayOrder?: string[]; // Used for shuffling answers locally
 }
 
