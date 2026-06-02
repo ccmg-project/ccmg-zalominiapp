@@ -4,7 +4,6 @@ import {
   IExamSubmission,
   IExamResult,
   IQuestion,
-  IRawExam,
   IExamHistoryStatistics,
   IExamHistory,
 } from "@/types/Exam";
@@ -16,6 +15,7 @@ export interface IHistoryDetailOption {
   key: string;
   text: string;
   isCorrect: boolean;
+  audioKey?: string; // S3 key của audio đáp án (nếu có)
 }
 
 export interface IHistoryDetailQuestion {
@@ -26,6 +26,7 @@ export interface IHistoryDetailQuestion {
   chosenOption: string | null;
   isCorrect: boolean;
   isSkipped: boolean;
+  audioKey?: string; // S3 key của audio câu hỏi chính
   displayOrder?: string[];
 }
 
