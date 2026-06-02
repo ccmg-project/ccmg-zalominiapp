@@ -16,6 +16,7 @@ export interface IHistoryDetailOption {
   text: string;
   isCorrect: boolean;
   audioKey?: string; // S3 key của audio đáp án (nếu có)
+  audioPresignedUrl?: string; // URL audio đáp án đã ký (nếu có)
 }
 
 export interface IHistoryDetailQuestion {
@@ -27,6 +28,7 @@ export interface IHistoryDetailQuestion {
   isCorrect: boolean;
   isSkipped: boolean;
   audioKey?: string; // S3 key của audio câu hỏi chính
+  audioPresignedUrl?: string; // URL audio câu hỏi đã ký (nếu có)
   displayOrder?: string[];
 }
 

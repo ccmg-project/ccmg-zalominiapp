@@ -93,6 +93,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
             label: displayLabel,
             text: opt.text,
             isCorrect: opt.isCorrect,
+            audioKey: opt.audioKey, // S3 key của audio đáp án
             className: `rounded-xl border-2 ${styles.container}`,
             circleClassName: `w-8 h-8 rounded-xl ${styles.circle}`,
             textClassName: `font-medium ${styles.text}`,
@@ -141,6 +142,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                       questionLabel={`${t("history.questionPrefix")} ${index + 1} :`}
                       labelClassName="font-bold text-base"
                       question={questions[index]}
+                      isActive={isCurrent}
                       bottomActions={
                         q.explanation ? (
                           <button
@@ -174,7 +176,12 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
 
                   {/* Options */}
                   <Box className="pb-4 mt-2">
-                    <AnswerOptions options={allAnswerOptions[index]} disabled={true} />
+                    <AnswerOptions
+                      options={allAnswerOptions[index]}
+                      disabled={true}
+                      questionId={qId}
+                      isActive={isCurrent}
+                    />
                   </Box>
                 </Box>
               </SwiperSlide>
