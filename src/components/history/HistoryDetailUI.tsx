@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Page, Box } from "zmp-ui";
+import { Page, Box, Text } from "zmp-ui";
+import { useNavigate } from "react-router-dom";
 
 import HistoryHeader from "./HistoryHeader";
 import { PhoneRequestModal2 } from "@/components/common";
@@ -15,7 +16,6 @@ import {
   QuestionCard,
   Explanation,
   AnswerOptions,
-  AnswerOptionItem,
   NavigateActions,
 } from "@/components/common";
 import { t } from "@/i18n";
@@ -23,13 +23,14 @@ import { t } from "@/i18n";
 // swiper 
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
-import { RiEyeOffLine, RiLightbulbLine } from "@remixicon/react";
+import { RiEyeOffLine, RiLightbulbLine, RiListCheck } from "@remixicon/react";
 
 interface HistoryDetailUIProps {
   data: IExamHistoryDetailData;
 }
 
 export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
+  const navigate = useNavigate();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [sheetVisible, setSheetVisible] = useState(false);
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
@@ -55,6 +56,36 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   useEffect(() => {
     setShowExplanation(false);
   }, [currentIndex]);
+
+  if (sortedDetails.length === 0) {
+    return (
+      <Page className="bg-slate-50 relative flex flex-col h-screen">
+        <HistoryHeader
+          title={t("history.detailTitle")}
+          showBack={true}
+          titleAlign="left"
+          titleSize="normal"
+        />
+        <Box className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+          <Box className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-6">
+            <RiListCheck size={40} className="text-slate-400" />
+          </Box>
+          <Text className="text-lg font-bold text-slate-800 mb-2">
+            {t("history.emptyDetailTitle")}
+          </Text>
+          <Text className="text-sm text-slate-500 max-w-[280px] leading-relaxed mb-6">
+            {t("history.emptyDetailDesc", { score: data.score || 0 })}
+          </Text>
+          <button
+            onClick={() => navigate(-1)}
+            className="px-6 py-2.5 bg-blue-500 text-white rounded-xl text-sm font-semibold active:scale-95 transition-all shadow-sm"
+          >
+            {t("history.backToHistory")}
+          </button>
+        </Box>
+      </Page>
+    );
+  }
 
   const currentQ = sortedDetails[currentIndex];
   const currentQuestionId = currentQ?.questionId || "";
@@ -102,6 +133,8 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
     });
   }, [sortedDetails]);
 
+  const showVersionWarning = data.totalQuestions && sortedDetails.length < data.totalQuestions;
+
   return (
     <Page className="bg-slate-50 relative flex flex-col h-screen">
       <HistoryHeader
@@ -110,6 +143,14 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         titleAlign="left"
         titleSize="normal"
       />
+
+      {showVersionWarning && (
+        <Box className="bg-amber-50 border-b border-amber-100 px-4 py-2 flex items-center gap-2 shrink-0">
+          <span className="text-[12px] font-medium text-amber-800 leading-tight">
+            {t("history.versionWarning", { answered: sortedDetails.length, total: data.totalQuestions })}
+          </span>
+        </Box>
+      )}
 
       {/* Swiper Content */}
       <Box className="flex-1 overflow-hidden">

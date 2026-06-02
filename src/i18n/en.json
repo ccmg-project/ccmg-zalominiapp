@@ -243,7 +243,11 @@
     "explanationTitle": "DETAILED EXPLANATION:",
     "reviewAnswers": "Review Answers",
     "errorNotFound": "Exam history detail not found.",
-    "errorLoadFailed": "An error occurred while loading data."
+    "errorLoadFailed": "An error occurred while loading data.",
+    "versionWarning": "⚠️ This exam was taken on an older version, so only showing {{answered}}/{{total}} answered questions.",
+    "emptyDetailTitle": "No question data",
+    "emptyDetailDesc": "This exam has a score of {{score}}. Due to submitting immediately after starting or using an older version, no questions were saved.",
+    "backToHistory": "Back to History"
   },
   "courses": {
     "title": "Explore Courses",
