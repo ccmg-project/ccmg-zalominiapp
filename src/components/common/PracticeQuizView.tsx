@@ -233,7 +233,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
             const isCurrent = currentIndex === index;
 
             const mappedQuestion: IQuestion = {
-              id: qId,
+              id: q.originalQuestionId || qId,
               content: q.content,
               answers: q.options.reduce(
                 (acc, opt) => ({ ...acc, [opt.key]: opt.text }),
@@ -300,7 +300,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
                       onSelectAnswer={handleOptionClick}
                       showResults={!qIsAnswering}
                       disabled={!qIsAnswering}
-                      questionId={qId}
+                      questionId={q.originalQuestionId || qId}
                       isActive={isCurrent}
                     />
                   </Box>
