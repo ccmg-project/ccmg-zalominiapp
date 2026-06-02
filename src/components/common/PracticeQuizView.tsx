@@ -243,6 +243,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
                 q.options.find((o: PracticeOption) => o.isCorrect)?.key || "",
               explanation: q.explanation || "",
               audioKey: q.audioKey, // Ánh xạ audioKey cho câu hỏi chính
+              audioPresignedUrl: q.audioPresignedUrl, // Ánh xạ audioPresignedUrl nếu có sẵn
             };
 
             return (

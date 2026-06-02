@@ -32,8 +32,8 @@ const getAll = async (
     const rawQuestions = Array.isArray(responseData?.data)
       ? responseData.data
       : Array.isArray(responseData?.data?.data)
-      ? responseData.data.data
-      : [];
+        ? responseData.data.data
+        : [];
 
     const data: BookmarkQuestion[] = rawQuestions.map((q: any) => ({
       questionId: String(q._id || q.id),
@@ -42,9 +42,13 @@ const getAll = async (
       explanation: q.explanation || "",
       addedAt: q.createdAt ? new Date(q.createdAt).getTime() : Date.now(),
       audioKey: q.audio_key || q.audioKey || q.audioUrl,
+      audioPresignedUrl: q.audioPresignedUrl, // Gán URL đã ký để phát offline tức thì
     }));
 
-    const total = responseData?.meta?.total ?? responseData?.data?.pagination?.total ?? data.length;
+    const total =
+      responseData?.meta?.total ??
+      responseData?.data?.pagination?.total ??
+      data.length;
 
     return { data, total };
   } catch (error) {
@@ -109,4 +113,3 @@ export const bookmarkApi = {
   clearAll,
   bulkCreate,
 };
-

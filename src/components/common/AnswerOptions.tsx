@@ -317,7 +317,6 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = ({
           <button
             key={opt.key}
             type="button"
-            disabled={disabled}
             onClick={(e) => {
               e.preventDefault();
               handleSelect(opt.key);
