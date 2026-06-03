@@ -39,6 +39,117 @@ interface PracticeQuizViewProps {
   renderQuestionCardRight?: (currentQuestion: any) => React.ReactNode;
 }
 
+interface PracticeQuizSlideProps {
+  question: PracticeQuestion;
+  index: number;
+  isCurrent: boolean;
+  qIsAnswering: boolean;
+  qSelectedOption: string | null;
+  isExplanationUnlocked: boolean;
+  showExplanation: boolean;
+  currentAnswerOptions: any[];
+  onOptionClick: (key: string) => void;
+  onExplanationClick: () => void;
+  renderQuestionCardRight?: (currentQuestion: any) => React.ReactNode;
+}
+
+// Component hiển thị slide của từng câu hỏi khi luyện tập, được memo hóa để tối ưu hóa hiệu năng
+const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(({
+  question,
+  index,
+  isCurrent,
+  qIsAnswering,
+  qSelectedOption,
+  isExplanationUnlocked,
+  showExplanation,
+  currentAnswerOptions,
+  onOptionClick,
+  onExplanationClick,
+  renderQuestionCardRight,
+}) => {
+  // Ánh xạ câu hỏi sang kiểu IQuestion một lần duy nhất khi dữ liệu thay đổi
+  const mappedQuestion = React.useMemo<IQuestion>(() => {
+    return {
+      id: question.originalQuestionId || question.questionId,
+      content: question.content,
+      answers: question.options.reduce(
+        (acc, opt) => ({ ...acc, [opt.key]: opt.text }),
+        {} as any,
+      ),
+      correctIndex:
+        question.options.find((o: PracticeOption) => o.isCorrect)?.key || "",
+      explanation: question.explanation || "",
+      audioKey: question.audioKey,
+      audioPresignedUrl: question.audioPresignedUrl,
+    };
+  }, [question]);
+
+  const handleSelectAnswer = React.useCallback((key: string) => {
+    onOptionClick(key);
+  }, [onOptionClick]);
+
+  return (
+    <Box className="h-full overflow-y-auto pb-28 px-4 py-6 no-scrollbar">
+      <QuestionCard
+        content={question.content}
+        questionNumber={index + 1}
+        question={mappedQuestion}
+        isActive={isCurrent}
+        rightContent={
+          <Box className="flex items-center gap-2">
+            {renderQuestionCardRight && renderQuestionCardRight(question)}
+          </Box>
+        }
+        bottomActions={
+          question.explanation && (
+            <button
+              onClick={onExplanationClick}
+              disabled={qIsAnswering}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
+                !qIsAnswering
+                  ? showExplanation && isCurrent
+                    ? "bg-orange-500 text-white hover:bg-orange-600"
+                    : isExplanationUnlocked
+                      ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
+                      : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
+                  : "bg-gray-100 text-gray-400 cursor-not-allowed opacity-60"
+              }`}
+            >
+              {showExplanation && isCurrent ? (
+                <RiEyeOffLine size={14} />
+              ) : (
+                <RiLightbulbLine size={14} />
+              )}
+              <span className="text-[12px] font-bold">{t("common.explanation")}</span>
+            </button>
+          )
+        }
+      />
+
+      {/* Explanation */}
+      {!qIsAnswering &&
+        showExplanation &&
+        isExplanationUnlocked &&
+        isCurrent &&
+        question.explanation && (
+          <Explanation content={question.explanation} />
+        )}
+
+      <Box className="mt-2">
+        <AnswerOptions
+          options={currentAnswerOptions}
+          selectedAnswer={qSelectedOption || undefined}
+          onSelectAnswer={handleSelectAnswer}
+          showResults={!qIsAnswering}
+          disabled={!qIsAnswering}
+          questionId={question.originalQuestionId || question.questionId}
+          isActive={isCurrent}
+        />
+      </Box>
+    </Box>
+  );
+});
+
 const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   questions,
   title,
@@ -232,80 +343,21 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
             const isExplanationUnlocked = unlockedExplanations.includes(qId);
             const isCurrent = currentIndex === index;
 
-            const mappedQuestion: IQuestion = {
-              id: q.originalQuestionId || qId,
-              content: q.content,
-              answers: q.options.reduce(
-                (acc, opt) => ({ ...acc, [opt.key]: opt.text }),
-                {} as any,
-              ),
-              correctIndex:
-                q.options.find((o: PracticeOption) => o.isCorrect)?.key || "",
-              explanation: q.explanation || "",
-              audioKey: q.audioKey, // Ánh xạ audioKey cho câu hỏi chính
-              audioPresignedUrl: q.audioPresignedUrl, // Ánh xạ audioPresignedUrl nếu có sẵn
-            };
-
             return (
               <SwiperSlide key={qId} className="h-full">
-                <Box className="h-full overflow-y-auto pb-28 px-4 py-6 no-scrollbar">
-                  <QuestionCard
-                    content={q.content}
-                    questionNumber={index + 1}
-                    question={mappedQuestion}
-                    isActive={isCurrent}
-                    rightContent={
-                      <Box className="flex items-center gap-2">
-                        {renderQuestionCardRight && renderQuestionCardRight(q)}
-                      </Box>
-                    }
-                    bottomActions={
-                      q.explanation && (
-                        <button
-                          onClick={handleExplanationClickInternal}
-                          disabled={qIsAnswering}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
-                            !qIsAnswering
-                              ? showExplanation && isCurrent
-                                ? "bg-orange-500 text-white hover:bg-orange-600"
-                                : isExplanationUnlocked
-                                  ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
-                                  : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
-                              : "bg-gray-100 text-gray-400 cursor-not-allowed opacity-60"
-                          }`}
-                        >
-                          {showExplanation && isCurrent ? (
-                            <RiEyeOffLine size={14} />
-                          ) : (
-                            <RiLightbulbLine size={14} />
-                          )}
-                          <span className="text-[12px] font-bold">{t("common.explanation")}</span>
-                        </button>
-                      )
-                    }
-                  />
-
-                  {/* Explanation */}
-                  {!qIsAnswering &&
-                    showExplanation &&
-                    isExplanationUnlocked &&
-                    isCurrent &&
-                    q.explanation && (
-                      <Explanation content={q.explanation} />
-                    )}
-
-                  <Box className="mt-2">
-                    <AnswerOptions
-                      options={currentAnswerOptions}
-                      selectedAnswer={qSelectedOption || undefined}
-                      onSelectAnswer={handleOptionClick}
-                      showResults={!qIsAnswering}
-                      disabled={!qIsAnswering}
-                      questionId={q.originalQuestionId || qId}
-                      isActive={isCurrent}
-                    />
-                  </Box>
-                </Box>
+                <PracticeQuizSlide
+                  question={q}
+                  index={index}
+                  isCurrent={isCurrent}
+                  qIsAnswering={qIsAnswering}
+                  qSelectedOption={qSelectedOption}
+                  isExplanationUnlocked={isExplanationUnlocked}
+                  showExplanation={showExplanation}
+                  currentAnswerOptions={currentAnswerOptions}
+                  onOptionClick={handleOptionClick}
+                  onExplanationClick={handleExplanationClickInternal}
+                  renderQuestionCardRight={renderQuestionCardRight}
+                />
               </SwiperSlide>
             );
           })}

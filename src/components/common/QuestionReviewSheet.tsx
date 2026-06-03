@@ -173,7 +173,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> =
                       isHistory ? "py-4" : "py-2.5"
                     } rounded-xl mb-1.5 transition-all cursor-pointer active:opacity-80 ${rowStatusClass} ${borderClass}`}
                   >
-                    <Box className="flex items-center px-2 pr-4">
+                    <Box className="flex items-center px-2">
                       {onToggleBookmark && (
                         <Box
                           className="pr-2 cursor-pointer active:opacity-70"
@@ -199,7 +199,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> =
                         </Text>
                       </Box>
 
-                      <Box className="flex-1 flex justify-start gap-x-6 gap-y-0 px-2">
+                      <Box className={`flex-1 flex justify-center ${options.length > 4 ? "gap-x-2" : "gap-x-6"} px-2`}>
                         {options.map((opt) => {
                           const isSelected = selectedAnswer === opt;
                           const isCorrect = correctAnswer === opt;
