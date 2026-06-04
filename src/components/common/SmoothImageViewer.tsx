@@ -8,6 +8,8 @@ import {
 } from "react-zoom-pan-pinch";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
+import { t } from "@/i18n";
+
 import "swiper/css";
 
 export interface ImageType {
@@ -47,7 +49,24 @@ const ZoomSlide: React.FC<{
     [isZoomed, onZoomStateChange],
   );
 
-  const lastInteractionTimeRef = React.useRef<number>(0);
+  // Ref lưu thời điểm click gần nhất để phát hiện double click
+  const lastClickTimeRef = React.useRef<number>(0);
+  // Ref lưu tọa độ click để truyền vào handler double click
+  const lastClickPosRef = React.useRef<{ x: number; y: number }>({
+    x: 0,
+    y: 0,
+  });
+  // Timer để delay xử lý single click (chờ xem có double click không)
+  const clickTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+
+  // Dọn dẹp timer khi unmount
+  useEffect(() => {
+    return () => {
+      if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
+    };
+  }, []);
 
   return (
     <TransformWrapper
@@ -55,71 +74,87 @@ const ZoomSlide: React.FC<{
       minScale={1}
       maxScale={5}
       centerOnInit={true}
-      // Vô hiệu hóa chế độ doubleClick mặc định của thư viện để tự handle hợp nhất Click/DoubleClick
+      // Vô hiệu hóa doubleClick mặc định của thư viện để tự handle
       doubleClick={{ disabled: true }}
       wheel={{ disabled: false }}
       pinch={{ step: 5 }}
-      // QUAN TRỌNG: Vô hiệu hóa Panning khi chưa phóng to để Swiper có thể bắt sự kiện vuốt ngang
+      // Vô hiệu hóa Panning khi chưa zoom để Swiper có thể bắt sự kiện vuốt ngang
       panning={{ disabled: !isZoomed }}
-      // Dùng onTransform là EVENT MASTER: Bắt được TẤT CẢ thay đổi bao gồm cả manual setTransform
       onTransform={handleZoom}
     >
       {(utils) => {
-        // Định nghĩa handler tập trung, xử lý dựa trên Tọa Độ hình học thực tế
-        const handleContainerInteraction = (e: React.MouseEvent) => {
-          // 1. Ngăn spam click / Double tap quá nhanh (Debounce 300ms)
-          const now = Date.now();
-          if (now - lastInteractionTimeRef.current < 300) return;
-          lastInteractionTimeRef.current = now;
+        // Thực hiện zoom in tại điểm double click
+        const performZoomIn = (clientX: number, clientY: number) => {
+          if (!utils.instance.contentComponent) return;
+          const contentComponent = utils.instance.contentComponent;
+          const contentRect = contentComponent.getBoundingClientRect();
+          const currentScale = utils.state.scale;
 
-          if (!imgRef.current || !utils.instance.contentComponent) return;
+          const mouseX = (clientX - contentRect.left) / currentScale;
+          const mouseY = (clientY - contentRect.top) / currentScale;
+
+          const targetScale = 2.5;
+          const scaleDifference = targetScale - currentScale;
+
+          const newPositionX = utils.state.positionX - mouseX * scaleDifference;
+          const newPositionY = utils.state.positionY - mouseY * scaleDifference;
+
+          utils.setTransform(
+            newPositionX,
+            newPositionY,
+            targetScale,
+            300,
+            "easeOut",
+          );
+        };
+
+        // Handler tập trung: phân biệt single click và double click
+        const handleContainerClick = (e: React.MouseEvent) => {
+          if (!imgRef.current) return;
 
           const rect = imgRef.current.getBoundingClientRect();
-          // Kiểm tra tọa độ click có nằm trong khung giới hạn của Ảnh hay không
           const isInsideImage =
             e.clientX >= rect.left &&
             e.clientX <= rect.right &&
             e.clientY >= rect.top &&
             e.clientY <= rect.bottom;
 
-          if (isInsideImage) {
-            // NGƯỜI DÙNG TÁC ĐỘNG VÀO ẢNH
+          // Click vào nền đen → thoát ngay (không cần chờ double click)
+          if (!isInsideImage) {
+            if (clickTimerRef.current) {
+              clearTimeout(clickTimerRef.current);
+              clickTimerRef.current = null;
+            }
+            onCloseRequest?.();
+            return;
+          }
+
+          const now = Date.now();
+          const timeSinceLastClick = now - lastClickTimeRef.current;
+
+          if (timeSinceLastClick < 300) {
+            // DOUBLE CLICK: hủy timer single click và xử lý zoom
+            if (clickTimerRef.current) {
+              clearTimeout(clickTimerRef.current);
+              clickTimerRef.current = null;
+            }
+            lastClickTimeRef.current = 0;
+
             if (isZoomed) {
-              // Đang zoom -> Trở về mặc định
+              // Đang zoom → reset về 100%
               utils.resetTransform(300);
             } else {
-              // CHƯA ZOOM -> Thực hiện toán hình học: Zoom Pivot chính xác vào tọa độ click
-              const contentComponent = utils.instance.contentComponent;
-              const contentRect = contentComponent.getBoundingClientRect();
-              const currentScale = utils.state.scale;
-
-              // Lấy vị trí click tương đối với DOM thực tế, quy chuẩn hóa theo scale hiện tại
-              const mouseX = (e.clientX - contentRect.left) / currentScale;
-              const mouseY = (e.clientY - contentRect.top) / currentScale;
-
-              // Thiết lập target scale mong muốn (ví dụ: 2.5x)
-              const targetScale = 2.5;
-              const scaleDifference = targetScale - currentScale;
-
-              // Áp dụng công thức vector của thư viện: newPos = currentPos - mouseOffset * scaleDelta
-              const newPositionX = utils.state.positionX - mouseX * scaleDifference;
-              const newPositionY = utils.state.positionY - mouseY * scaleDifference;
-
-              // Kích hoạt di chuyển và phóng to siêu mượt ngay tại điểm chạm
-              utils.setTransform(
-                newPositionX,
-                newPositionY,
-                targetScale,
-                300,
-                "easeOut",
+              // Chưa zoom → zoom in tại điểm double click
+              performZoomIn(
+                lastClickPosRef.current.x,
+                lastClickPosRef.current.y,
               );
             }
           } else {
-            // NGƯỜI DÙNG CLICK VÀO NỀN ĐEN BAO QUANH
-            if (!isZoomed) {
-              // Chỉ đóng khi đang ở view 100%
-              onCloseRequest?.();
-            }
+            // SINGLE CLICK: lưu lại và chờ xem có double click không
+            lastClickTimeRef.current = now;
+            lastClickPosRef.current = { x: e.clientX, y: e.clientY };
+            // Single click vào ảnh không làm gì — chỉ chờ double click
           }
         };
 
@@ -140,7 +175,7 @@ const ZoomSlide: React.FC<{
           >
             <div
               className="w-full h-full flex items-center justify-center cursor-default"
-              onClick={handleContainerInteraction}
+              onClick={handleContainerClick}
             >
               <img
                 ref={imgRef}
@@ -230,7 +265,7 @@ export const SmoothImageViewer: React.FC<SmoothImageViewerProps> = ({
               }}
               className="text-white text-[14px] font-semibold bg-black/50 backdrop-blur-md px-5 py-2 rounded-full active:bg-white/20 transition-all pointer-events-auto shadow-lg flex items-center gap-1"
             >
-              Đóng
+              {t("common.close")}
             </button>
             <div />
           </div>
