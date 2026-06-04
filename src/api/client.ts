@@ -88,6 +88,54 @@ apiClient.interceptors.request.use(
   },
 );
 
+// Cờ chống gọi refresh token nhiều lần đồng thời
+let isRefreshingToken = false;
+// Hàng đợi các request bị chặn trong khi đang refresh token
+let refreshSubscribers: ((token: string) => void)[] = [];
+
+// Thêm request vào hàng đợi chờ token mới
+const subscribeTokenRefresh = (callback: (token: string) => void) => {
+  refreshSubscribers.push(callback);
+};
+
+// Phát lại tất cả request đang đợi với token mới
+const onTokenRefreshed = (newToken: string) => {
+  refreshSubscribers.forEach((cb) => cb(newToken));
+  refreshSubscribers = [];
+};
+
+/**
+ * Thực hiện silent auth để lấy token mới từ Zalo SDK
+ * Trả về backendToken mới hoặc null nếu thất bại
+ */
+const refreshAuthToken = async (): Promise<string | null> => {
+  try {
+    // Import động để tránh circular dependency với ServiceContainer
+    const { serviceContainer } = await import("@/services/ServiceContainer");
+
+    const accessToken =
+      await serviceContainer.zaloAuthProvider.getAccessToken();
+    if (!accessToken) return null;
+
+    const response = await serviceContainer.authApiService.loginWithZalo({
+      accessToken,
+    });
+    if (response?.data?.backendToken) {
+      const newToken = response.data.backendToken;
+      serviceContainer.authService.saveAuthData({
+        accessToken,
+        backendToken: newToken,
+        refreshToken: response.data.refreshToken,
+        user: response.data.user as any,
+      });
+      return newToken;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+};
+
 /**
  * Response interceptor
  */
@@ -111,30 +159,68 @@ apiClient.interceptors.response.use(
 
     return response;
   },
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
     if (error.config) {
       const key = getCacheKey(error.config);
       pendingRequests.delete(key);
     }
 
-    // Handle specific error codes
-    if (error.response) {
-      switch (error.response.status) {
-        case 401:
-        case 511:
-          const isLoginPage = window.location.pathname.includes("/login");
-          if (!isLoginPage) {
-            console.warn("Session expired. Redirecting to login...");
-            storage.removeItem(STORAGE_KEYS.USER);
-            storage.removeItem(STORAGE_KEYS.ZALO_TOKEN);
-            storage.removeItem(STORAGE_KEYS.PHONE_TOKEN);
-            storage.removeItem(STORAGE_KEYS.BACKEND_TOKEN);
-            sessionStorage.removeItem("hasLoggedTokens");
+    const originalRequest = error.config as InternalAxiosRequestConfig & {
+      _retry?: boolean;
+    };
 
-            // Emit event instead of window.location.reload() array to prevent Zalo Mini App crash
-            window.dispatchEvent(new CustomEvent("sessionExpired"));
-          }
-          break;
+    // Xử lý 401: tự động refresh token và retry request thay vì clear session
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      if (isRefreshingToken) {
+        // Nếu đang refresh thì đợi token mới và retry
+        return new Promise((resolve, reject) => {
+          subscribeTokenRefresh((newToken: string) => {
+            originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            resolve(apiClient(originalRequest));
+          });
+        });
+      }
+
+      isRefreshingToken = true;
+
+      const newToken = await refreshAuthToken();
+
+      isRefreshingToken = false;
+
+      if (newToken) {
+        // Retry tất cả request đang đợi với token mới
+        onTokenRefreshed(newToken);
+        originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        return apiClient(originalRequest);
+      }
+
+      // Refresh thất bại → mới clear session và báo lỗi
+      const isLoginPage = window.location.pathname.includes("/login");
+      if (!isLoginPage) {
+        console.warn(
+          "Session expired và không thể refresh. Redirecting to login...",
+        );
+        storage.removeItem(STORAGE_KEYS.USER);
+        storage.removeItem(STORAGE_KEYS.ZALO_TOKEN);
+        storage.removeItem(STORAGE_KEYS.PHONE_TOKEN);
+        storage.removeItem(STORAGE_KEYS.BACKEND_TOKEN);
+        sessionStorage.removeItem("hasLoggedTokens");
+        window.dispatchEvent(new CustomEvent("sessionExpired"));
+      }
+    }
+
+    if (error.response?.status === 511) {
+      const isLoginPage = window.location.pathname.includes("/login");
+      if (!isLoginPage) {
+        console.warn("Session expired. Redirecting to login...");
+        storage.removeItem(STORAGE_KEYS.USER);
+        storage.removeItem(STORAGE_KEYS.ZALO_TOKEN);
+        storage.removeItem(STORAGE_KEYS.PHONE_TOKEN);
+        storage.removeItem(STORAGE_KEYS.BACKEND_TOKEN);
+        sessionStorage.removeItem("hasLoggedTokens");
+        window.dispatchEvent(new CustomEvent("sessionExpired"));
       }
     }
 
