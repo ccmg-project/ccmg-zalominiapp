@@ -193,37 +193,34 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
         }}
       >
         <Text
-          className="text-base font-semibold leading-relaxed"
+          className="text-base font-semibold leading-relaxed flow-root"
           style={{ color: designSystem.colors.text.primary }}
         >
           {parseText(content || "")}
-        </Text>
-        {(question || bottomActions) && (
-          <Box className="flex items-center gap-3 pt-4 mt-2 border-t border-gray-100 flex-wrap justify-between">
-            <Box>
-              {hasAudio && (
-                <button
-                  onClick={handleToggleAudio}
-                  disabled={isLoadingAudio}
-                  className={`flex items-center justify-center w-8 h-8 rounded-full transition-all active:scale-95 shadow-sm border ${
-                    isPlaying
-                      ? "bg-amber-100 text-amber-600 border-amber-200"
-                      : "bg-blue-50 text-blue-500 border-blue-100"
-                  } ${isLoadingAudio ? "opacity-50 cursor-not-allowed" : ""}`}
-                  title="Nghe câu hỏi"
-                >
-                  {isLoadingAudio ? (
-                    <RiLoader4Line size={18} className="animate-spin" />
-                  ) : isPlaying ? (
-                    <RiStopCircleLine size={18} className="animate-pulse" />
-                  ) : (
-                    <RiVolumeUpLine size={18} />
-                  )}
-                </button>
+          {hasAudio && (
+            <button
+              onClick={handleToggleAudio}
+              disabled={isLoadingAudio}
+              className={`float-right flex items-center justify-center w-8 h-8 rounded-full transition-all active:scale-95 shadow-sm border ml-2 ${
+                isPlaying
+                  ? "bg-amber-100 text-amber-600 border-amber-200"
+                  : "bg-blue-50 text-blue-500 border-blue-100"
+              } ${isLoadingAudio ? "opacity-50 cursor-not-allowed" : ""}`}
+              title="Nghe câu hỏi"
+            >
+              {isLoadingAudio ? (
+                <RiLoader4Line size={18} className="animate-spin" />
+              ) : isPlaying ? (
+                <RiStopCircleLine size={18} className="animate-pulse" />
+              ) : (
+                <RiVolumeUpLine size={18} />
               )}
-            </Box>
+            </button>
+          )}
+        </Text>
+        {bottomActions && (
+          <Box className="flex items-center gap-3 pt-4 mt-2 border-t border-gray-100 flex-wrap justify-end">
             {bottomActions}
-            {/* {question && <AskAIButton question={question} />} */}
           </Box>
         )}
       </Box>
