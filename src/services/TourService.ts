@@ -229,6 +229,15 @@ const getTourConfig = (page: string) => {
             side: "top" as Side,
             align: "center" as Alignment,
           },
+          // Cuộn trước container xuống dưới cùng trước khi highlight để vị trí cutout được tính chính xác
+          onHighlightStarted: (element: any) => {
+            if (element) {
+              const container = element.closest(".overflow-y-auto");
+              if (container) {
+                container.scrollTop = container.scrollHeight;
+              }
+            }
+          },
         },
       ];
     case "course-selection":
@@ -236,7 +245,8 @@ const getTourConfig = (page: string) => {
         {
           element: "#tour-course-selection-list",
           popover: {
-            title: t("tour.course_selection.list.title") || "Danh sách chuyên đề",
+            title:
+              t("tour.course_selection.list.title") || "Danh sách chuyên đề",
             description:
               t("tour.course_selection.list.desc") ||
               "Toàn bộ chuyên đề ôn luyện được sắp xếp theo thứ tự. Chọn một chuyên đề để bắt đầu!",
@@ -384,6 +394,7 @@ const getTourConfig = (page: string) => {
 
 export class TourService {
   private static instance: Driver | null = null;
+  private static isProgrammaticShutdown = false;
 
   static getInstance(page: string): Driver {
     if (this.instance) {
@@ -402,9 +413,11 @@ export class TourService {
       popoverClass: "driverjs-popover-custom",
       steps: getTourConfig(page),
       onDestroyStarted: () => {
-        // If the tour is closed while there are still steps remaining, it means the user exited.
-        // In this case, we disable the global tour setting to prevent future pages from triggering.
-        if (TourService.instance?.hasNextStep()) {
+        // Chỉ xóa ccmg_tour_enabled nếu người dùng chủ động tắt tour giữa chừng (không phải chuyển trang tự động)
+        if (
+          !TourService.isProgrammaticShutdown &&
+          TourService.instance?.hasNextStep()
+        ) {
           localStorage.removeItem("ccmg_tour_enabled");
         }
         TourService.instance?.destroy();
@@ -432,6 +445,16 @@ export class TourService {
         this.getInstance(page).drive();
         localStorage.setItem(storageKey, "true");
       }, 1000); // Delay for page load
+    }
+  }
+
+  // Hủy bỏ tour hiện tại khi chuyển trang mà không tắt tính năng tour guide
+  static shutdown() {
+    if (this.instance) {
+      this.isProgrammaticShutdown = true;
+      this.instance.destroy();
+      this.instance = null;
+      this.isProgrammaticShutdown = false;
     }
   }
 
