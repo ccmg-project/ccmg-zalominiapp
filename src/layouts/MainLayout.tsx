@@ -29,7 +29,6 @@ import {
   TermOfUse,
   InviteFriend,
   Languages,
-  AudioSettings,
 } from "@/pages/account";
 import AppFeedback from "@/pages/account/AppFeedback";
 // import { useZaloUser } from "@/hooks/useZaloUser";
@@ -140,7 +139,6 @@ const AppContent = () => {
         <Route path="/account/support" element={<CustomerSupport />} />
         <Route path="/account/invite" element={<InviteFriend />} />
         <Route path="/account/languages" element={<Languages />} />
-        <Route path="/account/audio-settings" element={<AudioSettings />} />
         <Route path="/account/exam-guide" element={<ExamGuide />} />
         <Route path="/account/feedback" element={<AppFeedback />} />
 

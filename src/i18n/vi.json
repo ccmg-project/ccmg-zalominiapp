@@ -121,16 +121,9 @@
     "en": "Tiếng Anh (US)",
     "change_success": "Đã thay đổi ngôn ngữ thành công"
   },
-  "audioSettings": {
-    "title": "Cài đặt âm thanh",
-    "turnOn": "Bật loa (Phát âm thanh)",
-    "turnOff": "Tắt loa (Muted)",
-    "change_success": "Đã cập nhật cấu hình âm thanh!"
-  },
   "account": {
     "title": "Tài khoản",
     "language": "Ngôn ngữ",
-    "audio": "Cài đặt âm thanh",
     "terms": "Điều khoản sử dụng",
     "support": "Chăm sóc khách hàng",
     "invite": "Mời bạn bè",

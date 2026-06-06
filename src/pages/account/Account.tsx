@@ -19,7 +19,6 @@ import {
   RiGroupFill,
   RiLightbulbFill,
   RiPlayCircleFill,
-  RiVolumeUpLine,
 } from "@remixicon/react";
 
 interface MenuItem {
@@ -61,11 +60,6 @@ const Account = () => {
       label: t("account.language"),
       icon: RiGlobalLine,
       path: "/account/languages",
-    },
-    {
-      label: t("account.audio"),
-      icon: RiVolumeUpLine,
-      path: "/account/audio-settings",
     },
     {
       label: t("account.terms"),
