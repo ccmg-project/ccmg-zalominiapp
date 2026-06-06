@@ -219,7 +219,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
           )}
         </Text>
         {bottomActions && (
-          <Box className="flex items-center gap-3 pt-4 mt-2 border-t border-gray-100 flex-wrap justify-between">
+          <Box className="flex items-center gap-3 pt-4 mt-2 border-t border-gray-100 flex-wrap justify-end">
             {bottomActions}
           </Box>
         )}
