@@ -13,13 +13,14 @@ import { CustomButton } from "@/components/drawer";
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
 import { IQuestion } from "@/types/Exam";
-import { RiLightbulbLine, RiEyeOffLine } from "@remixicon/react";
+import { RiLightbulbLine, RiEyeOffLine, RiVolumeUpLine, RiVolumeMuteLine } from "@remixicon/react";
 import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
 import AdModal from "./AdModal";
 import { checkHasCrossReference } from "@/utils/quizHelpers";
 import { PracticeQuestion, PracticeOption } from "@/types/Practice";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
+import { useAudioMode } from "@/hooks/useAudioMode";
 
 interface PracticeQuizViewProps {
   questions: PracticeQuestion[];
@@ -51,6 +52,7 @@ interface PracticeQuizSlideProps {
   onOptionClick: (key: string) => void;
   onExplanationClick: () => void;
   renderQuestionCardRight?: (currentQuestion: any) => React.ReactNode;
+  isMuted: boolean;
 }
 
 // Component hiển thị slide của từng câu hỏi khi luyện tập, được memo hóa để tối ưu hóa hiệu năng
@@ -66,6 +68,7 @@ const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(({
   onOptionClick,
   onExplanationClick,
   renderQuestionCardRight,
+  isMuted,
 }) => {
   // Ánh xạ câu hỏi sang kiểu IQuestion một lần duy nhất khi dữ liệu thay đổi
   const mappedQuestion = React.useMemo<IQuestion>(() => {
@@ -95,6 +98,7 @@ const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(({
         questionNumber={index + 1}
         question={mappedQuestion}
         isActive={isCurrent}
+        isMuted={isMuted}
         rightContent={
           <Box className="flex items-center gap-2">
             {renderQuestionCardRight && renderQuestionCardRight(question)}
@@ -144,6 +148,7 @@ const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(({
           disabled={!qIsAnswering}
           questionId={question.originalQuestionId || question.questionId}
           isActive={isCurrent}
+          isMuted={isMuted}
         />
       </Box>
     </Box>
@@ -166,6 +171,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   renderQuestionCardRight,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const { isMuted, toggleMute } = useAudioMode();
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [answeredStatus, setAnsweredStatus] = useState<Record<string, boolean>>({});
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
@@ -357,6 +363,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
                   onOptionClick={handleOptionClick}
                   onExplanationClick={handleExplanationClickInternal}
                   renderQuestionCardRight={renderQuestionCardRight}
+                  isMuted={isMuted}
                 />
               </SwiperSlide>
             );
@@ -366,7 +373,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
 
       {/* Footer Next Button */}
       <Box
-        className="fixed bottom-0 left-0 right-0 p-4 z-50"
+        className="fixed bottom-0 left-0 right-0 p-4 z-50 flex items-center gap-3"
         style={{
           backgroundColor: designSystem.colors.background.primary,
           borderTop: `1px solid ${designSystem.colors.gray[200]}`,
@@ -375,6 +382,21 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
           zIndex: 99,
         }}
       >
+        <button
+          onClick={toggleMute}
+          className="flex items-center justify-center w-11 h-11 rounded-xl transition-all active:scale-90 border shrink-0"
+          style={{
+            backgroundColor: isMuted ? "#FEE2E2" : designSystem.colors.brand.accent,
+            borderColor: isMuted ? "#FCA5A5" : "transparent",
+            color: isMuted ? "#EF4444" : designSystem.colors.brand.primary,
+          }}
+        >
+          {isMuted ? (
+            <RiVolumeMuteLine size={20} />
+          ) : (
+            <RiVolumeUpLine size={20} />
+          )}
+        </button>
         <CustomButton
           label={
             currentIndex < questions.length - 1
@@ -383,7 +405,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
           }
           onClick={handleNext}
           disabled={isAnswering}
-          className="w-full !rounded-xl !h-12 !text-base"
+          className="flex-1 !rounded-xl !h-11 !text-base"
         />
       </Box>
 

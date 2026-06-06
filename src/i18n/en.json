@@ -122,9 +122,16 @@
     "en": "English (US)",
     "change_success": "Language changed successfully"
   },
+  "audioSettings": {
+    "title": "Audio Settings",
+    "turnOn": "Speaker On (Play voice)",
+    "turnOff": "Muted",
+    "change_success": "Audio settings updated successfully!"
+  },
   "account": {
     "title": "Account",
     "language": "Languages",
+    "audio": "Audio Settings",
     "terms": "Terms of Use",
     "support": "Customer Support",
     "invite": "Invite Friends",

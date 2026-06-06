@@ -28,6 +28,7 @@ export interface AnswerOptionsProps {
   showResults?: boolean; // If true, evaluates color based on isCorrect
   questionId?: string; // ID của câu hỏi hiện tại để lấy URL âm thanh cho đáp án
   isActive?: boolean; // Slide này có đang hiển thị trên màn hình không
+  isMuted?: boolean; // Ẩn toàn bộ nút loa đáp án khi ở chế độ tắt âm thanh
 }
 
 const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
@@ -39,6 +40,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
     showResults = false,
     questionId,
     isActive = true,
+    isMuted = false,
   }) => {
     const { parseText } = useParseText();
     const [playingKey, setPlayingKey] = useState<string | null>(null);
@@ -102,6 +104,15 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
         })
         .catch(() => {});
     }, [isActive, questionId]);
+
+    // Tắt audio ngay lập tức khi user bật chế độ mute giữa chừng
+    useEffect(() => {
+      if (isMuted && audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+        setPlayingKey(null);
+      }
+    }, [isMuted]);
 
     // Tắt audio ngay lập tức nếu slide này bị vuốt đi nơi khác
     useEffect(() => {
@@ -364,7 +375,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
                 {parseText(opt.text)}
               </Box>
 
-              {opt.audioKey && (
+              {opt.audioKey && !isMuted && (
                 <Box
                   onClick={(e) => handlePlayOptionAudio(opt.key, opt.label, e)}
                   className={`absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center border transition-all active:scale-90 shadow-sm z-10 ${

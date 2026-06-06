@@ -4,7 +4,7 @@ import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import { useParseText } from "@/hooks/useParseText";
 import { IQuestion } from "@/types/Exam";
-import { AskAIButton } from "./AskAIButton";
+// import { AskAIButton } from "./AskAIButton";
 import { RiVolumeUpLine, RiStopCircleLine, RiLoader4Line } from "@remixicon/react";
 import { questionApi } from "@/api/questionApi";
 
@@ -17,6 +17,7 @@ export interface QuestionCardProps {
   bottomActions?: React.ReactNode;
   question?: IQuestion;
   isActive?: boolean; // Prop mới để biết câu hỏi này có đang hiển thị thực tế trên màn hình hay không
+  isMuted?: boolean; // Ẩn toàn bộ icon loa khi ở chế độ tắt âm thanh
 }
 
 const QuestionCard: React.FC<QuestionCardProps> = ({
@@ -28,6 +29,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   bottomActions,
   question,
   isActive = true, // Mặc định là true nếu không truyền
+  isMuted = false,
 }) => {
 
   const { parseText } = useParseText();
@@ -155,8 +157,16 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
     setIsPlaying(true);
   };
 
-  // Chỉ hiển thị nút audio nếu câu hỏi có audioKey (có file audio trên S3)
-  const hasAudio = Boolean(question?.audioKey);
+  // Dừng audio ngay lập tức khi user bật chế độ mute giữa chừng
+  useEffect(() => {
+    if (isMuted && audioRef.current) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    }
+  }, [isMuted]);
+
+  // Chỉ hiển thị nút audio nếu câu hỏi có audioKey và không bị mute
+  const hasAudio = Boolean(question?.audioKey) && !isMuted;
 
   return (
     <Box className="w-full">

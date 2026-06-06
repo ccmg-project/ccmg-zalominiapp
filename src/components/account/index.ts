@@ -8,3 +8,4 @@ export { default as AccountMenu } from "./AccountMenu";
 export { default as SupportChannelList } from "./SupportChannelList";
 export { default as TopicList } from "./TopicList";
 export { default as LanguageItem } from "./LanguageItem";
+export { default as AudioSettingItem } from "./AudioSettingItem";

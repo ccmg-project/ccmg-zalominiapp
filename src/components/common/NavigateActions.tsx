@@ -9,6 +9,8 @@ import {
   RiArrowLeftSLine,
   RiArrowRightSLine,
   RiListCheck,
+  RiVolumeUpLine,
+  RiVolumeMuteLine,
 } from "@remixicon/react";
 
 interface NavigateActionsProps {
@@ -23,6 +25,8 @@ interface NavigateActionsProps {
   hideReview?: boolean;
   /** Ẩn nút Bookmark (mặc định: hiển thị nếu onBookmark được truyền) */
   hideBookmark?: boolean;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
 }
 
 export const NavigateActions: React.FC<NavigateActionsProps> = ({
@@ -35,10 +39,13 @@ export const NavigateActions: React.FC<NavigateActionsProps> = ({
   isLast,
   hideReview = false,
   hideBookmark = false,
+  isMuted = false,
+  onToggleMute,
 }) => {
   const showReview = !hideReview && !!onReview;
   const showBookmark = !hideBookmark && !!onBookmark;
-  const hasMiddleActions = showReview || showBookmark;
+  const showMute = !!onToggleMute;
+  const hasMiddleActions = showReview || showBookmark || showMute;
   return (
     <Box
       className="fixed bottom-0 left-0 right-0 py-3 px-2 flex items-center justify-between gap-1.5"
@@ -76,7 +83,7 @@ export const NavigateActions: React.FC<NavigateActionsProps> = ({
         </button>
       </div>
 
-      {/* Các nút phụ (Review / Bookmark) — chỉ render khi có */}
+      {/* Các nút phụ (Review / Mute / Bookmark) — chỉ render khi có */}
       {hasMiddleActions && (
         <div className="flex items-center gap-1.5 shrink-0">
           {showReview && (
@@ -87,6 +94,23 @@ export const NavigateActions: React.FC<NavigateActionsProps> = ({
               title={t("quiz.viewReview")}
             >
               <RiListCheck size={20} color={designSystem.colors.brand.primary} />
+            </div>
+          )}
+
+          {showMute && (
+            <div
+              onClick={onToggleMute}
+              className="w-11 h-11 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-sm"
+              style={{
+                backgroundColor: isMuted ? "#FEE2E2" : designSystem.colors.brand.accent,
+                border: isMuted ? "1px solid #FCA5A5" : "1px solid transparent",
+              }}
+            >
+              {isMuted ? (
+                <RiVolumeMuteLine size={20} color="#EF4444" />
+              ) : (
+                <RiVolumeUpLine size={20} color={designSystem.colors.brand.primary} />
+              )}
             </div>
           )}
 
