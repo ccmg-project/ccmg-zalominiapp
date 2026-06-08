@@ -7,6 +7,7 @@ import { PhoneRequestModal2 } from "@/components/common";
 import AdModal from "@/components/common/AdModal";
 import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
 import { useHistoryQuizData } from "@/hooks/useHistoryQuizData";
+import { useAudioMode } from "@/hooks/useAudioMode";
 import { getHistoryOptionStyles } from "@/utils/historyUtils";
 import { checkHasCrossReference } from "@/utils/quizHelpers";
 
@@ -34,6 +35,9 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [sheetVisible, setSheetVisible] = useState(false);
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
+  
+  // Khởi tạo hook mute audio
+  const { isMuted, toggleMute } = useAudioMode();
 
   const {
     showExplanation,
@@ -184,6 +188,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                       labelClassName="font-bold text-base"
                       question={questions[index]}
                       isActive={isCurrent}
+                      isMuted={isCurrent ? isMuted : true}
                       bottomActions={
                         q.explanation ? (
                           <button
@@ -222,6 +227,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
                       disabled={true}
                       questionId={qId}
                       isActive={isCurrent}
+                      isMuted={isCurrent ? isMuted : true}
                     />
                   </Box>
                 </Box>
@@ -239,6 +245,8 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         isFirst={currentIndex === 0}
         isLast={currentIndex === sortedDetails.length - 1}
         hideBookmark={true}
+        isMuted={isMuted}
+        onToggleMute={toggleMute}
       />
 
       {/* Unified Bottom Sheet for Answers Review */}
