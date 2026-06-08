@@ -375,21 +375,29 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
                 {parseText(opt.text)}
               </Box>
 
-              {opt.audioKey && !isMuted && (
+              {opt.audioKey && (
                 <Box
-                  onClick={(e) => handlePlayOptionAudio(opt.key, opt.label, e)}
-                  className={`absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center border transition-all active:scale-90 shadow-sm z-10 ${
-                    playingKey === opt.key
-                      ? "bg-amber-100 text-amber-600 border-amber-200"
-                      : "bg-blue-50 text-blue-500 border-blue-100"
-                  } ${loadingKey === opt.key ? "opacity-60" : ""}`}
+                  onClick={!isMuted ? (e) => handlePlayOptionAudio(opt.key, opt.label, e) : undefined}
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center z-10 ${
+                    !isMuted
+                      ? `border transition-all active:scale-90 shadow-sm ${
+                          playingKey === opt.key
+                            ? "bg-amber-100 text-amber-600 border-amber-200"
+                            : "bg-blue-50 text-blue-500 border-blue-100"
+                        } ${loadingKey === opt.key ? "opacity-60" : ""}`
+                      : "invisible transition-none"
+                  }`}
                 >
-                  {loadingKey === opt.key ? (
-                    <RiLoader4Line size={16} className="animate-spin" />
-                  ) : playingKey === opt.key ? (
-                    <RiStopCircleLine size={16} className="animate-pulse" />
-                  ) : (
-                    <RiVolumeUpLine size={16} />
+                  {!isMuted && (
+                    <>
+                      {loadingKey === opt.key ? (
+                        <RiLoader4Line size={16} className="animate-spin" />
+                      ) : playingKey === opt.key ? (
+                        <RiStopCircleLine size={16} className="animate-pulse" />
+                      ) : (
+                        <RiVolumeUpLine size={16} />
+                      )}
+                    </>
                   )}
                 </Box>
               )}

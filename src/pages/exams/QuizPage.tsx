@@ -462,7 +462,7 @@ const QuizPage: React.FC = () => {
                 selectedAnswer={answers[q.id]}
                 onSelectAnswer={selectAnswer}
                 isFinished={isFinished}
-                isMuted={isMuted}
+                isMuted={index === currentQuestionIndex ? isMuted : true}
               />
             </SwiperSlide>
           ))}

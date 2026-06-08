@@ -363,7 +363,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
                   onOptionClick={handleOptionClick}
                   onExplanationClick={handleExplanationClickInternal}
                   renderQuestionCardRight={renderQuestionCardRight}
-                  isMuted={isMuted}
+                  isMuted={isCurrent ? isMuted : true}
                 />
               </SwiperSlide>
             );
@@ -384,7 +384,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       >
         <button
           onClick={toggleMute}
-          className="flex items-center justify-center w-11 h-11 rounded-xl transition-all active:scale-90 border shrink-0"
+          className="flex items-center justify-center w-11 h-11 rounded-xl transition-transform active:scale-90 border shrink-0"
           style={{
             backgroundColor: isMuted ? "#FEE2E2" : designSystem.colors.brand.accent,
             borderColor: isMuted ? "#FCA5A5" : "transparent",
