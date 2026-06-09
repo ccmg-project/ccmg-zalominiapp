@@ -22,6 +22,12 @@ export interface QuestionCardProps {
   question?: IQuestion;
   isActive?: boolean; // Prop mới để biết câu hỏi này có đang hiển thị thực tế trên màn hình hay không
   isMuted?: boolean; // Ẩn toàn bộ icon loa khi ở chế độ tắt âm thanh
+  onToggleMute?: () => void;
+  playingState?: string;
+  loadingKey?: string | null;
+  onTogglePlayItem?: (key: string) => void;
+  isPlayingAll?: boolean;
+  onTogglePlayAll?: () => void;
 }
 
 const QuestionCard: React.FC<QuestionCardProps> = React.memo(
@@ -35,13 +41,30 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
     question,
     isActive = true, // Mặc định là true nếu không truyền
     isMuted = false,
+    playingState,
+    loadingKey,
+    onTogglePlayItem,
+    isPlayingAll = false,
+    onTogglePlayAll,
   }) => {
     const { parseText } = useParseText();
-    const [isPlaying, setIsPlaying] = useState(false);
-    const [isLoadingAudio, setIsLoadingAudio] = useState(false);
+    const [localIsPlaying, setLocalIsPlaying] = useState(false);
+    const [localIsLoadingAudio, setLocalIsLoadingAudio] = useState(false);
     const audioRef = useRef<HTMLAudioElement | null>(null);
     // Cache presigned URL để không phải gọi API lại mỗi lần bấm nút
     const cachedAudioUrlRef = useRef<string | null>(null);
+
+    // Kiểm tra xem đang sử dụng chế độ phát chuỗi tuần tự (Sequence) hay chế độ phát độc lập cũ
+    const isUsingSequence = onTogglePlayItem !== undefined;
+    const isPlaying = isUsingSequence
+      ? playingState === "question"
+      : localIsPlaying;
+    const isLoadingAudio = isUsingSequence
+      ? loadingKey === "question"
+      : localIsLoadingAudio;
+    const handlePlayQuestion = isUsingSequence
+      ? () => onTogglePlayItem("question")
+      : () => handleToggleAudio();
 
     // Clear/Pause audio và xóa cache khi chuyển sang câu hỏi khác
     useEffect(() => {
@@ -57,6 +80,7 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
     // Prefetch presigned URL ngầm CHỈ khi câu hỏi này thực sự đang hiển thị trên màn hình
     // Mục đích: Tránh việc gọi API dồn dập khi vuốt nhanh qua các câu hỏi (Debounce 400ms)
     useEffect(() => {
+      if (isUsingSequence) return; // Nếu dùng sequence hook thì nó tự xử lý prefetch
       if (!question?.id || !question?.audioKey || !isActive) return;
 
       // Đợi 400ms xem người dùng có thực sự dừng lại đọc câu hỏi này không
@@ -68,7 +92,7 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
             // Khởi tạo đối tượng Audio và bắt đầu preload (tải trước) về bộ nhớ đệm
             const audio = new Audio(detail.audioPresignedUrl);
             audio.preload = "auto"; // Trình duyệt tải trước file âm thanh ngay lập tức
-            audio.onended = () => setIsPlaying(false);
+            audio.onended = () => setLocalIsPlaying(false);
             audio.onerror = () => {
               // Tự phục hồi: Nếu URL hết hạn hoặc lỗi mạng, xóa cache để lần bấm sau sẽ tải lại URL mới
               cachedAudioUrlRef.current = null;
@@ -81,20 +105,21 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
 
       // Hủy bỏ tải nếu người dùng vuốt sang câu khác trước 400ms
       return () => clearTimeout(timer);
-    }, [question?.id, question?.audioKey, isActive]);
+    }, [question?.id, question?.audioKey, isActive, isUsingSequence]);
 
     // Tắt audio và dừng trạng thái phát ngay lập tức nếu slide này bị vuốt đi nơi khác
     useEffect(() => {
-      if (!isActive) {
+      if (!isActive && !isUsingSequence) {
         if (audioRef.current) {
           audioRef.current.pause();
         }
-        setIsPlaying(false);
+        setLocalIsPlaying(false);
       }
-    }, [isActive]);
+    }, [isActive, isUsingSequence]);
 
     // Lắng nghe sự kiện phát âm thanh toàn cục để tự tắt nếu có nguồn khác bắt đầu phát
     useEffect(() => {
+      if (isUsingSequence) return;
       const handleGlobalPlay = (e: Event) => {
         const customEvent = e as CustomEvent;
         const activeAudioId = customEvent.detail?.id;
@@ -103,7 +128,7 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
           if (audioRef.current) {
             audioRef.current.pause();
           }
-          setIsPlaying(false);
+          setLocalIsPlaying(false);
         }
       };
 
@@ -111,18 +136,19 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
       return () => {
         window.removeEventListener("app-audio-play", handleGlobalPlay);
       };
-    }, [question?.id]);
+    }, [question?.id, isUsingSequence]);
 
     // Lấy presigned URL từ API rồi phát audio, cache URL lại để dùng cho lần bấm tiếp theo
     const handleToggleAudio = async () => {
+      if (isUsingSequence) return;
       // Chặn click khi đang load để tránh gọi API trùng lặp
-      if (isLoadingAudio) return;
+      if (localIsLoadingAudio) return;
 
-      if (isPlaying) {
+      if (localIsPlaying) {
         if (audioRef.current) {
           audioRef.current.pause();
         }
-        setIsPlaying(false);
+        setLocalIsPlaying(false);
         return;
       }
 
@@ -131,9 +157,9 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
       // Trường hợp prefetch chưa kịp hoàn tất hoặc có lỗi mạng
       if (!audio) {
         if (!question?.id) return;
-        setIsLoadingAudio(true);
+        setLocalIsLoadingAudio(true);
         const detail = await questionApi.getById(question.id);
-        setIsLoadingAudio(false);
+        setLocalIsLoadingAudio(false);
 
         const url = detail?.audioPresignedUrl || null;
         if (!url) return;
@@ -141,7 +167,7 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
 
         audio = new Audio(url);
         audio.preload = "auto";
-        audio.onended = () => setIsPlaying(false);
+        audio.onended = () => setLocalIsPlaying(false);
         audio.onerror = () => {
           // Tự phục hồi: Nếu URL hết hạn hoặc lỗi mạng, xóa cache để lần bấm sau tải lại
           cachedAudioUrlRef.current = null;
@@ -158,32 +184,64 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
       );
 
       audio.play();
-      setIsPlaying(true);
+      setLocalIsPlaying(true);
     };
 
     // Dừng audio ngay lập tức khi user bật chế độ mute giữa chừng
     useEffect(() => {
+      if (isUsingSequence) return;
       if (isMuted && audioRef.current) {
         audioRef.current.pause();
-        setIsPlaying(false);
+        setLocalIsPlaying(false);
       }
-    }, [isMuted]);
+    }, [isMuted, isUsingSequence]);
 
     // Xác định câu hỏi có file ghi âm hay không
     const hasAudioKey = Boolean(question?.audioKey);
     // Chỉ thực sự phát được audio nếu có file và không bị tắt âm
     const canPlayAudio = hasAudioKey && !isMuted;
 
+    // Kiểm tra xem các đáp án có chứa file âm thanh hay không
+    const hasOptionsAudio = React.useMemo(() => {
+      if (!question?.optionAudioKeys) return false;
+      return Object.values(question.optionAudioKeys).some((val) =>
+        Boolean(val),
+      );
+    }, [question]);
+
     return (
       <Box className="w-full">
         {/* Header containing Question Label & Audio Toggle */}
         <Box className="flex items-center justify-between mb-2">
-          <Text
-            className={labelClassName || "text-lg font-bold"}
-            style={{ color: designSystem.colors.text.primary }}
-          >
-            {questionLabel || `${t("quiz.question")} ${questionNumber}:`}
-          </Text>
+          <Box className="flex items-center gap-1.5">
+            <Text
+              className={labelClassName || "text-lg font-bold"}
+              style={{ color: designSystem.colors.text.primary }}
+            >
+              {questionLabel || `${t("quiz.question")} ${questionNumber}:`}
+            </Text>
+            {(hasAudioKey || hasOptionsAudio) && onTogglePlayAll && (
+              <button
+                onClick={!isMuted ? onTogglePlayAll : undefined}
+                className={`flex items-center justify-center w-8 h-8 rounded-full active:scale-95 transition-transform cursor-pointer shrink-0 border ${
+                  !isMuted
+                    ? `shadow-sm ${
+                        isPlayingAll
+                          ? "bg-amber-100 text-amber-600 border-amber-200 animate-pulse"
+                          : "bg-blue-50 text-blue-500 border-blue-100"
+                      }`
+                    : "invisible transition-none"
+                }`}
+              >
+                {!isMuted &&
+                  (isPlayingAll ? (
+                    <RiStopCircleLine size={18} />
+                  ) : (
+                    <RiVolumeUpLine size={18} />
+                  ))}
+              </button>
+            )}
+          </Box>
           <Box className="flex items-center gap-2">
             {rightContent && <Box>{rightContent}</Box>}
           </Box>
@@ -203,10 +261,10 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
             style={{ color: designSystem.colors.text.primary }}
           >
             {parseText(content || "")}
-            {/* Luôn giữ button trong DOM nếu có file audio để giữ chiều cao ổn định, ẩn đi bằng class invisible khi tắt tiếng */}
+
             {hasAudioKey && (
               <button
-                onClick={canPlayAudio ? handleToggleAudio : undefined}
+                onClick={canPlayAudio ? handlePlayQuestion : undefined}
                 disabled={!canPlayAudio || isLoadingAudio}
                 className={`float-right flex items-center justify-center w-8 h-8 rounded-full ml-2 ${
                   canPlayAudio
