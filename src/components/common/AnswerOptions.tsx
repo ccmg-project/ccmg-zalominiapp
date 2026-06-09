@@ -161,7 +161,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
                         }
                       : undefined
                   }
-                  className={`absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center z-10 ${
+                  className={`absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center z-10 ${
                     !isMuted
                       ? `border active:scale-90 shadow-sm ${
                           playingKey === opt.key
