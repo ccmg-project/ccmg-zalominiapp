@@ -13,7 +13,12 @@ import { CustomButton } from "@/components/drawer";
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
 import { IQuestion } from "@/types/Exam";
-import { RiLightbulbLine, RiEyeOffLine, RiVolumeUpLine, RiVolumeMuteLine } from "@remixicon/react";
+import {
+  RiLightbulbLine,
+  RiEyeOffLine,
+  RiVolumeUpLine,
+  RiVolumeMuteLine,
+} from "@remixicon/react";
 import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
 import AdModal from "./AdModal";
 import { checkHasCrossReference } from "@/utils/quizHelpers";
@@ -21,6 +26,7 @@ import { PracticeQuestion, PracticeOption } from "@/types/Practice";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
 import { useAudioMode } from "@/hooks/useAudioMode";
+import { useAudioSequence } from "@/hooks/useAudioSequence";
 
 interface PracticeQuizViewProps {
   questions: PracticeQuestion[];
@@ -53,107 +59,139 @@ interface PracticeQuizSlideProps {
   onExplanationClick: () => void;
   renderQuestionCardRight?: (currentQuestion: any) => React.ReactNode;
   isMuted: boolean;
+  onToggleMute: () => void;
 }
 
 // Component hiển thị slide của từng câu hỏi khi luyện tập, được memo hóa để tối ưu hóa hiệu năng
-const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(({
-  question,
-  index,
-  isCurrent,
-  qIsAnswering,
-  qSelectedOption,
-  isExplanationUnlocked,
-  showExplanation,
-  currentAnswerOptions,
-  onOptionClick,
-  onExplanationClick,
-  renderQuestionCardRight,
-  isMuted,
-}) => {
-  // Ánh xạ câu hỏi sang kiểu IQuestion một lần duy nhất khi dữ liệu thay đổi
-  const mappedQuestion = React.useMemo<IQuestion>(() => {
-    return {
-      id: question.originalQuestionId || question.questionId,
-      content: question.content,
-      answers: question.options.reduce(
-        (acc, opt) => ({ ...acc, [opt.key]: opt.text }),
-        {} as any,
-      ),
-      correctIndex:
-        question.options.find((o: PracticeOption) => o.isCorrect)?.key || "",
-      explanation: question.explanation || "",
-      audioKey: question.audioKey,
-      audioPresignedUrl: question.audioPresignedUrl,
-    };
-  }, [question]);
+const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(
+  ({
+    question,
+    index,
+    isCurrent,
+    qIsAnswering,
+    qSelectedOption,
+    isExplanationUnlocked,
+    showExplanation,
+    currentAnswerOptions,
+    onOptionClick,
+    onExplanationClick,
+    renderQuestionCardRight,
+    isMuted,
+    onToggleMute,
+  }) => {
+    // Ánh xạ câu hỏi sang kiểu IQuestion một lần duy nhất khi dữ liệu thay đổi
+    const mappedQuestion = React.useMemo<IQuestion>(() => {
+      return {
+        id: question.originalQuestionId || question.questionId,
+        content: question.content,
+        answers: question.options.reduce(
+          (acc, opt) => ({ ...acc, [opt.key]: opt.text }),
+          {} as any,
+        ),
+        correctIndex:
+          question.options.find((o: PracticeOption) => o.isCorrect)?.key || "",
+        explanation: question.explanation || "",
+        audioKey: question.audioKey,
+        audioPresignedUrl: question.audioPresignedUrl,
+      };
+    }, [question]);
 
-  const handleSelectAnswer = React.useCallback((key: string) => {
-    onOptionClick(key);
-  }, [onOptionClick]);
+    const handleSelectAnswer = React.useCallback(
+      (key: string) => {
+        onOptionClick(key);
+      },
+      [onOptionClick],
+    );
 
-  return (
-    <Box className="h-full overflow-y-auto pb-28 px-4 py-6 no-scrollbar">
-      <QuestionCard
-        content={question.content}
-        questionNumber={index + 1}
-        question={mappedQuestion}
-        isActive={isCurrent}
-        isMuted={isMuted}
-        rightContent={
-          <Box className="flex items-center gap-2">
-            {renderQuestionCardRight && renderQuestionCardRight(question)}
-          </Box>
-        }
-        bottomActions={
-          question.explanation && (
-            <button
-              onClick={onExplanationClick}
-              disabled={qIsAnswering}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
-                !qIsAnswering
-                  ? showExplanation && isCurrent
-                    ? "bg-orange-500 text-white hover:bg-orange-600"
-                    : isExplanationUnlocked
-                      ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
-                      : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
-                  : "bg-gray-100 text-gray-400 cursor-not-allowed opacity-60"
-              }`}
-            >
-              {showExplanation && isCurrent ? (
-                <RiEyeOffLine size={14} />
-              ) : (
-                <RiLightbulbLine size={14} />
-              )}
-              <span className="text-[12px] font-bold">{t("common.explanation")}</span>
-            </button>
-          )
-        }
-      />
+    const {
+      playingState,
+      loadingKey,
+      isPlayingAll,
+      handleTogglePlayItem,
+      handleTogglePlayAll,
+    } = useAudioSequence({
+      questionId: mappedQuestion.id,
+      isActive: isCurrent,
+      isMuted,
+      hasQuestionAudio: Boolean(mappedQuestion.audioKey),
+      options: currentAnswerOptions,
+    });
 
-      {/* Explanation */}
-      {!qIsAnswering &&
-        showExplanation &&
-        isExplanationUnlocked &&
-        isCurrent &&
-        question.explanation && (
-          <Explanation content={question.explanation} />
-        )}
-
-      <Box className="mt-2">
-        <AnswerOptions
-          options={currentAnswerOptions}
-          selectedAnswer={qSelectedOption || undefined}
-          onSelectAnswer={handleSelectAnswer}
-          showResults={!qIsAnswering}
-          disabled={!qIsAnswering}
-          questionId={question.originalQuestionId || question.questionId}
+    return (
+      <Box className="h-full overflow-y-auto pb-28 px-4 py-6 no-scrollbar">
+        <QuestionCard
+          content={question.content}
+          questionNumber={index + 1}
+          question={mappedQuestion}
           isActive={isCurrent}
           isMuted={isMuted}
+          onToggleMute={onToggleMute}
+          playingState={playingState}
+          loadingKey={loadingKey}
+          onTogglePlayItem={handleTogglePlayItem}
+          isPlayingAll={isPlayingAll}
+          onTogglePlayAll={handleTogglePlayAll}
+          rightContent={
+            <Box className="flex items-center gap-2">
+              {renderQuestionCardRight && renderQuestionCardRight(question)}
+            </Box>
+          }
+          bottomActions={
+            question.explanation && (
+              <button
+                onClick={onExplanationClick}
+                disabled={qIsAnswering}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
+                  !qIsAnswering
+                    ? showExplanation && isCurrent
+                      ? "bg-orange-500 text-white hover:bg-orange-600"
+                      : isExplanationUnlocked
+                        ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
+                        : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
+                    : "bg-gray-100 text-gray-400 cursor-not-allowed opacity-60"
+                }`}
+              >
+                {showExplanation && isCurrent ? (
+                  <RiEyeOffLine size={14} />
+                ) : (
+                  <RiLightbulbLine size={14} />
+                )}
+                <span className="text-[12px] font-bold">
+                  {t("common.explanation")}
+                </span>
+              </button>
+            )
+          }
         />
+
+        {/* Explanation */}
+        {!qIsAnswering &&
+          showExplanation &&
+          isExplanationUnlocked &&
+          isCurrent &&
+          question.explanation && (
+            <Explanation content={question.explanation} />
+          )}
+
+        <Box className="mt-2">
+          <AnswerOptions
+            options={currentAnswerOptions}
+            selectedAnswer={qSelectedOption || undefined}
+            onSelectAnswer={handleSelectAnswer}
+            showResults={!qIsAnswering}
+            disabled={!qIsAnswering}
+            questionId={question.originalQuestionId || question.questionId}
+            isActive={isCurrent}
+            isMuted={isMuted}
+            playingKey={playingState === "question" ? null : playingState}
+            loadingKey={loadingKey === "question" ? null : loadingKey}
+            onTogglePlayOptionAudio={handleTogglePlayItem}
+          />
+        </Box>
       </Box>
-    </Box>
-  );
-});
+    );
+  },
+);
 
 const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   questions,
@@ -172,8 +210,12 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const { isMuted, toggleMute } = useAudioMode();
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
-  const [answeredStatus, setAnsweredStatus] = useState<Record<string, boolean>>({});
+  const [selectedAnswers, setSelectedAnswers] = useState<
+    Record<string, string>
+  >({});
+  const [answeredStatus, setAnsweredStatus] = useState<Record<string, boolean>>(
+    {},
+  );
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
 
   const [showQuitModal, setShowQuitModal] = useState(false);
@@ -202,12 +244,14 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       if (!q || !q.options) return [];
 
       const hasCrossReference = checkHasCrossReference(
-        q.options.map((opt: PracticeOption) => opt.text)
+        q.options.map((opt: PracticeOption) => opt.text),
       );
 
       let optionsToRender = q.options;
       if (hasCrossReference) {
-        optionsToRender = [...q.options].sort((a, b) => a.key.localeCompare(b.key));
+        optionsToRender = [...q.options].sort((a, b) =>
+          a.key.localeCompare(b.key),
+        );
       }
 
       const labels = ["A", "B", "C", "D", "E", "F"];
@@ -225,7 +269,12 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
 
   const handleOptionClick = (key: string) => {
     const qId = currentQ?.questionId;
-    console.log("🎯 handleOptionClick:", { qId, key, isAnswering, isProcessing: isProcessingRef.current });
+    console.log("🎯 handleOptionClick:", {
+      qId,
+      key,
+      isAnswering,
+      isProcessing: isProcessingRef.current,
+    });
     if (!qId || !isAnswering || isProcessingRef.current) return;
     isProcessingRef.current = true;
 
@@ -238,7 +287,9 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       });
       isProcessingRef.current = false;
 
-      const option = currentQ?.options?.find((opt: PracticeOption) => opt.key === key);
+      const option = currentQ?.options?.find(
+        (opt: PracticeOption) => opt.key === key,
+      );
       if (option?.isCorrect && onAnswerCorrect) {
         onAnswerCorrect(qId, key);
       }
@@ -252,7 +303,11 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   };
 
   const handleNext = useCallback(() => {
-    console.log("➡️ handleNext click:", { currentIndex, swiperActiveIndex: swiperInstance?.activeIndex, hasSwiper: !!swiperInstance });
+    console.log("➡️ handleNext click:", {
+      currentIndex,
+      swiperActiveIndex: swiperInstance?.activeIndex,
+      hasSwiper: !!swiperInstance,
+    });
     if (currentIndex < questions.length - 1) {
       if (swiperInstance) {
         // Mở khóa tạm thời allowTouchMove trước khi slide để tránh webview Zalo bị freeze
@@ -364,6 +419,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
                   onExplanationClick={handleExplanationClickInternal}
                   renderQuestionCardRight={renderQuestionCardRight}
                   isMuted={isCurrent ? isMuted : true}
+                  onToggleMute={toggleMute}
                 />
               </SwiperSlide>
             );
@@ -386,7 +442,9 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
           onClick={toggleMute}
           className="flex items-center justify-center w-11 h-11 rounded-xl transition-transform active:scale-90 border shrink-0"
           style={{
-            backgroundColor: isMuted ? "#FEE2E2" : designSystem.colors.brand.accent,
+            backgroundColor: isMuted
+              ? "#FEE2E2"
+              : designSystem.colors.brand.accent,
             borderColor: isMuted ? "#FCA5A5" : "transparent",
             color: isMuted ? "#EF4444" : designSystem.colors.brand.primary,
           }}

@@ -29,6 +29,9 @@ export interface AnswerOptionsProps {
   questionId?: string; // ID của câu hỏi hiện tại để lấy URL âm thanh cho đáp án
   isActive?: boolean; // Slide này có đang hiển thị trên màn hình không
   isMuted?: boolean; // Ẩn toàn bộ nút loa đáp án khi ở chế độ tắt âm thanh
+  playingKey?: string | null;
+  loadingKey?: string | null;
+  onTogglePlayOptionAudio?: (key: string, label: string) => void;
 }
 
 const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
@@ -41,14 +44,21 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
     questionId,
     isActive = true,
     isMuted = false,
+    playingKey: playingKeyProp,
+    loadingKey: loadingKeyProp,
+    onTogglePlayOptionAudio,
   }) => {
     const { parseText } = useParseText();
-    const [playingKey, setPlayingKey] = useState<string | null>(null);
-    const [loadingKey, setLoadingKey] = useState<string | null>(null);
+    const [localPlayingKey, setLocalPlayingKey] = useState<string | null>(null);
+    const [localLoadingKey, setLocalLoadingKey] = useState<string | null>(null);
 
     const audioRef = useRef<HTMLAudioElement | null>(null);
     // Cache các đối tượng Audio đã preload sẵn cho từng đáp án của câu hỏi hiện tại
     const cachedOptionAudiosRef = useRef<Record<string, HTMLAudioElement>>({});
+
+    const isUsingSequence = onTogglePlayOptionAudio !== undefined;
+    const playingKey = isUsingSequence ? playingKeyProp : localPlayingKey;
+    const loadingKey = isUsingSequence ? loadingKeyProp : localLoadingKey;
 
     const handleSelect = (optionKey: string) => {
       if (!disabled && onSelectAnswer) {
@@ -58,6 +68,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
 
     // Tự động tắt audio và dọn cache khi câu hỏi thay đổi (đổi slide)
     useEffect(() => {
+      if (isUsingSequence) return;
       // Dọn cache Audio objects cũ trước
       Object.values(cachedOptionAudiosRef.current).forEach((a) => a.pause());
       cachedOptionAudiosRef.current = {};
@@ -65,13 +76,13 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
         audioRef.current.pause();
         audioRef.current = null;
       }
-      setPlayingKey(null);
-      setLoadingKey(null);
-    }, [questionId]);
+      setLocalPlayingKey(null);
+      setLocalLoadingKey(null);
+    }, [questionId, isUsingSequence]);
 
     // Prefetch ngầm Audio objects (preload=auto) khi slide trở thành active
-    // Mục đích: Khi user click nút play, file audio đã được tải sẵn → phát tức thì (giống QuestionCard)
     useEffect(() => {
+      if (isUsingSequence) return;
       if (!isActive || !questionId) return;
 
       // Chỉ prefetch nếu có đáp án có audio
@@ -103,31 +114,34 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
           }
         })
         .catch(() => {});
-    }, [isActive, questionId]);
+    }, [isActive, questionId, isUsingSequence]);
 
     // Tắt audio ngay lập tức khi user bật chế độ mute giữa chừng
     useEffect(() => {
+      if (isUsingSequence) return;
       if (isMuted && audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
-        setPlayingKey(null);
+        setLocalPlayingKey(null);
       }
-    }, [isMuted]);
+    }, [isMuted, isUsingSequence]);
 
     // Tắt audio ngay lập tức nếu slide này bị vuốt đi nơi khác
     useEffect(() => {
+      if (isUsingSequence) return;
       if (!isActive) {
         if (audioRef.current) {
           audioRef.current.pause();
           audioRef.current.currentTime = 0; // Reset về 0
           audioRef.current = null; // Bẻ gãy reference để ngăn chaining
         }
-        setPlayingKey(null);
+        setLocalPlayingKey(null);
       }
-    }, [isActive]);
+    }, [isActive, isUsingSequence]);
 
     // Lắng nghe sự kiện phát âm thanh toàn cục để tự tắt nếu có nguồn khác bắt đầu phát
     useEffect(() => {
+      if (isUsingSequence) return;
       const handleGlobalPlay = (e: Event) => {
         const customEvent = e as CustomEvent;
         const activeAudioId = customEvent.detail?.id;
@@ -139,7 +153,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
           if (audioRef.current) {
             audioRef.current.pause();
           }
-          setPlayingKey(null);
+          setLocalPlayingKey(null);
         }
       };
 
@@ -147,7 +161,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
       return () => {
         window.removeEventListener("app-audio-play", handleGlobalPlay);
       };
-    }, [questionId]);
+    }, [questionId, isUsingSequence]);
 
     // Dọn dẹp âm thanh khi component unmount
     useEffect(() => {
@@ -166,12 +180,12 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
     ) => {
       e.stopPropagation(); // ⚠️ CHẶN SỰ KIỆN CHỌN ĐÁP ÁN!
       // Nếu đang phát đáp án này thì dừng lại
-      if (playingKey === optionKey) {
+      if (localPlayingKey === optionKey) {
         if (audioRef.current) {
           audioRef.current.pause();
           audioRef.current.currentTime = 0;
         }
-        setPlayingKey(null);
+        setLocalPlayingKey(null);
         return;
       }
 
@@ -186,7 +200,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
       // Fallback: Nếu prefetch chưa kịp hoàn tất thì gọi API trực tiếp để lấy Main Audio
       if (!mainAudio) {
         if (!questionId) return;
-        setLoadingKey(optionKey);
+        setLocalLoadingKey(optionKey);
         try {
           const detail = await questionApi.getById(questionId);
           if (detail?.options) {
@@ -205,20 +219,18 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
         } catch (err) {
           console.error("❌ Lỗi khi tải audio đáp án từ API:", err);
         } finally {
-          setLoadingKey(null);
+          setLocalLoadingKey(null);
         }
       }
 
       if (!mainAudio) return;
 
       // --- Logic Audio Chaining (Prefix A,B,C,D -> Main S3) ---
-      // Đường dẫn trỏ tới CDN
       const baseUrl = import.meta.env.VITE_S3_STATIC_SOUNDS_URL;
       const prefixUrl = `${baseUrl}/label_${optionLabel.toUpperCase()}.mp3`;
       const prefixAudio = new Audio(prefixUrl);
       prefixAudio.preload = "auto";
 
-      // Gán ref cho audio đang phát hiện tại là prefix
       audioRef.current = prefixAudio;
 
       // Gửi sự kiện báo hiệu tất cả các nguồn âm thanh khác dừng lại
@@ -228,8 +240,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
         }),
       );
 
-      // Cập nhật UI sang trạng thái playing
-      setPlayingKey(optionKey);
+      setLocalPlayingKey(optionKey);
 
       let isMainAudioTriggered = false;
 
@@ -237,24 +248,22 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
       const playMainAudio = () => {
         if (isMainAudioTriggered) return;
 
-        // Bắt buộc audioRef.current phải đang khớp với prefixAudio (chứng tỏ user chưa chuyển câu hay bấm tắt)
         if (audioRef.current === prefixAudio) {
-          isMainAudioTriggered = true; // Đánh dấu đã kích hoạt để không bị gọi trùng
-          mainAudio.onended = () => setPlayingKey(null);
+          isMainAudioTriggered = true;
+          mainAudio.onended = () => setLocalPlayingKey(null);
           mainAudio.onerror = () => {
             delete cachedOptionAudiosRef.current[optionKey];
-            setPlayingKey(null);
+            setLocalPlayingKey(null);
           };
           audioRef.current = mainAudio;
-          mainAudio.currentTime = 0; // Luôn reset về giây 0 trước khi phát
+          mainAudio.currentTime = 0;
           mainAudio.play().catch((err) => {
             console.error("iOS có thể chặn chuỗi audio (Autoplay Block):", err);
-            setPlayingKey(null);
+            setLocalPlayingKey(null);
           });
         }
       };
 
-      // Kích hoạt sớm (Overlap 0.2s) để ăn bớt khoảng lặng giữa 2 audio
       prefixAudio.ontimeupdate = () => {
         if (
           prefixAudio.duration > 0 &&
@@ -264,16 +273,25 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
         }
       };
 
-      // Vẫn giữ onended làm fallback an toàn (phòng trường hợp timeupdate bị skip)
       prefixAudio.onended = playMainAudio;
-
-      // Nếu không tìm thấy file A.mp3 (hoặc chưa chuẩn bị), tự động skip và phát thẳng S3 Audio
       prefixAudio.onerror = playMainAudio;
 
       prefixAudio.play().catch(() => {
-        // Trình duyệt chặn prefix, nhảy sang main luôn
         playMainAudio();
       });
+    };
+
+    const handlePlayAudioClick = (
+      optionKey: string,
+      optionLabel: string,
+      e: React.MouseEvent,
+    ) => {
+      e.stopPropagation();
+      if (isUsingSequence) {
+        onTogglePlayOptionAudio(optionKey, optionLabel);
+      } else {
+        handlePlayOptionAudio(optionKey, optionLabel, e);
+      }
     };
 
     return (
@@ -281,7 +299,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
         {options.map((opt) => {
           const isSelected = selectedAnswer === opt.key;
 
-          // Default Unselected style
+          // Style mặc định chưa chọn
           let bgColor: string = designSystem.colors.brand.answer.unselectedBg;
           let borderColor: string =
             designSystem.colors.brand.answer.unselectedBorder;
@@ -377,7 +395,11 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
 
               {opt.audioKey && (
                 <Box
-                  onClick={!isMuted ? (e) => handlePlayOptionAudio(opt.key, opt.label, e) : undefined}
+                  onClick={
+                    !isMuted
+                      ? (e) => handlePlayAudioClick(opt.key, opt.label, e)
+                      : undefined
+                  }
                   className={`absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center z-10 ${
                     !isMuted
                       ? `border transition-all active:scale-90 shadow-sm ${
