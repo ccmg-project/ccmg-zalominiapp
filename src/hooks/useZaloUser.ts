@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useAtom, atom } from "jotai";
 import {
   userAtom,
