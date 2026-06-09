@@ -71,20 +71,13 @@ const QuizQuestionSlide: React.FC<QuizQuestionSlideProps> = React.memo(
         }));
     }, [question]);
 
-    // Callback chọn đáp án được tối ưu hóa để tránh re-render AnswerOptions liên tục
-    const handleSelectAnswer = React.useCallback(
-      (key: string) => {
-        onSelectAnswer(question.id, key);
-      },
-      [question.id, onSelectAnswer],
-    );
-
     const {
       playingState,
       loadingKey,
       isPlayingAll,
       handleTogglePlayItem,
       handleTogglePlayAll,
+      stopAll,
     } = useAudioSequence({
       questionId: question.id,
       isActive,
@@ -92,6 +85,15 @@ const QuizQuestionSlide: React.FC<QuizQuestionSlideProps> = React.memo(
       hasQuestionAudio: Boolean(question.audioKey),
       options: answerOptions,
     });
+
+    // Callback chọn đáp án được tối ưu hóa để tránh re-render AnswerOptions liên tục
+    const handleSelectAnswer = useCallback(
+      (key: string) => {
+        stopAll();
+        onSelectAnswer(question.id, key);
+      },
+      [question.id, onSelectAnswer, stopAll],
+    );
 
     return (
       <Box className="h-full overflow-y-auto pb-28 no-scrollbar">
@@ -103,7 +105,6 @@ const QuizQuestionSlide: React.FC<QuizQuestionSlideProps> = React.memo(
             question={question}
             isActive={isActive}
             isMuted={isMuted}
-            onToggleMute={onToggleMute}
             playingState={playingState}
             loadingKey={loadingKey}
             onTogglePlayItem={handleTogglePlayItem}

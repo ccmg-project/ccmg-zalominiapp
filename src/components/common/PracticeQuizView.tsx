@@ -96,19 +96,13 @@ const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(
       };
     }, [question]);
 
-    const handleSelectAnswer = React.useCallback(
-      (key: string) => {
-        onOptionClick(key);
-      },
-      [onOptionClick],
-    );
-
     const {
       playingState,
       loadingKey,
       isPlayingAll,
       handleTogglePlayItem,
       handleTogglePlayAll,
+      stopAll,
     } = useAudioSequence({
       questionId: mappedQuestion.id,
       isActive: isCurrent,
@@ -116,6 +110,14 @@ const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(
       hasQuestionAudio: Boolean(mappedQuestion.audioKey),
       options: currentAnswerOptions,
     });
+
+    const handleSelectAnswer = React.useCallback(
+      (key: string) => {
+        stopAll();
+        onOptionClick(key);
+      },
+      [onOptionClick, stopAll],
+    );
 
     return (
       <Box className="h-full overflow-y-auto pb-28 px-4 py-6 no-scrollbar">
@@ -125,7 +127,6 @@ const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(
           question={mappedQuestion}
           isActive={isCurrent}
           isMuted={isMuted}
-          onToggleMute={onToggleMute}
           playingState={playingState}
           loadingKey={loadingKey}
           onTogglePlayItem={handleTogglePlayItem}
