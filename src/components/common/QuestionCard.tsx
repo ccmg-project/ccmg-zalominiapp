@@ -4,11 +4,7 @@ import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import { useParseText } from "@/hooks/useParseText";
 import { IQuestion } from "@/types/Exam";
-import {
-  RiVolumeUpLine,
-  RiStopCircleLine,
-  RiLoader4Line,
-} from "@remixicon/react";
+import MuteButton from "./MuteButton";
 
 export interface QuestionCardProps {
   content: string;
@@ -74,25 +70,13 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
               {questionLabel || `${t("quiz.question")} ${questionNumber}:`}
             </Text>
             {(hasAudioKey || hasOptionsAudio) && onTogglePlayAll && (
-              <button
-                onClick={!isMuted ? onTogglePlayAll : undefined}
-                className={`flex items-center justify-center w-8 h-8 rounded-full active:scale-95 transition-transform cursor-pointer shrink-0 border ${
-                  !isMuted
-                    ? `shadow-sm ${
-                        isPlayingAll
-                          ? "bg-amber-100 text-amber-600 border-amber-200 animate-pulse"
-                          : "bg-blue-50 text-blue-500 border-blue-100"
-                      }`
-                    : "invisible transition-none"
-                }`}
-              >
-                {!isMuted &&
-                  (isPlayingAll ? (
-                    <RiStopCircleLine size={18} />
-                  ) : (
-                    <RiVolumeUpLine size={18} />
-                  ))}
-              </button>
+              <MuteButton
+                isPlaying={isPlayingAll}
+                isLoading={false}
+                isMuted={isMuted}
+                className={`shrink-0 ${isPlayingAll ? "animate-pulse" : ""}`}
+                onClick={onTogglePlayAll}
+              />
             )}
           </Box>
           <Box className="flex items-center gap-2">
@@ -116,34 +100,14 @@ const QuestionCard: React.FC<QuestionCardProps> = React.memo(
             {parseText(content || "")}
 
             {hasAudioKey && onTogglePlayItem && (
-              <button
-                onClick={
-                  canPlayAudio ? () => onTogglePlayItem("question") : undefined
-                }
-                disabled={!canPlayAudio || isLoadingAudio}
-                className={`float-right flex items-center justify-center w-8 h-8 rounded-full ml-2 ${
-                  canPlayAudio
-                    ? `active:scale-95 shadow-sm border ${
-                        isPlaying
-                          ? "bg-amber-100 text-amber-600 border-amber-200"
-                          : "bg-blue-50 text-blue-500 border-blue-100"
-                      } ${isLoadingAudio ? "opacity-50 cursor-not-allowed" : ""}`
-                    : "invisible transition-none"
-                }`}
+              <MuteButton
+                isPlaying={isPlaying}
+                isLoading={isLoadingAudio}
+                isMuted={isMuted}
+                className="float-right ml-2 mt-0.5"
+                onClick={() => onTogglePlayItem("question")}
                 title="Nghe câu hỏi"
-              >
-                {canPlayAudio && (
-                  <>
-                    {isLoadingAudio ? (
-                      <RiLoader4Line size={18} className="animate-spin" />
-                    ) : isPlaying ? (
-                      <RiStopCircleLine size={18} className="animate-pulse" />
-                    ) : (
-                      <RiVolumeUpLine size={18} />
-                    )}
-                  </>
-                )}
-              </button>
+              />
             )}
           </Text>
 
