@@ -2,11 +2,7 @@ import React from "react";
 import { Box } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { useParseText } from "@/hooks/useParseText";
-import {
-  RiVolumeUpLine,
-  RiStopCircleLine,
-  RiLoader4Line,
-} from "@remixicon/react";
+import MuteButton from "./MuteButton";
 
 export interface AnswerOptionItem {
   key: string; // Key duy nhất của đáp án (ví dụ: "A", "B")
@@ -152,37 +148,16 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
               </Box>
 
               {opt.audioKey && onTogglePlayOptionAudio && (
-                <Box
-                  onClick={
-                    !isMuted
-                      ? (e) => {
-                          e.stopPropagation();
-                          onTogglePlayOptionAudio(opt.key, opt.label);
-                        }
-                      : undefined
-                  }
-                  className={`absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center z-10 ${
-                    !isMuted
-                      ? `border active:scale-90 shadow-sm ${
-                          playingKey === opt.key
-                            ? "bg-amber-100 text-amber-600 border-amber-200"
-                            : "bg-blue-50 text-blue-500 border-blue-100"
-                        } ${loadingKey === opt.key ? "opacity-60" : ""}`
-                      : "invisible transition-none"
-                  }`}
-                >
-                  {!isMuted && (
-                    <>
-                      {loadingKey === opt.key ? (
-                        <RiLoader4Line size={16} className="animate-spin" />
-                      ) : playingKey === opt.key ? (
-                        <RiStopCircleLine size={16} className="animate-pulse" />
-                      ) : (
-                        <RiVolumeUpLine size={16} />
-                      )}
-                    </>
-                  )}
-                </Box>
+                <MuteButton
+                  isPlaying={playingKey === opt.key}
+                  isLoading={loadingKey === opt.key}
+                  isMuted={isMuted}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 z-10"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onTogglePlayOptionAudio(opt.key, opt.label);
+                  }}
+                />
               )}
             </button>
           );
