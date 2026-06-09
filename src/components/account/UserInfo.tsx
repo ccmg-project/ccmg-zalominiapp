@@ -50,7 +50,7 @@ const UserInfo: React.FC<UserinfoProps> = ({
         <>
           <Text.Title
             size="xLarge"
-            className="font-bold"
+            className="font-bold text-center"
             style={{ color: designSystem.colors.gray[800] }}
           >
             {user.name && hasProfile ? user.name : t("auth.guest")}

@@ -1,7 +1,6 @@
 import { driver, Driver, Side, Alignment } from "driver.js";
 import "driver.js/dist/driver.css";
 import { t } from "@/i18n";
-import { designSystem } from "@/constants/designSystem";
 
 const getTourConfig = (page: string) => {
   switch (page) {
@@ -230,6 +229,90 @@ const getTourConfig = (page: string) => {
             side: "top" as Side,
             align: "center" as Alignment,
           },
+          // Cuộn trước container xuống dưới cùng trước khi highlight để vị trí cutout được tính chính xác
+          onHighlightStarted: (element: any) => {
+            if (element) {
+              const container = element.closest(".overflow-y-auto");
+              if (container) {
+                container.scrollTop = container.scrollHeight;
+              }
+            }
+          },
+        },
+      ];
+    case "course-selection":
+      return [
+        {
+          element: "#tour-course-selection-list",
+          popover: {
+            title:
+              t("tour.course_selection.list.title") || "Danh sách chuyên đề",
+            description:
+              t("tour.course_selection.list.desc") ||
+              "Toàn bộ chuyên đề ôn luyện được sắp xếp theo thứ tự. Chọn một chuyên đề để bắt đầu!",
+            side: "bottom" as Side,
+            align: "center" as Alignment,
+          },
+        },
+        {
+          element: ".tour-course-card",
+          popover: {
+            title: t("tour.course_selection.card.title") || "Thẻ chuyên đề",
+            description:
+              t("tour.course_selection.card.desc") ||
+              "Mỗi thẻ là một chuyên đề học tập. Bấm vào để xem lý thuyết, làm bài tập và video bài giảng.",
+            side: "bottom" as Side,
+            align: "center" as Alignment,
+            showButtons: ["previous" as const],
+          },
+        },
+      ];
+    case "course-hub":
+      return [
+        {
+          element: "#tour-course-hub-hero",
+          popover: {
+            title: t("tour.course_hub.hero.title") || "Chuyên đề đang học",
+            description:
+              t("tour.course_hub.hero.desc") ||
+              "Đây là tổng quan của chuyên đề bạn đã chọn.",
+            side: "bottom" as Side,
+            align: "center" as Alignment,
+          },
+        },
+        {
+          element: "#tour-course-hub-theory",
+          popover: {
+            title: t("tour.course_hub.theory.title") || "Lý thuyết",
+            description:
+              t("tour.course_hub.theory.desc") ||
+              "Đọc và ôn lại toàn bộ lý thuyết của chuyên đề này.",
+            side: "top" as Side,
+            align: "center" as Alignment,
+          },
+        },
+        {
+          element: "#tour-course-hub-practice",
+          popover: {
+            title: t("tour.course_hub.practice.title") || "Luyện tập",
+            description:
+              t("tour.course_hub.practice.desc") ||
+              "Thực hành với bộ câu hỏi trắc nghiệm theo chuyên đề để kiểm tra kiến thức.",
+            side: "top" as Side,
+            align: "center" as Alignment,
+          },
+        },
+        {
+          element: ".tour-nav-exam",
+          popover: {
+            title: t("tour.course_hub.exam_nav.title") || "Thi thử ngay!",
+            description:
+              t("tour.course_hub.exam_nav.desc") ||
+              "Đã nắm vững lý thuyết và làm bài luyện tập rồi, giờ hãy click sang tab Thi thử bên dưới để làm các bộ đề trắc nghiệm tổng hợp nhé!",
+            side: "top" as Side,
+            align: "center" as Alignment,
+            showButtons: ["previous" as const], // Hide Done button to force click
+          },
         },
       ];
     case "home":
@@ -294,12 +377,12 @@ const getTourConfig = (page: string) => {
           },
         },
         {
-          element: ".tour-nav-exam",
+          element: ".tour-nav-courses",
           popover: {
-            title: t("tour.home.exam_nav.title") || "Trải nghiệm ngay!",
+            title: t("tour.home.courses_nav.title") || "Học chuyên đề ngay!",
             description:
-              t("tour.home.exam_nav.desc") ||
-              "Khám phá trang chủ xong rồi, hãy trỏ sang tab Thi thử bên dưới để trải nghiệm ngay hệ thống ôn luyện nhé!",
+              t("tour.home.courses_nav.desc") ||
+              "Khám phá trang chủ xong rồi, hãy trỏ sang tab Chuyên đề bên dưới để bắt đầu học tập và ôn luyện theo từng phần nhé!",
             side: "top" as Side,
             align: "center" as Alignment,
             showButtons: ["previous" as const], // Hide Done button to force click
@@ -311,6 +394,7 @@ const getTourConfig = (page: string) => {
 
 export class TourService {
   private static instance: Driver | null = null;
+  private static isProgrammaticShutdown = false;
 
   static getInstance(page: string): Driver {
     if (this.instance) {
@@ -329,9 +413,11 @@ export class TourService {
       popoverClass: "driverjs-popover-custom",
       steps: getTourConfig(page),
       onDestroyStarted: () => {
-        // If the tour is closed while there are still steps remaining, it means the user exited.
-        // In this case, we disable the global tour setting to prevent future pages from triggering.
-        if (TourService.instance?.hasNextStep()) {
+        // Chỉ xóa ccmg_tour_enabled nếu người dùng chủ động tắt tour giữa chừng (không phải chuyển trang tự động)
+        if (
+          !TourService.isProgrammaticShutdown &&
+          TourService.instance?.hasNextStep()
+        ) {
           localStorage.removeItem("ccmg_tour_enabled");
         }
         TourService.instance?.destroy();
@@ -362,6 +448,16 @@ export class TourService {
     }
   }
 
+  // Hủy bỏ tour hiện tại khi chuyển trang mà không tắt tính năng tour guide
+  static shutdown() {
+    if (this.instance) {
+      this.isProgrammaticShutdown = true;
+      this.instance.destroy();
+      this.instance = null;
+      this.isProgrammaticShutdown = false;
+    }
+  }
+
   static reset(page?: string) {
     if (page) {
       localStorage.removeItem(`ccmg_tour_completed_${page}`);
@@ -373,6 +469,8 @@ export class TourService {
         "essay-detail",
         "account",
         "support",
+        "course-selection",
+        "course-hub",
       ];
       keys.forEach((k) => localStorage.removeItem(`ccmg_tour_completed_${k}`));
     }

@@ -241,7 +241,11 @@
     "explanationTitle": "GIẢI THÍCH CHI TIẾT:",
     "reviewAnswers": "Xem lại câu trả lời",
     "errorNotFound": "Không tìm thấy chi tiết lịch sử làm bài.",
-    "errorLoadFailed": "Đã xảy ra lỗi khi tải dữ liệu."
+    "errorLoadFailed": "Đã xảy ra lỗi khi tải dữ liệu.",
+    "versionWarning": "⚠️ Bài thi thuộc phiên bản cũ nên chỉ hiển thị {{answered}}/{{total}} câu hỏi đã làm.",
+    "emptyDetailTitle": "Không có dữ liệu câu hỏi",
+    "emptyDetailDesc": "Bài thi này có điểm số là {{score}} điểm. Do nộp bài ngay khi bắt đầu hoặc sử dụng phiên bản cũ nên không có câu hỏi nào được lưu lại.",
+    "backToHistory": "Quay lại lịch sử"
   },
   "courses": {
     "title": "Khám phá khóa học",
@@ -524,6 +528,7 @@
     "school_name_vi": "HỌC VIỆN CHIẾN LƯỢC BẤT ĐỘNG SẢN TOÀN CẦU",
     "potential_broker": "Gương mặt môi giới triển vọng",
     "quiz_achievement": "Thành tích",
+    "fixed_exam_name": "Bài Thi Sát Hạnh Chứng Chỉ Hành Nghề Môi Giới Bất Động Sản",
     "issue_date": "Ngày cấp",
     "real_estate_broker_title": "Môi giới Bất động sản",
     "scan_cta": "Quét mã luyện thi ngay",
@@ -563,6 +568,38 @@
       "exam_nav": {
         "title": "Trải nghiệm ngay!",
         "desc": "Khám phá trang chủ xong rồi, hãy trỏ sang tab Thi thử bên dưới để trải nghiệm ngay hệ thống ôn luyện nhé!"
+      },
+      "courses_nav": {
+        "title": "Học chuyên đề ngay!",
+        "desc": "Khám phá trang chủ xong rồi, hãy trỏ sang tab Chuyên đề bên dưới để bắt đầu học tập và ôn luyện theo từng phần nhé!"
+      }
+    },
+    "course_selection": {
+      "list": {
+        "title": "Danh sách chuyên đề",
+        "desc": "Toàn bộ chuyên đề ôn luyện được sắp xếp theo thứ tự. Chọn một chuyên đề để bắt đầu!"
+      },
+      "card": {
+        "title": "Thẻ chuyên đề",
+        "desc": "Mỗi thẻ là một chuyên đề học tập. Bấm vào để xem lý thuyết, làm bài tập và video bài giảng."
+      }
+    },
+    "course_hub": {
+      "hero": {
+        "title": "Chuyên đề đang học",
+        "desc": "Đây là tổng quan của chuyên đề bạn đã chọn."
+      },
+      "theory": {
+        "title": "Lý thuyết",
+        "desc": "Đọc và ôn lại toàn bộ lý thuyết của chuyên đề này."
+      },
+      "practice": {
+        "title": "Luyện tập",
+        "desc": "Thực hành với bộ câu hỏi trắc nghiệm theo chuyên đề để kiểm tra kiến thức."
+      },
+      "exam_nav": {
+        "title": "Thi thử ngay!",
+        "desc": "Đã nắm vững lý thuyết và làm bài luyện tập rồi, giờ hãy click sang tab Thi thử bên dưới để làm các bộ đề trắc nghiệm tổng hợp nhé!"
       }
     },
     "exam": {

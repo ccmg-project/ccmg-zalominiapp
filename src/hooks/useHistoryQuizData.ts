@@ -32,6 +32,8 @@ export const useHistoryQuizData = (data: IExamHistoryDetailData) => {
         correctIndex: q.options.find((o) => o.isCorrect)?.key || "",
         explanation: q.explanation,
         displayOrder: q.displayOrder,
+        audioKey: q.audioKey,
+        audioPresignedUrl: q.audioPresignedUrl,
       })),
     [sortedDetails],
   );

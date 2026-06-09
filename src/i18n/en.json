@@ -243,7 +243,11 @@
     "explanationTitle": "DETAILED EXPLANATION:",
     "reviewAnswers": "Review Answers",
     "errorNotFound": "Exam history detail not found.",
-    "errorLoadFailed": "An error occurred while loading data."
+    "errorLoadFailed": "An error occurred while loading data.",
+    "versionWarning": "⚠️ This exam was taken on an older version, so only showing {{answered}}/{{total}} answered questions.",
+    "emptyDetailTitle": "No question data",
+    "emptyDetailDesc": "This exam has a score of {{score}}. Due to submitting immediately after starting or using an older version, no questions were saved.",
+    "backToHistory": "Back to History"
   },
   "courses": {
     "title": "Explore Courses",
@@ -526,6 +530,7 @@
     "school_name_vi": "GLOBAL REAL ESTATE STRATEGY ACADEMY (VN)",
     "potential_broker": "Prospective Real Estate Broker",
     "quiz_achievement": "Quiz Achievement",
+    "fixed_exam_name": "Real Estate Broker Practice Examination",
     "issue_date": "Issue Date",
     "real_estate_broker_title": "Real Estate Broker",
     "scan_cta": "Scan to study now",
@@ -565,6 +570,38 @@
       "exam_nav": {
         "title": "Experience It Now!",
         "desc": "Now that you've explored the homepage, click the Quiz tab below to experience the practice system!"
+      },
+      "courses_nav": {
+        "title": "Study Topics Now!",
+        "desc": "Now that you've explored the homepage, click the Topics tab below to start learning and practicing by sections!"
+      }
+    },
+    "course_selection": {
+      "list": {
+        "title": "Topics List",
+        "desc": "All training topics are arranged in order. Choose a topic to start!"
+      },
+      "card": {
+        "title": "Topic Card",
+        "desc": "Each card is a learning topic. Click to view theory, do practice exercises, and watch lectures."
+      }
+    },
+    "course_hub": {
+      "hero": {
+        "title": "Current Topic",
+        "desc": "This is an overview of the topic you have chosen."
+      },
+      "theory": {
+        "title": "Theory",
+        "desc": "Read and review all the theory for this topic."
+      },
+      "practice": {
+        "title": "Practice",
+        "desc": "Practice with topic-based multiple-choice questions to test your knowledge."
+      },
+      "exam_nav": {
+        "title": "Try Quizzes Now!",
+        "desc": "Now that you've reviewed the topic, try taking a practice quiz under the Quiz tab below!"
       }
     },
     "exam": {

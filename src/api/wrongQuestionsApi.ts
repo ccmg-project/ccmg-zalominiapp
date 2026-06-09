@@ -10,13 +10,14 @@ import { IHistoryDetailOption } from "@/api/examApi";
  */
 export interface WrongQuestion {
   _id: string;
-  questionId: string;
+  questionId: string | { _id: string; [key: string]: any };
   attempts: number;
   status: "PENDING" | "SOLVED";
   questionSnapshot?: {
     content: string;
     options: IHistoryDetailOption[];
     explanation?: string;
+    audioKey?: string; // S3 key của audio câu hỏi chính
   };
 }
 

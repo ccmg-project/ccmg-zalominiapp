@@ -13,6 +13,8 @@ import { useGetAppInfo } from "@/hooks/useGetAppInfo";
 import { designSystem } from "@/constants/designSystem";
 import { BOTTOM_NAV_HEIGHT } from "@/constants/navConfig";
 import { requestAppRating } from "@/utils/rating";
+import VarsLogoUrl from "@/assets/images/Logo_VARS_KVMN.png";
+import WatermarkUrl from "@/assets/images/Q-BROKER.png";
 
 // ShareCard Constants for Preview
 const SHARE_CARD_HEIGHT = 760;
@@ -95,14 +97,32 @@ export const ResultPage: React.FC = () => {
   const handleCustomShare = async () => {
     setIsSharing(true);
     try {
-      // 1. Chụp ảnh từ ShareCard
-      const base64 = await serviceContainer.imageService.generateImage(
-        "share-card-container"
-      );
+      // 1. Render ảnh ShareCard bằng Canvas API (tương thích mọi thiết bị)
+      const base64 = await serviceContainer.imageService.generateShareCardImage({
+        userName: zaloUser?.name || "Người dùng",
+        userAvatar: zaloUser?.avatar || "",
+        examName: t("share_card.fixed_exam_name"),
+        score: correctCount,
+        totalQuestions,
+        percentage,
+        date: new Date().toLocaleDateString("vi-VN"),
+        timeString,
+        qrCodeUrl: appInfo?.qrCodeUrl,
+        varsLogoUrl: VarsLogoUrl,
+        watermarkUrl: WatermarkUrl,
+        passedLabel: t("share_card.passed"),
+        failedLabel: t("share_card.failed"),
+        achievementLabel: t("share_card.quiz_achievement"),
+        issueDateLabel: t("share_card.issue_date"),
+        correctLabel: t("quiz.result.stats.correct"),
+        timeLabel: t("share_card.result_time"),
+        resultLabel: t("share_card.result_label"),
+        qrTitleLine1: t("share_card.qr_title"),
+        qrTitleLine2: t("share_card.qr_desc"),
+      });
 
       // 2. Upload lên S3 & Nhận về link GET presigned
-      const thumbUrl =
-        await serviceContainer.imageService.uploadAndGetShareUrl(base64);
+      const thumbUrl = await serviceContainer.imageService.uploadAndGetShareUrl(base64);
 
       // 3. Share lên Zalo Feed với thumbnail vừa tạo
       await handleShareToFeed(
@@ -168,10 +188,7 @@ export const ResultPage: React.FC = () => {
           <ShareCard
             userName={zaloUser?.name || "Người dùng"}
             userAvatar={zaloUser?.avatar || ""}
-            examName={
-              result.examName ||
-              "Bài Thi Sát Hạnh Chứng Chỉ Hành Nghề Môi Giới Bất Động Sản"
-            }
+            examName={t("share_card.fixed_exam_name")}
             score={correctCount}
             totalQuestions={totalQuestions}
             percentage={percentage}
@@ -190,33 +207,6 @@ export const ResultPage: React.FC = () => {
           passed={passed}
           onShareFeed={handleCustomShare}
           loading={isSharing}
-        />
-      </Box>
-
-      {/* Hidden Share Card for Capture */}
-      <Box
-        className="absolute"
-        style={{
-          top: "-10000px",
-          left: "-10000px",
-          zIndex: -1,
-          pointerEvents: "none",
-        }}
-      >
-        <ShareCard
-          id="share-card-container"
-          userName={zaloUser?.name || "Người dùng"}
-          userAvatar={zaloUser?.avatar || ""}
-          examName={
-            result.examName ||
-            "Bài Thi Sát Hạnh Chứng Chỉ Hành Nghề Môi Giới Bất Động Sản"
-          }
-          score={correctCount}
-          totalQuestions={totalQuestions}
-          percentage={percentage}
-          date={new Date().toLocaleDateString("vi-VN")}
-          timeString={timeString}
-          qrCodeUrl={appInfo?.qrCodeUrl}
         />
       </Box>
     </Page>

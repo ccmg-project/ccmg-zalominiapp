@@ -12,9 +12,11 @@ import { useAuth } from "@/contexts";
  */
 export interface WrongQuestionForPractice {
   questionId: string;
+  originalQuestionId: string; // ID câu hỏi gốc để fetch audio
   content: string;
-  options: { key: string; text: string; isCorrect: boolean }[];
+  options: { key: string; text: string; isCorrect: boolean; audioKey?: string }[];
   explanation?: string;
+  audioKey?: string; // S3 audio key cho câu hỏi chính
 }
 
 // --- Định nghĩa các Jotai Atoms dùng chung toàn cục ---
@@ -31,15 +33,23 @@ const mapForPractice = (wq: WrongQuestion): WrongQuestionForPractice | null => {
   const snapshot = wq.questionSnapshot;
   if (!snapshot) return null;
 
+  // Lấy ID câu hỏi gốc dạng string (do wq.questionId đã được backend populate thành object)
+  const origQuestionId = wq.questionId && typeof wq.questionId === "object"
+    ? (wq.questionId as any)._id || ""
+    : wq.questionId;
+
   return {
     questionId: wq._id, // Dùng _id để submit retry đúng bản ghi
+    originalQuestionId: origQuestionId, // ID câu hỏi gốc trên DB
     content: snapshot.content,
     options: snapshot.options.map((opt) => ({
       key: opt.key,
       text: opt.text,
       isCorrect: opt.isCorrect,
+      audioKey: opt.audioKey, // Bản chụp đáp án trên DB có thể có audioKey
     })),
     explanation: snapshot.explanation || "",
+    audioKey: snapshot.audioKey, // Bản chụp câu hỏi trên DB có thể có audioKey
   };
 };
 

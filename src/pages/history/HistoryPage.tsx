@@ -11,6 +11,7 @@ import { useTranslation } from "@/i18n";
 import { SearchBar, TabBar } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
+import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 
 type HistoryStatusFilter = "all" | "pass" | "fail";
 
@@ -33,6 +34,12 @@ const HistoryPage = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<HistoryStatusFilter>("all");
+
+  const { savePosition } = useScrollRestoration(
+    "history-page",
+    scrollContainerRef as React.RefObject<HTMLElement>,
+    !loading && historyList.length > 0,
+  );
 
   useEffect(() => {
     const fetchHistory = async () => {
@@ -83,7 +90,7 @@ const HistoryPage = () => {
 
   return (
     <Page
-      className="min-h-screen"
+      className="relative flex flex-col h-screen"
       style={{
         scrollbarGutter: "stable",
         backgroundColor: designSystem.colors.brand.background,
@@ -93,7 +100,10 @@ const HistoryPage = () => {
 
       <Box
         ref={scrollContainerRef as any}
-        onScroll={handleScroll}
+        onScroll={(e) => {
+          handleScroll(e);
+          savePosition();
+        }}
         className="flex-1 overflow-y-auto p-4 pb-24 no-scrollbar"
       >
         {/* 1. Phần thống kê tổng quát */}

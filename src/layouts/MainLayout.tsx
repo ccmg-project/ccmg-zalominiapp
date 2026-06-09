@@ -20,6 +20,7 @@ import {
 import { shouldShowBottomNav } from "@/constants/navConfig";
 import { AuthProvider } from "@/contexts";
 import { examApi } from "@/api/examApi";
+import { TourService } from "@/services/TourService";
 import HomePage from "@/pages/home/Home";
 import { mockCourses } from "@/mock/data";
 import {
@@ -92,6 +93,8 @@ const AppContent = () => {
   );
 
   useEffect(() => {
+    // Tắt tour hiện tại khi chuyển trang để tránh hiển thị chồng chéo lên trang mới
+    TourService.shutdown();
     setActiveTab(getActiveTab(location.pathname));
   }, [location.pathname]);
 

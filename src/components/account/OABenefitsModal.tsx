@@ -6,12 +6,14 @@ interface OABenefitsModalProps {
   visible: boolean;
   onClose: () => void;
   onFollow: () => void;
+  isFollowedOA?: boolean;
 }
 
 const OABenefitsModal: React.FC<OABenefitsModalProps> = ({
   visible,
   onClose,
   onFollow,
+  isFollowedOA = false,
 }) => {
   return (
     <Modal
@@ -20,18 +22,22 @@ const OABenefitsModal: React.FC<OABenefitsModalProps> = ({
       onClose={onClose}
       actions={[
         {
-          text: t("common.cancel"),
+          text: isFollowedOA ? t("common.close") : t("common.cancel"),
           onClick: onClose,
-          highLight: true,
+          highLight: isFollowedOA,
         },
-        {
-          text: t("support.follow_oa"),
-          onClick: () => {
-            onClose();
-            onFollow();
-          },
-          highLight: true,
-        },
+        ...(!isFollowedOA
+          ? [
+              {
+                text: t("support.follow_oa"),
+                onClick: () => {
+                  onClose();
+                  onFollow();
+                },
+                highLight: true,
+              },
+            ]
+          : []),
       ]}
     >
       <Box className="p-4 space-y-4">

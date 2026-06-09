@@ -4,6 +4,7 @@ import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
 import { useQuiz } from "@/hooks/useQuiz";
+import { IQuestion } from "@/types/Exam";
 import { QuizHeader, QuizModal, TImer } from "@/components/exams";
 import {
   QuestionReviewSheet,
@@ -13,11 +14,123 @@ import {
   NavigateActions,
 } from "@/components/common";
 import { useBookmarks } from "@/hooks/useBookmarks";
-import type { AnswerOptionItem } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import { checkHasCrossReference } from "@/utils/quizHelpers";
 import { useAuth } from "@/contexts";
+import { useAudioMode } from "@/hooks/useAudioMode";
+import { useAudioSequence } from "@/hooks/useAudioSequence";
+
+interface QuizQuestionSlideProps {
+  question: IQuestion;
+  index: number;
+  isActive: boolean;
+  selectedAnswer?: string;
+  onSelectAnswer: (questionId: string, optionKey: string) => void;
+  isFinished: boolean;
+  isMuted: boolean;
+  onToggleMute: () => void;
+}
+
+// Component hiển thị slide của từng câu hỏi, được memo hóa để tránh render lại khi các câu hỏi khác thay đổi đáp án
+const QuizQuestionSlide: React.FC<QuizQuestionSlideProps> = React.memo(
+  ({
+    question,
+    index,
+    isActive,
+    selectedAnswer,
+    onSelectAnswer,
+    isFinished,
+    isMuted,
+    onToggleMute,
+  }) => {
+    // Chỉ tính toán lại các option khi dữ liệu câu hỏi thay đổi
+    const answerOptions = React.useMemo(() => {
+      if (!question) return [];
+
+      const hasCrossReference = checkHasCrossReference(
+        Object.values(question.answers as any),
+      );
+
+      let order = question.displayOrder || ["A", "B", "C", "D"];
+      if (hasCrossReference) {
+        order = Object.keys(question.answers as any).sort();
+      }
+
+      const labels = ["A", "B", "C", "D", "E", "F"];
+      return order
+        .filter((key) => {
+          const text = (question.answers as any)[key];
+          return text && text.toString().trim() !== "";
+        })
+        .map((key, idx) => ({
+          key,
+          label: labels[idx] || labels[labels.length - 1],
+          text: (question.answers as any)[key],
+          audioKey: question.optionAudioKeys?.[key],
+        }));
+    }, [question]);
+
+    // Callback chọn đáp án được tối ưu hóa để tránh re-render AnswerOptions liên tục
+    const handleSelectAnswer = React.useCallback(
+      (key: string) => {
+        onSelectAnswer(question.id, key);
+      },
+      [question.id, onSelectAnswer],
+    );
+
+    const {
+      playingState,
+      loadingKey,
+      isPlayingAll,
+      handleTogglePlayItem,
+      handleTogglePlayAll,
+    } = useAudioSequence({
+      questionId: question.id,
+      isActive,
+      isMuted,
+      hasQuestionAudio: Boolean(question.audioKey),
+      options: answerOptions,
+    });
+
+    return (
+      <Box className="h-full overflow-y-auto pb-28 no-scrollbar">
+        {/* Nội dung câu hỏi */}
+        <Box className="px-4 pt-2">
+          <QuestionCard
+            content={question.content}
+            questionNumber={index + 1}
+            question={question}
+            isActive={isActive}
+            isMuted={isMuted}
+            onToggleMute={onToggleMute}
+            playingState={playingState}
+            loadingKey={loadingKey}
+            onTogglePlayItem={handleTogglePlayItem}
+            isPlayingAll={isPlayingAll}
+            onTogglePlayAll={handleTogglePlayAll}
+          />
+        </Box>
+
+        {/* Danh sách đáp án */}
+        <Box className="px-4 pt-2">
+          <AnswerOptions
+            options={answerOptions}
+            selectedAnswer={selectedAnswer}
+            onSelectAnswer={handleSelectAnswer}
+            disabled={isFinished}
+            questionId={question.id}
+            isActive={isActive}
+            isMuted={isMuted}
+            playingKey={playingState === "question" ? null : playingState}
+            loadingKey={loadingKey === "question" ? null : loadingKey}
+            onTogglePlayOptionAudio={handleTogglePlayItem}
+          />
+        </Box>
+      </Box>
+    );
+  },
+);
 
 /**
  * QuizPage Component
@@ -31,6 +144,7 @@ const QuizPage: React.FC = () => {
 
   const isResume = location.state?.isResume || false;
   const { user } = useAuth();
+  const { isMuted, toggleMute } = useAudioMode();
 
   const {
     exam,
@@ -282,37 +396,6 @@ const QuizPage: React.FC = () => {
   const handleReviewClose = useCallback(() => setShowReview(false), []);
   const handleReview = () => setShowReview(true);
 
-  // Build đáp án cho từng câu
-  const buildAnswerOptions = (
-    q: typeof currentQuestion,
-  ): AnswerOptionItem[] => {
-    if (!q) return [];
-
-    // Kiểm tra xem có đáp án nào chứa từ khóa tham chiếu chéo không
-    const hasCrossReference = checkHasCrossReference(
-      Object.values(q.answers as any),
-    );
-
-    let order = q.displayOrder || ["A", "B", "C", "D"];
-    // Nếu có tham chiếu chéo, hủy trộn (fallback về A,B,C,D)
-    if (hasCrossReference) {
-      order = Object.keys(q.answers as any).sort();
-    }
-
-    const labels = ["A", "B", "C", "D", "E", "F"];
-    return order
-      .filter((key) => {
-        const text = (q.answers as any)[key];
-        return text && text.toString().trim() !== "";
-      })
-      .map((key, index) => ({
-        key,
-        label: labels[index] || labels[labels.length - 1],
-        text: (q.answers as any)[key],
-        audioKey: q.optionAudioKeys?.[key], // Map audioKey cho từng đáp án A, B, C, D
-      }));
-  };
-
   // Loading state
   if (isLoading) {
     return (
@@ -399,36 +482,20 @@ const QuizPage: React.FC = () => {
           observer={true}
           observeParents={true}
         >
-          {questions.map((q, index) => {
-            const answerOptions = buildAnswerOptions(q);
-            return (
-              <SwiperSlide key={q.id} className="h-full">
-                <Box className="h-full overflow-y-auto pb-28 no-scrollbar">
-                  {/* Nội dung câu hỏi */}
-                  <Box className="px-4 pt-2">
-                    <QuestionCard
-                      content={q.content}
-                      questionNumber={index + 1}
-                      question={q}
-                      isActive={index === currentQuestionIndex}
-                    />
-                  </Box>
-
-                  {/* Danh sách đáp án */}
-                  <Box className="px-4 pt-2">
-                    <AnswerOptions
-                      options={answerOptions}
-                      selectedAnswer={answers[q.id]}
-                      onSelectAnswer={(key) => selectAnswer(q.id, key)}
-                      disabled={isFinished}
-                      questionId={q.id}
-                      isActive={index === currentQuestionIndex}
-                    />
-                  </Box>
-                </Box>
-              </SwiperSlide>
-            );
-          })}
+          {questions.map((q, index) => (
+            <SwiperSlide key={q.id} className="h-full">
+              <QuizQuestionSlide
+                question={q}
+                index={index}
+                isActive={index === currentQuestionIndex}
+                selectedAnswer={answers[q.id]}
+                onSelectAnswer={selectAnswer}
+                isFinished={isFinished}
+                isMuted={index === currentQuestionIndex ? isMuted : true}
+                onToggleMute={toggleMute}
+              />
+            </SwiperSlide>
+          ))}
         </Swiper>
       </Box>
 
@@ -441,6 +508,8 @@ const QuizPage: React.FC = () => {
         isBookmarked={isBookmarked}
         isFirst={isFirstQuestion}
         isLast={isLastQuestion}
+        isMuted={isMuted}
+        onToggleMute={toggleMute}
       />
 
       {/* Bottom Sheet xem lại tổng quan bài thi */}
