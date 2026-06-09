@@ -71,7 +71,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               color: designSystem.colors.gray[400],
             }}
           >
-            {t("drawer.version")} 1.0.1
+            {t("drawer.version")} 1.1.0
           </Text>
           
           <DesignedBy className={"py-4"}/>
