@@ -1,6 +1,21 @@
 import { useState, useEffect, useRef } from "react";
 import { questionApi } from "@/api/questionApi";
 
+const prefixAudioCache: Record<string, HTMLAudioElement> = {};
+
+// Helper lấy hoặc tạo mới Audio object cho nhãn đáp án để tái sử dụng toàn cục
+const getPrefixAudio = (label: string): HTMLAudioElement | null => {
+  const baseUrl = import.meta.env.VITE_S3_STATIC_SOUNDS_URL;
+  if (!baseUrl) return null;
+  const upperLabel = label.toUpperCase();
+  if (!prefixAudioCache[upperLabel]) {
+    const audio = new Audio(`${baseUrl}/label_${upperLabel}.mp3`);
+    audio.preload = "auto";
+    prefixAudioCache[upperLabel] = audio;
+  }
+  return prefixAudioCache[upperLabel];
+};
+
 export type AudioPlayingState = "idle" | "question" | string; // string is the option key (A, B, C, D...)
 
 interface UseAudioSequenceProps {
@@ -32,6 +47,9 @@ export const useAudioSequence = ({
   // Tham chiếu tới audio đang phát thực tế hiện tại (bao gồm cả file prefix)
   const currentActiveAudioRef = useRef<HTMLAudioElement | null>(null);
 
+  // Lưu trữ interval để kiểm tra và chuyển tiếp audio gối đầu
+  const transitionIntervalRef = useRef<any>(null);
+
   // Cập nhật ref isMuted để truy cập từ các callback bất đồng bộ
   useEffect(() => {
     isMutedRef.current = isMuted;
@@ -47,6 +65,11 @@ export const useAudioSequence = ({
     setPlayingState("idle");
     currentPlayingKeyRef.current = "idle";
 
+    if (transitionIntervalRef.current) {
+      clearInterval(transitionIntervalRef.current);
+      transitionIntervalRef.current = null;
+    }
+
     if (currentActiveAudioRef.current) {
       currentActiveAudioRef.current.pause();
       currentActiveAudioRef.current.currentTime = 0;
@@ -55,6 +78,11 @@ export const useAudioSequence = ({
   };
 
   const stopAllCurrentPlayback = () => {
+    if (transitionIntervalRef.current) {
+      clearInterval(transitionIntervalRef.current);
+      transitionIntervalRef.current = null;
+    }
+
     if (currentActiveAudioRef.current) {
       currentActiveAudioRef.current.pause();
       currentActiveAudioRef.current.currentTime = 0;
@@ -214,48 +242,66 @@ export const useAudioSequence = ({
       const optionLabel = optionItem?.label || key;
 
       try {
-        const baseUrl = import.meta.env.VITE_S3_STATIC_SOUNDS_URL;
-        const prefixUrl = `${baseUrl}/label_${optionLabel.toUpperCase()}.mp3`;
-        const prefixAudio = new Audio(prefixUrl);
-        prefixAudio.preload = "auto";
+        const prefixAudio = getPrefixAudio(optionLabel);
 
-        currentActiveAudioRef.current = prefixAudio;
+        if (prefixAudio) {
+          // Reset trạng thái trước khi phát
+          prefixAudio.pause();
+          prefixAudio.currentTime = 0;
 
-        let isMainAudioTriggered = false;
+          currentActiveAudioRef.current = prefixAudio;
 
-        // Hàm phát file âm thanh S3 chính của đáp án sau khi prefix kết thúc
-        const playMainAudio = () => {
-          if (isMainAudioTriggered) return;
-          if (currentPlayingKeyRef.current === key && !isMutedRef.current) {
+          let isMainAudioTriggered = false;
+
+          // Hàm phát file âm thanh S3 chính của đáp án sau khi prefix kết thúc
+          const playMainAudio = () => {
+            if (isMainAudioTriggered) return;
             isMainAudioTriggered = true;
-            mainAudio.onended = () => handleAudioEnded(key);
-            mainAudio.onerror = () => {
-              handleAudioEnded(key);
-            };
-            currentActiveAudioRef.current = mainAudio;
-            mainAudio.currentTime = 0;
-            mainAudio.play().catch(() => {
-              handleAudioEnded(key);
-            });
-          }
-        };
 
-        // Gối đầu sớm 0.2s để giảm thiểu khoảng lặng giữa prefix và main audio
-        prefixAudio.ontimeupdate = () => {
-          if (
-            prefixAudio.duration > 0 &&
-            prefixAudio.duration - prefixAudio.currentTime <= 0.2
-          ) {
+            if (transitionIntervalRef.current) {
+              clearInterval(transitionIntervalRef.current);
+              transitionIntervalRef.current = null;
+            }
+
+            prefixAudio.onended = null;
+            prefixAudio.onerror = null;
+
+            if (currentPlayingKeyRef.current === key && !isMutedRef.current) {
+              mainAudio.onended = () => handleAudioEnded(key);
+              mainAudio.onerror = () => {
+                handleAudioEnded(key);
+              };
+              currentActiveAudioRef.current = mainAudio;
+              mainAudio.currentTime = 0;
+              mainAudio.play().catch(() => {
+                handleAudioEnded(key);
+              });
+            }
+          };
+
+          // Kiểm tra gối đầu sớm 0.2s bằng interval 30ms (thay cho ontimeupdate chậm chạp của trình duyệt)
+          transitionIntervalRef.current = setInterval(() => {
+            if (
+              prefixAudio.duration > 0 &&
+              prefixAudio.duration - prefixAudio.currentTime <= 0.2
+            ) {
+              playMainAudio();
+            }
+          }, 20);
+
+          prefixAudio.onended = playMainAudio;
+          prefixAudio.onerror = playMainAudio;
+
+          prefixAudio.play().catch(() => {
             playMainAudio();
-          }
-        };
-
-        prefixAudio.onended = playMainAudio;
-        prefixAudio.onerror = playMainAudio;
-
-        prefixAudio.play().catch(() => {
-          playMainAudio();
-        });
+          });
+        } else {
+          // Fallback: phát trực tiếp main audio nếu không có prefix audio
+          currentActiveAudioRef.current = mainAudio;
+          mainAudio.play().catch(() => {
+            handleAudioEnded(key);
+          });
+        }
       } catch (e) {
         console.error("Lỗi khi phát prefix audio:", e);
         // Fallback: phát trực tiếp main audio
