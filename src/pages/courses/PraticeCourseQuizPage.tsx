@@ -36,17 +36,22 @@ const PraticeCourseQuizPage = () => {
         // 1. Tải danh sách câu hỏi theo topicNumber (topicIndex + 1) từ API
         const apiQuestions = await questionApi.getByTopic(topicIndex + 1, 40);
 
+        
         if (apiQuestions && apiQuestions.length > 0) {
           // 2. Định dạng danh sách câu hỏi để truyền vào view luyện tập
-          const mappedQuestions: PracticeQuestion[] = apiQuestions.map((q) => ({
+          const mappedQuestions: PracticeQuestion[] = apiQuestions.map((q: any) => ({
             questionId: q._id,
             content: q.content,
-            options: q.options.map((opt) => ({
+            options: q.options.map((opt: any) => ({
               key: opt.key,
               text: opt.text,
               isCorrect: opt.isCorrect,
+              audioKey: opt.audioKey || opt.audio_key || opt.audioUrl,
+              audioPresignedUrl: opt.audioPresignedUrl,
             })),
             explanation: q.explanation,
+            audioKey: q.audioKey || q.audio_key || q.audioUrl,
+            audioPresignedUrl: q.audioPresignedUrl,
           }));
           setQuestions(mappedQuestions);
         } else {
