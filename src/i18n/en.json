@@ -696,7 +696,20 @@
     "title": "Definition",
     "termPrefix": "Definition: ",
     "notFound": "The definition is being updated by the system...",
-    "close": "Close"
+    "close": "Close",
+    "searchPlaceholder": "Search terms...",
+    "pageTitle": "Term Dictionary",
+    "categoryAll": "All",
+    "categories": {
+      "luat_dat_dai": "Land Law",
+      "luat_kdbds": "Real Estate Business Law",
+      "luat_nha_o": "Housing Law",
+      "bo_luat_dan_su": "Civil Code",
+      "luat_xay_dung": "Construction Law",
+      "khac": "Other Rules"
+    },
+    "exampleTitle": "Practical Example:",
+    "referenceTitle": "Legal Reference:"
   },
   "wrongQuestions": {
     "title": "Mistakes Bank",

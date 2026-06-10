@@ -46,6 +46,7 @@ import ExamInfoPage from "@/pages/exams/ExamInfoPage";
 import HistoryPage from "@/pages/history/HistoryPage";
 import HistoryDetailPage from "@/pages/history/HistoryDetailPage";
 import CommingSoonPage from "@/pages/CommingSoonPage";
+import DictionaryPage from "@/pages/dictionary/DictionaryPage";
 import ShareCardPreview from "@/pages/exams/ShareCardPreview";
 import CourseDetailPage from "@/pages/courses/CourseDetailPage";
 import CourseSelectionPage from "@/pages/courses/CourseSelectionPage";
@@ -173,7 +174,7 @@ const AppContent = () => {
 
         {/* === COMMINGSOON PAGE === */}
         <Route path="/flashcard" element={<CommingSoonPage />} />
-        <Route path="/dictionary" element={<CommingSoonPage />} />
+        <Route path="/dictionary" element={<DictionaryPage />} />
         <Route path="/comming-soon" element={<CommingSoonPage />} />
       </AnimationRoutes>
 

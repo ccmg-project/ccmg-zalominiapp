@@ -126,4 +126,7 @@ export const STORAGE_KEYS = {
   EXAM_SESSION_PREFIX: "exam_session_", // Ví dụ: exam_session_userId_examId
   WRONG_QUESTIONS_PREFIX: "wrong_questions_", // Ví dụ: wrong_questions_userId
   BOOKMARKED_QUESTIONS_PREFIX: "bookmarked_questions_", // Ví dụ: bookmarked_questions_userId
+
+  // Thuật ngữ đã đánh dấu trong từ điển
+  BOOKMARKED_DICTIONARY_TERMS: "ccmg_bookmarked_dictionary_terms",
 } as const;
