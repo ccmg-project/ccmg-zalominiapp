@@ -39,6 +39,7 @@ const QuizPage: React.FC = () => {
     timeLeft,
     isFinished,
     isLoading,
+    isSubmitting,
     error,
     selectAnswer,
     submitQuiz,
@@ -196,28 +197,22 @@ const QuizPage: React.FC = () => {
   };
 
   const handleSubmit = async () => {
-    setModalType("none");
     const result = await submitQuiz();
     if (result) {
       navigate(`/exams/${examId}/result`, {
         state: { result },
         replace: true,
       });
+    } else {
+      // Tắt modal nộp bài nếu nộp thất bại để người dùng có thể thử lại
+      setModalType("none");
     }
   };
 
-  // Hẹn giờ tự động nộp khi hết giờ
-  const autoSubmitTimerRef = useRef<any>(null);
-
+  // Hiển thị modal thông báo hết giờ khi timeLeft về 0
   useEffect(() => {
     if (timeLeft === 0 && !isFinished && !isLoading && exam) {
       setModalType("timeup");
-      if (!autoSubmitTimerRef.current) {
-        autoSubmitTimerRef.current = setTimeout(() => {
-          autoSubmitTimerRef.current = null;
-          handleSubmit();
-        }, 3000);
-      }
     }
   }, [timeLeft, isFinished, isLoading, exam]);
 
@@ -389,6 +384,7 @@ const QuizPage: React.FC = () => {
         onClose={() => setModalType("none")}
         onSubmit={handleSubmit}
         onConfirmExit={confirmExit}
+        isSubmitting={isSubmitting}
       />
     </Page>
   );

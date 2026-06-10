@@ -413,6 +413,10 @@
         "confirm": "Resume",
         "cancel": "Start Fresh"
       },
+      "submitting": {
+        "title": "Submitting",
+        "message": "The system is saving your quiz results. Please do not close the app..."
+      },
       "cancel": "Cancel",
       "exitAction": "Exit",
       "continue": "Continue"

@@ -411,6 +411,10 @@
         "confirm": "Tiếp tục",
         "cancel": "Làm lại từ đầu"
       },
+      "submitting": {
+        "title": "Đang nộp bài",
+        "message": "Hệ thống đang ghi nhận bài làm của bạn. Vui lòng không thoát ứng dụng..."
+      },
       "cancel": "Hủy",
       "exitAction": "Thoát",
       "continue": "Làm tiếp"

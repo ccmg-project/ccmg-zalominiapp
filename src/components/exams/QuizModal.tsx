@@ -11,6 +11,7 @@ interface QuizModalProps {
   onConfirmExit?: () => void;
   onResume?: () => void;
   onStartFresh?: () => void;
+  isSubmitting?: boolean;
 }
 
 export const QuizModal: React.FC<QuizModalProps> = ({
@@ -20,8 +21,23 @@ export const QuizModal: React.FC<QuizModalProps> = ({
   onConfirmExit,
   onResume,
   onStartFresh,
+  isSubmitting = false,
 }) => {
   if (modalType === "none") return null;
+
+  // Nếu đang trong quá trình nộp bài thi, hiển thị trạng thái loading ngay trên modal để tránh giật màn hình
+  if (isSubmitting) {
+    return (
+      <CustomModal
+        visible={true}
+        title={t("quiz.modals.submitting.title")}
+        message={t("quiz.modals.submitting.message")}
+        onClose={() => {}}
+        actions={[]}
+        maskClosable={false}
+      />
+    );
+  }
 
   const getTitle = () => {
     switch (modalType) {
