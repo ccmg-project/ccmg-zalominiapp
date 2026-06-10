@@ -6,46 +6,6 @@ import { t } from "@/i18n";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { BookmarkQuestion } from "@/api/bookmarkApi";
 
-import { Box, useSnackbar } from "zmp-ui";
-import { designSystem } from "@/constants/designSystem";
-import { RiBookmarkFill, RiBookmarkLine } from "@remixicon/react";
-
-const BookmarkToggle: React.FC<{ question: BookmarkQuestion }> = ({
-  question,
-}) => {
-  const { isBookmarked, toggleBookmark } = useBookmarks(question?.questionId);
-  const { openSnackbar } = useSnackbar();
-
-  const handleToggle = async () => {
-    const nextState = await toggleBookmark(question);
-    openSnackbar({
-      text: nextState ? t("bookmarks.bookmarked") : t("bookmarks.unbookmarked"),
-      type: "default",
-      duration: 2000,
-    });
-  };
-
-  return (
-    <Box
-      onClick={handleToggle}
-      className="w-10 h-10 flex items-center justify-center rounded-full active:scale-90 transition-all cursor-pointer mr-[-8px]"
-    >
-      {
-        isBookmarked ? (
-          <RiBookmarkFill
-            size={20}
-            color={designSystem.colors.brand.info.amber.iconDark}
-          />
-        ) : (
-          <RiBookmarkLine
-            size={20}
-            color={designSystem.colors.text.secondary}
-          />
-        )
-      }
-    </Box>
-  );
-};
 
 const PraticeBookmarkQuizPage: React.FC = () => {
   const navigate = useNavigate();
@@ -81,7 +41,6 @@ const PraticeBookmarkQuizPage: React.FC = () => {
       completeAlert={t("common.completeAlert")}
       continueButtonText={t("common.continue")}
       finishButtonText={t("common.finish")}
-      renderQuestionCardRight={(q) => <BookmarkToggle question={q} />}
     />
   );
 };

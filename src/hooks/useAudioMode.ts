@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 
 const STORAGE_KEY = "ccmg_audio_muted";
 
@@ -9,19 +9,19 @@ export const useAudioMode = () => {
   });
 
   // Toggle trạng thái mute và lưu lại vào localStorage
-  const toggleMute = () => {
+  const toggleMute = useCallback(() => {
     setIsMuted((prev) => {
       const next = !prev;
       localStorage.setItem(STORAGE_KEY, String(next));
       return next;
     });
-  };
+  }, []);
 
   // Gán trực tiếp trạng thái mute và lưu lại vào localStorage
-  const setMuted = (muted: boolean) => {
+  const setMuted = useCallback((muted: boolean) => {
     localStorage.setItem(STORAGE_KEY, String(muted));
     setIsMuted(muted);
-  };
+  }, []);
 
   return { isMuted, toggleMute, setMuted };
 };
