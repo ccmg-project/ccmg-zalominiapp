@@ -1,11 +1,13 @@
+import { nativeStorage } from "zmp-sdk/apis";
+
 /**
  * Secure Storage Utility
- * Provides a wrapper around localStorage with simple obfuscation
+ * Provides a wrapper around nativeStorage with simple obfuscation
  * to prevent storing sensitive data in plain text.
  */
 
 // Simple XOR cipher with a fixed key for obfuscation (not military grade encryption)
-// This is mainly to prevent casual inspection of localStorage
+// This is mainly to prevent casual inspection of storage
 const SECRET_KEY = "zalo-miniapp-secret-key";
 
 const encrypt = (text: string): string => {
@@ -54,11 +56,11 @@ export const storage = {
     if (value === undefined || value === null) return;
     const stringValue = JSON.stringify(value);
     const encryptedValue = encrypt(stringValue);
-    localStorage.setItem(key, encryptedValue);
+    nativeStorage.setItem(key, encryptedValue);
   },
 
   getItem: <T>(key: string): T | null => {
-    const value = localStorage.getItem(key);
+    const value = nativeStorage.getItem(key);
     if (!value) return null;
 
     try {
@@ -75,11 +77,11 @@ export const storage = {
   },
 
   removeItem: (key: string) => {
-    localStorage.removeItem(key);
+    nativeStorage.removeItem(key);
   },
 
   clear: () => {
-    localStorage.clear();
+    nativeStorage.clear();
   },
 };
 
@@ -108,4 +110,20 @@ export const STORAGE_KEYS = {
   ZALO_TOKEN: "zaloToken",
   PHONE_TOKEN: "phoneToken",
   LAST_AD_TIMESTAMP: "last_ad_timestamp",
+
+  // Cấu hình âm thanh
+  AUDIO_MUTED: "ccmg_audio_muted",
+
+  // Đánh giá ứng dụng
+  HAS_RATED_APP: "has_rated_app",
+  LAST_ASK_RATING_TIME: "last_ask_rating_time",
+
+  // Hướng dẫn người dùng (Tour Guide)
+  TOUR_ENABLED: "ccmg_tour_enabled",
+  TOUR_COMPLETED_PREFIX: "ccmg_tour_completed_", // Ví dụ: ccmg_tour_completed_home
+
+  // Tiền tố cho các khóa động (Dynamic Key Prefixes)
+  EXAM_SESSION_PREFIX: "exam_session_", // Ví dụ: exam_session_userId_examId
+  WRONG_QUESTIONS_PREFIX: "wrong_questions_", // Ví dụ: wrong_questions_userId
+  BOOKMARKED_QUESTIONS_PREFIX: "bookmarked_questions_", // Ví dụ: bookmarked_questions_userId
 } as const;

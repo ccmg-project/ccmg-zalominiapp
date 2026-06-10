@@ -16,6 +16,7 @@ import { t } from "@/i18n";
 import { useAuth } from "@/contexts";
 import { useAudioMode } from "@/hooks/useAudioMode";
 import { useSwiperNavigation } from "@/hooks/useSwiperNavigation";
+import { storage } from "@/utils/storage";
 
 /**
  * QuizPage Component
@@ -62,9 +63,8 @@ const QuizPage: React.FC = () => {
       if (isResume) {
         try {
           const STORAGE_KEY = `exam_session_${user?.id || "guest"}_${examId}`;
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const sessionData = JSON.parse(saved);
+          const sessionData = storage.getItem<any>(STORAGE_KEY);
+          if (sessionData) {
             return sessionData.lastQuestionIndex ?? 0;
           }
         } catch (e) {

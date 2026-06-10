@@ -1,13 +1,14 @@
 import { addRating } from "zmp-sdk";
+import { storage, STORAGE_KEYS } from "@/utils/storage";
 
 export const requestAppRating = async (onSuccess?: () => void) => {
   try {
-    const hasRated = localStorage.getItem("has_rated_app");
+    const hasRated = storage.getItem<string>(STORAGE_KEYS.HAS_RATED_APP);
     if (hasRated === "true") {
       return; // Đã đánh giá thành công, không bao giờ làm phiền nữa
     }
 
-    const lastAskStr = localStorage.getItem("last_ask_rating_time");
+    const lastAskStr = storage.getItem<string>(STORAGE_KEYS.LAST_ASK_RATING_TIME);
     if (lastAskStr) {
       const lastAskTime = parseInt(lastAskStr, 10);
       const oneMonthInMs = 30 * 24 * 60 * 60 * 1000;
@@ -21,13 +22,13 @@ export const requestAppRating = async (onSuccess?: () => void) => {
     await addRating({
       success: () => {
         console.log("Đánh giá thành công!");
-        localStorage.setItem("has_rated_app", "true");
+        storage.setItem(STORAGE_KEYS.HAS_RATED_APP, "true");
         if (onSuccess) onSuccess();
       },
       fail: () => {
         console.log("Người dùng hủy hoặc lỗi");
         // Lưu lại thời điểm hỏi để 1 tháng sau mới hỏi lại
-        localStorage.setItem("last_ask_rating_time", Date.now().toString());
+        storage.setItem(STORAGE_KEYS.LAST_ASK_RATING_TIME, Date.now().toString());
       },
     });
   } catch (error) {

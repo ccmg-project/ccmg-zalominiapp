@@ -5,6 +5,7 @@
 import { useState, useEffect } from "react";
 import viTranslations from "./vi.json";
 import enTranslations from "./en.json";
+import { storage, STORAGE_KEYS } from "@/utils/storage";
 
 type Translations = typeof viTranslations;
 
@@ -27,7 +28,7 @@ export const getCurrentLanguage = (): Language => currentLanguage;
  */
 export const setLanguage = (lang: Language): void => {
   currentLanguage = lang;
-  localStorage.setItem("language", lang);
+  storage.setItem(STORAGE_KEYS.LANGUAGE, lang);
   listeners.forEach((listener) => listener()); // Thông báo cho React re-render
 };
 /**
@@ -74,7 +75,7 @@ export const useTranslation = () => {
  * Load saved language from localStorage
  */
 export const initI18n = (): void => {
-  const savedLang = localStorage.getItem("language") as Language;
+  const savedLang = storage.getItem<Language>(STORAGE_KEYS.LANGUAGE);
   if (savedLang && (savedLang === "vi" || savedLang === "en")) {
     currentLanguage = savedLang;
   }

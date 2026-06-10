@@ -3,6 +3,7 @@ import { atom, useAtom } from "jotai";
 import { bookmarkApi, BookmarkQuestion } from "@/api/bookmarkApi";
 import { invalidateCacheByPattern } from "@/api/client";
 import { useAuth } from "@/contexts";
+import { storage } from "@/utils/storage";
 
 // --- Định nghĩa các Jotai Atoms dùng chung toàn cục ---
 const bookmarksQuestionsAtom = atom<BookmarkQuestion[]>([]);
@@ -45,9 +46,8 @@ export const useBookmarks = (questionId?: string) => {
       try {
         // di chuyển data cũ (migration)
         const storageKey = `bookmarked_questions_${user?.id || "default"}`;
-        const rawLocal = localStorage.getItem(storageKey);
-        if (rawLocal) {
-          const localBookmarks = JSON.parse(rawLocal);
+        const localBookmarks = storage.getItem<any[]>(storageKey);
+        if (localBookmarks) {
           if (Array.isArray(localBookmarks) && localBookmarks.length > 0) {
             const questionIds = localBookmarks
               .map((q: any) => q.questionId)
@@ -59,7 +59,7 @@ export const useBookmarks = (questionId?: string) => {
               console.log("[MIGRATION] Đẩy lên DB thành công!");
             }
             // Xóa dữ liệu local storage sau khi đẩy lên server thành công
-            localStorage.removeItem(storageKey);
+            storage.removeItem(storageKey);
           }
         }
       } catch (migrationError) {
