@@ -4,6 +4,7 @@ import PageHeader from "@/components/common/ui/PageHeader";
 import { useEffect } from "react";
 import { TourService } from "@/services/TourService";
 import { t } from "@/i18n";
+import { storage, STORAGE_KEYS } from "@/utils/storage";
 import { designSystem } from "@/constants/designSystem";
 import { isRealName } from "@/utils/checkRealName";
 
@@ -87,7 +88,7 @@ const Account = () => {
       icon: RiPlayCircleFill,
       onClick: () => {
         // Enable tour mode globally and reset tracking
-        localStorage.setItem("ccmg_tour_enabled", "true");
+        storage.setItem(STORAGE_KEYS.TOUR_ENABLED, "true");
         TourService.reset();
 
         // Navigate to Home so the global tour process triggers

@@ -21,34 +21,34 @@ export class LocalStorageService implements IStorageService {
       storage.setItem(key, value);
     } catch (error) {
       console.error(
-        `❌ Error setting item in localStorage (key: ${key}):`,
+        `❌ Error setting item in storage (key: ${key}):`,
         error,
       );
     }
   }
 
   /**
-   * Xóa một item khỏi localStorage
+   * Xóa một item khỏi storage
    */
   removeItem(key: string): void {
     try {
       storage.removeItem(key);
     } catch (error) {
       console.error(
-        `❌ Error removing item from localStorage (key: ${key}):`,
+        `❌ Error removing item from storage (key: ${key}):`,
         error,
       );
     }
   }
 
   /**
-   * Xóa tất cả items khỏi localStorage
+   * Xóa tất cả items khỏi storage
    */
   clear(): void {
     try {
       storage.clear();
     } catch (error) {
-      console.error("❌ Error clearing localStorage:", error);
+      console.error("❌ Error clearing storage:", error);
     }
   }
 }

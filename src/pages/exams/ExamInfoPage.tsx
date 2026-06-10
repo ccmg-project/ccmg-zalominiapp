@@ -18,6 +18,7 @@ import { useAtomValue } from "jotai";
 import { bannersAtom } from "@/state/bannerState";
 import { useZaloGatekeeper } from "@/hooks/useZaloGatekeeper";
 import { useExamDetail } from "@/hooks/useExamDetail";
+import { storage } from "@/utils/storage";
 
 const ExamInfoPage = () => {
   const { examId } = useParams();
@@ -82,7 +83,7 @@ const ExamInfoPage = () => {
   };
 
   const handleStartFresh = () => {
-    localStorage.removeItem(STORAGE_KEY);
+    storage.removeItem(STORAGE_KEY);
     setHasSavedSession(false);
     requireLink(() => goToQuiz(false));
   };

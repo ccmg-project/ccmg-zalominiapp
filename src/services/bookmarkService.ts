@@ -1,4 +1,5 @@
 import { IHistoryDetailOption } from "@/api/examApi";
+import { storage } from "@/utils/storage";
 
 export interface BookmarkQuestion {
   questionId: string;
@@ -20,8 +21,7 @@ export const bookmarkService = {
   getAll: (userId: string | undefined = "default"): BookmarkQuestion[] => {
     try {
       const storageKey = getStorageKey(userId);
-      const data = localStorage.getItem(storageKey);
-      return data ? JSON.parse(data) : [];
+      return storage.getItem<BookmarkQuestion[]>(storageKey) || [];
     } catch (err) {
       console.error("Lỗi khi đọc bookmarked questions:", err);
       return [];
@@ -44,7 +44,7 @@ export const bookmarkService = {
       const storageKey = getStorageKey(userId);
       const current = bookmarkService.getAll(userId);
       const next = current.filter((q) => q.questionId !== questionId);
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      storage.setItem(storageKey, next);
     } catch (err) {
       console.error("Lỗi khi remove bookmark:", err);
     }
@@ -66,7 +66,7 @@ export const bookmarkService = {
         next = [question, ...current];
       }
       
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      storage.setItem(storageKey, next);
       return !exists; // Trả về trạng thái sau khi toggle
     } catch (err) {
       console.error("Lỗi khi toggle bookmark:", err);
@@ -93,8 +93,8 @@ export const bookmarkService = {
         }
       });
       
-      localStorage.setItem(getStorageKey(targetUserId), JSON.stringify(merged));
-      localStorage.removeItem(getStorageKey("default"));
+      storage.setItem(getStorageKey(targetUserId), merged);
+      storage.removeItem(getStorageKey("default"));
       console.log(`✅ [bookmarkService] Migrated ${guestData.length} items to user ${targetUserId}`);
     } catch (err) {
       console.error("❌ [bookmarkService] Migration failed:", err);
@@ -114,7 +114,7 @@ export const bookmarkService = {
   clearAll: (userId: string | undefined = "default"): void => {
     try {
       const storageKey = getStorageKey(userId);
-      localStorage.removeItem(storageKey);
+      storage.removeItem(storageKey);
     } catch (err) {
       console.error("Lỗi khi clear bookmarked questions:", err);
     }

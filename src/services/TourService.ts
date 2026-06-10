@@ -1,6 +1,7 @@
 import { driver, Driver, Side, Alignment } from "driver.js";
 import "driver.js/dist/driver.css";
 import { t } from "@/i18n";
+import { storage, STORAGE_KEYS } from "@/utils/storage";
 
 const getTourConfig = (page: string) => {
   switch (page) {
@@ -418,7 +419,7 @@ export class TourService {
           !TourService.isProgrammaticShutdown &&
           TourService.instance?.hasNextStep()
         ) {
-          localStorage.removeItem("ccmg_tour_enabled");
+          storage.removeItem(STORAGE_KEYS.TOUR_ENABLED);
         }
         TourService.instance?.destroy();
       },
@@ -434,16 +435,16 @@ export class TourService {
       return;
     }
 
-    const isEnabled = localStorage.getItem("ccmg_tour_enabled") === "true";
+    const isEnabled = storage.getItem(STORAGE_KEYS.TOUR_ENABLED) === "true";
     if (!isEnabled) return; // Disabled for first-time users by default
 
-    const storageKey = `ccmg_tour_completed_${page}`;
-    const isCompleted = localStorage.getItem(storageKey);
+    const storageKey = `${STORAGE_KEYS.TOUR_COMPLETED_PREFIX}${page}`;
+    const isCompleted = storage.getItem(storageKey);
 
     if (!isCompleted) {
       setTimeout(() => {
         this.getInstance(page).drive();
-        localStorage.setItem(storageKey, "true");
+        storage.setItem(storageKey, "true");
       }, 1000); // Delay for page load
     }
   }
@@ -460,7 +461,7 @@ export class TourService {
 
   static reset(page?: string) {
     if (page) {
-      localStorage.removeItem(`ccmg_tour_completed_${page}`);
+      storage.removeItem(`${STORAGE_KEYS.TOUR_COMPLETED_PREFIX}${page}`);
     } else {
       const keys = [
         "home",
@@ -472,7 +473,7 @@ export class TourService {
         "course-selection",
         "course-hub",
       ];
-      keys.forEach((k) => localStorage.removeItem(`ccmg_tour_completed_${k}`));
+      keys.forEach((k) => storage.removeItem(`${STORAGE_KEYS.TOUR_COMPLETED_PREFIX}${k}`));
     }
   }
 }

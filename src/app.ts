@@ -23,7 +23,7 @@ if (!window.APP_CONFIG) {
 }
 
 // Import debug utilities (development only)
-import "@/utils/debugAuth";
+// import "@/utils/debugAuth";
 
 const root = createRoot(document.getElementById("app")!);
 root.render(

@@ -5,6 +5,7 @@ import { wrongQuestionsApi, WrongQuestion } from "@/api/wrongQuestionsApi";
 import { invalidateCacheByPattern } from "@/api/client";
 import { API_ENDPOINTS } from "@/api/endpoints";
 import { useAuth } from "@/contexts";
+import { storage } from "@/utils/storage";
 
 /**
  * Shape tương thích với PracticeQuizView.
@@ -86,9 +87,8 @@ export const useWrongQuestions = () => {
       try {
         // di chuyển data cũ (migration)
         const storageKey = `wrong_questions_${user?.id || "default"}`;
-        const rawLocal = localStorage.getItem(storageKey);
-        if (rawLocal) {
-          const localQuestions = JSON.parse(rawLocal);
+        const localQuestions = storage.getItem<any[]>(storageKey);
+        if (localQuestions) {
           if (Array.isArray(localQuestions) && localQuestions.length > 0) {
             const questionIds = localQuestions
               .map((q: any) => q.questionId)
@@ -103,7 +103,7 @@ export const useWrongQuestions = () => {
               console.log("[MIGRATION] Đẩy lên DB thành công!");
             }
             // Xóa dữ liệu local storage sau khi đẩy lên server thành công
-            localStorage.removeItem(storageKey);
+            storage.removeItem(storageKey);
           }
         }
       } catch (migrationError) {

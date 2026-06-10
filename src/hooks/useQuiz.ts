@@ -4,6 +4,7 @@ import { examApi } from "@/api/examApi";
 import { IExam, IExamResult, IQuestion } from "@/types/Exam";
 import { useAuth } from "@/contexts";
 import { completedExamIdsAtom } from "@/state/userState";
+import { storage, STORAGE_KEYS } from "@/utils/storage";
 
 /**
  * Hook quản lý trạng thái và logic làm bài thi
@@ -30,7 +31,7 @@ export const useQuiz = (
   const [endTime, setEndTime] = useState<number | null>(null);
 
   // Key tĩnh để lưu trữ bộ nhớ đệm
-  const STORAGE_KEY = `exam_session_${user?.id || "guest"}_${examId}`;
+  const STORAGE_KEY = `${STORAGE_KEYS.EXAM_SESSION_PREFIX}${user?.id || "guest"}_${examId}`;
 
   const [hasSavedSession, setHasSavedSession] = useState(false);
   const [isResumed, setIsResumed] = useState(false);
@@ -63,10 +64,10 @@ export const useQuiz = (
         lastUpdated: Date.now(),
       };
 
-      // Đẩy việc ghi LocalStorage sang luồng riêng qua setTimeout để không chặn UI Thread làm giật màn hình
+      // Đẩy việc ghi storage sang luồng riêng qua setTimeout để không chặn UI Thread làm giật màn hình
       setTimeout(() => {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionData));
+          storage.setItem(STORAGE_KEY, sessionData);
         } catch (e) {
           console.error("Failed to save quiz session:", e);
         }
@@ -87,7 +88,7 @@ export const useQuiz = (
    * Xóa phiên làm bài lưu tạm
    */
   const clearSavedSession = useCallback(() => {
-    localStorage.removeItem(STORAGE_KEY);
+    storage.removeItem(STORAGE_KEY);
     setHasSavedSession(false);
     setIsResumed(true); // Allow fresh auto-saving
   }, [STORAGE_KEY]);
@@ -97,10 +98,8 @@ export const useQuiz = (
     flaggedQuestions: string[];
   } => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved || !exam) return { lastIndex: 0, flaggedQuestions: [] };
-
-      const sessionData = JSON.parse(saved);
+      const sessionData = storage.getItem<any>(STORAGE_KEY);
+      if (!sessionData || !exam) return { lastIndex: 0, flaggedQuestions: [] };
 
       // Khôi phục thứ tự chọn và thứ tự đáp án ABCD
       const idToQuestion = new Map(
@@ -137,7 +136,7 @@ export const useQuiz = (
         console.warn(
           "⚠️ Phát hiện sai lệch câu hỏi giữa LocalStorage và Backend (do đề thi mới cập nhật). Đang làm mới...",
         );
-        localStorage.removeItem(STORAGE_KEY);
+        storage.removeItem(STORAGE_KEY);
         return { lastIndex: 0, flaggedQuestions: [] };
       }
 
@@ -175,11 +174,10 @@ export const useQuiz = (
           setExam(data);
 
           // Kiểm tra xem có bài làm dở không
-          const saved = localStorage.getItem(STORAGE_KEY);
+          const sessionData = storage.getItem<any>(STORAGE_KEY);
           let restored = false;
-          if (saved) {
+          if (sessionData) {
             try {
-              const sessionData = JSON.parse(saved);
               const isFresh = Date.now() - sessionData.lastUpdated < 86400000;
               if (isFresh) {
                 setHasSavedSession(true);
@@ -225,7 +223,7 @@ export const useQuiz = (
                     console.warn(
                       "⚠️ Phát hiện sai lệch số lượng câu hỏi (do đề thi mới cập nhật). Tự động xóa phiên làm dở cũ.",
                     );
-                    localStorage.removeItem(STORAGE_KEY);
+                    storage.removeItem(STORAGE_KEY);
                     setHasSavedSession(false);
                     setIsResumed(true);
                   }
@@ -233,11 +231,11 @@ export const useQuiz = (
                   setIsResumed(false);
                 }
               } else {
-                localStorage.removeItem(STORAGE_KEY);
+                storage.removeItem(STORAGE_KEY);
                 setIsResumed(true);
               }
             } catch (e) {
-              localStorage.removeItem(STORAGE_KEY);
+              storage.removeItem(STORAGE_KEY);
               setIsResumed(true);
             }
           } else {
