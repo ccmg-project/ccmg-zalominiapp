@@ -13,7 +13,7 @@ interface QuestionReviewSheetProps {
   answers: Record<string, string>;
   onSelectQuestion: (index: number) => void;
   // History mode props
-  mode?: "quiz" | "history";
+  mode?: "quiz" | "history" | "practice";
   correctAnswers?: Record<string, string>;
   currentIndex?: number;
   bookmarkedIds?: string[];
@@ -204,6 +204,7 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> =
                           const isSelected = selectedAnswer === opt;
                           const isCorrect = correctAnswer === opt;
                           const isHistory = mode === "history";
+                          const isPractice = mode === "practice";
 
                           let circleStatusClass = "bg-[#C8D9E6] text-[#1F2937]";
 
@@ -217,6 +218,23 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> =
                             } else {
                               circleStatusClass =
                                 "bg-white bg-opacity-50 text-black";
+                            }
+                          } else if (isPractice) {
+                            // Trong chế độ luyện tập, chỉ hiển thị đáp án đúng/sai khi câu hỏi đã được làm
+                            if (!isUnanswered) {
+                              if (isSelected) {
+                                circleStatusClass = isCorrect
+                                  ? "bg-green-500 text-white"
+                                  : "bg-red-500 text-white";
+                              } else if (isCorrect) {
+                                circleStatusClass = "bg-green-600 text-white";
+                              } else {
+                                circleStatusClass =
+                                  "bg-white bg-opacity-50 text-[#1F2937]";
+                              }
+                            } else if (isSelected) {
+                              circleStatusClass =
+                                "bg-[#1E3A8A] text-white shadow-sm";
                             }
                           } else if (isSelected) {
                             circleStatusClass =

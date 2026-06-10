@@ -6,9 +6,10 @@ import {
   Explanation,
   CustomModal,
   PhoneRequestModal2,
+  NavigateActions,
+  QuestionReviewSheet,
 } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
-import { CustomButton } from "@/components/drawer";
 
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
@@ -16,8 +17,6 @@ import { IQuestion } from "@/types/Exam";
 import {
   RiLightbulbLine,
   RiEyeOffLine,
-  RiVolumeUpLine,
-  RiVolumeMuteLine,
 } from "@remixicon/react";
 import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
 import AdModal from "./AdModal";
@@ -27,6 +26,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
 import { useAudioMode } from "@/hooks/useAudioMode";
 import { useAudioSequence } from "@/hooks/useAudioSequence";
+import { useBookmarks } from "@/hooks/useBookmarks";
 
 interface PracticeQuizViewProps {
   questions: PracticeQuestion[];
@@ -43,7 +43,6 @@ interface PracticeQuizViewProps {
   rightHeaderContent?:
     | React.ReactNode
     | ((currentQuestion: any) => React.ReactNode);
-  renderQuestionCardRight?: (currentQuestion: any) => React.ReactNode;
 }
 
 interface PracticeQuizSlideProps {
@@ -57,7 +56,6 @@ interface PracticeQuizSlideProps {
   currentAnswerOptions: any[];
   onOptionClick: (key: string) => void;
   onExplanationClick: () => void;
-  renderQuestionCardRight?: (currentQuestion: any) => React.ReactNode;
   isMuted: boolean;
   onToggleMute: () => void;
 }
@@ -75,7 +73,6 @@ const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(
     currentAnswerOptions,
     onOptionClick,
     onExplanationClick,
-    renderQuestionCardRight,
     isMuted,
     onToggleMute,
   }) => {
@@ -111,10 +108,13 @@ const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(
       options: currentAnswerOptions,
     });
 
+    // Cập nhật UI chọn đáp án trước, trì hoãn dừng audio sang tick sau để không block render của React
     const handleSelectAnswer = React.useCallback(
       (key: string) => {
-        stopAll();
         onOptionClick(key);
+        setTimeout(() => {
+          stopAll();
+        }, 0);
       },
       [onOptionClick, stopAll],
     );
@@ -132,11 +132,6 @@ const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(
           onTogglePlayItem={handleTogglePlayItem}
           isPlayingAll={isPlayingAll}
           onTogglePlayAll={handleTogglePlayAll}
-          rightContent={
-            <Box className="flex items-center gap-2">
-              {renderQuestionCardRight && renderQuestionCardRight(question)}
-            </Box>
-          }
           bottomActions={
             question.explanation && (
               <button
@@ -179,8 +174,8 @@ const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(
             options={currentAnswerOptions}
             selectedAnswer={qSelectedOption || undefined}
             onSelectAnswer={handleSelectAnswer}
-            showResults={!qIsAnswering}
-            disabled={!qIsAnswering}
+            showResults={!!qSelectedOption}
+            disabled={!!qSelectedOption}
             questionId={question.originalQuestionId || question.questionId}
             isActive={isCurrent}
             isMuted={isMuted}
@@ -207,7 +202,6 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   finishButtonText,
   continueButtonText,
   rightHeaderContent,
-  renderQuestionCardRight,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const { isMuted, toggleMute } = useAudioMode();
@@ -238,7 +232,45 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   const isProcessingRef = React.useRef(false);
 
   const currentQ = questions[currentIndex];
-  const isAnswering = currentQ ? !answeredStatus[currentQ.questionId] : true;
+
+  // Quản lý trạng thái xem bảng tổng quan và theo dõi câu đã xem
+  const [showReview, setShowReview] = useState(false);
+  const [viewedIds, setViewedIds] = useState<Record<string, boolean>>({});
+
+  // Quản lý bookmark qua hook dùng chung toàn cục (Jotai)
+  const { isBookmarked, toggleBookmark, allBookmarks } = useBookmarks(
+    currentQ?.questionId || ""
+  );
+
+  // Danh sách ID câu đã đánh dấu để truyền vào QuestionReviewSheet
+  const bookmarkedIds = useMemo(
+    () => (allBookmarks ? allBookmarks.map((b) => b.questionId) : []),
+    [allBookmarks]
+  );
+
+  // Memoize danh sách câu hỏi cho bảng xem lại để tránh map lại trên mỗi lượt render
+  const mappedQuestionsForReview = useMemo(() => {
+    return questions.map((q) => ({
+      id: q.questionId,
+      content: q.content,
+      answers: q.options.reduce(
+        (acc, opt) => ({ ...acc, [opt.key]: opt.text }),
+        {} as any
+      ),
+      correctIndex: q.options.find((opt) => opt.isCorrect)?.key || "",
+    }));
+  }, [questions]);
+
+  // Memoize đáp án đúng của từng câu hỏi để truyền vào QuestionReviewSheet
+  const correctAnswers = useMemo(() => {
+    return questions.reduce((acc, q) => {
+      const correctOpt = q.options.find((opt) => opt.isCorrect);
+      if (correctOpt) {
+        acc[q.questionId] = correctOpt.key;
+      }
+      return acc;
+    }, {} as Record<string, string>);
+  }, [questions]);
 
   const allAnswerOptions = useMemo(() => {
     return questions.map((q) => {
@@ -268,24 +300,22 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
     });
   }, [questions]);
 
-  const handleOptionClick = (key: string) => {
+  // Lưu trữ answeredStatus trong ref để tránh re-create callback handleOptionClick khi answeredStatus thay đổi
+  const answeredStatusRef = React.useRef(answeredStatus);
+  useEffect(() => {
+    answeredStatusRef.current = answeredStatus;
+  }, [answeredStatus]);
+
+  // useCallback để React.memo của PracticeQuizSlide hoạt động đúng, tránh re-render toàn bộ slides
+  const handleOptionClick = useCallback((key: string) => {
     const qId = currentQ?.questionId;
-    console.log("🎯 handleOptionClick:", {
-      qId,
-      key,
-      isAnswering,
-      isProcessing: isProcessingRef.current,
-    });
-    if (!qId || !isAnswering || isProcessingRef.current) return;
+    if (!qId || answeredStatusRef.current[qId] || isProcessingRef.current) return;
     isProcessingRef.current = true;
 
     setSelectedAnswers((prev) => ({ ...prev, [qId]: key }));
 
     setTimeout(() => {
-      setAnsweredStatus((prev) => {
-        console.log("💾 Cập nhật answeredStatus cho:", qId);
-        return { ...prev, [qId]: true };
-      });
+      setAnsweredStatus((prev) => ({ ...prev, [qId]: true }));
       isProcessingRef.current = false;
 
       const option = currentQ?.options?.find(
@@ -295,27 +325,28 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
         onAnswerCorrect(qId, key);
       }
     }, 50);
-  };
+  }, [currentQ, onAnswerCorrect]);
 
-  const handleExplanationClickInternal = () => {
+  // Bọc bằng useCallback để giữ reference ổn định cho slide con
+  const handleExplanationClickInternal = useCallback(() => {
     if (currentQ) {
       handleExplanationClick(currentQ.questionId);
     }
-  };
+  }, [currentQ, handleExplanationClick]);
+
+  // Callback quay về câu hỏi trước
+  const handlePrev = useCallback(() => {
+    if (currentIndex > 0 && swiperInstance) {
+      swiperInstance.allowTouchMove = true;
+      swiperInstance.slidePrev();
+    }
+  }, [currentIndex, swiperInstance]);
 
   const handleNext = useCallback(() => {
-    console.log("➡️ handleNext click:", {
-      currentIndex,
-      swiperActiveIndex: swiperInstance?.activeIndex,
-      hasSwiper: !!swiperInstance,
-    });
     if (currentIndex < questions.length - 1) {
       if (swiperInstance) {
-        // Mở khóa tạm thời allowTouchMove trước khi slide để tránh webview Zalo bị freeze
         swiperInstance.allowTouchMove = true;
         swiperInstance.slideNext();
-      } else {
-        console.warn("⚠️ SwiperInstance is null!");
       }
     } else {
       setShowCompleteModal(true);
@@ -329,13 +360,67 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
     }, 0);
   }, []);
 
-  // Cập nhật allowTouchMove trực tiếp thông qua API của Swiper instance để tránh lỗi re-mount của React Swiper
+  // Mở/đóng bảng tổng quan câu hỏi
+  const handleReview = useCallback(() => setShowReview(true), []);
+  const handleReviewClose = useCallback(() => setShowReview(false), []);
+
+  // Nhảy tới câu hỏi cụ thể từ bảng tổng quan
+  const handleReviewItemClick = useCallback(
+    (index: number) => {
+      setShowReview(false);
+      setCurrentIndex(index);
+      swiperInstance?.slideTo(index);
+    },
+    [swiperInstance]
+  );
+
+  // Toggle bookmark từ bảng tổng quan
+  const handleSheetBookmarkToggle = useCallback(
+    (index: number) => {
+      const q = questions[index];
+      if (!q) return;
+      toggleBookmark({
+        questionId: q.questionId,
+        content: q.content,
+        options: q.options.map((opt) => ({
+          key: opt.key,
+          text: opt.text,
+          isCorrect: opt.isCorrect,
+        })),
+        explanation: q.explanation || "",
+        addedAt: Date.now(),
+      });
+    },
+    [questions, toggleBookmark]
+  );
+
+  // Toggle bookmark câu hỏi hiện tại từ NavigateActions
+  const handleBookmarkToggle = useCallback(() => {
+    if (!currentQ) return;
+    toggleBookmark({
+      questionId: currentQ.questionId,
+      content: currentQ.content,
+      options: currentQ.options.map((opt) => ({
+        key: opt.key,
+        text: opt.text,
+        isCorrect: opt.isCorrect,
+      })),
+      explanation: currentQ.explanation || "",
+      addedAt: Date.now(),
+    });
+  }, [currentQ, toggleBookmark]);
+
+  // Cập nhật danh sách câu đã xem để QuestionReviewSheet hiển thị đúng màu
   useEffect(() => {
-    if (swiperInstance) {
-      console.log("🔄 Cấu hình swiper.allowTouchMove =", !isAnswering);
-      swiperInstance.allowTouchMove = !isAnswering;
-    }
-  }, [swiperInstance, isAnswering]);
+    if (!questions.length) return;
+    setViewedIds((prev) => {
+      const next = { ...prev };
+      Object.keys(selectedAnswers).forEach((id) => { next[id] = true; });
+      const currentId = questions[currentIndex]?.questionId;
+      if (currentId) next[currentId] = true;
+      return next;
+    });
+  }, [currentIndex, questions, selectedAnswers]);
 
   if (!currentQ) return null;
 
@@ -398,12 +483,23 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
           observeParents={true}
         >
           {questions.map((q, index) => {
+            const isCurrent = currentIndex === index;
+            const isNear = Math.abs(currentIndex - index) <= 1;
+
+            // Chỉ render PracticeQuizSlide cho các slide liền kề phục vụ việc vuốt, tránh render 40 slide cùng lúc gây chậm
+            if (!isNear) {
+              return (
+                <SwiperSlide key={q.questionId} className="h-full">
+                  <Box className="h-full bg-white" />
+                </SwiperSlide>
+              );
+            }
+
             const currentAnswerOptions = allAnswerOptions[index];
             const qId = q.questionId;
             const qIsAnswering = !answeredStatus[qId];
             const qSelectedOption = selectedAnswers[qId] || null;
             const isExplanationUnlocked = unlockedExplanations.includes(qId);
-            const isCurrent = currentIndex === index;
 
             return (
               <SwiperSlide key={qId} className="h-full">
@@ -418,7 +514,6 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
                   currentAnswerOptions={currentAnswerOptions}
                   onOptionClick={handleOptionClick}
                   onExplanationClick={handleExplanationClickInternal}
-                  renderQuestionCardRight={renderQuestionCardRight}
                   isMuted={isCurrent ? isMuted : true}
                   onToggleMute={toggleMute}
                 />
@@ -428,45 +523,33 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
         </Swiper>
       </Box>
 
-      {/* Footer Next Button */}
-      <Box
-        className="fixed bottom-0 left-0 right-0 p-4 z-50 flex items-center gap-3"
-        style={{
-          backgroundColor: designSystem.colors.background.primary,
-          borderTop: `1px solid ${designSystem.colors.gray[200]}`,
-          boxShadow: "0 -4px 12px rgba(0,0,0,0.05)",
-          paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
-          zIndex: 99,
-        }}
-      >
-        <button
-          onClick={toggleMute}
-          className="flex items-center justify-center w-11 h-11 rounded-xl transition-transform active:scale-90 border shrink-0"
-          style={{
-            backgroundColor: isMuted
-              ? "#FEE2E2"
-              : designSystem.colors.brand.accent,
-            borderColor: isMuted ? "#FCA5A5" : "transparent",
-            color: isMuted ? "#EF4444" : designSystem.colors.brand.primary,
-          }}
-        >
-          {isMuted ? (
-            <RiVolumeMuteLine size={20} />
-          ) : (
-            <RiVolumeUpLine size={20} />
-          )}
-        </button>
-        <CustomButton
-          label={
-            currentIndex < questions.length - 1
-              ? continueButtonText || t("common.continue")
-              : finishButtonText || t("common.finish")
-          }
-          onClick={handleNext}
-          disabled={isAnswering}
-          className="flex-1 !rounded-xl !h-11 !text-base"
-        />
-      </Box>
+      {/* Thanh công cụ Footer điều hướng dùng chung */}
+      <NavigateActions
+        onPrev={handlePrev}
+        onNext={handleNext}
+        onReview={handleReview}
+        onBookmark={handleBookmarkToggle}
+        isBookmarked={isBookmarked}
+        isFirst={currentIndex === 0}
+        isLast={false}
+        isMuted={isMuted}
+        onToggleMute={toggleMute}
+      />
+
+      {/* Bảng xem lại danh sách câu hỏi */}
+      <QuestionReviewSheet
+        visible={showReview}
+        onClose={handleReviewClose}
+        questions={mappedQuestionsForReview}
+        answers={selectedAnswers}
+        correctAnswers={correctAnswers}
+        mode="practice"
+        currentIndex={currentIndex}
+        onSelectQuestion={handleReviewItemClick}
+        bookmarkedIds={bookmarkedIds}
+        onToggleBookmark={handleSheetBookmarkToggle}
+        viewedIds={viewedIds}
+      />
 
       {/* Quit Modal */}
       <CustomModal

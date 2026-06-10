@@ -122,7 +122,7 @@ const PraticeCourseQuizPage = () => {
       onQuit={() => navigate(`/courses/${courseIndex}`)}
       onFinish={() => navigate(`/courses/${courseIndex}`)}
       quitTitle={t("common.quitTitle")}
-      quitDesc={t("common.quitDesc")}
+      quitDesc={t("common.quitCoursePracticeDesc")}
       completeTitle={t("common.completeTitle")}
       completeAlert={t("common.completeAlert")}
       continueButtonText={t("common.continue")}

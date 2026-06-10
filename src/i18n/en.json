@@ -40,6 +40,7 @@
     "practice": "Practice",
     "quitTitle": "End practice?",
     "quitDesc": "Your progress will not be lost. You can return anytime.",
+    "quitCoursePracticeDesc": "The current practice results will not be saved. Are you sure you want to exit?",
     "quitConfirm": "End",
     "completeTitle": "Complete",
     "completeAlert": "You have completed the practice!",
