@@ -2,7 +2,6 @@ import React, { useState, useCallback, useEffect, useRef } from "react";
 import { Page, Box, Text, Button } from "zmp-ui";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
-import type { Swiper as SwiperType } from "swiper";
 import { useQuiz } from "@/hooks/useQuiz";
 import { IQuestion } from "@/types/Exam";
 import { QuizHeader, QuizModal, TImer } from "@/components/exams";
@@ -20,6 +19,7 @@ import { checkHasCrossReference } from "@/utils/quizHelpers";
 import { useAuth } from "@/contexts";
 import { useAudioMode } from "@/hooks/useAudioMode";
 import { useAudioSequence } from "@/hooks/useAudioSequence";
+import { useSwiperNavigation } from "@/hooks/useSwiperNavigation";
 
 interface QuizQuestionSlideProps {
   question: IQuestion;
@@ -42,7 +42,6 @@ const QuizQuestionSlide: React.FC<QuizQuestionSlideProps> = React.memo(
     onSelectAnswer,
     isFinished,
     isMuted,
-    onToggleMute,
   }) => {
     // Chỉ tính toán lại các option khi dữ liệu câu hỏi thay đổi
     const answerOptions = React.useMemo(() => {
@@ -161,43 +160,47 @@ const QuizPage: React.FC = () => {
     saveSession,
   } = useQuiz(examId || "", courseId, isResume);
 
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => {
-    if (isResume) {
-      try {
-        const STORAGE_KEY = `exam_session_${user?.id || "guest"}_${examId}`;
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const sessionData = JSON.parse(saved);
-          return sessionData.lastQuestionIndex ?? 0;
+  const {
+    currentIndex: currentQuestionIndex,
+    swiperInstance,
+    setSwiperInstance,
+    handlePrev,
+    handleNext,
+    handleSlideChange,
+    handleJumpTo,
+    isFirst: isFirstQuestion,
+    isLast: isLastQuestion,
+  } = useSwiperNavigation(
+    questions ? questions.length : 0,
+    undefined,
+    () => {
+      if (isResume) {
+        try {
+          const STORAGE_KEY = `exam_session_${user?.id || "guest"}_${examId}`;
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const sessionData = JSON.parse(saved);
+            return sessionData.lastQuestionIndex ?? 0;
+          }
+        } catch (e) {
+          console.error("Failed to read lastIndex synchronously:", e);
         }
-      } catch (e) {
-        console.error("Failed to read lastIndex synchronously:", e);
       }
+      return 0;
     }
-    return 0;
-  });
+  );
+
   const [showReview, setShowReview] = useState(false);
-  const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
   const [viewedIds, setViewedIds] = useState<Record<string, boolean>>({});
 
-  // Cập nhật danh sách câu hỏi đã xem (Prudential style)
+  // Cập nhật danh sách câu hỏi đã xem
   useEffect(() => {
-    if (questions && questions.length > 0) {
-      setViewedIds((prev) => {
-        const next = { ...prev };
-        // 1. Tự động đánh dấu tất cả các câu đã có đáp án là đã xem
-        Object.keys(answers).forEach((id) => {
-          next[id] = true;
-        });
-        // 2. Đánh dấu câu hiện tại là đã xem
-        const currentId = questions[currentQuestionIndex]?.id;
-        if (currentId && !next[currentId]) {
-          next[currentId] = true;
-        }
-        return next;
-      });
+    if (!questions || questions.length === 0) return;
+    const currentId = questions[currentQuestionIndex]?.id;
+    if (currentId) {
+      setViewedIds((prev) => prev[currentId] ? prev : { ...prev, [currentId]: true });
     }
-  }, [currentQuestionIndex, questions, answers]);
+  }, [currentQuestionIndex, questions]);
 
   const currentQuestion = questions
     ? questions[currentQuestionIndex]
@@ -207,16 +210,17 @@ const QuizPage: React.FC = () => {
     currentQuestion?.id || "",
   );
 
-  // Lấy danh sách ID các câu đã đánh dấu để truyền vào sheet (Memoize để tránh re-render)
+  // Lấy danh sách ID các câu đã đánh dấu để truyền vào sheet
   const bookmarkedIds = React.useMemo(() => {
     return allBookmarks ? allBookmarks.map((b: any) => b.questionId) : [];
   }, [allBookmarks]);
 
-  // Toggle bookmark từ bên trong sheet (Memoize để tránh truyền hàm mới gây re-render)
-  const handleSheetBookmarkToggle = React.useCallback(
+  // Hàm dùng chung để toggle bookmark của câu hỏi theo index
+  const handleToggleBookmarkByIndex = React.useCallback(
     (index: number) => {
       if (!questions) return;
       const q = questions[index];
+      if (!q) return;
       toggleBookmark({
         questionId: q.id,
         content: q.content,
@@ -249,38 +253,13 @@ const QuizPage: React.FC = () => {
     [questions, toggleBookmark],
   );
 
-  // Lưu bookmark câu hỏi hiện tại
-  const handleBookmarkToggle = () => {
-    if (!currentQuestion) return;
-    toggleBookmark({
-      questionId: currentQuestion.id,
-      content: currentQuestion.content,
-      options: [
-        {
-          key: "A",
-          text: (currentQuestion.answers as any).A,
-          isCorrect: currentQuestion.correctIndex === "A",
-        },
-        {
-          key: "B",
-          text: (currentQuestion.answers as any).B,
-          isCorrect: currentQuestion.correctIndex === "B",
-        },
-        {
-          key: "C",
-          text: (currentQuestion.answers as any).C,
-          isCorrect: currentQuestion.correctIndex === "C",
-        },
-        {
-          key: "D",
-          text: (currentQuestion.answers as any).D,
-          isCorrect: currentQuestion.correctIndex === "D",
-        },
-      ].filter((opt) => opt.text),
-      explanation: currentQuestion.explanation || "",
-      addedAt: Date.now(),
-    });
-  };
+  // Toggle bookmark từ bên trong sheet
+  const handleSheetBookmarkToggle = handleToggleBookmarkByIndex;
+
+  // Lưu bookmark câu hỏi hiện tại với useCallback để tránh re-render NavigateActions
+  const handleBookmarkToggle = React.useCallback(() => {
+    handleToggleBookmarkByIndex(currentQuestionIndex);
+  }, [currentQuestionIndex, handleToggleBookmarkByIndex]);
 
   // Trạng thái các Modal
   const [modalType, setModalType] = useState<
@@ -364,34 +343,13 @@ const QuizPage: React.FC = () => {
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
 
-  const isLastQuestion = questions
-    ? currentQuestionIndex === questions.length - 1
-    : false;
-  const isFirstQuestion = currentQuestionIndex === 0;
-
-  // Điều hướng câu hỏi qua Swiper
-  const handleNext = () => {
-    if (!isLastQuestion) swiperInstance?.slideNext();
-  };
-
-  const handlePrev = () => {
-    if (!isFirstQuestion) swiperInstance?.slidePrev();
-  };
-
-  // Khi Swiper chuyển slide → đồng bộ state (trì hoãn re-render để tránh lag animation)
-  const handleSlideChange = (s: SwiperType) => {
-    setTimeout(() => {
-      setCurrentQuestionIndex(s.activeIndex);
-    }, 0);
-  };
-
   // Khi QuestionReviewSheet chọn câu → jump thẳng tới slide
   const handleSelectQuestion = useCallback(
     (index: number) => {
-      setCurrentQuestionIndex(index);
-      swiperInstance?.slideTo(index);
+      handleJumpTo(index);
+      setShowReview(false);
     },
-    [swiperInstance],
+    [handleJumpTo],
   );
 
   const handleReviewClose = useCallback(() => setShowReview(false), []);
@@ -483,20 +441,34 @@ const QuizPage: React.FC = () => {
           observer={true}
           observeParents={true}
         >
-          {questions.map((q, index) => (
-            <SwiperSlide key={q.id} className="h-full">
-              <QuizQuestionSlide
-                question={q}
-                index={index}
-                isActive={index === currentQuestionIndex}
-                selectedAnswer={answers[q.id]}
-                onSelectAnswer={selectAnswer}
-                isFinished={isFinished}
-                isMuted={index === currentQuestionIndex ? isMuted : true}
-                onToggleMute={toggleMute}
-              />
-            </SwiperSlide>
-          ))}
+          {questions.map((q, index) => {
+            const isActive = index === currentQuestionIndex;
+            const isNear = Math.abs(currentQuestionIndex - index) <= 1;
+
+            // Chỉ render slide cho các slide liền kề phục vụ việc vuốt, tránh render 40 slide cùng lúc gây chậm
+            if (!isNear) {
+              return (
+                <SwiperSlide key={q.id} className="h-full">
+                  <Box className="h-full bg-white" />
+                </SwiperSlide>
+              );
+            }
+
+            return (
+              <SwiperSlide key={q.id} className="h-full">
+                <QuizQuestionSlide
+                  question={q}
+                  index={index}
+                  isActive={isActive}
+                  selectedAnswer={answers[q.id]}
+                  onSelectAnswer={selectAnswer}
+                  isFinished={isFinished}
+                  isMuted={isActive ? isMuted : true}
+                  onToggleMute={toggleMute}
+                />
+              </SwiperSlide>
+            );
+          })}
         </Swiper>
       </Box>
 

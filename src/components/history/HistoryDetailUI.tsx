@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Page, Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 
@@ -11,6 +11,7 @@ import { useAudioMode } from "@/hooks/useAudioMode";
 import { useAudioSequence } from "@/hooks/useAudioSequence";
 import { getHistoryOptionStyles } from "@/utils/historyUtils";
 import { checkHasCrossReference } from "@/utils/quizHelpers";
+import { useSwiperNavigation } from "@/hooks/useSwiperNavigation";
 
 import { IExamHistoryDetailData, IHistoryDetailOption } from "@/api/examApi";
 import {
@@ -51,7 +52,6 @@ const HistoryQuestionSlide: React.FC<HistoryQuestionSlideProps> = React.memo(({
   showExplanation,
   handleExplanationClick,
   answerOptions,
-  onToggleMute,
 }) => {
   const {
     playingState,
@@ -77,7 +77,6 @@ const HistoryQuestionSlide: React.FC<HistoryQuestionSlideProps> = React.memo(({
           question={question}
           isActive={isCurrent}
           isMuted={isMuted}
-          onToggleMute={onToggleMute}
           playingState={playingState}
           loadingKey={loadingKey}
           onTogglePlayItem={handleTogglePlayItem}
@@ -142,9 +141,7 @@ interface HistoryDetailUIProps {
 
 export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const navigate = useNavigate();
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [sheetVisible, setSheetVisible] = useState(false);
-  const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
 
   // Khởi tạo hook mute audio
   const { isMuted, toggleMute } = useAudioMode();
@@ -167,9 +164,20 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const { sortedDetails, questions, answers, correctAnswers } =
     useHistoryQuizData(data);
 
+  const {
+    currentIndex,
+    setCurrentIndex,
+    swiperInstance,
+    setSwiperInstance,
+    handlePrev,
+    handleNext,
+    handleSlideChange,
+    handleJumpTo,
+  } = useSwiperNavigation(sortedDetails.length);
+
   useEffect(() => {
     setShowExplanation(false);
-  }, [currentIndex]);
+  }, [currentIndex, setShowExplanation]);
 
   if (sortedDetails.length === 0) {
     return (
@@ -204,11 +212,10 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
   const currentQ = sortedDetails[currentIndex];
   const currentQuestionId = currentQ?.questionId || "";
 
-  const handleNext = () => swiperInstance?.slideNext();
-  const handlePrev = () => swiperInstance?.slidePrev();
+
 
   // Tối ưu hiệu năng: tính toán sẵn answer options cho toàn bộ các slide
-  const allAnswerOptions = React.useMemo(() => {
+  const allAnswerOptions = useMemo(() => {
     return sortedDetails.map((q) => {
       const hasCrossReference = checkHasCrossReference(
         q.options.map((opt) => opt.text),
@@ -247,6 +254,8 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
     });
   }, [sortedDetails]);
 
+
+
   const showVersionWarning =
     data.totalQuestions && sortedDetails.length < data.totalQuestions;
 
@@ -276,12 +285,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
           className="h-full"
           onSwiper={setSwiperInstance}
           initialSlide={currentIndex}
-          onSlideChange={(s) => {
-            // Defer React re-render ra khỏi luồng animation của Swiper để chống khựng
-            setTimeout(() => {
-              setCurrentIndex(s.activeIndex);
-            }, 0);
-          }}
+          onSlideChange={handleSlideChange}
           spaceBetween={12}
           slidesPerView={1}
           observer={true}
@@ -291,6 +295,16 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
             const qId = q.questionId;
             const isUnlocked = unlockedExplanations.includes(qId);
             const isCurrent = currentIndex === index;
+            const isNear = Math.abs(currentIndex - index) <= 1;
+
+            // Chỉ render slide cho các slide liền kề phục vụ việc vuốt, tránh render 40 slide cùng lúc gây chậm
+            if (!isNear) {
+              return (
+                <SwiperSlide key={qId} className="h-full">
+                  <Box className="h-full bg-white" />
+                </SwiperSlide>
+              );
+            }
 
             return (
               <SwiperSlide key={qId} className="h-full">
@@ -333,8 +347,7 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
         correctAnswers={correctAnswers}
         currentIndex={currentIndex}
         onSelectQuestion={(index) => {
-          setCurrentIndex(index);
-          swiperInstance?.slideTo(index);
+          handleJumpTo(index);
           setSheetVisible(false);
         }}
         mode="history"

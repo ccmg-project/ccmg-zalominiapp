@@ -26,22 +26,20 @@ const MuteButton: React.FC<MuteButtonProps> = React.memo(
     iconSize = 16,
     title = "",
   }) => {
-    // Nếu ở trạng thái tắt tiếng, ẩn nút hoàn toàn
-    if (isMuted) {
-      return <button className="invisible transition-none" aria-hidden="true" />;
-    }
-
     return (
       <button
         type="button"
         onClick={onClick}
-        disabled={isLoading}
+        disabled={isLoading || isMuted}
         title={title}
         className={`flex items-center justify-center w-8 h-8 rounded-full border shadow-sm transition-all active:scale-90 ${
           isPlaying
             ? "bg-amber-100 text-amber-600 border-amber-200"
             : "bg-blue-50 text-blue-500 border-blue-100"
-        } ${isLoading ? "opacity-60 cursor-not-allowed" : ""} ${className}`}
+        } ${isLoading ? "opacity-60 cursor-not-allowed" : ""} ${
+          isMuted ? "invisible pointer-events-none" : ""
+        } ${className}`}
+        aria-hidden={isMuted ? "true" : undefined}
       >
         {isLoading ? (
           <RiLoader4Line size={iconSize} className="animate-spin" />
