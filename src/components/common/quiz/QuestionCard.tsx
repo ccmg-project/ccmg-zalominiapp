@@ -4,7 +4,7 @@ import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import { useParseText } from "@/hooks/useParseText";
 import { IQuestion } from "@/types/Exam";
-import MuteButton from "./MuteButton";
+import MuteButton from "@/components/common/quiz/MuteButton";
 
 export interface QuestionCardProps {
   content: string;

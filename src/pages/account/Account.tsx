@@ -1,5 +1,5 @@
 import { Page, Box, Text } from "zmp-ui";
-import PageHeader from "@/components/common/PageHeader";
+import PageHeader from "@/components/common/ui/PageHeader";
 
 import { useEffect } from "react";
 import { TourService } from "@/services/TourService";
@@ -118,7 +118,6 @@ const Account = () => {
         className="flex-1 overflow-y-auto pb-20 no-scrollbar"
         style={{ backgroundColor: designSystem.colors.brand.background }}
       >
-
         {/* User Profile */}
         <Box id="tour-account-profile">
           <UserInfo

@@ -1,10 +1,9 @@
-
 import React from "react";
 import { Box, Text } from "zmp-ui";
-import { CustomButton } from "../drawer";
+import { CustomButton } from "@/components/common";
 import { t } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
-import { RiTimerLine   } from "@remixicon/react";
+import { RiTimerLine } from "@remixicon/react";
 
 interface TImerProps {
   minutes: number;

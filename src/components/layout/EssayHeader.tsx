@@ -1,9 +1,9 @@
 import React from "react";
 import { Box } from "zmp-ui";
 import { EssayGroup } from "@/types/Essay";
-import PageHeader from "@/components/common/PageHeader";
-import TabBar, { TabItem } from "@/components/common/TabBar";
-import SearchBar from "@/components/common/SearchBar";
+import PageHeader from "@/components/common/ui/PageHeader";
+import TabBar, { TabItem } from "@/components/common/ui/TabBar";
+import SearchBar from "@/components/common/ui/SearchBar";
 import { t } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
 
@@ -22,7 +22,7 @@ const EssayHeader: React.FC<EssayHeaderProps> = ({
   activeTab,
   onTabChange,
   showBack = false,
-  onBack
+  onBack,
 }) => {
   const tabs: TabItem<EssayGroup>[] = [
     { key: "Kiến thức cơ sở", label: t("essay.tabs.basic") },

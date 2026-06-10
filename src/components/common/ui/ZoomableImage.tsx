@@ -1,6 +1,6 @@
 import React, { CSSProperties } from "react";
 import { useImageViewer } from "@/hooks/useImageViewer";
-import SmoothImageViewer from "./SmoothImageViewer";
+import SmoothImageViewer from "@/components/common/ui/SmoothImageViewer";
 
 interface ZoomableImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   /** Bật tính năng phóng to khi click. Mặc định: true */

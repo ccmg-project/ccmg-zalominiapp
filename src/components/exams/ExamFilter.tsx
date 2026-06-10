@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Box, Sheet, Text } from "zmp-ui";
 
-import CustomButton from "@/components/drawer/CustomButton";
+import CustomButton from "@/components/common/ui/CustomButton";
 import { t } from "@/i18n";
 import { RiEqualizerLine } from "@remixicon/react";
 
@@ -65,7 +65,10 @@ export const ExamFilter: React.FC<ExamFilterProps> = ({
   return (
     <>
       {/* Trigger Row */}
-      <Box id="tour-exam-filter" className="flex justify-between items-center mb-3">
+      <Box
+        id="tour-exam-filter"
+        className="flex justify-between items-center mb-3"
+      >
         <Box className="text-sm font-semibold text-gray-900">
           {t("exams.filter.all")}
         </Box>

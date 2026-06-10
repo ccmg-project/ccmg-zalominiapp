@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router";
 import { t } from "@/i18n";
-import PageHeader from "@/components/common/PageHeader";
+import PageHeader from "@/components/common/ui/PageHeader";
 import { designSystem } from "@/constants/designSystem";
 
 interface HistoryHeaderProps {

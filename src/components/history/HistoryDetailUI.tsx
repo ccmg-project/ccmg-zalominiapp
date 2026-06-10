@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import HistoryHeader from "./HistoryHeader";
 import { PhoneRequestModal2 } from "@/components/common";
-import AdModal from "@/components/common/AdModal";
+import AdModal from "@/components/common/modals/AdModal";
 import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
 import { useHistoryQuizData } from "@/hooks/useHistoryQuizData";
 import { useAudioMode } from "@/hooks/useAudioMode";

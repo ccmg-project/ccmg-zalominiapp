@@ -13,7 +13,7 @@ import { TourService } from "@/services/TourService";
 import {
   useDevModal,
   DevModalComponent,
-} from "@/components/common/useDevModal";
+} from "@/components/common/modals/useDevModal";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { DesignedBy } from "@/components/common";
 import { useBanners } from "@/hooks/useBanners";

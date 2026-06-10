@@ -1,7 +1,7 @@
 import { Page, Box, Text } from "zmp-ui";
 import { useParams, useNavigate } from "react-router-dom";
 import { mockCourses } from "@/mock/data";
-import PageHeader from "@/components/common/PageHeader";
+import PageHeader from "@/components/common/ui/PageHeader";
 import { designSystem } from "@/constants/designSystem";
 import {
   RiBookOpenFill,
@@ -15,7 +15,7 @@ import { t } from "@/i18n";
 import {
   useDevModal,
   DevModalComponent,
-} from "@/components/common/useDevModal";
+} from "@/components/common/modals/useDevModal";
 import { DesignedBy, ZoomableImage } from "@/components/common";
 import { useEffect } from "react";
 import { TourService } from "@/services/TourService";
@@ -33,7 +33,14 @@ const CourseHubPage = () => {
     TourService.start("course-hub");
   }, []);
 
-  const HubCard = ({ id, title, subtitle, icon: Icon, onClick, color }: any) => (
+  const HubCard = ({
+    id,
+    title,
+    subtitle,
+    icon: Icon,
+    onClick,
+    color,
+  }: any) => (
     <Box
       id={id}
       onClick={onClick}

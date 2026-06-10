@@ -1,6 +1,6 @@
 import React from "react";
 import { Sheet, Box, Text } from "zmp-ui";
-import { CustomButton } from "../drawer";
+import { CustomButton } from "@/components/common";
 import { t } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
 import {
@@ -120,10 +120,7 @@ const ZaloLinkModal: React.FC<ZaloLinkModalProps> = ({
         />
 
         {/* Nút hủy */}
-        <Box
-          className="mt-4 py-2 px-4 cursor-pointer"
-          onClick={onClose}
-        >
+        <Box className="mt-4 py-2 px-4 cursor-pointer" onClick={onClose}>
           <Text
             className="text-sm font-medium text-center"
             style={{ color: designSystem.colors.text.muted }}

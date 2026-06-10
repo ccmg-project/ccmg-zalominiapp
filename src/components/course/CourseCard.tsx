@@ -4,11 +4,9 @@ import { Box, Text, Modal } from "zmp-ui";
 import api from "zmp-sdk";
 import { Course } from "@/types/Course";
 import { t } from "@/i18n";
-import CustomButton from "@/components/drawer/CustomButton";
+import CustomButton from "@/components/common/ui/CustomButton";
 import { designSystem } from "@/constants/designSystem";
-import {
-  RiExternalLinkLine,
-} from "@remixicon/react";
+import { RiExternalLinkLine } from "@remixicon/react";
 
 interface CourseCardProps {
   course: Course;
@@ -76,7 +74,7 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, onClick }) => {
           <Text className="text-white font-bold text-[16px] leading-snug mb-1 line-clamp-2">
             {course.title}
           </Text>
-          
+
           {/* Instructor (New) */}
           {/* {course.instructor && (
             <Box className="flex items-center gap-1.5 text-gray-300 mb-2">
