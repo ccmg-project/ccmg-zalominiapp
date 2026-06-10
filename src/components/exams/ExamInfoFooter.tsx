@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Button } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
-import CustomButton from "@/components/drawer/CustomButton";
+import CustomButton from "@/components/common/ui/CustomButton";
 import { t } from "@/i18n";
 
 export const ExamInfoFooter: React.FC<{

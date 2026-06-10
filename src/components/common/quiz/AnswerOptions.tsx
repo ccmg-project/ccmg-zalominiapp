@@ -153,7 +153,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
                   isLoading={loadingKey === opt.key}
                   isMuted={isMuted}
                   className="absolute right-4 top-1/2 -translate-y-1/2 z-10"
-                  onClick={(e) => {
+                  onClick={(e: any) => {
                     e.stopPropagation();
                     onTogglePlayOptionAudio(opt.key, opt.label);
                   }}

@@ -3,7 +3,7 @@ import { Avatar, Box, Text } from "zmp-ui";
 import { designSystem } from "@/constants/designSystem";
 import { t } from "@/i18n";
 import { copyToClipboard } from "@/utils";
-import { CustomButton } from "../drawer";
+import { CustomButton } from "@/components/common";
 import { RiFileCopyLine, RiUserLine } from "@remixicon/react";
 
 interface UserinfoProps {

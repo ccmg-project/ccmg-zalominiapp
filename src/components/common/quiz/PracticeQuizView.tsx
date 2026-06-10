@@ -8,17 +8,16 @@ import {
 } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 
-import PageHeader from "@/components/common/PageHeader";
+import PageHeader from "@/components/common/ui/PageHeader";
 import { t } from "@/i18n";
 import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
-import AdModal from "./AdModal";
+import AdModal from "@/components/common/modals/AdModal";
 import { checkHasCrossReference } from "@/utils/quizHelpers";
 import { PracticeQuestion, PracticeOption } from "@/types/Practice";
 import { Swiper, SwiperSlide } from "swiper/react";
-import type { Swiper as SwiperType } from "swiper";
 import { useAudioMode } from "@/hooks/useAudioMode";
 import { useBookmarks } from "@/hooks/useBookmarks";
-import { PracticeQuizSlide } from "./PracticeQuizSlide";
+import { PracticeQuizSlide } from "@/components/common/quiz/PracticeQuizSlide";
 import { useSwiperNavigation } from "@/hooks/useSwiperNavigation";
 
 interface PracticeQuizViewProps {
@@ -99,13 +98,13 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
 
   // Quản lý bookmark qua hook dùng chung toàn cục (Jotai)
   const { isBookmarked, toggleBookmark, allBookmarks } = useBookmarks(
-    currentQ?.questionId || ""
+    currentQ?.questionId || "",
   );
 
   // Danh sách ID câu đã đánh dấu để truyền vào QuestionReviewSheet
   const bookmarkedIds = useMemo(
     () => (allBookmarks ? allBookmarks.map((b) => b.questionId) : []),
-    [allBookmarks]
+    [allBookmarks],
   );
 
   // Memoize danh sách câu hỏi cho bảng xem lại để tránh map lại trên mỗi lượt render
@@ -115,7 +114,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       content: q.content,
       answers: q.options.reduce(
         (acc, opt) => ({ ...acc, [opt.key]: opt.text }),
-        {} as any
+        {} as any,
       ),
       correctIndex: q.options.find((opt) => opt.isCorrect)?.key || "",
     }));
@@ -123,13 +122,16 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
 
   // Memoize đáp án đúng của từng câu hỏi để truyền vào QuestionReviewSheet
   const correctAnswers = useMemo(() => {
-    return questions.reduce((acc, q) => {
-      const correctOpt = q.options.find((opt) => opt.isCorrect);
-      if (correctOpt) {
-        acc[q.questionId] = correctOpt.key;
-      }
-      return acc;
-    }, {} as Record<string, string>);
+    return questions.reduce(
+      (acc, q) => {
+        const correctOpt = q.options.find((opt) => opt.isCorrect);
+        if (correctOpt) {
+          acc[q.questionId] = correctOpt.key;
+        }
+        return acc;
+      },
+      {} as Record<string, string>,
+    );
   }, [questions]);
 
   const allAnswerOptions = useMemo(() => {
@@ -167,25 +169,29 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   }, [answeredStatus]);
 
   // useCallback để React.memo của PracticeQuizSlide hoạt động đúng, tránh re-render toàn bộ slides
-  const handleOptionClick = useCallback((key: string) => {
-    const qId = currentQ?.questionId;
-    if (!qId || answeredStatusRef.current[qId] || isProcessingRef.current) return;
-    isProcessingRef.current = true;
+  const handleOptionClick = useCallback(
+    (key: string) => {
+      const qId = currentQ?.questionId;
+      if (!qId || answeredStatusRef.current[qId] || isProcessingRef.current)
+        return;
+      isProcessingRef.current = true;
 
-    setSelectedAnswers((prev) => ({ ...prev, [qId]: key }));
+      setSelectedAnswers((prev) => ({ ...prev, [qId]: key }));
 
-    setTimeout(() => {
-      setAnsweredStatus((prev) => ({ ...prev, [qId]: true }));
-      isProcessingRef.current = false;
+      setTimeout(() => {
+        setAnsweredStatus((prev) => ({ ...prev, [qId]: true }));
+        isProcessingRef.current = false;
 
-      const option = currentQ?.options?.find(
-        (opt: PracticeOption) => opt.key === key,
-      );
-      if (option?.isCorrect && onAnswerCorrect) {
-        onAnswerCorrect(qId, key);
-      }
-    }, 50);
-  }, [currentQ, onAnswerCorrect]);
+        const option = currentQ?.options?.find(
+          (opt: PracticeOption) => opt.key === key,
+        );
+        if (option?.isCorrect && onAnswerCorrect) {
+          onAnswerCorrect(qId, key);
+        }
+      }, 50);
+    },
+    [currentQ, onAnswerCorrect],
+  );
 
   // Bọc bằng useCallback để giữ reference ổn định cho slide con
   const handleExplanationClickInternal = useCallback(() => {
@@ -204,7 +210,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
       setShowReview(false);
       handleJumpTo(index);
     },
-    [handleJumpTo]
+    [handleJumpTo],
   );
 
   // Hàm dùng chung để toggle bookmark của câu hỏi theo index
@@ -224,7 +230,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
         addedAt: Date.now(),
       });
     },
-    [questions, toggleBookmark]
+    [questions, toggleBookmark],
   );
 
   // Toggle bookmark từ bảng tổng quan
@@ -239,7 +245,9 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   useEffect(() => {
     const currentId = questions[currentIndex]?.questionId;
     if (currentId) {
-      setViewedIds((prev) => prev[currentId] ? prev : { ...prev, [currentId]: true });
+      setViewedIds((prev) =>
+        prev[currentId] ? prev : { ...prev, [currentId]: true },
+      );
     }
   }, [currentIndex, questions]);
 

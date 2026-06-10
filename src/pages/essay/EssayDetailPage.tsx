@@ -6,7 +6,7 @@ import type { Swiper as SwiperType } from "swiper";
 import { serviceContainer } from "@/services/ServiceContainer";
 import { Essay } from "@/types/Essay";
 import { Loading, NavigateActions } from "@/components/common";
-import PageHeader from "@/components/common/PageHeader";
+import PageHeader from "@/components/common/ui/PageHeader";
 import { t } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
 import { TourService } from "@/services/TourService";

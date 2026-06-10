@@ -10,7 +10,7 @@ import {
   ContentBlock,
 } from "@/types/CourseContent";
 import { designSystem } from "@/constants/designSystem";
-import PageHeader from "@/components/common/PageHeader";
+import PageHeader from "@/components/common/ui/PageHeader";
 import { DesignedBy, ZoomableImage } from "@/components/common";
 
 import {
@@ -20,7 +20,7 @@ import {
 } from "@remixicon/react";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
-import HtmlContent from "@/components/common/HtmlContent";
+import HtmlContent from "@/components/common/ui/HtmlContent";
 
 const letters = [
   "a",
@@ -393,7 +393,6 @@ const CourseDetailPage: React.FC = () => {
             </Text>
           </Box>
         </Box>
-
 
         {/* Content sections */}
         <Box className="px-4 mt-2">

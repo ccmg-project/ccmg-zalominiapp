@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Page, Box, Text, Button, useSnackbar } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { ShareCard } from "@/components/exams";
-import PageHeader from "@/components/common/PageHeader";
+import PageHeader from "@/components/common/ui/PageHeader";
 import { useGetAppInfo } from "@/hooks/useGetAppInfo";
 import { useZaloOA } from "@/hooks/useZaloOA";
 import { serviceContainer } from "@/services/ServiceContainer";

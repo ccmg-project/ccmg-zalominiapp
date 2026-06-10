@@ -6,7 +6,7 @@ interface ExamHeaderProps {
   onBack?: () => void;
 }
 
-import PageHeader from "@/components/common/PageHeader";
+import PageHeader from "@/components/common/ui/PageHeader";
 import { designSystem } from "@/constants/designSystem";
 
 /**

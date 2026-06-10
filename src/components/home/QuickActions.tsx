@@ -6,7 +6,7 @@ import { useTranslation } from "@/i18n";
 import {
   useDevModal,
   DevModalComponent,
-} from "@/components/common/useDevModal";
+} from "@/components/common/modals/useDevModal";
 import {
   RiTimeLine,
   RiCloseCircleLine,

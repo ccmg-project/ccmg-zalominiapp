@@ -2,9 +2,8 @@ import { useAtomValue } from "jotai";
 
 import { scrollStateAtom } from "@/state/scrollState";
 import { designSystem } from "@/constants/designSystem";
-import CustomButton from "@/components/drawer/CustomButton";
+import CustomButton from "@/components/common/ui/CustomButton";
 import { RiArrowUpLine } from "@remixicon/react";
-
 
 /**
  * Global Floating Action Button for scrolling to top

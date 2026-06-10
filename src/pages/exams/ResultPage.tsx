@@ -3,7 +3,7 @@ import { Page, Box } from "zmp-ui";
 import { useNavigate, useLocation } from "react-router-dom";
 import { IExamResult } from "@/types/Exam";
 import { ResultActions, ShareCard } from "@/components/exams";
-import PageHeader from "@/components/common/PageHeader";
+import PageHeader from "@/components/common/ui/PageHeader";
 import { t } from "@/i18n";
 import { useZaloOA } from "@/hooks/useZaloOA";
 import { useZaloUser } from "@/hooks/useZaloUser";
@@ -98,37 +98,40 @@ export const ResultPage: React.FC = () => {
     setIsSharing(true);
     try {
       // 1. Render ảnh ShareCard bằng Canvas API (tương thích mọi thiết bị)
-      const base64 = await serviceContainer.imageService.generateShareCardImage({
-        userName: zaloUser?.name || "Người dùng",
-        userAvatar: zaloUser?.avatar || "",
-        examName: t("share_card.fixed_exam_name"),
-        score: correctCount,
-        totalQuestions,
-        percentage,
-        date: new Date().toLocaleDateString("vi-VN"),
-        timeString,
-        qrCodeUrl: appInfo?.qrCodeUrl,
-        varsLogoUrl: VarsLogoUrl,
-        watermarkUrl: WatermarkUrl,
-        passedLabel: t("share_card.passed"),
-        failedLabel: t("share_card.failed"),
-        achievementLabel: t("share_card.quiz_achievement"),
-        issueDateLabel: t("share_card.issue_date"),
-        correctLabel: t("quiz.result.stats.correct"),
-        timeLabel: t("share_card.result_time"),
-        resultLabel: t("share_card.result_label"),
-        qrTitleLine1: t("share_card.qr_title"),
-        qrTitleLine2: t("share_card.qr_desc"),
-      });
+      const base64 = await serviceContainer.imageService.generateShareCardImage(
+        {
+          userName: zaloUser?.name || "Người dùng",
+          userAvatar: zaloUser?.avatar || "",
+          examName: t("share_card.fixed_exam_name"),
+          score: correctCount,
+          totalQuestions,
+          percentage,
+          date: new Date().toLocaleDateString("vi-VN"),
+          timeString,
+          qrCodeUrl: appInfo?.qrCodeUrl,
+          varsLogoUrl: VarsLogoUrl,
+          watermarkUrl: WatermarkUrl,
+          passedLabel: t("share_card.passed"),
+          failedLabel: t("share_card.failed"),
+          achievementLabel: t("share_card.quiz_achievement"),
+          issueDateLabel: t("share_card.issue_date"),
+          correctLabel: t("quiz.result.stats.correct"),
+          timeLabel: t("share_card.result_time"),
+          resultLabel: t("share_card.result_label"),
+          qrTitleLine1: t("share_card.qr_title"),
+          qrTitleLine2: t("share_card.qr_desc"),
+        },
+      );
 
       // 2. Upload lên S3 & Nhận về link GET presigned
-      const thumbUrl = await serviceContainer.imageService.uploadAndGetShareUrl(base64);
+      const thumbUrl =
+        await serviceContainer.imageService.uploadAndGetShareUrl(base64);
 
       // 3. Share lên Zalo Feed với thumbnail vừa tạo
       await handleShareToFeed(
         result.examName || "hành nghề",
         `${scoreOutOf10}/10`,
-        thumbUrl
+        thumbUrl,
       );
 
       openSnackbar({

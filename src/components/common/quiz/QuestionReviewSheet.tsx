@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Sheet, Text } from "zmp-ui";
-import CustomButton from "@/components/drawer/CustomButton";
+import CustomButton from "@/components/common/ui/CustomButton";
 import { IQuestion } from "@/types/Exam";
 import { t } from "@/i18n";
 // import { checkHasCrossReference } from "@/utils/quizHelpers";
@@ -199,7 +199,9 @@ export const QuestionReviewSheet: React.FC<QuestionReviewSheetProps> =
                         </Text>
                       </Box>
 
-                      <Box className={`flex-1 flex justify-center ${options.length > 4 ? "gap-x-2" : "gap-x-6"} px-2`}>
+                      <Box
+                        className={`flex-1 flex justify-center ${options.length > 4 ? "gap-x-2" : "gap-x-6"} px-2`}
+                      >
                         {options.map((opt) => {
                           const isSelected = selectedAnswer === opt;
                           const isCorrect = correctAnswer === opt;

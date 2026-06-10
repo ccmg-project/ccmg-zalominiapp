@@ -1,6 +1,6 @@
-import TabBar from "@/components/common/TabBar";
+import TabBar from "@/components/common/ui/TabBar";
 import { Box } from "zmp-ui";
-import type { TabItem } from "@/components/common/TabBar";
+import type { TabItem } from "@/components/common/ui/TabBar";
 import { t } from "@/i18n";
 
 export type ExamCategory = "CO_SO" | "CHUYEN_MON";

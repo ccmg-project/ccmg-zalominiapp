@@ -2,12 +2,12 @@ import React, { useState } from "react";
 import { Page, Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { designSystem } from "@/constants/designSystem";
-import PageHeader from "@/components/common/PageHeader";
-import CustomModal from "@/components/common/Modal";
+import PageHeader from "@/components/common/ui/PageHeader";
+import CustomModal from "@/components/common/modals/Modal";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { Loading } from "@/components/common";
 
-import CustomButton from "@/components/drawer/CustomButton";
+import CustomButton from "@/components/common/ui/CustomButton";
 import { t } from "@/i18n";
 import {
   RiBookmarkLine,
@@ -116,7 +116,9 @@ const BookmarkedQuestionsPage: React.FC = () => {
               {t("bookmarks.stats.total")}
             </Text>
             <Box className="flex items-baseline gap-2">
-              <Text className="text-white text-4xl font-black">{questions.length}</Text>
+              <Text className="text-white text-4xl font-black">
+                {questions.length}
+              </Text>
               <Text className="text-white opacity-80 text-sm">
                 {t("bookmarks.stats.questions")}
               </Text>
