@@ -1,9 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { Page, Box } from "zmp-ui";
 import {
-  QuestionCard,
-  AnswerOptions,
-  Explanation,
   CustomModal,
   PhoneRequestModal2,
   NavigateActions,
@@ -13,11 +10,6 @@ import { designSystem } from "@/constants/designSystem";
 
 import PageHeader from "@/components/common/PageHeader";
 import { t } from "@/i18n";
-import { IQuestion } from "@/types/Exam";
-import {
-  RiLightbulbLine,
-  RiEyeOffLine,
-} from "@remixicon/react";
 import { useExplanationUnlock } from "@/hooks/useExplanationUnlock";
 import AdModal from "./AdModal";
 import { checkHasCrossReference } from "@/utils/quizHelpers";
@@ -25,8 +17,9 @@ import { PracticeQuestion, PracticeOption } from "@/types/Practice";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
 import { useAudioMode } from "@/hooks/useAudioMode";
-import { useAudioSequence } from "@/hooks/useAudioSequence";
 import { useBookmarks } from "@/hooks/useBookmarks";
+import { PracticeQuizSlide } from "./PracticeQuizSlide";
+import { useSwiperNavigation } from "@/hooks/useSwiperNavigation";
 
 interface PracticeQuizViewProps {
   questions: PracticeQuestion[];
@@ -45,150 +38,6 @@ interface PracticeQuizViewProps {
     | ((currentQuestion: any) => React.ReactNode);
 }
 
-interface PracticeQuizSlideProps {
-  question: PracticeQuestion;
-  index: number;
-  isCurrent: boolean;
-  qIsAnswering: boolean;
-  qSelectedOption: string | null;
-  isExplanationUnlocked: boolean;
-  showExplanation: boolean;
-  currentAnswerOptions: any[];
-  onOptionClick: (key: string) => void;
-  onExplanationClick: () => void;
-  isMuted: boolean;
-  onToggleMute: () => void;
-}
-
-// Component hiển thị slide của từng câu hỏi khi luyện tập, được memo hóa để tối ưu hóa hiệu năng
-const PracticeQuizSlide: React.FC<PracticeQuizSlideProps> = React.memo(
-  ({
-    question,
-    index,
-    isCurrent,
-    qIsAnswering,
-    qSelectedOption,
-    isExplanationUnlocked,
-    showExplanation,
-    currentAnswerOptions,
-    onOptionClick,
-    onExplanationClick,
-    isMuted,
-    onToggleMute,
-  }) => {
-    // Ánh xạ câu hỏi sang kiểu IQuestion một lần duy nhất khi dữ liệu thay đổi
-    const mappedQuestion = React.useMemo<IQuestion>(() => {
-      return {
-        id: question.originalQuestionId || question.questionId,
-        content: question.content,
-        answers: question.options.reduce(
-          (acc, opt) => ({ ...acc, [opt.key]: opt.text }),
-          {} as any,
-        ),
-        correctIndex:
-          question.options.find((o: PracticeOption) => o.isCorrect)?.key || "",
-        explanation: question.explanation || "",
-        audioKey: question.audioKey,
-        audioPresignedUrl: question.audioPresignedUrl,
-      };
-    }, [question]);
-
-    const {
-      playingState,
-      loadingKey,
-      isPlayingAll,
-      handleTogglePlayItem,
-      handleTogglePlayAll,
-      stopAll,
-    } = useAudioSequence({
-      questionId: mappedQuestion.id,
-      isActive: isCurrent,
-      isMuted,
-      hasQuestionAudio: Boolean(mappedQuestion.audioKey),
-      options: currentAnswerOptions,
-    });
-
-    // Cập nhật UI chọn đáp án trước, trì hoãn dừng audio sang tick sau để không block render của React
-    const handleSelectAnswer = React.useCallback(
-      (key: string) => {
-        onOptionClick(key);
-        setTimeout(() => {
-          stopAll();
-        }, 0);
-      },
-      [onOptionClick, stopAll],
-    );
-
-    return (
-      <Box className="h-full overflow-y-auto pb-28 px-4 py-6 no-scrollbar">
-        <QuestionCard
-          content={question.content}
-          questionNumber={index + 1}
-          question={mappedQuestion}
-          isActive={isCurrent}
-          isMuted={isMuted}
-          playingState={playingState}
-          loadingKey={loadingKey}
-          onTogglePlayItem={handleTogglePlayItem}
-          isPlayingAll={isPlayingAll}
-          onTogglePlayAll={handleTogglePlayAll}
-          bottomActions={
-            question.explanation && (
-              <button
-                onClick={onExplanationClick}
-                disabled={qIsAnswering}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all shadow-sm active:scale-95 h-[34px] ${
-                  !qIsAnswering
-                    ? showExplanation && isCurrent
-                      ? "bg-orange-500 text-white hover:bg-orange-600"
-                      : isExplanationUnlocked
-                        ? "bg-orange-100 text-orange-600 hover:bg-orange-200"
-                        : "bg-blue-100 text-blue-600 hover:bg-blue-200 animate-pulse"
-                    : "bg-gray-100 text-gray-400 cursor-not-allowed opacity-60"
-                }`}
-              >
-                {showExplanation && isCurrent ? (
-                  <RiEyeOffLine size={14} />
-                ) : (
-                  <RiLightbulbLine size={14} />
-                )}
-                <span className="text-[12px] font-bold">
-                  {t("common.explanation")}
-                </span>
-              </button>
-            )
-          }
-        />
-
-        {/* Explanation */}
-        {!qIsAnswering &&
-          showExplanation &&
-          isExplanationUnlocked &&
-          isCurrent &&
-          question.explanation && (
-            <Explanation content={question.explanation} />
-          )}
-
-        <Box className="mt-2">
-          <AnswerOptions
-            options={currentAnswerOptions}
-            selectedAnswer={qSelectedOption || undefined}
-            onSelectAnswer={handleSelectAnswer}
-            showResults={!!qSelectedOption}
-            disabled={!!qSelectedOption}
-            questionId={question.originalQuestionId || question.questionId}
-            isActive={isCurrent}
-            isMuted={isMuted}
-            playingKey={playingState === "question" ? null : playingState}
-            loadingKey={loadingKey === "question" ? null : loadingKey}
-            onTogglePlayOptionAudio={handleTogglePlayItem}
-          />
-        </Box>
-      </Box>
-    );
-  },
-);
-
 const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   questions,
   title,
@@ -199,22 +48,28 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   quitDesc,
   completeTitle,
   completeAlert,
-  finishButtonText,
-  continueButtonText,
   rightHeaderContent,
 }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
   const { isMuted, toggleMute } = useAudioMode();
+  const [showQuitModal, setShowQuitModal] = useState(false);
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
+
+  const {
+    currentIndex,
+    setSwiperInstance,
+    handlePrev,
+    handleNext,
+    handleSlideChange,
+    handleJumpTo,
+  } = useSwiperNavigation(questions.length, () => setShowCompleteModal(true));
+
   const [selectedAnswers, setSelectedAnswers] = useState<
     Record<string, string>
   >({});
   const [answeredStatus, setAnsweredStatus] = useState<Record<string, boolean>>(
     {},
   );
-  const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
 
-  const [showQuitModal, setShowQuitModal] = useState(false);
-  const [showCompleteModal, setShowCompleteModal] = useState(false);
   const {
     showExplanation,
     setShowExplanation,
@@ -229,6 +84,11 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
     handlePhoneRequest,
     handleAdFinished,
   } = useExplanationUnlock();
+
+  // Ẩn giải thích khi chuyển câu hỏi
+  useEffect(() => {
+    setShowExplanation(false);
+  }, [currentIndex, setShowExplanation]);
   const isProcessingRef = React.useRef(false);
 
   const currentQ = questions[currentIndex];
@@ -334,32 +194,6 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
     }
   }, [currentQ, handleExplanationClick]);
 
-  // Callback quay về câu hỏi trước
-  const handlePrev = useCallback(() => {
-    if (currentIndex > 0 && swiperInstance) {
-      swiperInstance.allowTouchMove = true;
-      swiperInstance.slidePrev();
-    }
-  }, [currentIndex, swiperInstance]);
-
-  const handleNext = useCallback(() => {
-    if (currentIndex < questions.length - 1) {
-      if (swiperInstance) {
-        swiperInstance.allowTouchMove = true;
-        swiperInstance.slideNext();
-      }
-    } else {
-      setShowCompleteModal(true);
-    }
-  }, [currentIndex, questions.length, swiperInstance]);
-
-  const handleSlideChange = useCallback((s: SwiperType) => {
-    setTimeout(() => {
-      setCurrentIndex(s.activeIndex);
-      setShowExplanation(false);
-    }, 0);
-  }, []);
-
   // Mở/đóng bảng tổng quan câu hỏi
   const handleReview = useCallback(() => setShowReview(true), []);
   const handleReviewClose = useCallback(() => setShowReview(false), []);
@@ -368,14 +202,13 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   const handleReviewItemClick = useCallback(
     (index: number) => {
       setShowReview(false);
-      setCurrentIndex(index);
-      swiperInstance?.slideTo(index);
+      handleJumpTo(index);
     },
-    [swiperInstance]
+    [handleJumpTo]
   );
 
-  // Toggle bookmark từ bảng tổng quan
-  const handleSheetBookmarkToggle = useCallback(
+  // Hàm dùng chung để toggle bookmark của câu hỏi theo index
+  const handleToggleBookmarkByIndex = useCallback(
     (index: number) => {
       const q = questions[index];
       if (!q) return;
@@ -394,33 +227,21 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
     [questions, toggleBookmark]
   );
 
+  // Toggle bookmark từ bảng tổng quan
+  const handleSheetBookmarkToggle = handleToggleBookmarkByIndex;
+
   // Toggle bookmark câu hỏi hiện tại từ NavigateActions
   const handleBookmarkToggle = useCallback(() => {
-    if (!currentQ) return;
-    toggleBookmark({
-      questionId: currentQ.questionId,
-      content: currentQ.content,
-      options: currentQ.options.map((opt) => ({
-        key: opt.key,
-        text: opt.text,
-        isCorrect: opt.isCorrect,
-      })),
-      explanation: currentQ.explanation || "",
-      addedAt: Date.now(),
-    });
-  }, [currentQ, toggleBookmark]);
+    handleToggleBookmarkByIndex(currentIndex);
+  }, [currentIndex, handleToggleBookmarkByIndex]);
 
   // Cập nhật danh sách câu đã xem để QuestionReviewSheet hiển thị đúng màu
   useEffect(() => {
-    if (!questions.length) return;
-    setViewedIds((prev) => {
-      const next = { ...prev };
-      Object.keys(selectedAnswers).forEach((id) => { next[id] = true; });
-      const currentId = questions[currentIndex]?.questionId;
-      if (currentId) next[currentId] = true;
-      return next;
-    });
-  }, [currentIndex, questions, selectedAnswers]);
+    const currentId = questions[currentIndex]?.questionId;
+    if (currentId) {
+      setViewedIds((prev) => prev[currentId] ? prev : { ...prev, [currentId]: true });
+    }
+  }, [currentIndex, questions]);
 
   if (!currentQ) return null;
 
