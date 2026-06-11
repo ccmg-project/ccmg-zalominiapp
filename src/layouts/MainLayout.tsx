@@ -1,13 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import {
-  AnimationRoutes,
-  App,
-  Route,
-  ZMPRouter,
-  useNavigate,
-  Modal,
-} from "zmp-ui";
+import { AnimationRoutes, App, Route, ZMPRouter } from "zmp-ui";
 import SnackbarProvider from "zmp-ui/snackbar-provider";
 
 import { BottomNav } from "@/components/navigation";
@@ -31,6 +24,7 @@ import {
   Languages,
 } from "@/pages/account";
 import AppFeedback from "@/pages/account/AppFeedback";
+import { NetworkStatusGuard } from "@/layouts/NetworkStatusGuard";
 // import { useZaloUser } from "@/hooks/useZaloUser";
 
 // ----- Pages -----
@@ -78,7 +72,6 @@ const AppContent = () => {
       }
     });
   }, []);
-
 
   // Derive active tab from current pathname so back-nav keeps BottomNav in sync
   const getActiveTab = (pathname: string): string => {
@@ -189,7 +182,6 @@ const AppContent = () => {
       <ChatbotPanel />
       <DictionaryModal />
 
-
       {/* Socket notification listener - DISABLED */}
       {/* {zaloUser && <SocketListener userId={zaloUser.id} />} */}
     </>
@@ -203,7 +195,9 @@ const MainLayout = () => {
       <AuthProvider>
         <SnackbarProvider>
           <ZMPRouter>
-            <AppContent />
+            <NetworkStatusGuard>
+              <AppContent />
+            </NetworkStatusGuard>
           </ZMPRouter>
         </SnackbarProvider>
       </AuthProvider>
