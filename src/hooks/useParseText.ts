@@ -1,16 +1,14 @@
 import React from "react";
-import { useAtom } from "jotai";
-import { dictionaryModalAtom } from "@/state/dictionaryState";
-import { dictionaryApi } from "@/api/dictionaryApi";
-import { t } from "@/i18n";
+import { useDictionary } from "./useDictionary";
 
+// Hook phân tích văn bản để tìm kiếm và gắn link cho thuật ngữ từ điển
 export const useParseText = () => {
-  const [selectedDict, setSelectedDict] = useAtom(dictionaryModalAtom);
+  const { showDetailTerm, selectedDict, setSelectedDict } = useDictionary(false);
 
   const parseText = (text?: string | null): React.ReactNode => {
     if (!text) return null;
 
-    // Pattern to match {{term - id}}
+    // Pattern để khớp định dạng {{term - id}}
     const regex = /\{\{(.*?)\s*-\s*([a-fA-F0-9]{24})\}\}/g;
     const parts: React.ReactNode[] = [];
     let lastIndex = 0;
@@ -24,7 +22,7 @@ export const useParseText = () => {
       const term = match[1];
       const id = match[2];
 
-      // Using React.createElement ensures no JSX syntax errors in a plain .ts file
+      // Sử dụng React.createElement để tránh lỗi cú pháp JSX trong file .ts thuần
       parts.push(
         React.createElement(
           "span",
@@ -35,26 +33,7 @@ export const useParseText = () => {
             onClick: async (e: React.MouseEvent) => {
               e.stopPropagation();
               e.preventDefault();
-
-              // Show loading state first
-              setSelectedDict({
-                term,
-                definition: t("common.loading"),
-              });
-
-              // Fetch real data
-              const data = await dictionaryApi.getTermById(id);
-              if (data) {
-                setSelectedDict({
-                  term: data.term,
-                  definition: data.definition,
-                });
-              } else {
-                setSelectedDict({
-                  term,
-                  definition: t("dictionary.notFound"),
-                });
-              }
+              await showDetailTerm(id, term);
             },
           },
           term

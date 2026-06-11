@@ -709,7 +709,9 @@
       "khac": "Other Rules"
     },
     "exampleTitle": "Practical Example:",
-    "referenceTitle": "Legal Reference:"
+    "referenceTitle": "Legal Reference:",
+    "noResultsTitle": "No results found",
+    "noResultsDesc": "Please change your search keywords or filter tags and try again."
   },
   "wrongQuestions": {
     "title": "Mistakes Bank",

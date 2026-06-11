@@ -707,7 +707,9 @@
       "khac": "Thuật ngữ khác"
     },
     "exampleTitle": "Ví dụ thực tế:",
-    "referenceTitle": "Tham chiếu pháp lý:"
+    "referenceTitle": "Tham chiếu pháp lý:",
+    "noResultsTitle": "Không tìm thấy kết quả",
+    "noResultsDesc": "Vui lòng thay đổi từ khóa tìm kiếm hoặc nhãn bộ lọc và thử lại."
   },
   "wrongQuestions": {
     "title": "Ngân hàng câu sai",
