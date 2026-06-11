@@ -698,7 +698,22 @@
     "title": "Giải nghĩa",
     "termPrefix": "Giải nghĩa: ",
     "notFound": "Nội dung giải nghĩa đang được hệ thống cập nhật...",
-    "close": "Đóng"
+    "close": "Đóng",
+    "searchPlaceholder": "Tìm kiếm thuật ngữ...",
+    "pageTitle": "Từ điển thuật ngữ",
+    "categoryAll": "Tất cả",
+    "categories": {
+      "luat_dat_dai": "Luật Đất đai",
+      "luat_kdbds": "Luật Kinh doanh BĐS",
+      "luat_nha_o": "Luật Nhà ở",
+      "bo_luat_dan_su": "Bộ luật Dân sự",
+      "luat_xay_dung": "Luật Xây dựng",
+      "khac": "Thuật ngữ khác"
+    },
+    "exampleTitle": "Ví dụ thực tế:",
+    "referenceTitle": "Tham chiếu pháp lý:",
+    "noResultsTitle": "Không tìm thấy kết quả",
+    "noResultsDesc": "Vui lòng thay đổi từ khóa tìm kiếm hoặc nhãn bộ lọc và thử lại."
   },
   "wrongQuestions": {
     "title": "Ngân hàng câu sai",
