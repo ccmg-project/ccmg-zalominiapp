@@ -85,25 +85,30 @@ export const useWrongQuestions = () => {
       setIsLoading(true);
       setError(null);
       try {
-        // di chuyển data cũ (migration)
+        // di chuyển data cũ (migration) từ browser localStorage lên database
         const storageKey = `wrong_questions_${user?.id || "default"}`;
-        const localQuestions = storage.getItem<any[]>(storageKey);
-        if (localQuestions) {
-          if (Array.isArray(localQuestions) && localQuestions.length > 0) {
-            const questionIds = localQuestions
-              .map((q: any) => q.questionId)
-              .filter(Boolean);
+        const rawLocalData = window.localStorage.getItem(storageKey);
+        if (rawLocalData) {
+          try {
+            const localQuestions = JSON.parse(rawLocalData);
+            if (Array.isArray(localQuestions) && localQuestions.length > 0) {
+              const questionIds = localQuestions
+                .map((q: any) => q.questionId)
+                .filter(Boolean);
 
-            if (questionIds.length > 0) {
-              console.log(
+              if (questionIds.length > 0) {
+                console.log(
                 "[MIGRATION] Phát hiện dữ liệu cũ, đang đẩy lên DB...",
-                questionIds,
-              );
-              await wrongQuestionsApi.bulkCreate(questionIds);
-              console.log("[MIGRATION] Đẩy lên DB thành công!");
+                  questionIds,
+                );
+                await wrongQuestionsApi.bulkCreate(questionIds);
+                console.log("[MIGRATION] Đẩy lên DB thành công!");
+              }
+              // Xóa dữ liệu localStorage cũ sau khi đẩy lên server thành công
+              window.localStorage.removeItem(storageKey);
             }
-            // Xóa dữ liệu local storage sau khi đẩy lên server thành công
-            storage.removeItem(storageKey);
+          } catch (e) {
+            console.error("[MIGRATION] Lỗi phân tích cú pháp dữ liệu cũ:", e);
           }
         }
       } catch (migrationError) {
