@@ -55,13 +55,23 @@ export const storage = {
   setItem: (key: string, value: any) => {
     if (value === undefined || value === null) return;
     const stringValue = JSON.stringify(value);
-    const encryptedValue = encrypt(stringValue);
-    nativeStorage.setItem(key, encryptedValue);
+    // Không mã hóa cache từ điển vì dung lượng lớn và chứa ký tự Unicode tiếng Việt
+    const finalValue = key === "ccmg_dictionary_cache" ? stringValue : encrypt(stringValue);
+    nativeStorage.setItem(key, finalValue);
   },
 
   getItem: <T>(key: string): T | null => {
     const value = nativeStorage.getItem(key);
     if (!value) return null;
+
+    // Không giải mã nếu là cache từ điển
+    if (key === "ccmg_dictionary_cache") {
+      try {
+        return JSON.parse(value) as T;
+      } catch (e) {
+        return value as unknown as T;
+      }
+    }
 
     try {
       const decrypted = decrypt(value);
@@ -129,4 +139,7 @@ export const STORAGE_KEYS = {
 
   // Thuật ngữ đã đánh dấu trong từ điển
   BOOKMARKED_DICTIONARY_TERMS: "ccmg_bookmarked_dictionary_terms",
+
+  // Bộ đệm danh sách từ điển (terms, page, totalPages)
+  DICTIONARY_CACHE: "ccmg_dictionary_cache",
 } as const;

@@ -1,14 +1,39 @@
 import { atom } from "jotai";
 import type { DictSelection } from "@/components/common/modals/DictionaryModal";
 import { IDictionaryTerm } from "@/api/dictionaryApi";
+import { storage, STORAGE_KEYS } from "@/utils/storage";
+
+// Kiểu dữ liệu bộ đệm từ điển
+interface DictionaryCache {
+  terms: IDictionaryTerm[];
+  page: number;
+  totalPages: number;
+}
+
+// Hàm phụ trợ lấy dữ liệu cache ban đầu
+const getInitialCache = (): DictionaryCache => {
+  try {
+    const cache = storage.getItem<DictionaryCache>(
+      STORAGE_KEYS.DICTIONARY_CACHE,
+    );
+    if (cache && Array.isArray(cache.terms) && cache.terms.length > 0) {
+      return cache;
+    }
+  } catch (e) {
+    console.error("Lỗi khi đọc initial dictionary cache:", e);
+  }
+  return { terms: [], page: 1, totalPages: 1 };
+};
+
+const initialCache = getInitialCache();
 
 // Atom lưu trữ trạng thái hiển thị modal chi tiết từ điển
 export const dictionaryModalAtom = atom<DictSelection | null>(null);
 
-// Atoms lưu trữ trạng thái danh sách và phân trang từ điển
-export const dictionaryTermsAtom = atom<IDictionaryTerm[]>([]);
-export const dictionaryPageAtom = atom<number>(1);
-export const dictionaryTotalPagesAtom = atom<number>(1);
+// Atoms lưu trữ trạng thái danh sách và phân trang từ điển (khởi tạo từ cache)
+export const dictionaryTermsAtom = atom<IDictionaryTerm[]>(initialCache.terms);
+export const dictionaryPageAtom = atom<number>(initialCache.page);
+export const dictionaryTotalPagesAtom = atom<number>(initialCache.totalPages);
 
 // Atoms lưu trữ trạng thái bộ lọc từ điển
 export const dictionarySearchQueryAtom = atom<string>("");

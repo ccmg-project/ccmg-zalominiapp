@@ -17,7 +17,10 @@ import { t } from "@/i18n";
 export const getFirstLetter = (termText: string): string => {
   const cleaned = termText
     .trim()
-    .replace(/^(khoản\s+\d+|điều\s+\d+|điểm\s+[a-zđăâêôơư]|\d+)\s*[,.:;]?\s*/i, "")
+    .replace(
+      /^(khoản\s+\d+|điều\s+\d+|điểm\s+[a-zđăâêôơư]|\d+)\s*[,.:;]?\s*/i,
+      "",
+    )
     .trim();
   if (!cleaned) return termText.trim().charAt(0).toUpperCase();
   const firstChar = cleaned.charAt(0).toUpperCase();
@@ -30,8 +33,12 @@ export const useDictionary = (shouldFetchList = true) => {
   const [page, setPage] = useAtom(dictionaryPageAtom);
   const [totalPages, setTotalPages] = useAtom(dictionaryTotalPagesAtom);
   const [searchQuery, setSearchQuery] = useAtom(dictionarySearchQueryAtom);
-  const [selectedLetter, setSelectedLetter] = useAtom(dictionarySelectedLetterAtom);
-  const [showOnlyBookmarks, setShowOnlyBookmarks] = useAtom(dictionaryShowOnlyBookmarksAtom);
+  const [selectedLetter, setSelectedLetter] = useAtom(
+    dictionarySelectedLetterAtom,
+  );
+  const [showOnlyBookmarks, setShowOnlyBookmarks] = useAtom(
+    dictionaryShowOnlyBookmarksAtom,
+  );
 
   const [loading, setLoading] = useState(shouldFetchList && terms.length === 0);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -77,6 +84,12 @@ export const useDictionary = (shouldFetchList = true) => {
       active = false;
     };
   }, [page, shouldFetchList]);
+
+  // Đồng bộ danh sách terms, page, totalPages vào localStorage mỗi khi thay đổi
+  useEffect(() => {
+    if (!shouldFetchList || terms.length === 0) return;
+    storage.setItem(STORAGE_KEYS.DICTIONARY_CACHE, { terms, page, totalPages });
+  }, [terms, page, totalPages, shouldFetchList]);
 
   // Khôi phục danh sách bookmark từ local storage
   useEffect(() => {
@@ -130,7 +143,9 @@ export const useDictionary = (shouldFetchList = true) => {
   const activeLetters = useMemo(() => {
     if (!shouldFetchList) return [];
     const letters = terms.map((item) => getFirstLetter(item.term));
-    return Array.from(new Set(letters)).sort((a, b) => a.localeCompare(b, "vi"));
+    return Array.from(new Set(letters)).sort((a, b) =>
+      a.localeCompare(b, "vi"),
+    );
   }, [terms, shouldFetchList]);
 
   // Bộ lọc danh sách thuật ngữ dựa trên từ khóa tìm kiếm và bookmark
@@ -148,7 +163,14 @@ export const useDictionary = (shouldFetchList = true) => {
 
       return matchesSearch && matchesLetter && matchesBookmark;
     });
-  }, [terms, searchQuery, selectedLetter, showOnlyBookmarks, bookmarkedIds, shouldFetchList]);
+  }, [
+    terms,
+    searchQuery,
+    selectedLetter,
+    showOnlyBookmarks,
+    bookmarkedIds,
+    shouldFetchList,
+  ]);
 
   // Hàm tải thêm dữ liệu trang tiếp theo
   const loadMore = () => {
