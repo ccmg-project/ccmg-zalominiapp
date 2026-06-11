@@ -114,7 +114,13 @@
     "network": "Lỗi kết nối mạng",
     "notFound": "Không tìm thấy",
     "unauthorized": "Bạn không có quyền truy cập",
-    "serverError": "Lỗi máy chủ"
+    "serverError": "Lỗi máy chủ",
+    "networkStatus": {
+      "title": "Mất kết nối Internet",
+      "description": "Không tìm thấy kết nối mạng. Vui lòng kiểm tra lại Wifi hoặc dữ liệu di động (3G/4G) của bạn để tiếp tục sử dụng ứng dụng.",
+      "checking": "Đang kiểm tra...",
+      "retry": "Thử lại"
+    }
   },
   "languages": {
     "title": "Ngôn ngữ",

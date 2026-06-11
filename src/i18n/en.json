@@ -115,7 +115,13 @@
     "network": "Network error",
     "notFound": "Not found",
     "unauthorized": "You don't have permission",
-    "serverError": "Server error"
+    "serverError": "Server error",
+    "networkStatus": {
+      "title": "Internet Connection Lost",
+      "description": "No internet connection found. Please check your Wifi or mobile data (3G/4G) to continue using the app.",
+      "checking": "Checking...",
+      "retry": "Retry"
+    }
   },
   "languages": {
     "title": "Languages",
