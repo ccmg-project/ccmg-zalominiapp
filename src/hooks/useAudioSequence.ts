@@ -72,6 +72,8 @@ export const useAudioSequence = ({
 
     if (currentActiveAudioRef.current) {
       currentActiveAudioRef.current.pause();
+      currentActiveAudioRef.current.onended = null;
+      currentActiveAudioRef.current.onerror = null;
       currentActiveAudioRef.current.currentTime = 0;
       currentActiveAudioRef.current = null;
     }
@@ -159,6 +161,8 @@ export const useAudioSequence = ({
               handleAudioEnded("question");
             }
           };
+          // Bắt buộc iOS buffer dữ liệu ngay khi tạo object
+          audio.load();
           questionAudioRef.current = audio;
           return audio;
         }
@@ -185,6 +189,8 @@ export const useAudioSequence = ({
                 handleAudioEnded(key);
               }
             };
+            // Bắt buộc iOS buffer dữ liệu ngay khi tạo object
+            audio.load();
             optionsAudiosRef.current[key] = audio;
             return audio;
           }
@@ -279,10 +285,10 @@ export const useAudioSequence = ({
             }
           };
 
-          // Kiểm tra gối đầu sớm 0.2s bằng interval 30ms (thay cho ontimeupdate chậm chạp của trình duyệt)
+          // Kiểm tra gối đầu sớm 0.2s bằng interval 20ms (chỉ kích hoạt khi duration tải xong và > 0.4s)
           transitionIntervalRef.current = setInterval(() => {
             if (
-              prefixAudio.duration > 0 &&
+              prefixAudio.duration > 0.4 &&
               prefixAudio.duration - prefixAudio.currentTime <= 0.2
             ) {
               playMainAudio();
@@ -298,6 +304,10 @@ export const useAudioSequence = ({
         } else {
           // Fallback: phát trực tiếp main audio nếu không có prefix audio
           currentActiveAudioRef.current = mainAudio;
+          mainAudio.onended = () => handleAudioEnded(key);
+          mainAudio.onerror = () => {
+            handleAudioEnded(key);
+          };
           mainAudio.play().catch(() => {
             handleAudioEnded(key);
           });
@@ -306,9 +316,17 @@ export const useAudioSequence = ({
         console.error("Lỗi khi phát prefix audio:", e);
         // Fallback: phát trực tiếp main audio
         currentActiveAudioRef.current = mainAudio;
-        mainAudio.play().catch(() => {
+        if (mainAudio) {
+          mainAudio.onended = () => handleAudioEnded(key);
+          mainAudio.onerror = () => {
+            handleAudioEnded(key);
+          };
+          mainAudio.play().catch(() => {
+            handleAudioEnded(key);
+          });
+        } else {
           handleAudioEnded(key);
-        });
+        }
       }
     }
   };
@@ -373,6 +391,8 @@ export const useAudioSequence = ({
                 handleAudioEnded("question");
               }
             };
+            // Gọi tường minh để iOS bắt đầu buffer dữ liệu (iOS bỏ qua preload="auto")
+            audio.load();
             questionAudioRef.current = audio;
           }
 
@@ -387,6 +407,8 @@ export const useAudioSequence = ({
                     handleAudioEnded(opt.key);
                   }
                 };
+                // Gọi tường minh để iOS bắt đầu buffer dữ liệu (iOS bỏ qua preload="auto")
+                audio.load();
                 optionsAudiosRef.current[opt.key] = audio;
               }
             });
