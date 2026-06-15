@@ -6,6 +6,8 @@ import {
   backendUserAtom,
 } from "../state/userState";
 import { serviceContainer } from "@/services/ServiceContainer";
+import { useSnackbar } from "zmp-ui";
+import { t } from "@/i18n";
 
 // Atoms for extended user state
 export const hasPhoneAtom = atom<boolean>(false);
@@ -15,6 +17,7 @@ export const hasPhoneAtom = atom<boolean>(false);
  */
 export const useZaloUser = () => {
   const [zaloUser, setZaloUser] = useAtom(userAtom);
+  const { openSnackbar } = useSnackbar();
 
   const [backendUser, setBackendUser] = useAtom(backendUserAtom);
   const [loading, setLoading] = useAtom(userLoadingAtom);
@@ -80,7 +83,7 @@ export const useZaloUser = () => {
       await serviceContainer.zaloAuthProvider.authorize();
 
       // 2. Lấy thông tin cá nhân mới từ SDK
-      const userInfo = await serviceContainer.zaloAuthProvider.getUserInfo();
+      const userInfo = await serviceContainer.zaloAuthProvider.getUserInfo(true);
 
       // 3. Lấy số điện thoại token (nếu user cho phép cấp quyền)
       let phoneToken: string | null = null;
@@ -123,12 +126,22 @@ export const useZaloUser = () => {
         });
 
         console.log("✅ [useZaloUser] Profile and phone updated successfully");
+        openSnackbar({
+          text: t("zaloLink.success"),
+          type: "success",
+        });
         return true;
       }
       return false;
     } catch (err: any) {
       console.error("❌ [useZaloUser] Update profile failed:", err);
       setError("Không thể cập nhật thông tin. Vui lòng thử lại.");
+      if (err?.message !== "User denied or failed to authorize") {
+        openSnackbar({
+          text: t("zaloLink.error"),
+          type: "error",
+        });
+      }
       return false;
     } finally {
       setLoading(false);
