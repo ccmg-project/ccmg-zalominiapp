@@ -295,20 +295,13 @@ export const HistoryDetailUI: React.FC<HistoryDetailUIProps> = ({ data }) => {
             const qId = q.questionId;
             const isUnlocked = unlockedExplanations.includes(qId);
             const isCurrent = currentIndex === index;
-            const isNear = Math.abs(currentIndex - index) <= 1;
-
-            // Chỉ render slide cho các slide liền kề phục vụ việc vuốt, tránh render 40 slide cùng lúc gây chậm
-            if (!isNear) {
-              return (
-                <SwiperSlide key={qId} className="h-full">
-                  <Box className="h-full bg-white" />
-                </SwiperSlide>
-              );
-            }
 
             return (
               <SwiperSlide key={qId} className="h-full">
+                {/* Dùng key=qId trên HistoryQuestionSlide để ép React tạo hook mới hoàn toàn khi chuyển slide,
+                    tránh state rác và race condition audio từ các slide cũ */}
                 <HistoryQuestionSlide
+                  key={qId}
                   q={q}
                   index={index}
                   question={questions[index]}
