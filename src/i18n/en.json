@@ -811,6 +811,8 @@
         "title": "Secure Data",
         "desc": "Your data is fully protected and only used for learning purposes."
       }
-    }
+    },
+    "success": "Zalo account linked successfully!",
+    "error": "Failed to link Zalo account. Please try again."
   }
 }
