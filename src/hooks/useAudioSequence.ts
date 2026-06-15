@@ -12,20 +12,68 @@ const localPrefixUrls: Record<string, string> = {
   D: labelD,
 };
 
-const prefixAudioCache: Record<string, HTMLAudioElement> = {};
+// Pool 6 instance/nhãn: tránh iOS AbortError khi reuse instance vừa phát
+// Tăng từ 2→6 để handle rapid question switching trên iOS (5-6 câu/giây)
+const PREFIX_POOL_SIZE = 6;
+const prefixAudioPool: Record<string, HTMLAudioElement[]> = {};
+const prefixAudioPoolIndex: Record<string, number> = {};
+// Track instance playback state để tránh reuse khi vẫn phát
+const prefixAudioPlayingState: Record<string, boolean[]> = {};
 let activeAudioOwnerQuestionId: string | null = null;
 
-// Helper tải trước các file nhãn đáp án để iOS cache sẵn ngay khi tải trang
+// Thực hiện preconnect tới domain để giảm thời gian thiết lập kết nối (DNS, TCP, TLS)
+const preconnectToDomain = (url: string) => {
+  if (!url) return;
+  try {
+    const parsed = new URL(url);
+    const origin = parsed.origin;
+    
+    // Kiểm tra tránh thêm trùng lặp thẻ link
+    if (document.querySelector(`link[href="${origin}"][rel="preconnect"]`)) {
+      return;
+    }
+
+    const dnsLink = document.createElement("link");
+    dnsLink.rel = "dns-prefetch";
+    dnsLink.href = origin;
+    document.head.appendChild(dnsLink);
+
+    const preconnectLink = document.createElement("link");
+    preconnectLink.rel = "preconnect";
+    preconnectLink.href = origin;
+    preconnectLink.crossOrigin = "anonymous";
+    document.head.appendChild(preconnectLink);
+  } catch (e) {
+    // Bỏ qua nếu lỗi phân tích URL
+  }
+};
+
+// Helper tải trước pool audio nhãn đáp án ngay khi tải trang
 const preloadPrefixAudios = () => {
   try {
+    // Kết nối trước tới host tĩnh nếu có cấu hình trong env
+    const staticUrl = import.meta.env.VITE_S3_STATIC_SOUNDS_URL;
+    if (staticUrl) {
+      preconnectToDomain(staticUrl);
+    }
+
     ["A", "B", "C", "D"].forEach((label) => {
-      if (!prefixAudioCache[label]) {
+      if (!prefixAudioPool[label]) {
         const audioUrl = localPrefixUrls[label];
         if (audioUrl) {
-          const audio = new Audio(audioUrl);
-          audio.preload = "auto";
-          audio.load(); // Kích hoạt nạp dữ liệu trên iOS
-          prefixAudioCache[label] = audio;
+          // Tạo sẵn PREFIX_POOL_SIZE instance, đều được preload để tránh delay
+          prefixAudioPool[label] = Array.from(
+            { length: PREFIX_POOL_SIZE },
+            () => {
+              const audio = new Audio(audioUrl);
+              audio.preload = "auto";
+              audio.load();
+              return audio;
+            },
+          );
+          prefixAudioPoolIndex[label] = 0;
+          // Track playback state cho mỗi instance
+          prefixAudioPlayingState[label] = Array(PREFIX_POOL_SIZE).fill(false);
         }
       }
     });
@@ -76,17 +124,36 @@ export const useAudioSequence = ({
   // Lấy hoặc tạo mới Promise gọi API để tránh gọi trùng lặp
   const getQuestionDetail = (qId: string): Promise<any> => {
     if (!fetchPromiseRef.current) {
-      fetchPromiseRef.current = questionApi.getById(qId);
+      fetchPromiseRef.current = questionApi.getById(qId).then((detail) => {
+        // Tự động kết nối trước tới S3 Bucket Host khi nhận được presigned URL
+        if (detail?.audioPresignedUrl) {
+          preconnectToDomain(detail.audioPresignedUrl);
+        } else if (detail?.options) {
+          const firstOptWithAudio = detail.options.find((o: any) => o.audioPresignedUrl);
+          if (firstOptWithAudio) {
+            preconnectToDomain(firstOptWithAudio.audioPresignedUrl as any);
+          }
+        }
+        return detail;
+      });
     }
     return fetchPromiseRef.current;
   };
 
-  // Helper lấy hoặc tạo mới Audio object cho nhãn đáp án từ cache toàn cục
-  const getPrefixAudio = (label: string): HTMLAudioElement | null => {
-    const upperLabel = label.toUpperCase().trim();
-    const localUrl = localPrefixUrls[upperLabel];
+  // Tạo HTMLAudioElement với preload sẵn sàng cho iOS
+  const createAudioElement = (url: string): HTMLAudioElement => {
+    const audio = new Audio(url);
+    audio.preload = "auto";
+    audio.load();
+    return audio;
+  };
 
-    if (!prefixAudioCache[upperLabel]) {
+  // Helper lấy audio nhãn từ pool, xoay vòng thực sự qua các instance để tránh trùng lặp trên iOS
+  const getPrefixAudio = (label: string, markAsPlaying: boolean = true): HTMLAudioElement | null => {
+    const upperLabel = label.toUpperCase().trim();
+
+    if (!prefixAudioPool[upperLabel]) {
+      const localUrl = localPrefixUrls[upperLabel];
       let audioUrl = localUrl;
       if (!audioUrl) {
         // Fallback lên S3 nếu không có file local (ví dụ E, F)
@@ -94,12 +161,36 @@ export const useAudioSequence = ({
         if (!baseUrl) return null;
         audioUrl = `${baseUrl}/label_${upperLabel}.mp3`;
       }
-      const audio = new Audio(audioUrl);
-      audio.preload = "auto";
-      audio.load();
-      prefixAudioCache[upperLabel] = audio;
+      // Khởi tạo pool mới nếu chưa tồn tại (ví dụ: nhãn E, F từ S3)
+      prefixAudioPool[upperLabel] = Array.from(
+        { length: PREFIX_POOL_SIZE },
+        () => {
+          const audio = new Audio(audioUrl as string);
+          audio.preload = "auto";
+          audio.load();
+          return audio;
+        },
+      );
+      prefixAudioPoolIndex[upperLabel] = 0;
+      prefixAudioPlayingState[upperLabel] = Array(PREFIX_POOL_SIZE).fill(false);
     }
-    return prefixAudioCache[upperLabel];
+
+    const pool = prefixAudioPool[upperLabel];
+    const playingStates = prefixAudioPlayingState[upperLabel];
+    const idx = prefixAudioPoolIndex[upperLabel] ?? 0;
+
+    if (!markAsPlaying) {
+      // Warm-up: chỉ cần gọi load() cho instance sắp tới để trình duyệt tải trước
+      if (pool[idx]) {
+        pool[idx].load();
+      }
+      return null;
+    }
+
+    // Xoay vòng chỉ số để lần phát sau sử dụng instance khác
+    prefixAudioPoolIndex[upperLabel] = (idx + 1) % PREFIX_POOL_SIZE;
+    playingStates[idx] = true;
+    return pool[idx];
   };
 
   // Cập nhật ref isMuted để truy cập từ các callback bất đồng bộ
@@ -124,7 +215,10 @@ export const useAudioSequence = ({
     }
 
     // Chỉ dừng phát nếu chính slide này đang sở hữu luồng phát hoạt động hiện tại
-    if (currentActiveAudioRef.current && activeAudioOwnerQuestionId === questionId) {
+    if (
+      currentActiveAudioRef.current &&
+      activeAudioOwnerQuestionId === questionId
+    ) {
       currentActiveAudioRef.current.pause();
       currentActiveAudioRef.current.onended = null;
       currentActiveAudioRef.current.onerror = null;
@@ -170,7 +264,10 @@ export const useAudioSequence = ({
     }
 
     // Chỉ dừng phát nếu chính slide này đang sở hữu luồng phát hoạt động hiện tại
-    if (currentActiveAudioRef.current && activeAudioOwnerQuestionId === questionId) {
+    if (
+      currentActiveAudioRef.current &&
+      activeAudioOwnerQuestionId === questionId
+    ) {
       currentActiveAudioRef.current.pause();
       currentActiveAudioRef.current.onended = null; // Ngăn chặn callback chạy ngầm
       currentActiveAudioRef.current.onerror = null; // Ngăn chặn callback chạy ngầm
@@ -240,16 +337,13 @@ export const useAudioSequence = ({
       try {
         const detail = await getQuestionDetail(questionId);
         if (detail?.audioPresignedUrl) {
-          const audio = new Audio(detail.audioPresignedUrl);
-          audio.preload = "auto";
+          const audio = createAudioElement(detail.audioPresignedUrl);
           audio.onended = () => handleAudioEnded("question");
           audio.onerror = () => {
             if (currentPlayingKeyRef.current === "question") {
               handleAudioEnded("question");
             }
           };
-          // Bắt buộc iOS buffer dữ liệu ngay khi tạo object
-          audio.load();
           questionAudioRef.current = audio;
           return audio;
         }
@@ -268,16 +362,13 @@ export const useAudioSequence = ({
         if (detail?.options) {
           const optDetail = detail.options.find((o: any) => o.key === key);
           if (optDetail?.audioPresignedUrl) {
-            const audio = new Audio(optDetail.audioPresignedUrl);
-            audio.preload = "auto";
+            const audio = createAudioElement(optDetail.audioPresignedUrl);
             audio.onended = () => handleAudioEnded(key);
             audio.onerror = () => {
               if (currentPlayingKeyRef.current === key) {
                 handleAudioEnded(key);
               }
             };
-            // Bắt buộc iOS buffer dữ liệu ngay khi tạo object
-            audio.load();
             optionsAudiosRef.current[key] = audio;
             return audio;
           }
@@ -349,9 +440,83 @@ export const useAudioSequence = ({
       // Đối với đáp án: phát prefix audio (A, B, C, D...) trước ngay lập tức để giữ user gesture context trên iOS
       const optionItem = options.find((opt) => opt.key === key);
       const optionLabel = optionItem?.label || key;
+      const upperLabel = optionLabel.toUpperCase().trim();
+
+      // Bắt đầu tải main audio song song ở background (không await ở đây để tránh đứt gãy tương tác người dùng)
+      const mainAudioPromise = getOrFetchAudio(key);
+      let isMainAudioTriggered = false;
+      let prefixAudio: HTMLAudioElement | null = null;
+
+      const markPrefixIdle = () => {
+        if (prefixAudio && prefixAudioPlayingState[upperLabel]) {
+          const poolIndex = prefixAudioPool[upperLabel].indexOf(prefixAudio);
+          if (poolIndex !== -1) {
+            prefixAudioPlayingState[upperLabel][poolIndex] = false;
+          }
+        }
+      };
+
+      // Hàm phát file âm thanh S3 chính của đáp án sau khi prefix kết thúc hoặc lỗi/fallback
+      const playMainAudio = async () => {
+        if (playbackSessionRef.current !== currentSession) return;
+        if (isMainAudioTriggered) return;
+        isMainAudioTriggered = true;
+
+        if (transitionTimerRef.current) {
+          clearTimeout(transitionTimerRef.current);
+          transitionTimerRef.current = null;
+        }
+
+        if (prefixAudio) {
+          prefixAudio.onended = null;
+          prefixAudio.onerror = null;
+          markPrefixIdle();
+        }
+
+        // Lấy trực tiếp từ cache đồng bộ để tránh microtask delay của Promise
+        let mainAudio: HTMLAudioElement | null =
+          optionsAudiosRef.current[key] || null;
+        if (!mainAudio) {
+          mainAudio = await mainAudioPromise;
+        }
+
+        if (
+          playbackSessionRef.current !== currentSession ||
+          isMutedRef.current
+        ) {
+          if (mainAudio) {
+            mainAudio.pause();
+            mainAudio.currentTime = 0;
+          }
+          return;
+        }
+
+        if (!mainAudio) {
+          handleAudioEnded(key);
+          return;
+        }
+
+        currentActiveAudioRef.current = mainAudio;
+        mainAudio.onended = () => {
+          if (playbackSessionRef.current === currentSession) {
+            handleAudioEnded(key);
+          }
+        };
+        mainAudio.onerror = () => {
+          if (playbackSessionRef.current === currentSession) {
+            handleAudioEnded(key);
+          }
+        };
+        mainAudio.currentTime = 0;
+        mainAudio.play().catch(() => {
+          if (playbackSessionRef.current === currentSession) {
+            handleAudioEnded(key);
+          }
+        });
+      };
 
       try {
-        const prefixAudio = getPrefixAudio(optionLabel);
+        prefixAudio = getPrefixAudio(optionLabel);
 
         if (prefixAudio) {
           // Reset trạng thái trước khi phát
@@ -359,144 +524,43 @@ export const useAudioSequence = ({
           prefixAudio.currentTime = 0;
           currentActiveAudioRef.current = prefixAudio;
 
+          prefixAudio.onended = () => playMainAudio();
+          prefixAudio.onerror = () => {
+            markPrefixIdle();
+            playMainAudio();
+          };
+
           // Phát âm thanh nhãn đồng bộ trong user gesture call stack (được trình duyệt chấp nhận)
           prefixAudio.play().catch((e) => {
-            console.error("Lỗi phát prefix audio:", e);
+            console.error(
+              "Lỗi phát prefix audio, tự động bỏ qua sang main audio:",
+              e,
+            );
+            markPrefixIdle();
+            playMainAudio();
           });
 
-          // Bắt đầu tải main audio song song ở background (không await ở đây để tránh đứt gãy tương tác người dùng)
-          const mainAudioPromise = getOrFetchAudio(key);
-
-          let isMainAudioTriggered = false;
-
-          // Hàm phát file âm thanh S3 chính của đáp án sau khi prefix kết thúc
-          const playMainAudio = async () => {
-            if (playbackSessionRef.current !== currentSession) return;
-            if (isMainAudioTriggered) return;
-            isMainAudioTriggered = true;
-
-            if (transitionTimerRef.current) {
-              clearTimeout(transitionTimerRef.current);
-              transitionTimerRef.current = null;
-            }
-
-            prefixAudio.onended = null;
-            prefixAudio.onerror = null;
-
-            // Chờ cho đến khi main audio tải xong (lúc này thường đã tải xong trong quá trình phát prefix)
-            const mainAudio = await mainAudioPromise;
-
-            if (playbackSessionRef.current !== currentSession || isMutedRef.current) {
-              if (mainAudio) {
-                mainAudio.pause();
-                mainAudio.currentTime = 0;
-              }
-              return;
-            }
-
-            if (!mainAudio) {
-              handleAudioEnded(key);
-              return;
-            }
-
-            currentActiveAudioRef.current = mainAudio;
-            mainAudio.onended = () => {
-              if (playbackSessionRef.current === currentSession) {
-                handleAudioEnded(key);
-              }
-            };
-            mainAudio.onerror = () => {
-              if (playbackSessionRef.current === currentSession) {
-                handleAudioEnded(key);
-              }
-            };
-            mainAudio.currentTime = 0;
-            mainAudio.play().catch(() => {
-              if (playbackSessionRef.current === currentSession) {
-                handleAudioEnded(key);
-              }
-            });
-          };
-
-          prefixAudio.onended = playMainAudio;
-          prefixAudio.onerror = playMainAudio;
-
-          // Phát âm thanh nhãn đồng bộ trong user gesture call stack (được trình duyệt chấp nhận)
-          prefixAudio.play()
-            .catch((e) => {
-              console.error("Lỗi phát prefix audio, tự động bỏ qua sang main audio:", e);
-              playMainAudio();
-            });
-
-          // Cơ chế an toàn (Safety fallback): nếu sau 2s mà prefix chưa kết thúc/lỗi, tự động phát main audio
+          // Cơ chế an toàn (Safety fallback): nếu sau 1000ms mà prefix chưa kết thúc/lỗi, tự động phát main audio
           transitionTimerRef.current = setTimeout(() => {
-            if (playbackSessionRef.current === currentSession && !isMainAudioTriggered) {
-              console.warn("Safety fallback triggered: prefix audio stuck or took too long");
+            if (
+              playbackSessionRef.current === currentSession &&
+              !isMainAudioTriggered
+            ) {
+              console.warn(
+                "Safety fallback triggered: prefix audio stuck or took too long",
+              );
+              markPrefixIdle();
               playMainAudio();
             }
-          }, 2000);
+          }, 1000);
         } else {
           // Fallback phát trực tiếp main audio nếu không tìm thấy prefix audio
-          const mainAudio = await getOrFetchAudio(key);
-          if (playbackSessionRef.current !== currentSession || isMutedRef.current) {
-            if (mainAudio) {
-              mainAudio.pause();
-              mainAudio.currentTime = 0;
-            }
-            return;
-          }
-          if (!mainAudio) {
-            handleAudioEnded(key);
-            return;
-          }
-          currentActiveAudioRef.current = mainAudio;
-          mainAudio.onended = () => {
-            if (playbackSessionRef.current === currentSession) {
-              handleAudioEnded(key);
-            }
-          };
-          mainAudio.onerror = () => {
-            if (playbackSessionRef.current === currentSession) {
-              handleAudioEnded(key);
-            }
-          };
-          mainAudio.play().catch(() => {
-            if (playbackSessionRef.current === currentSession) {
-              handleAudioEnded(key);
-            }
-          });
+          playMainAudio();
         }
       } catch (e) {
         console.error("Lỗi khi phát prefix audio:", e);
-        // Fallback phát trực tiếp main audio
-        const mainAudio = await getOrFetchAudio(key);
-        if (playbackSessionRef.current !== currentSession || isMutedRef.current) {
-          if (mainAudio) {
-            mainAudio.pause();
-            mainAudio.currentTime = 0;
-          }
-          return;
-        }
-        if (mainAudio) {
-          currentActiveAudioRef.current = mainAudio;
-          mainAudio.onended = () => {
-            if (playbackSessionRef.current === currentSession) {
-              handleAudioEnded(key);
-            }
-          };
-          mainAudio.onerror = () => {
-            if (playbackSessionRef.current === currentSession) {
-              handleAudioEnded(key);
-            }
-          };
-          mainAudio.play().catch(() => {
-            if (playbackSessionRef.current === currentSession) {
-              handleAudioEnded(key);
-            }
-          });
-        } else {
-          handleAudioEnded(key);
-        }
+        markPrefixIdle();
+        playMainAudio();
       }
     }
   };
@@ -541,63 +605,64 @@ export const useAudioSequence = ({
     }
   };
 
+  // Tải trước thông tin chi tiết câu hỏi (chứa presigned URL) ngay khi mount để cache sẵn
+  useEffect(() => {
+    if (questionId) {
+      getQuestionDetail(questionId).catch(() => {});
+    }
+  }, [questionId]);
+
   // Tải trước ngầm các file âm thanh (câu hỏi & đáp án) sau khi slide hiển thị
   useEffect(() => {
     if (!isActive || !questionId) return;
 
-    // Tải trước các nhãn đáp án từ cache toàn cục để sẵn sàng phát đồng bộ trên iOS
+    // Warm-up pool để iOS có thời gian decode buffer
     try {
       ["A", "B", "C", "D"].forEach((lbl) => {
-        getPrefixAudio(lbl);
+        getPrefixAudio(lbl.toUpperCase(), false);
       });
     } catch (e) {
       console.error("Lỗi preload nhãn:", e);
     }
 
     let isCancelled = false;
-    const timer = setTimeout(() => {
-      getQuestionDetail(questionId)
-        .then((detail) => {
-          if (isCancelled || !detail) return;
 
-          if (detail.audioPresignedUrl && !questionAudioRef.current) {
-            const audio = new Audio(detail.audioPresignedUrl);
-            audio.preload = "auto";
-            audio.onended = () => handleAudioEnded("question");
-            audio.onerror = () => {
-              if (currentPlayingKeyRef.current === "question") {
-                handleAudioEnded("question");
-              }
-            };
-            // Gọi tường minh để iOS bắt đầu buffer dữ liệu (iOS bỏ qua preload="auto")
-            audio.load();
-            questionAudioRef.current = audio;
-          }
+    // Gọi API và tạo Audio element ngay lập tức (không trì hoãn)
+    // Presigned URL đã được preconnect sẵn, nên tốc độ tải rất nhanh
+    getQuestionDetail(questionId)
+      .then((detail) => {
+        if (isCancelled || !detail) return;
 
-          if (detail.options) {
-            detail.options.forEach((opt: any) => {
-              if (opt.audioPresignedUrl && !optionsAudiosRef.current[opt.key]) {
-                const audio = new Audio(opt.audioPresignedUrl);
-                audio.preload = "auto";
-                audio.onended = () => handleAudioEnded(opt.key);
-                audio.onerror = () => {
-                  if (currentPlayingKeyRef.current === opt.key) {
-                    handleAudioEnded(opt.key);
-                  }
-                };
-                // Gọi tường minh để iOS bắt đầu buffer dữ liệu (iOS bỏ qua preload="auto")
-                audio.load();
-                optionsAudiosRef.current[opt.key] = audio;
-              }
-            });
-          }
-        })
-        .catch(() => {});
-    }, 400);
+        if (detail.audioPresignedUrl && !questionAudioRef.current) {
+          const audio = createAudioElement(detail.audioPresignedUrl);
+          audio.onended = () => handleAudioEnded("question");
+          audio.onerror = () => {
+            if (currentPlayingKeyRef.current === "question") {
+              handleAudioEnded("question");
+            }
+          };
+          questionAudioRef.current = audio;
+        }
+
+        if (detail.options) {
+          detail.options.forEach((opt: any) => {
+            if (opt.audioPresignedUrl && !optionsAudiosRef.current[opt.key]) {
+              const audio = createAudioElement(opt.audioPresignedUrl);
+              audio.onended = () => handleAudioEnded(opt.key);
+              audio.onerror = () => {
+                if (currentPlayingKeyRef.current === opt.key) {
+                  handleAudioEnded(opt.key);
+                }
+              };
+              optionsAudiosRef.current[opt.key] = audio;
+            }
+          });
+        }
+      })
+      .catch(() => {});
 
     return () => {
       isCancelled = true;
-      clearTimeout(timer);
       releaseAllAudios();
     };
   }, [questionId, isActive]);
