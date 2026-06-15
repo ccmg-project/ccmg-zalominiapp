@@ -28,7 +28,7 @@ export interface IZaloAuthProvider {
    * Lấy thông tin user từ Zalo
    * @returns Promise chứa ZaloUserInfo
    */
-  getUserInfo(): Promise<ZaloUserInfo>;
+  getUserInfo(autoRequestPermission?: boolean): Promise<ZaloUserInfo>;
 
   /**
    * Lấy access token từ Zalo

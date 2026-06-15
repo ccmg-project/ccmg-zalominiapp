@@ -46,10 +46,10 @@ export class ZaloSDKAuthProvider implements IZaloAuthProvider {
   /**
    * Lấy thông tin user từ Zalo SDK
    */
-  async getUserInfo(): Promise<ZaloUserInfo> {
+  async getUserInfo(autoRequestPermission: boolean = false): Promise<ZaloUserInfo> {
     try {
       const { userInfo } = await getUserInfo({
-        autoRequestPermission: true,
+        autoRequestPermission,
         avatarType: "normal",
       });
 
@@ -158,13 +158,13 @@ export class ZaloSDKAuthProvider implements IZaloAuthProvider {
       // Gọi song song để tối ưu performance
       const [accessToken, userInfo, phoneToken] = await Promise.all([
         this.getAccessToken(),
-        this.getUserInfo(),
+        this.getUserInfo(false),
         this.getPhoneNumberToken(),
       ]);
 
       console.log("✅ Successfully fetched all auth data");
       console.log("   - Access Token:", accessToken ? "✓" : "✗");
-      console.log("   - User Info:", userInfo.name);
+      console.log("   - User Info:", userInfo.name); 
       console.log(
         "   - Phone Token:",
         phoneToken ? "✓" : "✗ (user denied or not requested)",

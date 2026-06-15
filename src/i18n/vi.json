@@ -815,6 +815,8 @@
         "title": "Bảo mật thông tin",
         "desc": "Dữ liệu của bạn được bảo mật hoàn toàn và chỉ dùng cho mục đích học tập."
       }
-    }
+    },
+    "success": "Liên kết tài khoản thành công!",
+    "error": "Liên kết tài khoản thất bại. Vui lòng thử lại."
   }
 }
