@@ -130,9 +130,8 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
             : defaultTextClasses;
 
           return (
-            <button
+            <div
               key={opt.key}
-              type="button"
               onClick={(e) => {
                 e.preventDefault();
                 handleSelect(opt.key);
@@ -159,7 +158,7 @@ const AnswerOptions: React.FC<AnswerOptionsProps> = React.memo(
                   }}
                 />
               )}
-            </button>
+            </div>
           );
         })}
       </Box>
