@@ -195,9 +195,9 @@ const MainLayout = () => {
       <AuthProvider>
         <SnackbarProvider>
           <ZMPRouter>
-            <NetworkStatusGuard>
+            {/* <NetworkStatusGuard> */}
               <AppContent />
-            </NetworkStatusGuard>
+            {/* </NetworkStatusGuard> */}
           </ZMPRouter>
         </SnackbarProvider>
       </AuthProvider>
