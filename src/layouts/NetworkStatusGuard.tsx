@@ -67,12 +67,34 @@ export const NetworkStatusGuard: React.FC<NetworkStatusGuardProps> = ({
     const handleOnline = () => setIsConnected(true);
     const handleOffline = () => setIsConnected(false);
 
+    // Tự động kiểm tra lại mạng khi người dùng quay lại app (chuyển tab hoặc từ app khác vào)
+    const handleResume = () => {
+      if (document.visibilityState === "visible") {
+        console.log("📱 App resumed (visibilitychange), checking network...");
+        // Trì hoãn nhẹ 600ms để kết nối mạng của hệ điều hành được tái thiết lập khi mở lại app
+        setTimeout(() => {
+          checkConnection(false);
+        }, 600);
+      }
+    };
+
+    const handleFocus = () => {
+      console.log("📱 App focused, checking network...");
+      setTimeout(() => {
+        checkConnection(false);
+      }, 600);
+    };
+
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
+    document.addEventListener("visibilitychange", handleResume);
+    window.addEventListener("focus", handleFocus);
 
     return () => {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
+      document.removeEventListener("visibilitychange", handleResume);
+      window.removeEventListener("focus", handleFocus);
     };
   }, []);
 
