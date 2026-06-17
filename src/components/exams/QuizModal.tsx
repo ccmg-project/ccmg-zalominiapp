@@ -23,8 +23,6 @@ export const QuizModal: React.FC<QuizModalProps> = ({
   onStartFresh,
   isSubmitting = false,
 }) => {
-  if (modalType === "none") return null;
-
   // Nếu đang trong quá trình nộp bài thi, hiển thị trạng thái loading ngay trên modal để tránh giật màn hình
   if (isSubmitting) {
     return (
@@ -38,6 +36,8 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       />
     );
   }
+
+  if (modalType === "none") return null;
 
   const getTitle = () => {
     switch (modalType) {
