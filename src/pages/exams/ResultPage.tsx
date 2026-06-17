@@ -16,9 +16,32 @@ import { requestAppRating } from "@/utils/rating";
 import VarsLogoUrl from "@/assets/images/Logo_VARS_KVMN.png";
 import WatermarkUrl from "@/assets/images/Q-BROKER.png";
 
+// Tải trước các tài nguyên ảnh tĩnh để tăng tốc độ vẽ ShareCard
+const logoPreload = new Image();
+logoPreload.crossOrigin = "anonymous";
+logoPreload.src = VarsLogoUrl;
+
+const watermarkPreload = new Image();
+watermarkPreload.crossOrigin = "anonymous";
+watermarkPreload.src = WatermarkUrl;
+
 // ShareCard Constants for Preview
 const SHARE_CARD_HEIGHT = 760;
 const SHARE_CARD_WIDTH = 500;
+
+// Tính toán kích thước scale ban đầu một cách đồng bộ để tránh giật giao diện khi vẽ lần đầu
+const getInitialScale = () => {
+  const screenHeight = window.innerHeight;
+  const screenWidth = window.innerWidth;
+  const availableHeight = screenHeight - 60 - 50 - 40 - 150 - 20;
+  const availableWidth = screenWidth - 40;
+  const scaleByHeight = availableHeight / SHARE_CARD_HEIGHT;
+  const scaleByWidth = availableWidth / SHARE_CARD_WIDTH;
+  return Math.min(
+    Math.max(Math.min(scaleByHeight, scaleByWidth), 0.4),
+    0.65,
+  );
+};
 
 export const ResultPage: React.FC = () => {
   const navigate = useNavigate();
@@ -29,23 +52,21 @@ export const ResultPage: React.FC = () => {
   const { appInfo } = useGetAppInfo();
   const [isSharing, setIsSharing] = React.useState(false);
 
-  // Calculate dynamic scale based on screen size so card and buttons always fit
-  const [previewScale, setPreviewScale] = React.useState(0.65);
+  // Khởi tạo scale chuẩn ngay lập tức để render khớp với kích thước màn hình
+  const [previewScale, setPreviewScale] = React.useState(getInitialScale);
 
+  // Lắng nghe sự kiện đổi kích thước màn hình để tự động điều chỉnh scale
   React.useEffect(() => {
     const calculateScale = () => {
       const screenHeight = window.innerHeight;
       const screenWidth = window.innerWidth;
 
-      // Header ~60px, BottomNav ~50px, safe-area ~40px, Buttons area ~150px, extra buffer ~20px
       const availableHeight = screenHeight - 60 - 50 - 40 - 150 - 20;
-      // Calculate available width: Screen width with some padding
       const availableWidth = screenWidth - 40;
 
       const scaleByHeight = availableHeight / SHARE_CARD_HEIGHT;
       const scaleByWidth = availableWidth / SHARE_CARD_WIDTH;
 
-      // Keep scale between 0.4 and 0.65 to ensure it looks good
       const finalScale = Math.min(
         Math.max(Math.min(scaleByHeight, scaleByWidth), 0.4),
         0.65,
@@ -53,10 +74,23 @@ export const ResultPage: React.FC = () => {
       setPreviewScale(finalScale);
     };
 
-    calculateScale();
     window.addEventListener("resize", calculateScale);
     return () => window.removeEventListener("resize", calculateScale);
   }, []);
+
+  // Tải trước avatar của người dùng và mã QR để hiển thị ngay lập tức không bị trễ
+  React.useEffect(() => {
+    if (zaloUser?.avatar) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = zaloUser.avatar;
+    }
+    if (appInfo?.qrCodeUrl) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = appInfo.qrCodeUrl;
+    }
+  }, [zaloUser?.avatar, appInfo?.qrCodeUrl]);
 
   const result = location.state?.result as IExamResult;
 
