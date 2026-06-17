@@ -31,6 +31,7 @@ const QuizPage: React.FC = () => {
   const isResume = location.state?.isResume || false;
   const { user } = useAuth();
   const { isMuted, toggleMute } = useAudioMode();
+  const [showLoadingOverlay, setShowLoadingOverlay] = useState(false);
 
   const {
     exam,
@@ -197,15 +198,26 @@ const QuizPage: React.FC = () => {
   };
 
   const handleSubmit = async () => {
+    // Ẩn modal cảnh báo ngay lập tức, lúc này isSubmitting sẽ đổi sang true và hiển thị modal submitting
+    setModalType("none");
+    
     const result = await submitQuiz();
     if (result) {
+      // Giữ hiển thị loading overlay để tránh giật màn hình khi điều hướng sang trang kết quả
+      setShowLoadingOverlay(true);
+
+      // Xóa cache danh sách câu hỏi sai để cập nhật số lượng mới nhất
+      try {
+        const { invalidateCacheByPattern } = await import("@/api/client");
+        const { API_ENDPOINTS } = await import("@/api/endpoints");
+        invalidateCacheByPattern(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
+      } catch (e) {
+        console.error("Lỗi khi xóa cache câu hỏi sai:", e);
+      }
       navigate(`/exams/${examId}/result`, {
         state: { result },
         replace: true,
       });
-    } else {
-      // Tắt modal nộp bài nếu nộp thất bại để người dùng có thể thử lại
-      setModalType("none");
     }
   };
 
@@ -384,7 +396,7 @@ const QuizPage: React.FC = () => {
         onClose={() => setModalType("none")}
         onSubmit={handleSubmit}
         onConfirmExit={confirmExit}
-        isSubmitting={isSubmitting}
+        isSubmitting={isSubmitting || showLoadingOverlay}
       />
     </Page>
   );
