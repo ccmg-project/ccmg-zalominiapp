@@ -65,6 +65,12 @@ export const API_ENDPOINTS = {
     HISTORY_DETAIL: (historyId: string) => `/v1/exams/history/${historyId}`,
   },
 
+  // Custom Exams
+  CUSTOM_EXAMS: {
+    BASE: "/v1/custom-exams",
+    SUBMIT: "/v1/custom-exams/submit",
+  },
+
   // Dictionary
   DICTIONARY: {
     BASE: "v1/dictionaries",

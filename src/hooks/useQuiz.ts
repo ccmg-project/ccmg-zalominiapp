@@ -46,6 +46,27 @@ export const useQuiz = (
       if (isFinished || isLoading || !exam || (hasSavedSession && !isResumed))
         return;
 
+      if (examId === "custom") {
+        const userAnswersList = questions.map((q) => ({
+          questionId: q.id,
+          chosenOption: currentAnswers[q.id] || "",
+          displayOrder: q.displayOrder,
+        }));
+        setTimeout(() => {
+          try {
+            const localData = localStorage.getItem("CURRENT_CUSTOM_EXAM");
+            if (localData) {
+              const parsed = JSON.parse(localData);
+              parsed.userAnswers = userAnswersList;
+              localStorage.setItem("CURRENT_CUSTOM_EXAM", JSON.stringify(parsed));
+            }
+          } catch (e) {
+            console.error("Failed to save custom quiz session:", e);
+          }
+        }, 10);
+        return;
+      }
+
       const sessionData = {
         answers: currentAnswers,
         timeLeft: currentTime,
@@ -167,6 +188,53 @@ export const useQuiz = (
         setIsLoading(true);
         setError(null);
         console.log("📚 Loading exam:", examId, "from course:", courseId);
+
+        if (examId === "custom") {
+          const localData = localStorage.getItem("CURRENT_CUSTOM_EXAM");
+          if (!localData) {
+            setError("Không tìm thấy đề thi tự luyện lưu trữ.");
+            setIsLoading(false);
+            return;
+          }
+          const parsed = JSON.parse(localData);
+          const questionsRecord: Record<string, IQuestion> = {};
+          parsed.questions.forEach((q: IQuestion) => {
+            questionsRecord[q.id] = q;
+          });
+          const customExamData: IExam = {
+            id: parsed.id,
+            name: parsed.name,
+            courseId: "custom-exam",
+            questions: questionsRecord,
+            durationSeconds: 120 * 60, // 120 phút đổi thành giây
+          };
+          setExam(customExamData);
+          setQuestions(parsed.questions);
+
+          // Khôi phục đáp án đã làm dở từ localAnswers
+          const initialAnswers: Record<string, string> = {};
+          if (parsed.userAnswers && Array.isArray(parsed.userAnswers)) {
+            parsed.userAnswers.forEach((ans: any) => {
+              if (ans.questionId && ans.chosenOption) {
+                initialAnswers[ans.questionId] = ans.chosenOption;
+              }
+            });
+          }
+          setAnswers(initialAnswers);
+
+          // Tính toán thời gian đếm ngược dựa trên startedAt
+          const elapsedMs = Date.now() - new Date(parsed.startedAt).getTime();
+          const durationMs = 120 * 60 * 1000;
+          const remainingMs = Math.max(0, durationMs - elapsedMs);
+          const remainingSec = Math.ceil(remainingMs / 1000);
+
+          setStartTime(new Date(parsed.startedAt));
+          setTimeLeft(remainingSec);
+          setEndTime(Date.now() + remainingMs);
+          setIsResumed(true);
+          setIsLoading(false);
+          return;
+        }
 
         const data = await examApi.getDetail(examId, courseId);
 
@@ -319,23 +387,37 @@ export const useQuiz = (
 
       const questionOrder = questions.map((q) => q.id);
 
-      const result = await examApi.submit(
-        {
-          examId,
-          userAnswers,
-          correctCount: 0, // Backend tự chấm lại từ Database nên Client gửi mặc định là 0 để qua DTO validation
-          totalQuestions, // Tổng số câu hỏi thực tế trong phiên thi
+      let result;
+      if (examId === "custom") {
+        const localData = localStorage.getItem("CURRENT_CUSTOM_EXAM");
+        const parsed = localData ? JSON.parse(localData) : { category: "CO_SO" };
+        result = await examApi.submitCustomExam({
+          category: parsed.category,
           timeTakenSeconds,
           questionOrder,
-          startedAt: startTime?.toISOString(),
-          submittedAt: new Date().toISOString(),
-        },
-        user.id,
-        courseId,
-      );
+          userAnswers,
+          startedAt: startTime?.toISOString() || new Date().toISOString(),
+        });
+        localStorage.removeItem("CURRENT_CUSTOM_EXAM");
+      } else {
+        result = await examApi.submit(
+          {
+            examId,
+            userAnswers,
+            correctCount: 0, // Backend tự chấm lại từ Database nên Client gửi mặc định là 0 để qua DTO validation
+            totalQuestions, // Tổng số câu hỏi thực tế trong phiên thi
+            timeTakenSeconds,
+            questionOrder,
+            startedAt: startTime?.toISOString(),
+            submittedAt: new Date().toISOString(),
+          },
+          user.id,
+          courseId,
+        );
 
-      // Chỉ xoá LocalStorage nếu nộp mạng nhận báo thành công
-      clearSavedSession();
+        // Chỉ xoá LocalStorage nếu nộp mạng nhận báo thành công
+        clearSavedSession();
+      }
 
       // Cân đối lại cấu trúc để show chi tiết lời giải ra UI
       const allQuestions = Object.values(exam.questions || {});

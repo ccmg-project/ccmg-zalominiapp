@@ -318,8 +318,8 @@
   },
   "exams": {
     "title": "Comprehensive Exam",
-    "searchPlaceholder": "Search by exam name...",
-    "noExams": "No exams found",
+    "errorLoading": "Error loading data",
+    "fetchError": "Failed to load exam details",
     "tabs": {
       "CO_SO": "Basic",
       "CHUYEN_MON": "Professional"
@@ -328,25 +328,40 @@
       "total": "Total Exams",
       "completed": "Completed"
     },
-    "filter": {
-      "all": "All Exams",
-      "trigger": "Filter",
-      "sheetTitle": "Filters",
-      "reset": "Reset",
-      "apply": "Apply",
-      "sortHeader": "Sort By",
-      "statusHeader": "Status",
-      "sort": {
-        "default": "Default",
-        "latest": "Latest",
-        "oldest": "Oldest"
-      },
-      "status": {
-        "all": "All",
-        "not_started": "Not Started",
-        "completed": "Completed"
-      }
-    }
+    "resumeTitle": "You have an unfinished exam",
+    "resumeDesc": "You have not completed the exam: {{name}}. Please continue or delete it to start a new one.",
+    "resumeBtn": "Continue exam",
+    "deleteBtn": "Cancel current exam",
+    "deleting": "Canceling...",
+    "cancelBtn": "Cancel",
+    "confirmBtn": "Confirm",
+    "startCardTitle_CO_SO": "Practice Basic Exam",
+    "startCardTitle_CHUYEN_MON": "Practice Professional Exam",
+    "startCardDesc_CO_SO": "The exam consists of 40 questions randomly generated from Topics 1 to 12.",
+    "startCardDesc_CHUYEN_MON": "The exam consists of 40 questions randomly generated from Topic 13 (20 Questions) and Topic 14 (20 Questions)",
+    "structureTitle": "Practice Exam Structure",
+    "totalQuestions": "Total Questions",
+    "questionsCount": "40 questions",
+    "durationLabel": "Duration",
+    "durationValue": "120 minutes",
+    "scopeLabel": "Scope of questions",
+    "scopeValue_CO_SO": "Topics 1 - 12",
+    "scopeValue_CHUYEN_MON": "Topics 13 & 14",
+    "createBtn": "Create new exam",
+    "modalNameTitle": "Name your exam",
+    "modalNamePlaceholder": "Enter exam name...",
+    "modalNameSuggestion": "Suggested names:",
+    "suggestionPrefix_practice": "Practice {{category}} #{{number}}",
+    "suggestionPrefix_exam": "Exam {{category}} #{{number}}",
+    "suggestionPrefix_exercise": "Exercise {{category}} #{{number}}",
+    "conflictTitle": "Unsubmitted exam detected",
+    "conflictMessage": "The system records that you have an unsubmitted exam on the server, but the cache on this device has been cleared. Do you want to cancel that exam to start a new one?",
+    "conflictIgnore": "Ignore",
+    "conflictConfirm": "Agree to cancel",
+    "actionMsg_create": "System is creating the exam...",
+    "actionMsg_delete": "System is canceling the exam...",
+    "actionMsg_deleteOld": "System is canceling the old exam...",
+    "loadingWait": "Please wait a moment"
   },
   "essay": {
     "title": "Essay Review",

@@ -198,9 +198,13 @@ export const ResultPage: React.FC = () => {
       <PageHeader
         title={t("quiz.result.title")}
         showBackIcon
-        onBackClick={() =>
-          navigate(`/exams/${result.examId}/info`, { replace: true })
-        }
+        onBackClick={() => {
+          if (result.examId === "custom") {
+            navigate("/exam", { replace: true });
+          } else {
+            navigate(`/exams/${result.examId}/info`, { replace: true });
+          }
+        }}
         textColor={designSystem.colors.text.primary}
       />
 
@@ -238,9 +242,13 @@ export const ResultPage: React.FC = () => {
         </Box>
         <ResultActions
           onViewHistory={() => navigate(`/history/${result.historyId}`)}
-          onRetry={() =>
-            navigate(`/exams/${result.examId}/quiz`, { replace: true })
-          }
+          onRetry={() => {
+            if (result.examId === "custom") {
+              navigate("/exam", { replace: true });
+            } else {
+              navigate(`/exams/${result.examId}/quiz`, { replace: true });
+            }
+          }}
           passed={passed}
           onShareFeed={handleCustomShare}
           loading={isSharing}

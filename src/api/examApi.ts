@@ -344,4 +344,91 @@ export const examApi = {
       return new Set();
     }
   },
+
+  // Tạo đề thi tự luyện mới (phân tách theo category CO_SO hoặc CHUYEN_MON)
+  createCustomExam: async (category: string, name?: string): Promise<IExam> => {
+    const response = await apiClient.post<any>(
+      API_ENDPOINTS.CUSTOM_EXAMS.BASE,
+      {
+        category,
+        name,
+      },
+    );
+    const rawExam = response.data.data;
+    
+    // Transform dữ liệu trả về của server sang dạng IExam ở client
+    return examApi.transformCustomExam(rawExam);
+  },
+
+  // Hủy đề thi tự luyện đang kẹt trên server của user hiện tại
+  deleteCustomExam: async (): Promise<any> => {
+    const response = await apiClient.delete<any>(
+      API_ENDPOINTS.CUSTOM_EXAMS.BASE,
+    );
+    return response.data.data;
+  },
+
+  // Nộp bài thi tự luyện và chấm điểm trực tiếp
+  submitCustomExam: async (payload: any): Promise<IExamResult> => {
+    const response = await apiClient.post<any>(
+      API_ENDPOINTS.CUSTOM_EXAMS.SUBMIT,
+      payload,
+    );
+    
+    // Invalidate caches tương ứng
+    invalidateCacheByPattern("exam-history");
+    invalidateCacheByPattern("/exams/statistics");
+    
+    return response.data.data;
+  },
+
+  // Hàm helper để convert dữ liệu custom exam của server sang dạng IExam của client
+  transformCustomExam: (rawExam: any): IExam => {
+    const questionsRecord: Record<string, IQuestion> = {};
+
+    if (rawExam.questions && Array.isArray(rawExam.questions)) {
+      rawExam.questions.forEach((qItem: any) => {
+        const q = qItem.question; // Lấy từ thuộc tính question của từng item trong mảng
+
+        const answersObj: Record<string, string> = {};
+        const optionAudioKeysObj: Record<string, string> = {};
+        let correctIndex = "";
+
+        if (q.options && Array.isArray(q.options)) {
+          q.options.forEach((opt: any) => {
+            answersObj[opt.key] = opt.text;
+            if (opt.audioKey) {
+              optionAudioKeysObj[opt.key] = opt.audioKey;
+            }
+            if (opt.isCorrect) {
+              correctIndex = opt.key;
+            }
+          });
+        }
+
+        const displayOrder = ["A", "B", "C", "D"].sort(
+          () => Math.random() - 0.5,
+        );
+
+        questionsRecord[q._id] = {
+          id: q._id,
+          content: q.content,
+          answers: answersObj as any,
+          correctIndex: correctIndex,
+          explanation: q.explanation,
+          audioKey: q.audioKey,
+          optionAudioKeys: optionAudioKeysObj,
+          displayOrder: displayOrder,
+        };
+      });
+    }
+
+    return {
+      id: rawExam.id || rawExam._id,
+      name: rawExam.name,
+      courseId: "custom-exam",
+      questions: questionsRecord,
+      durationSeconds: (rawExam.time || 120) * 60, // Quy đổi phút từ server ra giây ở client
+    };
+  },
 };
