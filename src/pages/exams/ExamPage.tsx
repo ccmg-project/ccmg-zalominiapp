@@ -3,7 +3,13 @@ import { useAtom } from "jotai";
 import { Page, Box, Text, Modal, Spinner } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { examApi } from "@/api/examApi";
-import { ExamHeader, ExamStatistics, ExamTabBar } from "@/components/exams";
+import {
+  ExamHeader,
+  ExamTabBar,
+  ResumeExamCard,
+  CreateExamCard,
+  NameModal,
+} from "@/components/exams";
 import type { ExamCategory } from "@/components/exams";
 import { Loading, DesignedBy } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
@@ -24,6 +30,8 @@ interface ILocalCustomExam {
   userAnswers: any[];
 }
 
+const COUNT_CUSTOM_EXAMS_KEY = `CUSTOM_EXAMS_COUNT`;
+
 /**
  * ExamPage Component
  * Quản lý và hiển thị chức năng thi tự luyện ngẫu nhiên theo 2 danh mục
@@ -41,9 +49,6 @@ const ExamsPage = () => {
 
   // Trạng thái đề thi tự luyện lưu ở LocalStorage
   const [localExam, setLocalExam] = useState<ILocalCustomExam | null>(null);
-
-  // Thống kê lịch sử thi của user
-  const [completedCount, setCompletedCount] = useState(0);
 
   // State quản lý Modal nhập tên đề thi tự luyện
   const [nameModalVisible, setNameModalVisible] = useState(false);
@@ -72,10 +77,6 @@ const ExamsPage = () => {
             localStorage.removeItem("CURRENT_CUSTOM_EXAM");
           }
         }
-
-        // Lấy lịch sử để đếm số đề đã hoàn thành
-        const historyList = await examApi.getHistoryList();
-        setCompletedCount(historyList.length);
       } catch (err: any) {
         setError(err.message || t("exams.fetchError"));
       } finally {
@@ -113,6 +114,11 @@ const ExamsPage = () => {
       localStorage.setItem("CURRENT_CUSTOM_EXAM", JSON.stringify(localData));
       setLocalExam(localData);
 
+      // Tăng số lượng đề tự luyện đã tạo thành công cho danh mục này ở localStorage
+      const countKey = `${COUNT_CUSTOM_EXAMS_KEY}_${category}`;
+      const currentCount = parseInt(localStorage.getItem(countKey) || "0", 10);
+      localStorage.setItem(countKey, String(currentCount + 1));
+
       // Đi thẳng tới màn hình làm bài
       navigate("/exams/custom/quiz", { state: { category } });
     } catch (err: any) {
@@ -128,12 +134,16 @@ const ExamsPage = () => {
     }
   };
 
-  // Lấy các gợi ý đặt tên theo phương án A (Thứ tự số đề đã làm)
+  // Lấy các gợi ý đặt tên theo số lượng đề tự luyện đã tạo từ localStorage
   const getSuggestions = () => {
     const categoryLabel = activeTab === "CO_SO" 
       ? t("exams.tabs.CO_SO") 
       : t("exams.tabs.CHUYEN_MON");
-    const nextNumber = completedCount + 1;
+
+    const countKey = `${COUNT_CUSTOM_EXAMS_KEY}_${activeTab}`;
+    const currentCount = parseInt(localStorage.getItem(countKey) || "0", 10);
+    const nextNumber = currentCount + 1;
+
     return [
       t("exams.suggestionPrefix_practice", { category: categoryLabel, number: nextNumber }),
       t("exams.suggestionPrefix_exam", { category: categoryLabel, number: nextNumber }),
@@ -179,14 +189,10 @@ const ExamsPage = () => {
       // Xóa đề cũ trên database
       await examApi.deleteCustomExam();
       localStorage.removeItem("CURRENT_CUSTOM_EXAM");
+      setLocalExam(null);
 
-      // Đóng modal trạng thái trước khi hiển thị modal đặt tên để tránh chồng chéo
-      setIsActionLoading(false);
-
-      // Mở modal đặt tên cho đề mới
-      const suggestions = getSuggestions();
-      setCustomExamName(suggestions[0]);
-      setNameModalVisible(true);
+      // Tự động tạo đề mới với tên đã nhập trước đó ở NameModal để tránh hiển thị modal đặt tên lần 2
+      await handleCreateExam(activeTab, customExamName.trim());
     } catch (err: any) {
       setError(err.message || t("errors.generic"));
       setIsActionLoading(false);
@@ -264,157 +270,39 @@ const ExamsPage = () => {
         onScroll={handleScroll}
         className="flex-1 overflow-y-auto pb-20 px-4 pt-4 no-scrollbar"
       >
-        {/* Thống kê số lượng đề đã luyện */}
-        <ExamStatistics
-          totalExams={completedCount}
-          completedExams={completedCount}
-        />
+
 
         {/* Nội dung tương ứng theo trạng thái LocalStorage và activeTab */}
         {localExam && localExam.category === activeTab ? (
-          // Trường hợp user có đề thi cùng loại đang làm dở
-          <Box className="bg-white rounded-3xl p-6 shadow-md border border-gray-100 flex flex-col items-center text-center mt-4">
-            <Box className="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center mb-4">
-              <span className="text-orange-500 text-2xl">⏳</span>
-            </Box>
-            <Text className="text-lg font-bold text-gray-800 mb-2">
-              {t("exams.resumeTitle")}
-            </Text>
-            <Text className="text-sm text-gray-500 mb-6 px-2">
-              {t("exams.resumeDesc", { name: localExam.name })}
-            </Text>
-
-            <Box className="w-full flex flex-col gap-3">
-              <CustomButton
-                label={t("exams.resumeBtn")}
-                onClick={() =>
-                  navigate("/exams/custom/quiz", {
-                    state: { category: activeTab },
-                  })
-                }
-                className="bg-[#202244] text-white"
-                disabled={isDeleting}
-              />
-              <button
-                onClick={handleDeleteExam}
-                disabled={isDeleting}
-                className="w-full py-3 rounded-full text-red-500 font-semibold border border-red-200 hover:bg-red-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {isDeleting ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
-                    {t("exams.deleting")}
-                  </>
-                ) : (
-                  t("exams.deleteBtn")
-                )}
-              </button>
-            </Box>
-          </Box>
+          <ResumeExamCard
+            examName={localExam.name}
+            onContinue={() =>
+              navigate("/exams/custom/quiz", {
+                state: { category: activeTab },
+              })
+            }
+            onDelete={handleDeleteExam}
+            isDeleting={isDeleting}
+          />
         ) : (
-          // Trường hợp tạo đề mới
-          <Box className="bg-white rounded-3xl p-6 shadow-md border border-gray-100 mt-4 flex flex-col items-center text-center">
-            <Box className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mb-4">
-              <span className="text-blue-500 text-2xl">📝</span>
-            </Box>
-            <Text className="text-lg font-bold text-gray-800 mb-1">
-              {activeTab === "CO_SO"
-                ? t("exams.startCardTitle_CO_SO")
-                : t("exams.startCardTitle_CHUYEN_MON")}
-            </Text>
-            <Text className="text-sm text-gray-500 mb-4 px-2">
-              {activeTab === "CO_SO"
-                ? t("exams.startCardDesc_CO_SO")
-                : t("exams.startCardDesc_CHUYEN_MON")}
-            </Text>
-
-            {/* Hiển thị chi tiết cấu trúc chuyên đề cho sinh động */}
-            <Box className="w-full bg-gray-50 rounded-2xl p-4 mb-6 text-left border border-gray-100">
-              <Text className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
-                {t("exams.structureTitle")}
-              </Text>
-              <Box className="flex justify-between items-center py-1.5 border-b border-gray-100">
-                <Text className="text-sm text-gray-600">{t("exams.totalQuestions")}</Text>
-                <Text className="text-sm font-semibold text-gray-800">
-                  {t("exams.questionsCount")}
-                </Text>
-              </Box>
-              <Box className="flex justify-between items-center py-1.5 border-b border-gray-100">
-                <Text className="text-sm text-gray-600">{t("exams.durationLabel")}</Text>
-                <Text className="text-sm font-semibold text-gray-800">
-                  {t("exams.durationValue")}
-                </Text>
-              </Box>
-              <Box className="flex justify-between items-center py-1.5">
-                <Text className="text-sm text-gray-600">{t("exams.scopeLabel")}</Text>
-                <Text className="text-sm font-semibold text-gray-800">
-                  {activeTab === "CO_SO"
-                    ? t("exams.scopeValue_CO_SO")
-                    : t("exams.scopeValue_CHUYEN_MON")}
-                </Text>
-              </Box>
-            </Box>
-
-            <CustomButton
-              label={t("exams.createBtn")}
-              onClick={triggerCreateExamFlow}
-              className="bg-[#202244] text-white"
-            />
-          </Box>
+          <CreateExamCard
+            activeTab={activeTab}
+            onCreate={triggerCreateExamFlow}
+          />
         )}
 
         <DesignedBy />
       </Box>
 
       {/* Modal nhập tên đề thi tự luyện */}
-      <Modal
+      <NameModal
         visible={nameModalVisible}
-        title={t("exams.modalNameTitle")}
         onClose={() => setNameModalVisible(false)}
-        actions={[
-          {
-            text: t("exams.cancelBtn"),
-            onClick: () => setNameModalVisible(false),
-          },
-          {
-            text: t("exams.createBtn"),
-            onClick: handleConfirmCreateName,
-            highLight: true,
-          },
-        ]}
-      >
-        <Box className="px-2 pt-4 pb-2">
-          <input
-            type="text"
-            value={customExamName}
-            onChange={(e) => setCustomExamName(e.target.value)}
-            placeholder={t("exams.modalNamePlaceholder")}
-            className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:border-blue-500 text-sm font-medium text-gray-800 bg-gray-50 mb-3"
-            style={{ fontFamily: "Lexend" }}
-            autoFocus
-          />
-
-          <Text className="text-xs text-gray-400 font-semibold mb-2 block">
-            {t("exams.modalNameSuggestion")}
-          </Text>
-          <Box className="flex flex-wrap gap-2">
-            {getSuggestions().map((suggestion) => (
-              <button
-                key={suggestion}
-                onClick={() => setCustomExamName(suggestion)}
-                className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
-                  customExamName === suggestion
-                    ? "bg-[#202244] text-white border-[#202244]"
-                    : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
-                }`}
-                style={{ fontFamily: "Lexend" }}
-              >
-                {suggestion}
-              </button>
-            ))}
-          </Box>
-        </Box>
-      </Modal>
+        value={customExamName}
+        onChange={setCustomExamName}
+        suggestions={getSuggestions()}
+        onConfirm={handleConfirmCreateName}
+      />
 
       {/* Modal giải quyết tranh chấp (kẹt đề thi trên server) */}
       <CustomModal

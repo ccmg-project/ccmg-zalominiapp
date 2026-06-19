@@ -338,7 +338,7 @@
     "startCardTitle_CO_SO": "Practice Basic Exam",
     "startCardTitle_CHUYEN_MON": "Practice Professional Exam",
     "startCardDesc_CO_SO": "The exam consists of 40 questions randomly generated from Topics 1 to 12.",
-    "startCardDesc_CHUYEN_MON": "The exam consists of 40 questions randomly generated from Topic 13 (20 Questions) and Topic 14 (20 Questions)",
+    "startCardDesc_CHUYEN_MON": "The exam consists of 40 questions randomly generated from Topics 13 and 14.",
     "structureTitle": "Practice Exam Structure",
     "totalQuestions": "Total Questions",
     "questionsCount": "40 questions",

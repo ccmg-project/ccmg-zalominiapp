@@ -27,3 +27,8 @@ export { ResultStat } from "./ResultStat";
 
 // history section
 export { default as HistorySection } from "./HistorySection";
+
+// Custom Exam components
+export { ResumeExamCard } from "./ResumeExamCard";
+export { CreateExamCard } from "./CreateExamCard";
+export { NameModal } from "./NameModal";
