@@ -26,13 +26,14 @@ export const dictionaryApi = {
   getTerms: async (
     page = 1,
     limit = 20,
+    search?: string,
   ): Promise<{
     data: IDictionaryTerm[];
     pagination?: { totalPages: number };
   }> => {
     try {
       const response = await apiClient.get<any>(API_ENDPOINTS.DICTIONARY.BASE, {
-        params: { page, limit },
+        params: { page, limit, search },
       });
       const result = response.data;
       return {

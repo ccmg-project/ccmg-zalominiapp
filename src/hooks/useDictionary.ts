@@ -6,26 +6,22 @@ import {
   dictionaryPageAtom,
   dictionaryTotalPagesAtom,
   dictionarySearchQueryAtom,
-  dictionarySelectedLetterAtom,
+  dictionarySelectedKeywordAtom,
   dictionaryShowOnlyBookmarksAtom,
+  dictionaryRecentSearchesAtom,
 } from "@/state/dictionaryState";
-import { dictionaryApi } from "@/api/dictionaryApi";
+import { dictionaryApi, IDictionaryTerm } from "@/api/dictionaryApi";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
 import { t } from "@/i18n";
 
-// Xác định chữ cái bắt đầu để phân loại A-Z (loại bỏ các từ định danh điều khoản nếu có)
-export const getFirstLetter = (termText: string): string => {
-  const cleaned = termText
-    .trim()
-    .replace(
-      /^(khoản\s+\d+|điều\s+\d+|điểm\s+[a-zđăâêôơư]|\d+)\s*[,.:;]?\s*/i,
-      "",
-    )
-    .trim();
-  if (!cleaned) return termText.trim().charAt(0).toUpperCase();
-  const firstChar = cleaned.charAt(0).toUpperCase();
-  return firstChar === "Đ" ? "Đ" : firstChar;
-};
+export const HOT_KEYWORDS = [
+  "Đất đai",
+  "Nhà ở",
+  "Hợp đồng",
+  "Chủ đầu tư",
+  "Thuế",
+  "Dự án",
+];
 
 // Hook useDictionary để dùng chung cho trang từ điển và trình phân tích văn bản
 export const useDictionary = (shouldFetchList = true) => {
@@ -33,40 +29,52 @@ export const useDictionary = (shouldFetchList = true) => {
   const [page, setPage] = useAtom(dictionaryPageAtom);
   const [totalPages, setTotalPages] = useAtom(dictionaryTotalPagesAtom);
   const [searchQuery, setSearchQuery] = useAtom(dictionarySearchQueryAtom);
-  const [selectedLetter, setSelectedLetter] = useAtom(
-    dictionarySelectedLetterAtom,
+  const [selectedKeyword, setSelectedKeyword] = useAtom(
+    dictionarySelectedKeywordAtom,
   );
   const [showOnlyBookmarks, setShowOnlyBookmarks] = useAtom(
     dictionaryShowOnlyBookmarksAtom,
   );
+  const [recentSearches, setRecentSearches] = useAtom(
+    dictionaryRecentSearchesAtom,
+  );
 
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
   const [loading, setLoading] = useState(shouldFetchList && terms.length === 0);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set());
+  const [bookmarkedTerms, setBookmarkedTerms] = useState<IDictionaryTerm[]>([]);
   const [selectedDict, setSelectedDict] = useAtom(dictionaryModalAtom);
 
-  // Tải danh sách thuật ngữ từ API server theo trang hiện tại
+  // Debounce search query
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
+
+  // Reset page to 1 when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, selectedKeyword]);
+
+  // Fetch dữ liệu từ API Server (Server-side Pagination)
   useEffect(() => {
     if (!shouldFetchList) return;
 
-    // Nếu đã tải dữ liệu của trang hiện tại rồi thì không gọi API nữa
-    if (terms.length > 0 && terms.length >= page * 20) {
-      setLoading(false);
-      return;
-    }
-
     let active = true;
     const fetchTerms = async () => {
-      if (page === 1) {
-        setLoading(true);
-      } else {
-        setLoadingMore(true);
-      }
+      if (page === 1) setLoading(true);
+      else setLoadingMore(true);
 
-      const res = await dictionaryApi.getTerms(page, 20);
+      // Ưu tiên selectedKeyword (Tag), nếu không có thì dùng text search
+      const keywordToSearch = selectedKeyword || debouncedSearch;
+
+      const res = await dictionaryApi.getTerms(page, 20, keywordToSearch);
       if (active) {
         if (res && res.data) {
           setTerms((prev) => {
+            if (page === 1) return res.data;
             const prevIds = new Set(prev.map((t) => t._id));
             const newTerms = res.data.filter((t) => !prevIds.has(t._id));
             return [...prev, ...newTerms];
@@ -83,37 +91,40 @@ export const useDictionary = (shouldFetchList = true) => {
     return () => {
       active = false;
     };
-  }, [page, shouldFetchList]);
+  }, [page, debouncedSearch, selectedKeyword, shouldFetchList]);
 
-  // Đồng bộ danh sách terms, page, totalPages vào localStorage mỗi khi thay đổi
+  // Đồng bộ danh sách terms vào localStorage mỗi khi thay đổi
   useEffect(() => {
     if (!shouldFetchList || terms.length === 0) return;
     storage.setItem(STORAGE_KEYS.DICTIONARY_CACHE, { terms, page, totalPages });
   }, [terms, page, totalPages, shouldFetchList]);
 
-  // Khôi phục danh sách bookmark từ local storage
+  // Khôi phục danh sách bookmark (full object) từ local storage
   useEffect(() => {
-    const saved = storage.getItem<string[]>(
-      STORAGE_KEYS.BOOKMARKED_DICTIONARY_TERMS,
+    const saved = storage.getItem<IDictionaryTerm[]>(
+      "ccmg_bookmarked_dictionary_objects",
     );
-    if (saved) {
-      setBookmarkedIds(new Set(saved));
+    if (saved && Array.isArray(saved)) {
+      setBookmarkedTerms(saved);
     }
   }, []);
 
+  const bookmarkedIds = useMemo(
+    () => new Set(bookmarkedTerms.map((t) => t._id)),
+    [bookmarkedTerms]
+  );
+
   // Thay đổi trạng thái bookmark
-  const toggleBookmark = (id: string) => {
-    setBookmarkedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
+  const toggleBookmark = (term: IDictionaryTerm) => {
+    setBookmarkedTerms((prev) => {
+      const isBookmarked = prev.some((t) => t._id === term._id);
+      let next: IDictionaryTerm[];
+      if (isBookmarked) {
+        next = prev.filter((t) => t._id !== term._id);
       } else {
-        next.add(id);
+        next = [term, ...prev];
       }
-      storage.setItem(
-        STORAGE_KEYS.BOOKMARKED_DICTIONARY_TERMS,
-        Array.from(next),
-      );
+      storage.setItem("ccmg_bookmarked_dictionary_objects", next);
       return next;
     });
   };
@@ -139,38 +150,23 @@ export const useDictionary = (shouldFetchList = true) => {
     }
   };
 
-  // Lọc nhanh danh sách chữ cái có chứa dữ liệu
-  const activeLetters = useMemo(() => {
+  // Cắt mảng hiển thị (Mảng từ backend HOẶC mảng bookmark local)
+  const displayedTerms = useMemo(() => {
     if (!shouldFetchList) return [];
-    const letters = terms.map((item) => getFirstLetter(item.term));
-    return Array.from(new Set(letters)).sort((a, b) =>
-      a.localeCompare(b, "vi"),
-    );
-  }, [terms, shouldFetchList]);
+    
+    // Nếu đang ở tab Bookmark, lọc trên danh sách Bookmark Local
+    if (showOnlyBookmarks) {
+      return bookmarkedTerms.filter((item) => {
+        const q = debouncedSearch.toLowerCase().trim();
+        const matchesSearch = !q || item.term.toLowerCase().includes(q) || item.definition.toLowerCase().includes(q);
+        const kw = selectedKeyword ? selectedKeyword.toLowerCase() : "";
+        const matchesKeyword = !kw || item.term.toLowerCase().includes(kw) || item.definition.toLowerCase().includes(kw);
+        return matchesSearch && matchesKeyword;
+      });
+    }
 
-  // Bộ lọc danh sách thuật ngữ dựa trên từ khóa tìm kiếm và bookmark
-  const filteredTerms = useMemo(() => {
-    if (!shouldFetchList) return [];
-    return terms.filter((item) => {
-      const matchesSearch =
-        item.term.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.definition.toLowerCase().includes(searchQuery.toLowerCase());
-
-      const termLetter = getFirstLetter(item.term);
-      const matchesLetter = !selectedLetter || termLetter === selectedLetter;
-
-      const matchesBookmark = !showOnlyBookmarks || bookmarkedIds.has(item._id);
-
-      return matchesSearch && matchesLetter && matchesBookmark;
-    });
-  }, [
-    terms,
-    searchQuery,
-    selectedLetter,
-    showOnlyBookmarks,
-    bookmarkedIds,
-    shouldFetchList,
-  ]);
+    return terms;
+  }, [terms, bookmarkedTerms, showOnlyBookmarks, debouncedSearch, selectedKeyword, shouldFetchList]);
 
   // Hàm tải thêm dữ liệu trang tiếp theo
   const loadMore = () => {
@@ -179,22 +175,34 @@ export const useDictionary = (shouldFetchList = true) => {
     }
   };
 
+  // Hàm thêm lịch sử tìm kiếm
+  const addRecentSearch = (keyword: string) => {
+    const k = keyword.trim();
+    if (!k) return;
+    setRecentSearches((prev) => {
+      const next = [k, ...prev.filter((i) => i !== k)].slice(0, 5);
+      storage.setItem("ccmg_recent_searches", next);
+      return next;
+    });
+  };
+
   return {
     terms,
     loading,
     loadingMore,
-    hasMore: page < totalPages,
+    hasMore: showOnlyBookmarks ? false : page < totalPages,
     loadMore,
     searchQuery,
     setSearchQuery,
-    selectedLetter,
-    setSelectedLetter,
+    selectedKeyword,
+    setSelectedKeyword,
     bookmarkedIds,
     toggleBookmark,
     showOnlyBookmarks,
     setShowOnlyBookmarks,
-    activeLetters,
-    filteredTerms,
+    displayedTerms,
+    recentSearches,
+    addRecentSearch,
     selectedDict,
     setSelectedDict,
     showDetailTerm,
