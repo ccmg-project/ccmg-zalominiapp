@@ -87,7 +87,7 @@ export const API_ENDPOINTS = {
   ESSAYS: {
     BASE: "/v1/essays",
     BY_ID: (id: string) => `/v1/essays/${id}`,
-    BY_CATEGORY: (category: string) => `/v1/essays?group=${category}`,
+    BY_CATEGORY: (category: string) => `/v1/essays?category=${category}`,
   },
 
   // Wrong Questions (Mistake Bank)
