@@ -316,8 +316,8 @@
   },
   "exams": {
     "title": "Bộ đề tổng hợp",
-    "searchPlaceholder": "Tìm theo tên đề thi...",
-    "noExams": "Chưa có đề thi nào",
+    "errorLoading": "Lỗi tải dữ liệu",
+    "fetchError": "Không thể tải thông tin đề thi",
     "tabs": {
       "CO_SO": "Cơ sở",
       "CHUYEN_MON": "Chuyên môn"
@@ -326,25 +326,40 @@
       "total": "Tổng số đề",
       "completed": "Đã hoàn thành"
     },
-    "filter": {
-      "all": "Tất cả đề kiểm tra",
-      "trigger": "Bộ lọc",
-      "sheetTitle": "Bộ lọc",
-      "reset": "Đặt lại",
-      "apply": "Áp dụng",
-      "sortHeader": "Sắp xếp",
-      "statusHeader": "Trạng thái",
-      "sort": {
-        "default": "Mặc định",
-        "latest": "Mới nhất",
-        "oldest": "Cũ nhất"
-      },
-      "status": {
-        "all": "Tất cả",
-        "not_started": "Chưa làm",
-        "completed": "Đã làm"
-      }
-    }
+    "resumeTitle": "Bạn có bài thi đang làm dở",
+    "resumeDesc": "Bạn chưa hoàn thành đề thi: {{name}}. Hãy tiếp tục hoặc hủy đề để bắt đầu đề mới.",
+    "resumeBtn": "Tiếp tục làm bài",
+    "deleteBtn": "Hủy bài thi hiện tại",
+    "deleting": "Đang hủy...",
+    "cancelBtn": "Hủy",
+    "confirmBtn": "Xác nhận",
+    "startCardTitle_CO_SO": "Tự luyện Đề Cơ sở",
+    "startCardTitle_CHUYEN_MON": "Tự luyện Đề Chuyên môn",
+    "startCardDesc_CO_SO": "Bộ đề thi gồm 40 câu hỏi được tạo ngẫu nhiên từ Chuyên đề 1 đến Chuyên đề 12.",
+    "startCardDesc_CHUYEN_MON": "Bộ đề thi gồm 40 câu hỏi được tạo ngẫu nhiên từ Chuyên đề 13 (20 câu) và Chuyên đề 14 (20 câu).",
+    "structureTitle": "Cấu trúc đề tự luyện",
+    "totalQuestions": "Tổng số câu hỏi",
+    "questionsCount": "40 câu",
+    "durationLabel": "Thời gian làm bài",
+    "durationValue": "120 phút",
+    "scopeLabel": "Phạm vi câu hỏi",
+    "scopeValue_CO_SO": "Chuyên đề 1 - 12",
+    "scopeValue_CHUYEN_MON": "Chuyên đề 13 & 14",
+    "createBtn": "Tạo đề thi mới",
+    "modalNameTitle": "Đặt tên cho đề thi",
+    "modalNamePlaceholder": "Nhập tên đề thi tự luyện...",
+    "modalNameSuggestion": "Gợi ý đặt tên:",
+    "suggestionPrefix_practice": "Đề tự luyện {{category}} #{{number}}",
+    "suggestionPrefix_exam": "Đề {{category}} #{{number}}",
+    "suggestionPrefix_exercise": "Luyện tập {{category}} #{{number}}",
+    "conflictTitle": "Phát hiện đề thi chưa nộp",
+    "conflictMessage": "Hệ thống ghi nhận bạn đang có một bài thi chưa nộp trên máy chủ, nhưng bộ nhớ đệm trên máy này đã bị xóa. Bạn có muốn hủy bài thi đó để bắt đầu bài thi mới không?",
+    "conflictIgnore": "Bỏ qua",
+    "conflictConfirm": "Đồng ý hủy",
+    "actionMsg_create": "Hệ thống đang tạo đề thi...",
+    "actionMsg_delete": "Hệ thống đang hủy đề thi...",
+    "actionMsg_deleteOld": "Hệ thống đang hủy đề thi cũ...",
+    "loadingWait": "Vui lòng chờ trong giây lát"
   },
   "essay": {
     "title": "Ôn thi tự luận",

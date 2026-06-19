@@ -1,163 +1,199 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useAtom } from "jotai";
-import { Page, Box, Text } from "zmp-ui";
+import { Page, Box, Text, Modal, Spinner } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { examApi } from "@/api/examApi";
-import { IExamListItem } from "@/types/Exam";
-import {
-  ExamHeader,
-  ExamStatistics,
-  ExamFilter,
-  ExamList,
-  ExamTabBar,
-} from "@/components/exams";
+import { ExamHeader, ExamStatistics, ExamTabBar } from "@/components/exams";
 import type { ExamCategory } from "@/components/exams";
-import type { StatusFilter } from "@/components/exams/ExamFilter";
-import type { SortFilter } from "@/components/exams/ExamFilter";
-import { Loading, SearchBar, DesignedBy } from "@/components/common";
+import { Loading, DesignedBy } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { TourService } from "@/services/TourService";
-import { completedExamIdsAtom } from "@/state/userState";
-import { t } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
-import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { examPageStateAtom } from "@/state/scrollState";
+import CustomButton from "@/components/common/ui/CustomButton";
+import CustomModal from "@/components/common/modals/Modal";
+
+interface ILocalCustomExam {
+  id: string;
+  name: string;
+  category: string;
+  questions: any[];
+  questionOrder: string[];
+  startedAt: string;
+  userAnswers: any[];
+}
 
 /**
  * ExamPage Component
- * Displays list of available exams with statistics and filtering
+ * Quản lý và hiển thị chức năng thi tự luyện ngẫu nhiên theo 2 danh mục
  */
 const ExamsPage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { scrollContainerRef, handleScroll } = useScrollToTop(300);
-  // rawExams: danh sách gốc từ API (không có isCompleted)
-  const [rawExams, setRawExams] = useState<
-    Omit<IExamListItem, "isCompleted">[]
-  >([]);
-  const [completedIds, setCompletedIds] = useAtom(completedExamIdsAtom);
+
   const [isLoading, setIsLoading] = useState(true);
+  const [isActionLoading, setIsActionLoading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [actionMessage, setActionMessage] = useState(t("common.loading"));
   const [error, setError] = useState<string | null>(null);
+
+  // Trạng thái đề thi tự luyện lưu ở LocalStorage
+  const [localExam, setLocalExam] = useState<ILocalCustomExam | null>(null);
+
+  // Thống kê lịch sử thi của user
+  const [completedCount, setCompletedCount] = useState(0);
+
+  // State quản lý Modal nhập tên đề thi tự luyện
+  const [nameModalVisible, setNameModalVisible] = useState(false);
+  const [customExamName, setCustomExamName] = useState("");
+
+  // Tab đang hoạt động: CO_SO hoặc CHUYEN_MON lưu qua Atom để giữ trạng thái khi chuyển page
   const [examPageState, setExamPageState] = useAtom(examPageStateAtom);
   const activeTab = examPageState.activeTab;
   const setActiveTab = (tab: ExamCategory) =>
     setExamPageState((prev) => ({ ...prev, activeTab: tab }));
 
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [sortBy, setSortBy] = useState<SortFilter>("default");
-  const [searchTerm, setSearchTerm] = useState("");
+  // State quản lý Modal tranh chấp đề thi (khi DB có đề nhưng client mất cache)
+  const [conflictModalVisible, setConflictModalVisible] = useState(false);
 
-  // Lấy danh sách đề thi, chỉ 1 lần khi mount
+  // Đọc dữ liệu ban đầu
   useEffect(() => {
-    const loadExams = async () => {
+    const initData = async () => {
       try {
         setIsLoading(true);
-        setError(null);
+        // Đọc local storage
+        const localData = localStorage.getItem("CURRENT_CUSTOM_EXAM");
+        if (localData) {
+          try {
+            setLocalExam(JSON.parse(localData));
+          } catch (e) {
+            localStorage.removeItem("CURRENT_CUSTOM_EXAM");
+          }
+        }
 
-        // Chỉ await getList() — hiện list ngay, không chờ history API
-        const data = await examApi.getList();
-        setRawExams(data);
+        // Lấy lịch sử để đếm số đề đã hoàn thành
+        const historyList = await examApi.getHistoryList();
+        setCompletedCount(historyList.length);
       } catch (err: any) {
         setError(err.message || t("exams.fetchError"));
       } finally {
         setIsLoading(false);
       }
-
-      // Chạy nền — update trạng thái "đã hoàn thành" sau khi đề thi đã hiện
-      examApi
-        .getCompletedExamIds()
-        .then((apiCompletedIds) => {
-          // Merge với các ID đã có trong session (vừa nộp bài)
-          setCompletedIds((prev) => new Set([...prev, ...apiCompletedIds]));
-        })
-        .catch(() => {
-          // History lỗi không block UI
-        });
     };
 
-    loadExams();
-  }, []); // chỉ chạy 1 lần — atom tự update khi submit
+    initData();
+  }, []);
 
-  // Khôi phục scroll sau khi list render xong
-  const { savePosition } = useScrollRestoration(
-    "exam-page",
-    scrollContainerRef as React.RefObject<HTMLElement>,
-    !isLoading && rawExams.length > 0,
-  );
-
-  // Derive isCompleted từ atom
-  const exams: IExamListItem[] = useMemo(
-    () =>
-      rawExams.map((exam) => ({
-        ...exam,
-        isCompleted: completedIds.has(exam.id),
-      })),
-    [rawExams, completedIds],
-  );
-
-  // Start Tour sau khi load
+  // Kích hoạt Tour hướng dẫn
   useEffect(() => {
-    if (!isLoading && exams.length > 0) {
+    if (!isLoading) {
       TourService.start("exam");
     }
-  }, [isLoading, exams.length]);
+  }, [isLoading]);
 
-  // Sort
-  const sortedExams = useMemo(() => {
-    // tạo copy trước khi sort
-    const items = [...exams];
+  // Xử lý tạo đề thi mới
+  const handleCreateExam = async (category: string, name?: string) => {
+    try {
+      setActionMessage(t("exams.actionMsg_create"));
+      setIsActionLoading(true);
+      const exam = await examApi.createCustomExam(category, name);
 
-    if (sortBy === "latest") {
-      // Mới nhất: Z -> A
-      return items.sort((a, b) =>
-        b.name.localeCompare(a.name, undefined, { numeric: true }),
-      );
+      // Lưu thông tin đề thi vào LocalStorage
+      const localData: ILocalCustomExam = {
+        id: exam.id,
+        name: exam.name,
+        category: category,
+        questions: Object.values(exam.questions),
+        questionOrder: Object.keys(exam.questions),
+        startedAt: new Date().toISOString(),
+        userAnswers: [],
+      };
+      localStorage.setItem("CURRENT_CUSTOM_EXAM", JSON.stringify(localData));
+      setLocalExam(localData);
+
+      // Đi thẳng tới màn hình làm bài
+      navigate("/exams/custom/quiz", { state: { category } });
+    } catch (err: any) {
+      // Nếu server báo đã có đề thi tồn tại
+      const errMsg = err.response?.data?.message || err.message || "";
+      if (errMsg.includes("Ban da co de thi tuy chinh")) {
+        setConflictModalVisible(true);
+      } else {
+        setError(errMsg || t("errors.generic"));
+      }
+    } finally {
+      setIsActionLoading(false);
     }
-
-    // Mặc định hoặc Cũ nhất: A -> Z
-    return items.sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, { numeric: true }),
-    );
-  }, [exams, sortBy]);
-
-  // Filter category
-  const filteredByCategory = useMemo(
-    () => sortedExams.filter((exam) => exam.category === activeTab),
-    [sortedExams, activeTab],
-  );
-
-  // Filter status
-  const filteredByStatus = useMemo(() => {
-    if (statusFilter === "completed")
-      return filteredByCategory.filter((e) => e.isCompleted);
-    if (statusFilter === "not_started")
-      return filteredByCategory.filter((e) => !e.isCompleted);
-    return filteredByCategory;
-  }, [filteredByCategory, statusFilter]);
-
-  // Filter search
-  const statusFilteredExams = useMemo(() => {
-    if (!searchTerm.trim()) return filteredByStatus;
-    const lowerSearch = searchTerm.toLowerCase();
-    return filteredByStatus.filter((exam) =>
-      exam.name.toLowerCase().includes(lowerSearch),
-    );
-  }, [filteredByStatus, searchTerm]);
-
-  // Statistics
-  const totalExams = statusFilteredExams.length;
-  const completedExams = useMemo(
-    () => statusFilteredExams.filter((exam) => exam.isCompleted).length,
-    [statusFilteredExams],
-  );
-
-  // Navigate to exam info
-  const handleExamClick = (examId: string, courseId: string) => {
-    navigate(`/exams/${examId}/info`, {
-      state: { courseId },
-    });
   };
 
-  // Loading state
+  // Lấy các gợi ý đặt tên theo phương án A (Thứ tự số đề đã làm)
+  const getSuggestions = () => {
+    const categoryLabel = activeTab === "CO_SO" 
+      ? t("exams.tabs.CO_SO") 
+      : t("exams.tabs.CHUYEN_MON");
+    const nextNumber = completedCount + 1;
+    return [
+      t("exams.suggestionPrefix_practice", { category: categoryLabel, number: nextNumber }),
+      t("exams.suggestionPrefix_exam", { category: categoryLabel, number: nextNumber }),
+      t("exams.suggestionPrefix_exercise", { category: categoryLabel, number: nextNumber }),
+    ];
+  };
+
+  // Kích hoạt flow tạo đề thi mới bằng cách hiển thị modal đặt tên
+  const triggerCreateExamFlow = () => {
+    const suggestions = getSuggestions();
+    setCustomExamName(suggestions[0]);
+    setNameModalVisible(true);
+  };
+
+  const handleConfirmCreateName = () => {
+    setActionMessage(t("exams.actionMsg_create"));
+    setIsActionLoading(true);
+    setNameModalVisible(false);
+    handleCreateExam(activeTab, customExamName.trim());
+  };
+
+  // Xử lý hủy đề thi đang làm dở
+  const handleDeleteExam = async () => {
+    try {
+      setIsDeleting(true);
+      await examApi.deleteCustomExam();
+      localStorage.removeItem("CURRENT_CUSTOM_EXAM");
+      setLocalExam(null);
+      setConflictModalVisible(false);
+    } catch (err: any) {
+      setError(err.message || t("errors.generic"));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  // Xác nhận giải quyết tranh chấp (Hủy đề cũ kẹt trên DB để tạo đề mới)
+  const handleResolveConflict = async () => {
+    setConflictModalVisible(false);
+    try {
+      setActionMessage(t("exams.actionMsg_deleteOld"));
+      setIsActionLoading(true);
+      // Xóa đề cũ trên database
+      await examApi.deleteCustomExam();
+      localStorage.removeItem("CURRENT_CUSTOM_EXAM");
+
+      // Đóng modal trạng thái trước khi hiển thị modal đặt tên để tránh chồng chéo
+      setIsActionLoading(false);
+
+      // Mở modal đặt tên cho đề mới
+      const suggestions = getSuggestions();
+      setCustomExamName(suggestions[0]);
+      setNameModalVisible(true);
+    } catch (err: any) {
+      setError(err.message || t("errors.generic"));
+      setIsActionLoading(false);
+    }
+  };
+
+  // Loading Screen
   if (isLoading) {
     return (
       <Page
@@ -170,7 +206,7 @@ const ExamsPage = () => {
     );
   }
 
-  // Error state
+  // Error Screen
   if (error) {
     return (
       <Page
@@ -192,6 +228,14 @@ const ExamsPage = () => {
             >
               {error}
             </Text>
+            <CustomButton
+              label={t("errors.networkStatus.retry")}
+              onClick={() => {
+                setError(null);
+                window.location.reload();
+              }}
+              className="bg-[#202244] text-white"
+            />
           </Box>
         </Box>
       </Page>
@@ -203,56 +247,207 @@ const ExamsPage = () => {
       className="relative flex flex-col h-screen"
       style={{ backgroundColor: designSystem.colors.brand.background }}
     >
-      <ExamHeader 
-        title={t("exams.title")} 
-        showBack={true} 
+      <ExamHeader
+        title={t("exams.title")}
+        showBack={true}
         onBack={() => navigate("/")}
       />
 
-      {/* Tab Bar — Cơ sở / Chuyên môn */}
+      {/* Tab Bar - Cơ sở / Chuyên môn */}
       <ExamTabBar
         activeTab={activeTab}
         onTabChange={(tab) => setActiveTab(tab)}
       />
 
-      {/* Content */}
       <Box
         ref={scrollContainerRef as any}
-        onScroll={(e) => {
-          handleScroll(e); // hiển thị nút scroll-to-top
-          savePosition();  // lưu vị trí để restore khi back
-        }}
+        onScroll={handleScroll}
         className="flex-1 overflow-y-auto pb-20 px-4 pt-4 no-scrollbar"
       >
+        {/* Thống kê số lượng đề đã luyện */}
         <ExamStatistics
-          totalExams={totalExams}
-          completedExams={completedExams}
+          totalExams={completedCount}
+          completedExams={completedCount}
         />
 
-        {/* Search Bar */}
-        <Box id="tour-exam-search" className="mb-4">
-          <SearchBar
-            value={searchTerm}
-            onChange={setSearchTerm}
-            placeholder={t("exams.searchPlaceholder")}
-          />
-        </Box>
+        {/* Nội dung tương ứng theo trạng thái LocalStorage và activeTab */}
+        {localExam && localExam.category === activeTab ? (
+          // Trường hợp user có đề thi cùng loại đang làm dở
+          <Box className="bg-white rounded-3xl p-6 shadow-md border border-gray-100 flex flex-col items-center text-center mt-4">
+            <Box className="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center mb-4">
+              <span className="text-orange-500 text-2xl">⏳</span>
+            </Box>
+            <Text className="text-lg font-bold text-gray-800 mb-2">
+              {t("exams.resumeTitle")}
+            </Text>
+            <Text className="text-sm text-gray-500 mb-6 px-2">
+              {t("exams.resumeDesc", { name: localExam.name })}
+            </Text>
 
+            <Box className="w-full flex flex-col gap-3">
+              <CustomButton
+                label={t("exams.resumeBtn")}
+                onClick={() =>
+                  navigate("/exams/custom/quiz", {
+                    state: { category: activeTab },
+                  })
+                }
+                className="bg-[#202244] text-white"
+                disabled={isDeleting}
+              />
+              <button
+                onClick={handleDeleteExam}
+                disabled={isDeleting}
+                className="w-full py-3 rounded-full text-red-500 font-semibold border border-red-200 hover:bg-red-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {isDeleting ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
+                    {t("exams.deleting")}
+                  </>
+                ) : (
+                  t("exams.deleteBtn")
+                )}
+              </button>
+            </Box>
+          </Box>
+        ) : (
+          // Trường hợp tạo đề mới
+          <Box className="bg-white rounded-3xl p-6 shadow-md border border-gray-100 mt-4 flex flex-col items-center text-center">
+            <Box className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mb-4">
+              <span className="text-blue-500 text-2xl">📝</span>
+            </Box>
+            <Text className="text-lg font-bold text-gray-800 mb-1">
+              {activeTab === "CO_SO"
+                ? t("exams.startCardTitle_CO_SO")
+                : t("exams.startCardTitle_CHUYEN_MON")}
+            </Text>
+            <Text className="text-sm text-gray-500 mb-4 px-2">
+              {activeTab === "CO_SO"
+                ? t("exams.startCardDesc_CO_SO")
+                : t("exams.startCardDesc_CHUYEN_MON")}
+            </Text>
 
-        <ExamFilter
-          sortBy={sortBy}
-          onSortChange={setSortBy}
-          statusFilter={statusFilter}
-          onStatusChange={setStatusFilter}
-        />
+            {/* Hiển thị chi tiết cấu trúc chuyên đề cho sinh động */}
+            <Box className="w-full bg-gray-50 rounded-2xl p-4 mb-6 text-left border border-gray-100">
+              <Text className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+                {t("exams.structureTitle")}
+              </Text>
+              <Box className="flex justify-between items-center py-1.5 border-b border-gray-100">
+                <Text className="text-sm text-gray-600">{t("exams.totalQuestions")}</Text>
+                <Text className="text-sm font-semibold text-gray-800">
+                  {t("exams.questionsCount")}
+                </Text>
+              </Box>
+              <Box className="flex justify-between items-center py-1.5 border-b border-gray-100">
+                <Text className="text-sm text-gray-600">{t("exams.durationLabel")}</Text>
+                <Text className="text-sm font-semibold text-gray-800">
+                  {t("exams.durationValue")}
+                </Text>
+              </Box>
+              <Box className="flex justify-between items-center py-1.5">
+                <Text className="text-sm text-gray-600">{t("exams.scopeLabel")}</Text>
+                <Text className="text-sm font-semibold text-gray-800">
+                  {activeTab === "CO_SO"
+                    ? t("exams.scopeValue_CO_SO")
+                    : t("exams.scopeValue_CHUYEN_MON")}
+                </Text>
+              </Box>
+            </Box>
 
-        <ExamList
-          exams={statusFilteredExams}
-          onExamClick={handleExamClick}
-          onExamHover={(id, courseId) => examApi.prefetchDetail(id, courseId)}
-        />
+            <CustomButton
+              label={t("exams.createBtn")}
+              onClick={triggerCreateExamFlow}
+              className="bg-[#202244] text-white"
+            />
+          </Box>
+        )}
+
         <DesignedBy />
       </Box>
+
+      {/* Modal nhập tên đề thi tự luyện */}
+      <Modal
+        visible={nameModalVisible}
+        title={t("exams.modalNameTitle")}
+        onClose={() => setNameModalVisible(false)}
+        actions={[
+          {
+            text: t("exams.cancelBtn"),
+            onClick: () => setNameModalVisible(false),
+          },
+          {
+            text: t("exams.createBtn"),
+            onClick: handleConfirmCreateName,
+            highLight: true,
+          },
+        ]}
+      >
+        <Box className="px-2 pt-4 pb-2">
+          <input
+            type="text"
+            value={customExamName}
+            onChange={(e) => setCustomExamName(e.target.value)}
+            placeholder={t("exams.modalNamePlaceholder")}
+            className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:border-blue-500 text-sm font-medium text-gray-800 bg-gray-50 mb-3"
+            style={{ fontFamily: "Lexend" }}
+            autoFocus
+          />
+
+          <Text className="text-xs text-gray-400 font-semibold mb-2 block">
+            {t("exams.modalNameSuggestion")}
+          </Text>
+          <Box className="flex flex-wrap gap-2">
+            {getSuggestions().map((suggestion) => (
+              <button
+                key={suggestion}
+                onClick={() => setCustomExamName(suggestion)}
+                className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
+                  customExamName === suggestion
+                    ? "bg-[#202244] text-white border-[#202244]"
+                    : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
+                }`}
+                style={{ fontFamily: "Lexend" }}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </Box>
+        </Box>
+      </Modal>
+
+      {/* Modal giải quyết tranh chấp (kẹt đề thi trên server) */}
+      <CustomModal
+        visible={conflictModalVisible}
+        title={t("exams.conflictTitle")}
+        message={t("exams.conflictMessage")}
+        onClose={() => setConflictModalVisible(false)}
+        actions={[
+          {
+            text: t("exams.conflictIgnore"),
+            onClick: () => setConflictModalVisible(false),
+          },
+          {
+            text: t("exams.conflictConfirm"),
+            onClick: handleResolveConflict,
+            highLight: true,
+            danger: true,
+          },
+        ]}
+      />
+
+      {/* Modal báo trạng thái đang xử lý (tạo/xóa đề thi) */}
+      <Modal visible={isActionLoading} onClose={() => {}} maskClosable={false}>
+        <Box className="flex flex-col items-center justify-center py-4 text-center">
+          <Spinner />
+          <Text className="text-sm font-semibold text-gray-700">
+            {actionMessage}
+          </Text>
+          <Text className="text-xs text-gray-400 mt-1">
+            {t("exams.loadingWait")}
+          </Text>
+        </Box>
+      </Modal>
     </Page>
   );
 };
