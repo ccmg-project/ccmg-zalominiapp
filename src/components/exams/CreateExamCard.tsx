@@ -16,11 +16,7 @@ export const CreateExamCard: React.FC<CreateExamCardProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  // Xác định màu sắc của thẻ theo danh mục từ designSystem
-  const isCoSo = activeTab === "CO_SO";
-  const colors = isCoSo
-    ? designSystem.colors.brand.categories.co_so
-    : designSystem.colors.brand.categories.professional;
+  const colors = designSystem.colors.brand.categories.co_so;
 
   return (
     <Box className="bg-white rounded-3xl p-6 shadow-md border border-gray-100 mt-4 flex flex-col items-center text-center">
