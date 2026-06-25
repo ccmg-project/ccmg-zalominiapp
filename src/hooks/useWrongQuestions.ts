@@ -15,7 +15,12 @@ export interface WrongQuestionForPractice {
   questionId: string;
   originalQuestionId: string; // ID câu hỏi gốc để fetch audio
   content: string;
-  options: { key: string; text: string; isCorrect: boolean; audioKey?: string }[];
+  options: {
+    key: string;
+    text: string;
+    isCorrect: boolean;
+    audioKey?: string;
+  }[];
   explanation?: string;
   audioKey?: string; // S3 audio key cho câu hỏi chính
 }
@@ -35,9 +40,10 @@ const mapForPractice = (wq: WrongQuestion): WrongQuestionForPractice | null => {
   if (!snapshot) return null;
 
   // Lấy ID câu hỏi gốc dạng string (do wq.questionId đã được backend populate thành object)
-  const origQuestionId = wq.questionId && typeof wq.questionId === "object"
-    ? (wq.questionId as any)._id || ""
-    : wq.questionId;
+  const origQuestionId =
+    wq.questionId && typeof wq.questionId === "object"
+      ? (wq.questionId as any)._id || ""
+      : wq.questionId;
 
   return {
     questionId: wq._id, // Dùng _id để submit retry đúng bản ghi
@@ -79,54 +85,51 @@ export const useWrongQuestions = () => {
    * Fetch danh sách câu hỏi sai từ API.
    * Xóa cache trước khi gọi để đảm bảo luôn lấy dữ liệu mới nhất.
    */
-  const fetchQuestions = useCallback(
-    async () => {
-      invalidateCacheByPattern(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
-      setIsLoading(true);
-      setError(null);
-      try {
-        // di chuyển data cũ (migration) từ browser localStorage lên database
-        const storageKey = `wrong_questions_${user?.id || "default"}`;
-        const rawLocalData = window.localStorage.getItem(storageKey);
-        if (rawLocalData) {
-          try {
-            const localQuestions = JSON.parse(rawLocalData);
-            if (Array.isArray(localQuestions) && localQuestions.length > 0) {
-              const questionIds = localQuestions
-                .map((q: any) => q.questionId)
-                .filter(Boolean);
+  const fetchQuestions = useCallback(async () => {
+    invalidateCacheByPattern(API_ENDPOINTS.WRONG_QUESTIONS.BASE);
+    setIsLoading(true);
+    setError(null);
+    try {
+      // di chuyển data cũ (migration) từ browser localStorage lên database
+      const storageKey = `wrong_questions_${user?.id || "default"}`;
+      const rawLocalData = window.localStorage.getItem(storageKey);
+      if (rawLocalData) {
+        try {
+          const localQuestions = JSON.parse(rawLocalData);
+          if (Array.isArray(localQuestions) && localQuestions.length > 0) {
+            const questionIds = localQuestions
+              .map((q: any) => q.questionId)
+              .filter(Boolean);
 
-              if (questionIds.length > 0) {
-                console.log(
+            if (questionIds.length > 0) {
+              console.log(
                 "[MIGRATION] Phát hiện dữ liệu cũ, đang đẩy lên DB...",
-                  questionIds,
-                );
-                await wrongQuestionsApi.bulkCreate(questionIds);
-                console.log("[MIGRATION] Đẩy lên DB thành công!");
-              }
-              // Xóa dữ liệu localStorage cũ sau khi đẩy lên server thành công
-              window.localStorage.removeItem(storageKey);
+                questionIds,
+              );
+              await wrongQuestionsApi.bulkCreate(questionIds);
+              console.log("[MIGRATION] Đẩy lên DB thành công!");
             }
-          } catch (e) {
-            console.error("[MIGRATION] Lỗi phân tích cú pháp dữ liệu cũ:", e);
+            // Xóa dữ liệu localStorage cũ sau khi đẩy lên server thành công
+            window.localStorage.removeItem(storageKey);
           }
+        } catch (e) {
+          console.error("[MIGRATION] Lỗi phân tích cú pháp dữ liệu cũ:", e);
         }
-      } catch (migrationError) {
-        console.error("[MIGRATION] Thất bại:", migrationError);
       }
+    } catch (migrationError) {
+      console.error("[MIGRATION] Thất bại:", migrationError);
+    }
 
-      try {
-        const { data, total: apiTotal } = await wrongQuestionsApi.getAll();
-        setRawData(data);
-        setTotal(apiTotal);
-      } catch {
-        setError("Không thể tải danh sách câu hỏi sai.");
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [user?.id, setRawData, setTotal, setIsLoading],
-  );
+    try {
+      const { data, total: apiTotal } = await wrongQuestionsApi.getAll();
+      setRawData(data);
+      setTotal(apiTotal);
+    } catch {
+      setError("Không thể tải danh sách câu hỏi sai.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [user?.id, setRawData, setTotal, setIsLoading]);
 
   const location = useLocation();
 

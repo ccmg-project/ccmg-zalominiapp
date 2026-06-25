@@ -44,25 +44,44 @@ export interface IExamHistoryDetailData {
 }
 
 // Hàm hỗ trợ phân tích dữ liệu câu hỏi hỗ trợ đa ngôn ngữ từ backend và chuyển đổi thành cấu trúc phẳng cho client sử dụng
-const resolveQuestionData = (q: any): {
+const resolveQuestionData = (
+  q: any,
+): {
   content: string;
-  options: Array<{ key: string; text: string; isCorrect: boolean; audioKey?: string; audioPresignedUrl?: string }>;
+  options: Array<{
+    key: string;
+    text: string;
+    isCorrect: boolean;
+    audioKey?: string;
+    audioPresignedUrl?: string;
+  }>;
   explanation?: string;
   audioKey?: string;
   audioPresignedUrl?: string;
 } => {
   if (q.translations) {
     const currentLang = getCurrentLanguage();
-    const translation = q.translations[currentLang] || q.translations.vi || Object.values(q.translations)[0];
+    const translation =
+      q.translations[currentLang] ||
+      q.translations.vi ||
+      Object.values(q.translations)[0];
 
     if (translation) {
-      const correctAnswerId = String(q.correctAnswerId || "").trim().toUpperCase();
-      const options = (Array.isArray(translation.answers) ? translation.answers : []).map((ans: any) => {
-        const key = String(ans.id || ans.key || "").trim().toUpperCase();
+      const correctAnswerId = String(q.correctAnswerId || "")
+        .trim()
+        .toUpperCase();
+      const options = (
+        Array.isArray(translation.answers) ? translation.answers : []
+      ).map((ans: any) => {
+        const key = String(ans.id || ans.key || "")
+          .trim()
+          .toUpperCase();
         return {
           key,
           text: ans.text || "",
-          isCorrect: correctAnswerId ? key === correctAnswerId : Boolean(ans.isCorrect),
+          isCorrect: correctAnswerId
+            ? key === correctAnswerId
+            : Boolean(ans.isCorrect),
           audioKey: ans.audioKey || "",
           audioPresignedUrl: ans.audioPresignedUrl || "",
         };
@@ -78,17 +97,25 @@ const resolveQuestionData = (q: any): {
     }
   }
 
-  const correctAnswerId = String(q.correctAnswerId || "").trim().toUpperCase();
-  const options = (Array.isArray(q.options) ? q.options : []).map((opt: any) => {
-    const key = String(opt.key || "").trim().toUpperCase();
-    return {
-      key,
-      text: opt.text || "",
-      isCorrect: correctAnswerId ? key === correctAnswerId : Boolean(opt.isCorrect),
-      audioKey: opt.audioKey || "",
-      audioPresignedUrl: opt.audioPresignedUrl || "",
-    };
-  });
+  const correctAnswerId = String(q.correctAnswerId || "")
+    .trim()
+    .toUpperCase();
+  const options = (Array.isArray(q.options) ? q.options : []).map(
+    (opt: any) => {
+      const key = String(opt.key || "")
+        .trim()
+        .toUpperCase();
+      return {
+        key,
+        text: opt.text || "",
+        isCorrect: correctAnswerId
+          ? key === correctAnswerId
+          : Boolean(opt.isCorrect),
+        audioKey: opt.audioKey || "",
+        audioPresignedUrl: opt.audioPresignedUrl || "",
+      };
+    },
+  );
 
   return {
     content: q.content || "",
@@ -411,7 +438,7 @@ export const examApi = {
       },
     );
     const rawExam = response.data.data;
-    
+
     // Transform dữ liệu trả về của server sang dạng IExam ở client
     return examApi.transformCustomExam(rawExam);
   },

@@ -108,7 +108,7 @@ export const API_ENDPOINTS = {
 
   // Announcements
   ANNOUNCEMENTS: {
-    ACTIVE: "/announcements/active",
+    ACTIVE: "/v1/announcements/active",
   },
 
   // Registration Forms
