@@ -9,6 +9,7 @@ import {
 } from "@/types/Exam";
 import apiClient, { invalidateCacheByPattern } from "./client";
 import { API_ENDPOINTS } from "./endpoints";
+import { getCurrentLanguage } from "@/i18n";
 
 // Added dynamically for History Detail
 export interface IHistoryDetailOption {
@@ -42,10 +43,61 @@ export interface IExamHistoryDetailData {
   details: IHistoryDetailQuestion[];
 }
 
-/**
- * Exam API Service
- * Adapter to fetch exams from external API and transform to application types
- */
+// Hàm hỗ trợ phân tích dữ liệu câu hỏi hỗ trợ đa ngôn ngữ từ backend và chuyển đổi thành cấu trúc phẳng cho client sử dụng
+const resolveQuestionData = (q: any): {
+  content: string;
+  options: Array<{ key: string; text: string; isCorrect: boolean; audioKey?: string; audioPresignedUrl?: string }>;
+  explanation?: string;
+  audioKey?: string;
+  audioPresignedUrl?: string;
+} => {
+  if (q.translations) {
+    const currentLang = getCurrentLanguage();
+    const translation = q.translations[currentLang] || q.translations.vi || Object.values(q.translations)[0];
+
+    if (translation) {
+      const correctAnswerId = String(q.correctAnswerId || "").trim().toUpperCase();
+      const options = (Array.isArray(translation.answers) ? translation.answers : []).map((ans: any) => {
+        const key = String(ans.id || ans.key || "").trim().toUpperCase();
+        return {
+          key,
+          text: ans.text || "",
+          isCorrect: correctAnswerId ? key === correctAnswerId : Boolean(ans.isCorrect),
+          audioKey: ans.audioKey || "",
+          audioPresignedUrl: ans.audioPresignedUrl || "",
+        };
+      });
+
+      return {
+        content: translation.content || "",
+        options,
+        explanation: translation.explanation || "",
+        audioKey: translation.audioKey || "",
+        audioPresignedUrl: translation.audioPresignedUrl || "",
+      };
+    }
+  }
+
+  const correctAnswerId = String(q.correctAnswerId || "").trim().toUpperCase();
+  const options = (Array.isArray(q.options) ? q.options : []).map((opt: any) => {
+    const key = String(opt.key || "").trim().toUpperCase();
+    return {
+      key,
+      text: opt.text || "",
+      isCorrect: correctAnswerId ? key === correctAnswerId : Boolean(opt.isCorrect),
+      audioKey: opt.audioKey || "",
+      audioPresignedUrl: opt.audioPresignedUrl || "",
+    };
+  });
+
+  return {
+    content: q.content || "",
+    options,
+    explanation: q.explanation || "",
+    audioKey: q.audioKey || "",
+    audioPresignedUrl: q.audioPresignedUrl || "",
+  };
+};
 
 export const examApi = {
   getList: async (courseId?: string): Promise<IExamListItem[]> => {
@@ -87,39 +139,36 @@ export const examApi = {
     try {
       // console.log("📖 Fetching exam detail from API for:", id);
 
-      // Fetch specific exam by ID using the endpoint structure provided by user
+      // Truyền lang theo ngôn ngữ hiện tại để BE trả về đúng bản dịch
       const response = await apiClient.get<any>(
-        API_ENDPOINTS.EXAMS.BY_ID(id),
+        `${API_ENDPOINTS.EXAMS.BY_ID(id)}?lang=${getCurrentLanguage()}`,
       );
       const result = response.data;
       const rawExam = result.data;
 
       if (rawExam) {
-
         // Transform questions array to Record<string, IQuestion>
         const questionsRecord: Record<string, IQuestion> = {};
 
         if (rawExam.questions && Array.isArray(rawExam.questions)) {
-          rawExam.questions.forEach((qItem:any) => {
+          rawExam.questions.forEach((qItem: any) => {
             const q = qItem.questionId;
+            if (!q) return;
 
-            // Transform options array to object { A: "text", ... }
+            const resolved = resolveQuestionData(q);
             const answersObj: Record<string, string> = {};
             const optionAudioKeysObj: Record<string, string> = {};
             let correctIndex = "";
 
-            // Sort options by key to ensure A, B, C, D order if needed, though they seem to have keys
-            if (q.options && Array.isArray(q.options)) {
-              q.options.forEach((opt:any) => {
-                answersObj[opt.key] = opt.text;
-                if (opt.audioKey) {
-                  optionAudioKeysObj[opt.key] = opt.audioKey;
-                }
-                if (opt.isCorrect) {
-                  correctIndex = opt.key;
-                }
-              });
-            }
+            resolved.options.forEach((opt: any) => {
+              answersObj[opt.key] = opt.text;
+              if (opt.audioKey) {
+                optionAudioKeysObj[opt.key] = opt.audioKey;
+              }
+              if (opt.isCorrect) {
+                correctIndex = opt.key;
+              }
+            });
 
             // Generate a shuffled display order for this question
             const displayOrder = ["A", "B", "C", "D"].sort(
@@ -128,11 +177,12 @@ export const examApi = {
 
             questionsRecord[q._id] = {
               id: q._id,
-              content: q.content,
+              content: resolved.content,
               answers: answersObj as any, // Cast to required shape { A, B, C, D }
               correctIndex: correctIndex,
-              explanation: q.explanation,
-              audioKey: q.audioKey,   // Map audioKey để QuestionCard biết câu hỏi có audio hay không
+              explanation: resolved.explanation,
+              audioKey: resolved.audioKey, // Map audioKey để QuestionCard biết câu hỏi có audio hay không
+              audioUrl: resolved.audioPresignedUrl, // URL audio đã ký phát trực tiếp
               optionAudioKeys: optionAudioKeysObj, // Map audioKey cho từng đáp án A, B, C, D
               displayOrder: displayOrder,
             };
@@ -182,7 +232,7 @@ export const examApi = {
       };
 
       const response = await apiClient.post<any>(
-        API_ENDPOINTS.EXAMS.SUBMIT(payload.examId),
+        `${API_ENDPOINTS.EXAMS.SUBMIT(payload.examId)}?lang=${getCurrentLanguage()}`,
         submitData,
       );
       const result = response.data.data;
@@ -206,9 +256,7 @@ export const examApi = {
   getHistory: async (): Promise<IExamHistoryStatistics> => {
     try {
       // console.log("📊 Fetching exam statistics...");
-      const response = await apiClient.get<any>(
-        API_ENDPOINTS.EXAMS.STATISTICS,
-      );
+      const response = await apiClient.get<any>(API_ENDPOINTS.EXAMS.STATISTICS);
       return response.data.data;
     } catch (error) {
       console.error("❌ Error fetching exam statistics:", error);
@@ -264,12 +312,19 @@ export const examApi = {
           percentage:
             item.totalQuestions > 0
               ? Math.round(
-                  ((item.correctCount || item.correctQuestions || 0) / item.totalQuestions) * 100,
+                  ((item.correctCount || item.correctQuestions || 0) /
+                    item.totalQuestions) *
+                    100,
                 )
               : item.score || 0,
           answers: [], // Summary list usually doesn't need detailed answers unless requested
         },
-        createdAt: new Date(item.submissionTime || item.submittedAt || item.createdAt || Date.now()).toISOString(),
+        createdAt: new Date(
+          item.submissionTime ||
+            item.submittedAt ||
+            item.createdAt ||
+            Date.now(),
+        ).toISOString(),
       }));
     } catch (error) {
       console.error("❌ Error fetching exam history list:", error);
@@ -347,8 +402,9 @@ export const examApi = {
 
   // Tạo đề thi tự luyện mới (phân tách theo category CO_SO hoặc CHUYEN_MON)
   createCustomExam: async (category: string, name?: string): Promise<IExam> => {
+    // Truyền lang theo ngôn ngữ hiện tại để BE trả về đúng bản dịch cho câu hỏi
     const response = await apiClient.post<any>(
-      API_ENDPOINTS.CUSTOM_EXAMS.BASE,
+      `${API_ENDPOINTS.CUSTOM_EXAMS.BASE}?lang=${getCurrentLanguage()}`,
       {
         category,
         name,
@@ -371,14 +427,14 @@ export const examApi = {
   // Nộp bài thi tự luyện và chấm điểm trực tiếp
   submitCustomExam: async (payload: any): Promise<IExamResult> => {
     const response = await apiClient.post<any>(
-      API_ENDPOINTS.CUSTOM_EXAMS.SUBMIT,
+      `${API_ENDPOINTS.CUSTOM_EXAMS.SUBMIT}?lang=${getCurrentLanguage()}`,
       payload,
     );
-    
+
     // Invalidate caches tương ứng
     invalidateCacheByPattern("exam-history");
     invalidateCacheByPattern("/exams/statistics");
-    
+
     return response.data.data;
   },
 
@@ -388,23 +444,24 @@ export const examApi = {
 
     if (rawExam.questions && Array.isArray(rawExam.questions)) {
       rawExam.questions.forEach((qItem: any) => {
-        const q = qItem.question; // Lấy từ thuộc tính question của từng item trong mảng
+        // Hỗ trợ cả cấu trúc mới (questionId) và cấu trúc cũ (question) để đảm bảo tương thích ngược
+        const q = qItem.questionId || qItem.question;
+        if (!q) return;
 
+        const resolved = resolveQuestionData(q);
         const answersObj: Record<string, string> = {};
         const optionAudioKeysObj: Record<string, string> = {};
         let correctIndex = "";
 
-        if (q.options && Array.isArray(q.options)) {
-          q.options.forEach((opt: any) => {
-            answersObj[opt.key] = opt.text;
-            if (opt.audioKey) {
-              optionAudioKeysObj[opt.key] = opt.audioKey;
-            }
-            if (opt.isCorrect) {
-              correctIndex = opt.key;
-            }
-          });
-        }
+        resolved.options.forEach((opt: any) => {
+          answersObj[opt.key] = opt.text;
+          if (opt.audioKey) {
+            optionAudioKeysObj[opt.key] = opt.audioKey;
+          }
+          if (opt.isCorrect) {
+            correctIndex = opt.key;
+          }
+        });
 
         const displayOrder = ["A", "B", "C", "D"].sort(
           () => Math.random() - 0.5,
@@ -412,11 +469,12 @@ export const examApi = {
 
         questionsRecord[q._id] = {
           id: q._id,
-          content: q.content,
+          content: resolved.content,
           answers: answersObj as any,
           correctIndex: correctIndex,
-          explanation: q.explanation,
-          audioKey: q.audioKey,
+          explanation: resolved.explanation,
+          audioKey: resolved.audioKey,
+          audioUrl: resolved.audioPresignedUrl, // URL audio đã ký phát trực tiếp
           optionAudioKeys: optionAudioKeysObj,
           displayOrder: displayOrder,
         };

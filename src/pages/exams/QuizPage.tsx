@@ -58,24 +58,20 @@ const QuizPage: React.FC = () => {
     handleJumpTo,
     isFirst: isFirstQuestion,
     isLast: isLastQuestion,
-  } = useSwiperNavigation(
-    questions ? questions.length : 0,
-    undefined,
-    () => {
-      if (isResume) {
-        try {
-          const STORAGE_KEY = `exam_session_${user?.id || "guest"}_${examId}`;
-          const sessionData = storage.getItem<any>(STORAGE_KEY);
-          if (sessionData) {
-            return sessionData.lastQuestionIndex ?? 0;
-          }
-        } catch (e) {
-          console.error("Failed to read lastIndex synchronously:", e);
+  } = useSwiperNavigation(questions ? questions.length : 0, undefined, () => {
+    if (isResume) {
+      try {
+        const STORAGE_KEY = `exam_session_${user?.id || "guest"}_${examId}`;
+        const sessionData = storage.getItem<any>(STORAGE_KEY);
+        if (sessionData) {
+          return sessionData.lastQuestionIndex ?? 0;
         }
+      } catch (e) {
+        console.error("Failed to read lastIndex synchronously:", e);
       }
-      return 0;
     }
-  );
+    return 0;
+  });
 
   const [showReview, setShowReview] = useState(false);
   const [viewedIds, setViewedIds] = useState<Record<string, boolean>>({});
@@ -85,7 +81,9 @@ const QuizPage: React.FC = () => {
     if (!questions || questions.length === 0) return;
     const currentId = questions[currentQuestionIndex]?.id;
     if (currentId) {
-      setViewedIds((prev) => prev[currentId] ? prev : { ...prev, [currentId]: true });
+      setViewedIds((prev) =>
+        prev[currentId] ? prev : { ...prev, [currentId]: true },
+      );
     }
   }, [currentQuestionIndex, questions]);
 
@@ -200,7 +198,7 @@ const QuizPage: React.FC = () => {
   const handleSubmit = async () => {
     // Ẩn modal cảnh báo ngay lập tức, lúc này isSubmitting sẽ đổi sang true và hiển thị modal submitting
     setModalType("none");
-    
+
     const result = await submitQuiz();
     if (result) {
       // Giữ hiển thị loading overlay để tránh giật màn hình khi điều hướng sang trang kết quả
