@@ -97,8 +97,10 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   const [viewedIds, setViewedIds] = useState<Record<string, boolean>>({});
 
   // Quản lý bookmark qua hook dùng chung toàn cục (Jotai)
+  // Ưu tiên originalQuestionId nếu có (ví dụ WrongQuestion dùng _id bản ghi, không phải ID câu hỏi gốc)
+  const bookmarkQuestionId = (currentQ as any)?.originalQuestionId || currentQ?.questionId || "";
   const { isBookmarked, toggleBookmark, allBookmarks } = useBookmarks(
-    currentQ?.questionId || "",
+    bookmarkQuestionId,
   );
 
   // Danh sách ID câu đã đánh dấu để truyền vào QuestionReviewSheet
@@ -218,8 +220,10 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
     (index: number) => {
       const q = questions[index];
       if (!q) return;
+      // Ưu tiên originalQuestionId để gửi đúng ID câu hỏi gốc lên server
+      const bookmarkId = (q as any).originalQuestionId || q.questionId;
       toggleBookmark({
-        questionId: q.questionId,
+        questionId: bookmarkId,
         content: q.content,
         options: q.options.map((opt) => ({
           key: opt.key,
