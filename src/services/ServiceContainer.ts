@@ -4,7 +4,6 @@ import { IZaloAuthProvider } from "./providers/IZaloAuthProvider";
 import { ZaloSDKAuthProvider } from "./providers/ZaloSDKAuthProvider";
 import { IStorageService } from "./storage/IStorageService";
 import { LocalStorageService } from "./storage/LocalStorageService";
-import { EssayService } from "./EssayService";
 import { AuthApiService } from "@/api/authApiService";
 import { AdService } from "./AdService";
 import { ImageService } from "./ImageService";
@@ -22,7 +21,6 @@ class ServiceContainer {
   public readonly authService: AuthService;
   public readonly zaloAuthProvider: IZaloAuthProvider;
   public readonly storageService: IStorageService;
-  public readonly essayService: EssayService;
   public readonly authApiService: AuthApiService;
   public readonly adService: AdService;
   public readonly imageService: ImageService;
@@ -38,7 +36,6 @@ class ServiceContainer {
     // Initialize services (high-level dependencies)
     this.userService = new UserService();
     this.authService = new AuthService(this.storageService);
-    this.essayService = new EssayService();
     this.authApiService = new AuthApiService();
     this.adService = new AdService();
     this.imageService = new ImageService();
