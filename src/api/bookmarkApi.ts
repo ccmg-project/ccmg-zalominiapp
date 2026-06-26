@@ -1,6 +1,7 @@
 import apiClient from "@/api/client";
 import { API_ENDPOINTS } from "@/api/endpoints";
 import { IHistoryDetailOption } from "@/api/examApi";
+import { resolveQuestionData } from "@/utils/quizHelpers";
 
 /**
  * Interface đại diện cho thông tin câu hỏi được lưu (Bookmark)
@@ -34,16 +35,20 @@ const getAll = async (
       : Array.isArray(responseData?.data?.data)
         ? responseData.data.data
         : [];
-
-    const data: BookmarkQuestion[] = rawQuestions.map((q: any) => ({
-      questionId: String(q._id || q.id),
-      content: q.content,
-      options: q.options || [],
-      explanation: q.explanation || "",
-      addedAt: q.createdAt ? new Date(q.createdAt).getTime() : Date.now(),
-      audioKey: q.audio_key || q.audioKey || q.audioUrl,
-      audioPresignedUrl: q.audioPresignedUrl, // Gán URL đã ký để phát offline tức thì
-    }));
+            
+    // Dùng resolveQuestionData để giải ngôn ngữ từ translations thay vì đọc trực tiếp field root
+    const data: BookmarkQuestion[] = rawQuestions.map((q: any) => {
+      const resolved = resolveQuestionData(q);
+      return {
+        questionId: String(q._id || q.id),
+        content: resolved.content,
+        options: resolved.options,
+        explanation: resolved.explanation || "",
+        addedAt: q.createdAt ? new Date(q.createdAt).getTime() : Date.now(),
+        audioKey: resolved.audioKey,
+        audioPresignedUrl: resolved.audioPresignedUrl,
+      };
+    });
 
     const total =
       responseData?.meta?.total ??

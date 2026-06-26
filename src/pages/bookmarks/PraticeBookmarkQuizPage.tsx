@@ -2,18 +2,26 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loading } from "@/components/common";
 import { PracticeQuizView } from "@/components/common";
-import { t } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { BookmarkQuestion } from "@/api/bookmarkApi";
 
-
 const PraticeBookmarkQuizPage: React.FC = () => {
   const navigate = useNavigate();
-  
+  const { currentLanguage } = useTranslation();
+
   // Sử dụng Hook useBookmarks tải danh sách câu hỏi lưu trực tiếp từ API Server
   const { questions, isLoading } = useBookmarks();
-  const [practiceQuestions, setPracticeQuestions] = useState<BookmarkQuestion[]>([]);
+  const [practiceQuestions, setPracticeQuestions] = useState<
+    BookmarkQuestion[]
+  >([]);
   const [isShuffled, setIsShuffled] = useState(false);
+
+
+  // Khi thay đổi ngôn ngữ, cho phép xáo trộn lại để nhận dữ liệu dịch mới
+  useEffect(() => {
+    setIsShuffled(false);
+  }, [currentLanguage]);
 
   useEffect(() => {
     if (!isLoading && !isShuffled) {
