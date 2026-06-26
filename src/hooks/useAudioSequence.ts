@@ -512,12 +512,6 @@ export const useAudioSequence = ({
   };
 
   useEffect(() => {
-    if (questionId) {
-      getQuestionDetail(questionId).catch(() => {});
-    }
-  }, [questionId]);
-
-  useEffect(() => {
     if (!isActive || !questionId) return;
 
     // Tải trước metadata câu hỏi (presigned URL) để sẵn sàng khi user click play
