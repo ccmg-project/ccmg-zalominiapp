@@ -1,4 +1,4 @@
-import apiClient from "./client";
+import { apiRequest } from "./client";
 import API_ENDPOINTS from "./endpoints";
 import { getCurrentLanguage } from "@/i18n";
 
@@ -29,14 +29,14 @@ export const resolveDictionaryData = (item: any): IDictionaryTerm => {
 };
 
 export const dictionaryApi = {
-  // Lấy chi tiết một thuật ngữ từ điển theo ID
+  // Lấy chi tiết một thuật ngữ từ điển theo ID từ server
   getTermById: async (termId: string): Promise<IDictionaryTerm | null> => {
     try {
-      const response = await apiClient.get<any>(
-        API_ENDPOINTS.DICTIONARY.BY_ID(termId),
-      );
-      const result = response.data; // result is the body { success, data, ... }
-      return result.data ? resolveDictionaryData(result.data) : null;
+      const response = await apiRequest<any>({
+        url: API_ENDPOINTS.DICTIONARY.BY_ID(termId),
+        method: "GET",
+      });
+      return response?.data ? resolveDictionaryData(response.data) : null;
     } catch (error) {
       console.error("Failed to fetch dictionary term:", error);
       return null;
@@ -53,14 +53,15 @@ export const dictionaryApi = {
     pagination?: { totalPages: number };
   }> => {
     try {
-      const response = await apiClient.get<any>(API_ENDPOINTS.DICTIONARY.BASE, {
+      const response = await apiRequest<any>({
+        url: API_ENDPOINTS.DICTIONARY.BASE,
+        method: "GET",
         params: { page, limit, search },
       });
-      const result = response.data;
-      const rawData = Array.isArray(result.data) ? result.data : [];
+      const rawData = Array.isArray(response?.data) ? response.data : [];
       return {
         data: rawData.map(resolveDictionaryData),
-        pagination: result.meta,
+        pagination: response?.meta,
       };
     } catch (error) {
       console.error("Failed to fetch dictionary terms:", error);
@@ -68,4 +69,3 @@ export const dictionaryApi = {
     }
   },
 };
-

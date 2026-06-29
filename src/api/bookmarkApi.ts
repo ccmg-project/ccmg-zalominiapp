@@ -1,11 +1,9 @@
-import apiClient from "@/api/client";
+import { apiRequest } from "@/api/client";
 import { API_ENDPOINTS } from "@/api/endpoints";
 import { IHistoryDetailOption } from "@/api/examApi";
 import { resolveQuestionData } from "@/utils/quizHelpers";
 
-/**
- * Interface đại diện cho thông tin câu hỏi được lưu (Bookmark)
- */
+// Interface đại diện cho thông tin câu hỏi được lưu (Bookmark)
 export interface BookmarkQuestion {
   questionId: string;
   content: string;
@@ -13,23 +11,22 @@ export interface BookmarkQuestion {
   explanation?: string;
   addedAt?: number;
   audioKey?: string;
+  audioPresignedUrl?: string;
 }
 
-/**
- * Lấy danh sách toàn bộ câu hỏi đã lưu (Bookmark) từ server.
- * Mặc định limit = 100 để tải đủ câu hỏi phục vụ luyện tập.
- */
+// Lấy danh sách toàn bộ câu hỏi đã lưu (Bookmark) từ server
 const getAll = async (
   page = 1,
   limit = 100,
 ): Promise<{ data: BookmarkQuestion[]; total: number }> => {
   try {
-    const response = await apiClient.get<any>(API_ENDPOINTS.BOOKMARKS.BASE, {
+    const responseData = await apiRequest<any>({
+      url: API_ENDPOINTS.BOOKMARKS.BASE,
+      method: "GET",
       params: { page, limit },
       cache: false,
     } as any);
 
-    const responseData = response.data;
     const rawQuestions = Array.isArray(responseData?.data)
       ? responseData.data
       : Array.isArray(responseData?.data?.data)
@@ -62,23 +59,23 @@ const getAll = async (
   }
 };
 
-/**
- * Lưu hoặc Hủy lưu câu hỏi thông qua nút chuyển đổi (Toggle)
- * @param questionId - ID của câu hỏi cần xử lý
- * @param isCurrentlyBookmarked - Trạng thái lưu hiện tại
- */
+// Lưu hoặc Hủy lưu câu hỏi thông qua nút chuyển đổi (Toggle)
 const toggle = async (
   questionId: string,
   isCurrentlyBookmarked: boolean,
 ): Promise<boolean> => {
   try {
     if (isCurrentlyBookmarked) {
-      await apiClient.delete(API_ENDPOINTS.BOOKMARKS.BASE, {
+      await apiRequest<any>({
+        url: API_ENDPOINTS.BOOKMARKS.BASE,
+        method: "DELETE",
         data: { ids: [questionId] },
       });
     } else {
-      await apiClient.post(API_ENDPOINTS.BOOKMARKS.BULK, {
-        ids: [questionId],
+      await apiRequest<any>({
+        url: API_ENDPOINTS.BOOKMARKS.BULK,
+        method: "POST",
+        data: { ids: [questionId] },
       });
     }
     return !isCurrentlyBookmarked;
@@ -88,24 +85,27 @@ const toggle = async (
   }
 };
 
-/**
- * Xóa toàn bộ danh sách câu hỏi đã lưu của user.
- */
+// Xóa toàn bộ danh sách câu hỏi đã lưu của user
 const clearAll = async (): Promise<void> => {
   try {
-    await apiClient.delete(API_ENDPOINTS.BOOKMARKS.CLEAR_ALL);
+    await apiRequest<any>({
+      url: API_ENDPOINTS.BOOKMARKS.CLEAR_ALL,
+      method: "DELETE",
+    });
   } catch (error) {
     console.error("❌ Lỗi khi xóa sạch danh sách bookmark:", error);
     throw error;
   }
 };
 
-/**
- * Thêm hàng loạt câu hỏi đã lưu (dùng khi di chuyển từ local storage lên DB).
- */
+// Thêm hàng loạt câu hỏi đã lưu (dùng khi di chuyển từ local storage lên DB)
 const bulkCreate = async (questionIds: string[]): Promise<void> => {
   try {
-    await apiClient.post(API_ENDPOINTS.BOOKMARKS.BULK, { ids: questionIds });
+    await apiRequest<any>({
+      url: API_ENDPOINTS.BOOKMARKS.BULK,
+      method: "POST",
+      data: { ids: questionIds },
+    });
   } catch (error) {
     console.error("❌ Lỗi khi lưu hàng loạt câu hỏi bookmark:", error);
     throw error;
