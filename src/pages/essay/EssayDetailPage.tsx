@@ -3,7 +3,7 @@ import { Page, Box } from "zmp-ui";
 import { useNavigate, useParams } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
-import { serviceContainer } from "@/services/ServiceContainer";
+import { essayApi } from "@/api/essayApi";
 import { Essay } from "@/types/Essay";
 import { Loading, NavigateActions } from "@/components/common";
 import PageHeader from "@/components/common/ui/PageHeader";
@@ -27,18 +27,18 @@ const EssayDetailPage = () => {
     const fetchEssay = async () => {
       if (!initialId) return;
 
-      // If we already have essays in memory, we don't want to re-fetch and cause flicker
+      // Không tải lại nếu danh sách bài tự luận đã có sẵn trong bộ nhớ
       if (allEssays.length > 0) return;
 
       try {
         setLoading(true);
         const essayData =
-          await serviceContainer.essayService.getById(initialId);
+          await essayApi.getById(initialId);
 
         if (essayData) {
           setEssay(essayData);
-          // Fetch based on category instead of group for better compatibility with MongoDB structure
-          const groupEssays = await serviceContainer.essayService.getByCategory(
+          // Tải danh sách bài luận cùng chuyên mục để làm tính năng slide
+          const groupEssays = await essayApi.getByCategory(
             essayData.category,
           );
           setAllEssays(groupEssays);
