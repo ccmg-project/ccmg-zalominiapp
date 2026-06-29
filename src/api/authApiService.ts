@@ -1,5 +1,5 @@
 import { ZaloAuthData } from "@/services/providers/IZaloAuthProvider";
-import apiClient from "./client";
+import apiClient, { apiRequest } from "./client";
 import { API_ENDPOINTS } from "./endpoints";
 
 // Định nghĩa dữ liệu gửi lên cho API đăng nhập
@@ -60,13 +60,13 @@ export class AuthApiService {
         }),
       };
 
-      const response = await apiClient.post<any>(
-        API_ENDPOINTS.AUTH.ZALO_LOGIN,
-        request,
-        { headers: { "zalo-access-token": `Bearer ${authData.accessToken}` } },
-      );
+      const apiResponse = await apiRequest<any>({
+        url: API_ENDPOINTS.AUTH.ZALO_LOGIN,
+        method: "POST",
+        data: request,
+        headers: { "zalo-access-token": `Bearer ${authData.accessToken}` },
+      });
 
-      const apiResponse = response.data;
       console.log("📦 RAW Backend Response:", JSON.stringify(apiResponse, null, 2));
 
       if (!apiResponse.success || !apiResponse.data) {
@@ -102,7 +102,7 @@ export class AuthApiService {
     return { ...apiResponse, data: mappedData };
   }
 
-  // Kiểm tra tình trạng hoạt động của hệ thống backend
+  // Kiểm tra tình trạng hoạt động của hệ thống backend sử dụng apiClient gốc để đọc status code
   async healthCheck(): Promise<boolean> {
     try {
       const response = await apiClient.get(API_ENDPOINTS.AUTH.HEALTH);

@@ -7,18 +7,17 @@ import {
   IExamHistoryStatistics,
   IExamHistory,
 } from "@/types/Exam";
-import apiClient, { invalidateCacheByPattern } from "./client";
+import { apiRequest, invalidateCacheByPattern } from "./client";
 import { API_ENDPOINTS } from "./endpoints";
 import { getCurrentLanguage } from "@/i18n";
 import { resolveQuestionData } from "@/utils/quizHelpers";
 
-// Added dynamically for History Detail
 export interface IHistoryDetailOption {
   key: string;
   text: string;
   isCorrect: boolean;
-  audioKey?: string; // S3 key của audio đáp án (nếu có)
-  audioPresignedUrl?: string; // URL audio đáp án đã ký (nếu có)
+  audioKey?: string;
+  audioPresignedUrl?: string;
 }
 
 export interface IHistoryDetailQuestion {
@@ -29,8 +28,8 @@ export interface IHistoryDetailQuestion {
   chosenOption: string | null;
   isCorrect: boolean;
   isSkipped: boolean;
-  audioKey?: string; // S3 key của audio câu hỏi chính
-  audioPresignedUrl?: string; // URL audio câu hỏi đã ký (nếu có)
+  audioKey?: string;
+  audioPresignedUrl?: string;
   displayOrder?: string[];
 }
 
@@ -45,29 +44,28 @@ export interface IExamHistoryDetailData {
 }
 
 export const examApi = {
+  // Lấy danh sách toàn bộ các đề thi hiện có từ server
   getList: async (courseId?: string): Promise<IExamListItem[]> => {
     try {
-      // console.log("📚 Fetching exam list from API...");
-      const response = await apiClient.get<any>(API_ENDPOINTS.EXAMS.BASE);
+      const responseData = await apiRequest<any>({
+        url: API_ENDPOINTS.EXAMS.BASE,
+        method: "GET",
+      });
 
-      // response.data is the body { success, data, ... }
-      const rawExams = response.data.data || [];
+      const rawExams = responseData?.data || [];
 
       if (!Array.isArray(rawExams)) {
-        console.error("❌ API response data is not an array:", response.data);
+        console.error("❌ API response data is not an array:", responseData);
         return [];
       }
 
-      // console.log("✅ Exam list fetched:", rawExams.length, "exams");
-
-      // Transform raw exams to IExamListItem
       return rawExams.map((exam: any) => ({
         id: exam._id,
         name: exam.name,
-        courseId: courseId || "default-course", // API doesn't seem to have courseId, so we use provided or default
+        courseId: courseId || "default-course",
         questionCount: exam.questions?.length || 0,
-        durationSeconds: exam.time, // API returns seconds
-        isCompleted: false, // Default to false as API doesn't return user status
+        durationSeconds: exam.time,
+        isCompleted: false,
         category: exam.category,
       }));
     } catch (error) {
@@ -76,23 +74,17 @@ export const examApi = {
     }
   },
 
-  /**
-   * Get detailed exam data including questions
-   * Fetches from API, finds the specific exam, and transforms to IExam
-   */
+  // Lấy chi tiết đề thi kèm danh sách câu hỏi đã được giải mã theo ngôn ngữ hiện tại
   getDetail: async (id: string, courseId: string): Promise<IExam | null> => {
     try {
-      // console.log("📖 Fetching exam detail from API for:", id);
-
-      // Truyền lang theo ngôn ngữ hiện tại để BE trả về đúng bản dịch
-      const response = await apiClient.get<any>(
-        `${API_ENDPOINTS.EXAMS.BY_ID(id)}?lang=${getCurrentLanguage()}`,
-      );
-      const result = response.data;
-      const rawExam = result.data;
+      const responseData = await apiRequest<any>({
+        url: API_ENDPOINTS.EXAMS.BY_ID(id),
+        method: "GET",
+        params: { lang: getCurrentLanguage() },
+      });
+      const rawExam = responseData?.data;
 
       if (rawExam) {
-        // Transform questions array to Record<string, IQuestion>
         const questionsRecord: Record<string, IQuestion> = {};
 
         if (rawExam.questions && Array.isArray(rawExam.questions)) {
@@ -115,7 +107,6 @@ export const examApi = {
               }
             });
 
-            // Generate a shuffled display order for this question
             const displayOrder = ["A", "B", "C", "D"].sort(
               () => Math.random() - 0.5,
             );
@@ -123,12 +114,12 @@ export const examApi = {
             questionsRecord[q._id] = {
               id: q._id,
               content: resolved.content,
-              answers: answersObj as any, // Cast to required shape { A, B, C, D }
+              answers: answersObj as any,
               correctIndex: correctIndex,
               explanation: resolved.explanation,
-              audioKey: resolved.audioKey, // Map audioKey để QuestionCard biết câu hỏi có audio hay không
-              audioUrl: resolved.audioPresignedUrl, // URL audio đã ký phát trực tiếp
-              optionAudioKeys: optionAudioKeysObj, // Map audioKey cho từng đáp án A, B, C, D
+              audioKey: resolved.audioKey,
+              audioUrl: resolved.audioPresignedUrl,
+              optionAudioKeys: optionAudioKeysObj,
               displayOrder: displayOrder,
             };
           });
@@ -139,7 +130,7 @@ export const examApi = {
           name: rawExam.name,
           courseId: courseId,
           questions: questionsRecord,
-          durationSeconds: rawExam.time, // API returns seconds
+          durationSeconds: rawExam.time,
         };
         return transformed;
       } else {
@@ -152,20 +143,13 @@ export const examApi = {
     }
   },
 
-  /**
-   * Submit exam answers
-   * CURRENTLY A CLIENT-SIDE SHIM: Calculates score locally.
-   * TODO: Replace with real backend API call when available (e.g., POST /exams/submit)
-   */
+  // Gửi bài làm lên hệ thống để chấm điểm và cập nhật thống kê lịch sử thi
   submit: async (
     payload: IExamSubmission,
     _userId: string,
     _courseId: string,
   ): Promise<IExamResult> => {
     try {
-      // console.log("📤 Submitting exam to backend:", payload.examId);
-
-      // Map payload into SubmitExamDto structure for backend
       const submitData = {
         correctCount: payload.correctCount,
         totalQuestions: payload.totalQuestions,
@@ -176,17 +160,17 @@ export const examApi = {
         questionOrder: payload.questionOrder,
       };
 
-      const response = await apiClient.post<any>(
-        `${API_ENDPOINTS.EXAMS.SUBMIT(payload.examId)}?lang=${getCurrentLanguage()}`,
-        submitData,
-      );
-      const result = response.data.data;
+      const responseData = await apiRequest<any>({
+        url: API_ENDPOINTS.EXAMS.SUBMIT(payload.examId),
+        method: "POST",
+        params: { lang: getCurrentLanguage() },
+        data: submitData,
+      });
+      const result = responseData?.data;
 
-      // Chỉ invalidate history cache — giữ lại cache /exams list để UX nhanh hơn
       invalidateCacheByPattern("exam-history");
       invalidateCacheByPattern("/exams/statistics");
 
-      // console.log("✅ Exam submitted successfully");
       return result;
     } catch (error) {
       console.error("❌ Error submitting exam:", error);
@@ -194,18 +178,20 @@ export const examApi = {
     }
   },
 
-  /**
-   * Get exam history statistics
-   * Fetches real statistics from backend
-   */
+  // Lấy dữ liệu thống kê kết quả thi cử của người dùng hiện tại
   getHistory: async (): Promise<IExamHistoryStatistics> => {
     try {
-      // console.log("📊 Fetching exam statistics...");
-      const response = await apiClient.get<any>(API_ENDPOINTS.EXAMS.STATISTICS);
-      return response.data.data;
+      const responseData = await apiRequest<any>({
+        url: API_ENDPOINTS.EXAMS.STATISTICS,
+        method: "GET",
+      });
+      return responseData?.data || {
+        totalExams: 0,
+        averageScore: 0,
+        passRate: 0,
+      };
     } catch (error) {
       console.error("❌ Error fetching exam statistics:", error);
-      // Return default values on error
       return {
         totalExams: 0,
         averageScore: 0,
@@ -214,39 +200,35 @@ export const examApi = {
     }
   },
 
-  /**
-   * Get exam history for a specific exam
-   * @param examId The exam document ID
-   */
+  // Lấy danh sách lịch sử thi của người dùng dựa trên ID đề thi cụ thể
   getHistoryByExam: async (examId: string): Promise<any[]> => {
     try {
-      const response = await apiClient.get<any>(
-        API_ENDPOINTS.EXAMS.HISTORY_BY_EXAM(examId),
-        { cache: false } as any,
-      );
-      return response.data.data || [];
+      const responseData = await apiRequest<any>({
+        url: API_ENDPOINTS.EXAMS.HISTORY_BY_EXAM(examId),
+        method: "GET",
+        cache: false,
+      } as any);
+      return responseData?.data || [];
     } catch (error) {
       console.error(`❌ Error fetching exam history for ${examId}:`, error);
       return [];
     }
   },
 
-  /**
-   * Get list of exam history
-   */
+  // Lấy toàn bộ danh sách lịch sử thi của người dùng hiện tại
   getHistoryList: async (): Promise<IExamHistory[]> => {
     try {
-      const response = await apiClient.get<any>(API_ENDPOINTS.EXAMS.HISTORY);
-      const data = response.data.data || [];
+      const responseData = await apiRequest<any>({
+        url: API_ENDPOINTS.EXAMS.HISTORY,
+        method: "GET",
+      });
+      const data = responseData?.data || [];
 
-      // Transform backend response to frontend interface if needed
-      // Assuming backend returns: [{ _id, examId: { name, ... }, score, ... }]
-      // And we need IExamHistory
       return data.map((item: any) => ({
         id: item.id || item._id,
         examId: item.examId?._id || item.examId,
         examName: item.examName || item.examId?.name || "Unknown Exam",
-        courseId: "default", // Backend might not send this
+        courseId: "default",
         userId: item.userId,
         result: {
           examId: item.examId?._id,
@@ -262,7 +244,7 @@ export const examApi = {
                     100,
                 )
               : item.score || 0,
-          answers: [], // Summary list usually doesn't need detailed answers unless requested
+          answers: [],
         },
         createdAt: new Date(
           item.submissionTime ||
@@ -277,38 +259,35 @@ export const examApi = {
     }
   },
 
-  /**
-   * Get detailed exam history including questions and user answers
-   */
+  // Lấy chi tiết lịch sử một lần thi cụ thể dựa trên ID lịch sử
   getHistoryDetail: async (
     historyId: string,
   ): Promise<IExamHistoryDetailData | null> => {
     try {
-      const response = await apiClient.get<any>(
-        API_ENDPOINTS.EXAMS.HISTORY_DETAIL(historyId),
-      );
-      return response.data.data;
+      const responseData = await apiRequest<any>({
+        url: API_ENDPOINTS.EXAMS.HISTORY_DETAIL(historyId),
+        method: "GET",
+      });
+      return responseData?.data || null;
     } catch (error) {
       console.error("❌ Error fetching exam history detail:", error);
       return null;
     }
   },
 
-  /**
-   * Prefetch exam detail to populate cache
-   */
+  // Gọi trước dữ liệu chi tiết của đề thi để nạp sẵn vào bộ nhớ đệm cache
   prefetchDetail: async (id: string, courseId: string): Promise<void> => {
     examApi.getDetail(id, courseId).catch(() => {});
   },
 
-  /**
-   * Returns a Set of examIds the current user has completed.
-   * Reads raw history API to avoid field-mapping assumptions.
-   */
+  // Lấy danh sách ID của toàn bộ đề thi mà người dùng hiện tại đã hoàn thành
   getCompletedExamIds: async (): Promise<Set<string>> => {
     try {
-      const response = await apiClient.get<any>(API_ENDPOINTS.EXAMS.HISTORY);
-      const items: any[] = response.data.data || [];
+      const responseData = await apiRequest<any>({
+        url: API_ENDPOINTS.EXAMS.HISTORY,
+        method: "GET",
+      });
+      const items: any[] = responseData?.data || [];
 
       if (items.length > 0) {
         console.log(
@@ -323,7 +302,6 @@ export const examApi = {
 
       const ids = new Set<string>();
       items.forEach((item: any) => {
-        // Try every plausible field name the backend might use
         const raw =
           item.examId?._id ??
           (typeof item.examId === "string" ? item.examId : undefined) ??
@@ -345,51 +323,48 @@ export const examApi = {
     }
   },
 
-  // Tạo đề thi tự luyện mới (phân tách theo category CO_SO hoặc CHUYEN_MON)
+  // Tạo đề thi tự luyện mới phân tách theo danh mục kiến thức
   createCustomExam: async (category: string, name?: string): Promise<IExam> => {
-    // Truyền lang theo ngôn ngữ hiện tại để BE trả về đúng bản dịch cho câu hỏi
-    const response = await apiClient.post<any>(
-      `${API_ENDPOINTS.CUSTOM_EXAMS.BASE}?lang=${getCurrentLanguage()}`,
-      {
-        category,
-        name,
-      },
-    );
-    const rawExam = response.data.data;
-
-    // Transform dữ liệu trả về của server sang dạng IExam ở client
+    const responseData = await apiRequest<any>({
+      url: API_ENDPOINTS.CUSTOM_EXAMS.BASE,
+      method: "POST",
+      params: { lang: getCurrentLanguage() },
+      data: { category, name },
+    });
+    const rawExam = responseData?.data;
     return examApi.transformCustomExam(rawExam);
   },
 
-  // Hủy đề thi tự luyện đang kẹt trên server của user hiện tại
+  // Hủy đề thi tự luyện đang thực hiện dở của người dùng hiện tại
   deleteCustomExam: async (): Promise<any> => {
-    const response = await apiClient.delete<any>(
-      API_ENDPOINTS.CUSTOM_EXAMS.BASE,
-    );
-    return response.data.data;
+    const responseData = await apiRequest<any>({
+      url: API_ENDPOINTS.CUSTOM_EXAMS.BASE,
+      method: "DELETE",
+    });
+    return responseData?.data;
   },
 
-  // Nộp bài thi tự luyện và chấm điểm trực tiếp
+  // Nộp bài thi tự luyện và ghi nhận kết quả chấm điểm
   submitCustomExam: async (payload: any): Promise<IExamResult> => {
-    const response = await apiClient.post<any>(
-      `${API_ENDPOINTS.CUSTOM_EXAMS.SUBMIT}?lang=${getCurrentLanguage()}`,
-      payload,
-    );
+    const responseData = await apiRequest<any>({
+      url: API_ENDPOINTS.CUSTOM_EXAMS.SUBMIT,
+      method: "POST",
+      params: { lang: getCurrentLanguage() },
+      data: payload,
+    });
 
-    // Invalidate caches tương ứng
     invalidateCacheByPattern("exam-history");
     invalidateCacheByPattern("/exams/statistics");
 
-    return response.data.data;
+    return responseData?.data;
   },
 
-  // Hàm helper để convert dữ liệu custom exam của server sang dạng IExam của client
+  // Tiện ích chuyển đổi dữ liệu đề thi tự luyện từ máy chủ sang định dạng client
   transformCustomExam: (rawExam: any): IExam => {
     const questionsRecord: Record<string, IQuestion> = {};
 
     if (rawExam.questions && Array.isArray(rawExam.questions)) {
       rawExam.questions.forEach((qItem: any) => {
-        // Hỗ trợ cả cấu trúc mới (questionId) và cấu trúc cũ (question) để đảm bảo tương thích ngược
         const q = qItem.questionId || qItem.question;
         if (!q) return;
 
@@ -419,7 +394,7 @@ export const examApi = {
           correctIndex: correctIndex,
           explanation: resolved.explanation,
           audioKey: resolved.audioKey,
-          audioUrl: resolved.audioPresignedUrl, // URL audio đã ký phát trực tiếp
+          audioUrl: resolved.audioPresignedUrl,
           optionAudioKeys: optionAudioKeysObj,
           displayOrder: displayOrder,
         };
@@ -431,7 +406,7 @@ export const examApi = {
       name: rawExam.name,
       courseId: "custom-exam",
       questions: questionsRecord,
-      durationSeconds: (rawExam.time || 120) * 60, // Quy đổi phút từ server ra giây ở client
+      durationSeconds: (rawExam.time || 120) * 60,
     };
   },
 };
