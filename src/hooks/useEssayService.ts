@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { atom, useAtom } from "jotai";
-import { serviceContainer } from "@/services/ServiceContainer";
+import { essayApi } from "@/api/essayApi";
 import { Essay, EssayGroup } from "@/types/Essay";
 
 // Global cache for essays
@@ -17,7 +17,7 @@ export const useEssayService = (group?: EssayGroup): UseEssayServiceReturn => {
   const [cache, setCache] = useAtom(essayCacheAtom);
   const cacheKey = group || "all";
 
-  // Initialize with cached data if available
+  // Khởi tạo state với dữ liệu cache nếu có sẵn
   const [essays, setEssays] = useState<Essay[]>(cache[cacheKey] || []);
   const [loading, setLoading] = useState<boolean>(!cache[cacheKey]);
   const [error, setError] = useState<string | null>(null);
@@ -31,9 +31,9 @@ export const useEssayService = (group?: EssayGroup): UseEssayServiceReturn => {
 
       let data: Essay[];
       if (group) {
-        data = await serviceContainer.essayService.getByGroup(group);
+        data = await essayApi.getByGroup(group);
       } else {
-        data = await serviceContainer.essayService.getAll();
+        data = await essayApi.getAll();
       }
 
       setEssays(data);
