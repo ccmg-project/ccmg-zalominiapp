@@ -1,18 +1,11 @@
 import { IStorageService } from "./storage/IStorageService";
 import { StoredUser } from "@/types/StoredUser";
 
-/**
- * Authentication Service
- * Service layer cho authentication-related business logic
- * Sử dụng Dependency Injection để tuân thủ SOLID principles
- */
+// Dịch vụ quản lý lưu trữ và trạng thái xác thực cục bộ ở client
 export class AuthService {
   constructor(private storage: IStorageService) {}
 
-  /**
-   * Đăng xuất user
-   * Clear user data from storage
-   */
+  // Đăng xuất và xóa sạch mọi token cùng thông tin user khỏi bộ nhớ
   async logout(): Promise<void> {
     try {
       this.storage.removeItem("user");
@@ -27,26 +20,18 @@ export class AuthService {
     }
   }
 
-  /**
-   * Kiểm tra trạng thái đăng nhập
-   * @returns true nếu user đã đăng nhập
-   */
+  // Kiểm tra xem người dùng đã đăng nhập chưa dựa trên dữ liệu user tồn tại
   isAuthenticated(): boolean {
     const user = this.storage.getItem("user");
     return !!user;
   }
 
-  /**
-   * Lấy current user từ storage
-   * @returns User data hoặc null
-   */
+  // Lấy thông tin người dùng hiện tại từ bộ nhớ cục bộ
   getCurrentUser(): StoredUser | null {
-    // storage.getItem already parses the JSON
     const user = this.storage.getItem<StoredUser>("user");
     if (!user) return null;
 
     try {
-      // Type guard: verify the object has required fields
       if (this.isValidStoredUser(user)) {
         return user;
       }
@@ -58,9 +43,7 @@ export class AuthService {
     }
   }
 
-  /**
-   * Type guard để validate StoredUser structure
-   */
+  // Kiểm tra cấu trúc dữ liệu người dùng hợp lệ
   private isValidStoredUser(obj: any): obj is StoredUser {
     return (
       obj &&
@@ -71,10 +54,7 @@ export class AuthService {
     );
   }
 
-  /**
-   * Lưu user data vào storage
-   * @param user - User data để lưu
-   */
+  // Lưu thông tin người dùng vào bộ nhớ cục bộ
   saveUser(user: StoredUser): void {
     try {
       this.storage.setItem("user", JSON.stringify(user));
@@ -84,10 +64,7 @@ export class AuthService {
     }
   }
 
-  /**
-   * Lưu Zalo token vào storage
-   * @param token - Zalo access token
-   */
+  // Lưu access token của Zalo vào bộ nhớ cục bộ
   saveZaloToken(token: string): void {
     try {
       this.storage.setItem("zaloToken", token);
@@ -97,18 +74,12 @@ export class AuthService {
     }
   }
 
-  /**
-   * Lấy Zalo token từ storage
-   * @returns Zalo token hoặc null
-   */
+  // Lấy access token của Zalo từ bộ nhớ cục bộ
   getZaloToken(): string | null {
     return this.storage.getItem("zaloToken");
   }
 
-  /**
-   * Lưu phone token vào storage
-   * @param token - Phone number token
-   */
+  // Lưu token số điện thoại vào bộ nhớ cục bộ
   savePhoneToken(token: string): void {
     try {
       this.storage.setItem("phoneToken", token);
@@ -119,18 +90,12 @@ export class AuthService {
     }
   }
 
-  /**
-   * Lấy phone token từ storage
-   * @returns Phone token hoặc null
-   */
+  // Lấy token số điện thoại từ bộ nhớ cục bộ
   getPhoneToken(): string | null {
     return this.storage.getItem("phoneToken");
   }
 
-  /**
-   * Lưu backend token vào storage
-   * @param token - Backend JWT token
-   */
+  // Lưu token định danh phía backend vào bộ nhớ cục bộ
   saveBackendToken(token: string): void {
     try {
       this.storage.setItem("backendToken", token);
@@ -140,18 +105,12 @@ export class AuthService {
     }
   }
 
-  /**
-   * Lấy backend token từ storage
-   * @returns Backend token hoặc null
-   */
+  // Lấy token định danh phía backend từ bộ nhớ cục bộ
   getBackendToken(): string | null {
     return this.storage.getItem("backendToken");
   }
 
-  /**
-   * Lưu refresh token vào storage
-   * @param token - Refresh JWT token
-   */
+  // Lưu refresh token dùng để cấp lại access token vào bộ nhớ
   saveRefreshToken(token: string): void {
     try {
       this.storage.setItem("refreshToken", token);
@@ -161,18 +120,12 @@ export class AuthService {
     }
   }
 
-  /**
-   * Lấy refresh token từ storage
-   * @returns Refresh token hoặc null
-   */
+  // Lấy refresh token từ bộ nhớ cục bộ
   getRefreshToken(): string | null {
     return this.storage.getItem("refreshToken");
   }
 
-  /**
-   * Lưu tất cả dữ liệu xác thực vào storage
-   * @param data - Object chứa accessToken, phoneToken (optional), backendToken (new), và user
-   */
+  // Lưu đồng thời tất cả các dữ liệu xác thực nhận được sau khi đăng nhập thành công
   saveAuthData(data: {
     accessToken: string;
     phoneToken?: string;
@@ -199,10 +152,7 @@ export class AuthService {
     }
   }
 
-  /**
-   * Lấy tất cả dữ liệu xác thực từ storage
-   * @returns Object chứa accessToken, phoneToken, và user
-   */
+  // Lấy tập hợp tất cả dữ liệu xác thực hiện đang có trong bộ nhớ cục bộ
   getAuthData() {
     return {
       accessToken: this.getZaloToken(),

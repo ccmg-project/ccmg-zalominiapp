@@ -1,4 +1,3 @@
-import { UserService } from "./userService";
 import { AuthService } from "./authService";
 import { IZaloAuthProvider } from "./providers/IZaloAuthProvider";
 import { ZaloSDKAuthProvider } from "./providers/ZaloSDKAuthProvider";
@@ -17,7 +16,6 @@ import { AdRateLimitService } from "./AdRateLimitService";
 class ServiceContainer {
   private static instance: ServiceContainer;
 
-  public readonly userService: UserService;
   public readonly authService: AuthService;
   public readonly zaloAuthProvider: IZaloAuthProvider;
   public readonly storageService: IStorageService;
@@ -34,7 +32,6 @@ class ServiceContainer {
     this.zaloAuthProvider = new ZaloSDKAuthProvider();
 
     // Initialize services (high-level dependencies)
-    this.userService = new UserService();
     this.authService = new AuthService(this.storageService);
     this.authApiService = new AuthApiService();
     this.adService = new AdService();

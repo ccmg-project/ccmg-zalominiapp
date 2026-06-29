@@ -2,9 +2,7 @@ import { ZaloAuthData } from "@/services/providers/IZaloAuthProvider";
 import apiClient from "./client";
 import { API_ENDPOINTS } from "./endpoints";
 
-/**
- * Login Request Interface
- */
+// Định nghĩa dữ liệu gửi lên cho API đăng nhập
 export interface LoginRequest {
   accessToken: string;
   phoneToken?: string;
@@ -15,9 +13,7 @@ export interface LoginRequest {
   };
 }
 
-/**
- * Login Response Interface
- */
+// Định nghĩa dữ liệu trả về từ API đăng nhập
 export interface LoginResponse {
   success: boolean;
   data: {
@@ -34,7 +30,6 @@ export interface LoginResponse {
       refreshToken: string;
       expiresIn: number;
     };
-    // Legacy mapping (added during mapping)
     backendToken?: string;
     refreshToken?: string;
   };
@@ -46,6 +41,7 @@ export class AuthApiService {
     console.log("🔧 AuthApiService initialized");
   }
 
+  // Thực hiện gọi API đăng nhập thông qua Zalo access token
   async loginWithZalo(authData: ZaloAuthData): Promise<LoginResponse> {
     try {
       if (!authData.accessToken) {
@@ -85,9 +81,7 @@ export class AuthApiService {
     }
   }
 
-  /**
-   * Chuẩn hóa response từ server về format mà client mong đợi.
-   */
+  // Chuẩn hóa dữ liệu trả về từ server để client sử dụng đồng bộ
   private mapServerResponse(apiResponse: any): LoginResponse {
     const { user, tokens } = apiResponse.data;
 
@@ -108,41 +102,7 @@ export class AuthApiService {
     return { ...apiResponse, data: mappedData };
   }
 
-  /**
-   * Generic GET request with authentication
-   * @param endpoint - API endpoint (without base URL)
-   * @returns Promise with response data
-   */
-  async get(endpoint: string): Promise<any> {
-    try {
-      console.log("🔵 GET request to:", endpoint);
-      const response = await apiClient.get(endpoint);
-      console.log("✅ GET request successful");
-      return response.data;
-    } catch (error: any) {
-      console.error("❌ Error during GET request:", error.message || error);
-      throw error;
-    }
-  }
-
-  /**
-   * Generic POST request with authentication
-   * @param endpoint - API endpoint (without base URL)
-   * @param body - Request payload
-   * @returns Promise with response data
-   */
-  async post(endpoint: string, body: any): Promise<any> {
-    try {
-      console.log("🔵 POST request to:", endpoint);
-      const response = await apiClient.post(endpoint, body);
-      console.log("✅ POST request successful");
-      return response.data;
-    } catch (error: any) {
-      console.error("❌ Error during POST request:", error.message || error);
-      throw error;
-    }
-  }
-
+  // Kiểm tra tình trạng hoạt động của hệ thống backend
   async healthCheck(): Promise<boolean> {
     try {
       const response = await apiClient.get(API_ENDPOINTS.AUTH.HEALTH);
