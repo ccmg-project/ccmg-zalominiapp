@@ -36,7 +36,6 @@ import ResultPage from "@/pages/exams/ResultPage";
 import EssayPage from "@/pages/essay/EssayPage";
 import EssayDetailPage from "@/pages/essay/EssayDetailPage";
 import ExamGuide from "@/pages/ExamGuide";
-import ExamInfoPage from "@/pages/exams/ExamInfoPage";
 import HistoryPage from "@/pages/history/HistoryPage";
 import HistoryDetailPage from "@/pages/history/HistoryDetailPage";
 import CommingSoonPage from "@/pages/CommingSoonPage";
@@ -115,7 +114,6 @@ const AppContent = () => {
 
         {/* === EXAMS === */}
         <Route path="/exam" element={<ExamPage />} />
-        <Route path="/exams/:examId/info" element={<ExamInfoPage />} />
         <Route path="/exams/:examId/quiz" element={<QuizPage />} />
         <Route path="/exams/:examId/result" element={<ResultPage />} />
 
