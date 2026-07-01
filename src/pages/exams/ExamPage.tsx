@@ -14,6 +14,7 @@ import type { ExamCategory } from "@/components/exams";
 import { Loading, DesignedBy } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import { TourService } from "@/services/TourService";
+import { storage, STORAGE_KEYS } from "@/utils/storage";
 import { useTranslation } from "@/i18n";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { examPageStateAtom } from "@/state/scrollState";
@@ -30,7 +31,10 @@ interface ILocalCustomExam {
   userAnswers: any[];
 }
 
-const COUNT_CUSTOM_EXAMS_KEY = `CUSTOM_EXAMS_COUNT`;
+// Key cho LocalStorage
+const CURRENT_CUSTOM_EXAM_KEY = `${STORAGE_KEYS.CURRENT_CUSTOM_EXAM}`;
+const COUNT_CUSTOM_EXAMS_KEY = (category: string) =>
+  `${STORAGE_KEYS.CUSTOM_EXAMS_COUNT_PREFIX}${category}`;
 
 /**
  * ExamPage Component
@@ -68,13 +72,16 @@ const ExamsPage = () => {
     const initData = async () => {
       try {
         setIsLoading(true);
-        // Đọc local storage
-        const localData = localStorage.getItem("CURRENT_CUSTOM_EXAM");
+        // Đọc native storage
+        const localData = storage.getItem<ILocalCustomExam>(
+          CURRENT_CUSTOM_EXAM_KEY,
+        );
+
         if (localData) {
-          try {
-            setLocalExam(JSON.parse(localData));
-          } catch (e) {
-            localStorage.removeItem("CURRENT_CUSTOM_EXAM");
+          if (localData.questions && Array.isArray(localData.questions)) {
+            setLocalExam(localData);
+          } else {
+            storage.removeItem(CURRENT_CUSTOM_EXAM_KEY);
           }
         }
       } catch (err: any) {
@@ -111,13 +118,13 @@ const ExamsPage = () => {
         startedAt: new Date().toISOString(),
         userAnswers: [],
       };
-      localStorage.setItem("CURRENT_CUSTOM_EXAM", JSON.stringify(localData));
+      storage.setItem(CURRENT_CUSTOM_EXAM_KEY, localData);
       setLocalExam(localData);
 
-      // Tăng số lượng đề tự luyện đã tạo thành công cho danh mục này ở localStorage
-      const countKey = `${COUNT_CUSTOM_EXAMS_KEY}_${category}`;
-      const currentCount = parseInt(localStorage.getItem(countKey) || "0", 10);
-      localStorage.setItem(countKey, String(currentCount + 1));
+      // Tăng số lượng đề tự luyện đã tạo thành công cho danh mục này ở storage
+      const countKey = COUNT_CUSTOM_EXAMS_KEY(category);
+      const currentCount = storage.getItem<number>(countKey) || 0;
+      storage.setItem(countKey, currentCount + 1);
 
       // Đi thẳng tới màn hình làm bài
       navigate("/exams/custom/quiz", { state: { category } });
@@ -136,18 +143,28 @@ const ExamsPage = () => {
 
   // Lấy các gợi ý đặt tên theo số lượng đề tự luyện đã tạo từ localStorage
   const getSuggestions = () => {
-    const categoryLabel = activeTab === "CO_SO" 
-      ? t("exams.tabs.CO_SO") 
-      : t("exams.tabs.CHUYEN_MON");
+    const categoryLabel =
+      activeTab === "CO_SO"
+        ? t("exams.tabs.CO_SO")
+        : t("exams.tabs.CHUYEN_MON");
 
-    const countKey = `${COUNT_CUSTOM_EXAMS_KEY}_${activeTab}`;
-    const currentCount = parseInt(localStorage.getItem(countKey) || "0", 10);
+    const countKey = COUNT_CUSTOM_EXAMS_KEY(activeTab);
+    const currentCount = storage.getItem<number>(countKey) || 0;
     const nextNumber = currentCount + 1;
 
     return [
-      t("exams.suggestionPrefix_practice", { category: categoryLabel, number: nextNumber }),
-      t("exams.suggestionPrefix_exam", { category: categoryLabel, number: nextNumber }),
-      t("exams.suggestionPrefix_exercise", { category: categoryLabel, number: nextNumber }),
+      t("exams.suggestionPrefix_practice", {
+        category: categoryLabel,
+        number: nextNumber,
+      }),
+      t("exams.suggestionPrefix_exam", {
+        category: categoryLabel,
+        number: nextNumber,
+      }),
+      t("exams.suggestionPrefix_exercise", {
+        category: categoryLabel,
+        number: nextNumber,
+      }),
     ];
   };
 
@@ -170,7 +187,7 @@ const ExamsPage = () => {
     try {
       setIsDeleting(true);
       await examApi.deleteCustomExam();
-      localStorage.removeItem("CURRENT_CUSTOM_EXAM");
+      storage.removeItem(CURRENT_CUSTOM_EXAM_KEY);
       setLocalExam(null);
       setConflictModalVisible(false);
     } catch (err: any) {
@@ -188,7 +205,7 @@ const ExamsPage = () => {
       setIsActionLoading(true);
       // Xóa đề cũ trên database
       await examApi.deleteCustomExam();
-      localStorage.removeItem("CURRENT_CUSTOM_EXAM");
+      storage.removeItem(CURRENT_CUSTOM_EXAM_KEY);
       setLocalExam(null);
 
       // Tự động tạo đề mới với tên đã nhập trước đó ở NameModal để tránh hiển thị modal đặt tên lần 2
@@ -270,8 +287,6 @@ const ExamsPage = () => {
         onScroll={handleScroll}
         className="flex-1 overflow-y-auto pb-20 px-4 pt-4 no-scrollbar"
       >
-
-
         {/* Nội dung tương ứng theo trạng thái LocalStorage và activeTab */}
         {localExam && localExam.category === activeTab ? (
           <ResumeExamCard
