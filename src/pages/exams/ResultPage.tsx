@@ -17,6 +17,7 @@ import VarsLogoUrl from "@/assets/images/Logo_VARS_KVMN.png";
 import WatermarkUrl from "@/assets/images/Q-BROKER.png";
 import { addPointsSimulate } from "@/api/rankingApi";
 import LevelUpModal from "@/components/common/modals/LevelUpModal";
+import { storage } from "@/utils/storage";
 
 // Tải trước các tài nguyên ảnh tĩnh để tăng tốc độ vẽ ShareCard
 const logoPreload = new Image();
@@ -133,7 +134,7 @@ export const ResultPage: React.FC = () => {
   useEffect(() => {
     if (!result || !result.historyId) return;
 
-    const simulated = JSON.parse(localStorage.getItem("ccmg_simulated_exams") || "[]");
+    const simulated = storage.getItem<string[]>("ccmg_simulated_exams") || [];
     if (simulated.includes(result.historyId)) return;
 
     const pointsFromCorrect = correctCount * 10;
@@ -145,7 +146,7 @@ export const ResultPage: React.FC = () => {
       window.dispatchEvent(new CustomEvent("userPointsUpdated"));
 
       simulated.push(result.historyId);
-      localStorage.setItem("ccmg_simulated_exams", JSON.stringify(simulated));
+      storage.setItem("ccmg_simulated_exams", simulated);
 
       if (res.isLevelUp) {
         setLevelUpInfo({

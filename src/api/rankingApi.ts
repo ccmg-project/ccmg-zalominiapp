@@ -1,4 +1,5 @@
 import { apiRequest } from "./client";
+import { storage } from "@/utils/storage";
 
 export interface TierConfig {
   name: string;
@@ -119,9 +120,9 @@ export const getNextTierInfo = (points: number) => {
 
 // Khởi tạo danh sách 100 người dùng giả lập trong bảng xếp hạng
 const initMockLeaderboard = (): LeaderboardItem[] => {
-  const stored = localStorage.getItem(KEY_LEADERBOARD);
+  const stored = storage.getItem<LeaderboardItem[]>(KEY_LEADERBOARD);
   if (stored) {
-    return JSON.parse(stored);
+    return stored;
   }
 
   const list: LeaderboardItem[] = [];
@@ -199,32 +200,32 @@ const initMockLeaderboard = (): LeaderboardItem[] => {
     });
   }
 
-  localStorage.setItem(KEY_LEADERBOARD, JSON.stringify(list));
+  storage.setItem(KEY_LEADERBOARD, list);
   return list;
 };
 
 // Lấy tổng số điểm hiện tại của người dùng đang đăng nhập
 export const getUserPoints = (): number => {
-  const points = localStorage.getItem(KEY_USER_POINTS);
-  return points ? parseInt(points, 10) : 5250;
+  const points = storage.getItem<number | string>(KEY_USER_POINTS);
+  return points ? (typeof points === "number" ? points : parseInt(points, 10)) : 5250;
 };
 
 // Thiết lập điểm số mới cho người dùng
 export const setUserPoints = (points: number) => {
-  localStorage.setItem(KEY_USER_POINTS, points.toString());
+  storage.setItem(KEY_USER_POINTS, points);
 };
 
 // Lấy số điểm mà người dùng đã tích lũy được trong ngày hôm nay
 export const getDailyPoints = (): number => {
   const todayStr = new Date().toDateString();
-  const savedDate = localStorage.getItem(KEY_DAILY_DATE);
+  const savedDate = storage.getItem<string>(KEY_DAILY_DATE);
   if (savedDate !== todayStr) {
-    localStorage.setItem(KEY_DAILY_DATE, todayStr);
-    localStorage.setItem(KEY_DAILY_POINTS, "0");
+    storage.setItem(KEY_DAILY_DATE, todayStr);
+    storage.setItem(KEY_DAILY_POINTS, 0);
     return 0;
   }
-  const points = localStorage.getItem(KEY_DAILY_POINTS);
-  return points ? parseInt(points, 10) : 2950;
+  const points = storage.getItem<number | string>(KEY_DAILY_POINTS);
+  return points ? (typeof points === "number" ? points : parseInt(points, 10)) : 2950;
 };
 
 // Cộng thêm điểm cho người dùng hiện tại và cập nhật lại bảng xếp hạng giả lập
@@ -254,7 +255,7 @@ export const addPointsSimulate = (
   const isLevelUp = oldTier !== newTier && newPoints > currentPoints;
 
   setUserPoints(newPoints);
-  localStorage.setItem(KEY_DAILY_POINTS, newDailyPoints.toString());
+  storage.setItem(KEY_DAILY_POINTS, newDailyPoints);
 
   const list = initMockLeaderboard();
   const cleanList = list.filter(
@@ -284,7 +285,7 @@ export const addPointsSimulate = (
     rank: index + 1,
   }));
 
-  localStorage.setItem(KEY_LEADERBOARD, JSON.stringify(updatedLeaderboard));
+  storage.setItem(KEY_LEADERBOARD, updatedLeaderboard);
 
   return {
     pointAdded: actualAdded,
