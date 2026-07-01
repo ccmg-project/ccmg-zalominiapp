@@ -54,11 +54,12 @@ export const useQuiz = (
         }));
         setTimeout(() => {
           try {
-            const localData = localStorage.getItem("CURRENT_CUSTOM_EXAM");
+            const localData = storage.getItem<any>(
+              STORAGE_KEYS.CURRENT_CUSTOM_EXAM,
+            );
             if (localData) {
-              const parsed = JSON.parse(localData);
-              parsed.userAnswers = userAnswersList;
-              localStorage.setItem("CURRENT_CUSTOM_EXAM", JSON.stringify(parsed));
+              localData.userAnswers = userAnswersList;
+              storage.setItem(STORAGE_KEYS.CURRENT_CUSTOM_EXAM, localData);
             }
           } catch (e) {
             console.error("Failed to save custom quiz session:", e);
@@ -190,13 +191,15 @@ export const useQuiz = (
         console.log("📚 Loading exam:", examId, "from course:", courseId);
 
         if (examId === "custom") {
-          const localData = localStorage.getItem("CURRENT_CUSTOM_EXAM");
-          if (!localData) {
-            setError("Không tìm thấy đề thi tự luyện lưu trữ.");
+          const parsed = storage.getItem<any>(STORAGE_KEYS.CURRENT_CUSTOM_EXAM);
+          if (!parsed || !Array.isArray(parsed.questions)) {
+            storage.removeItem(STORAGE_KEYS.CURRENT_CUSTOM_EXAM);
+            setError(
+              "Không tìm thấy đề thi tự luyện hợp lệ hoặc dữ liệu lưu trữ bị lỗi.",
+            );
             setIsLoading(false);
             return;
           }
-          const parsed = JSON.parse(localData);
           const questionsRecord: Record<string, IQuestion> = {};
           parsed.questions.forEach((q: IQuestion) => {
             questionsRecord[q.id] = q;
@@ -234,95 +237,6 @@ export const useQuiz = (
           setIsResumed(true);
           setIsLoading(false);
           return;
-        }
-
-        const data = await examApi.getDetail(examId, courseId);
-
-        if (data) {
-          setExam(data);
-
-          // Kiểm tra xem có bài làm dở không
-          const sessionData = storage.getItem<any>(STORAGE_KEY);
-          let restored = false;
-          if (sessionData) {
-            try {
-              const isFresh = Date.now() - sessionData.lastUpdated < 86400000;
-              if (isFresh) {
-                setHasSavedSession(true);
-                if (isResume) {
-                  // Khôi phục thứ tự chọn và thứ tự đáp án ABCD ngay tại đây để tránh nháy màn hình
-                  const idToQuestion = new Map(
-                    Object.values(data.questions || {}).map((q) => [
-                      q.id,
-                      { ...q },
-                    ]),
-                  );
-                  const restoredQuestions = sessionData.questionIds
-                    .map((id: string) => {
-                      const q = idToQuestion.get(id);
-                      if (q) {
-                        if (
-                          sessionData.displayOrders &&
-                          sessionData.displayOrders[id]
-                        ) {
-                          q.displayOrder = sessionData.displayOrders[id];
-                        }
-                        return q;
-                      }
-                      return null;
-                    })
-                    .filter(Boolean) as IQuestion[];
-
-                  if (
-                    restoredQuestions.length > 0 &&
-                    restoredQuestions.length ===
-                      Object.keys(data.questions || {}).length
-                  ) {
-                    setQuestions(restoredQuestions);
-                    setAnswers(sessionData.answers || {});
-                    setTimeLeft(sessionData.timeLeft || data.durationSeconds);
-
-                    // Khớp lại đồng hồ với thời gian làm dở
-                    const newEndTime = Date.now() + sessionData.timeLeft * 1000;
-                    setEndTime(newEndTime);
-                    setIsResumed(true);
-                    restored = true;
-                  } else {
-                    console.warn(
-                      "⚠️ Phát hiện sai lệch số lượng câu hỏi (do đề thi mới cập nhật). Tự động xóa phiên làm dở cũ.",
-                    );
-                    storage.removeItem(STORAGE_KEY);
-                    setHasSavedSession(false);
-                    setIsResumed(true);
-                  }
-                } else {
-                  setIsResumed(false);
-                }
-              } else {
-                storage.removeItem(STORAGE_KEY);
-                setIsResumed(true);
-              }
-            } catch (e) {
-              storage.removeItem(STORAGE_KEY);
-              setIsResumed(true);
-            }
-          } else {
-            setIsResumed(true);
-          }
-
-          if (!restored) {
-            // Khởi tạo thứ tự ngẫu nhiên ban đầu (chỉ khi không restore)
-            const originalQuestions = Object.values(data.questions || {});
-            setQuestions(
-              [...originalQuestions].sort(() => Math.random() - 0.5),
-            );
-
-            const durationMs = (data.durationSeconds || 3600) * 1000;
-            setEndTime(Date.now() + durationMs);
-            setTimeLeft(data.durationSeconds || 3600);
-          }
-        } else {
-          setError("Không tìm thấy đề thi");
         }
       } catch (err: any) {
         console.error("❌ Error loading exam:", err);
@@ -389,8 +303,9 @@ export const useQuiz = (
 
       let result;
       if (examId === "custom") {
-        const localData = localStorage.getItem("CURRENT_CUSTOM_EXAM");
-        const parsed = localData ? JSON.parse(localData) : { category: "CO_SO" };
+        const parsed = storage.getItem<any>(
+          STORAGE_KEYS.CURRENT_CUSTOM_EXAM,
+        ) || { category: "CO_SO" };
         result = await examApi.submitCustomExam({
           category: parsed.category,
           timeTakenSeconds,
@@ -398,7 +313,7 @@ export const useQuiz = (
           userAnswers,
           startedAt: startTime?.toISOString() || new Date().toISOString(),
         });
-        localStorage.removeItem("CURRENT_CUSTOM_EXAM");
+        storage.removeItem(STORAGE_KEYS.CURRENT_CUSTOM_EXAM);
       } else {
         result = await examApi.submit(
           {
