@@ -102,7 +102,7 @@ export const useDictionary = (shouldFetchList = true) => {
   // Khôi phục danh sách bookmark (full object) từ local storage
   useEffect(() => {
     const saved = storage.getItem<IDictionaryTerm[]>(
-      "ccmg_bookmarked_dictionary_objects",
+      STORAGE_KEYS.DICTIONARY_BOOKMARKS,
     );
     if (saved && Array.isArray(saved)) {
       setBookmarkedTerms(saved);
@@ -124,7 +124,7 @@ export const useDictionary = (shouldFetchList = true) => {
       } else {
         next = [term, ...prev];
       }
-      storage.setItem("ccmg_bookmarked_dictionary_objects", next);
+      storage.setItem(STORAGE_KEYS.DICTIONARY_BOOKMARKS, next);
       return next;
     });
   };
@@ -181,7 +181,7 @@ export const useDictionary = (shouldFetchList = true) => {
     if (!k) return;
     setRecentSearches((prev) => {
       const next = [k, ...prev.filter((i) => i !== k)].slice(0, 5);
-      storage.setItem("ccmg_recent_searches", next);
+      storage.setItem(STORAGE_KEYS.DICTIONARY_RECENT_SEARCHES, next);
       return next;
     });
   };
