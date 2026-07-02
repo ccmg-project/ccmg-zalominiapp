@@ -8,6 +8,7 @@ import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { examPageStateAtom } from "@/state/scrollState";
 import type { ExamCategory } from "@/components/exams";
 import { TourService } from "@/services/TourService";
+import { useZaloGatekeeper } from "@/hooks/useZaloGatekeeper";
 
 export interface ILocalCustomExam {
   id: string;
@@ -46,6 +47,16 @@ export const useCustomExam = () => {
     setExamPageState((prev) => ({ ...prev, activeTab: tab }));
 
   const [conflictModalVisible, setConflictModalVisible] = useState(false);
+
+  // Khởi tạo Gatekeeper kiểm tra tài khoản liên kết Zalo
+  const {
+    showLinkModal,
+    isLinking,
+    requireLink,
+    cancelLink,
+    handleLinkConfirm,
+    isFullyLinked,
+  } = useZaloGatekeeper();
 
   // Đọc thông tin đề thi tự luyện đang làm dở từ bộ nhớ lưu trữ khi khởi tạo màn hình
   useEffect(() => {
@@ -145,9 +156,11 @@ export const useCustomExam = () => {
 
   // Mở modal cấu hình đặt tên đề thi mới và thiết lập tên gợi ý mặc định ban đầu
   const triggerCreateExamFlow = () => {
-    const suggestions = getSuggestions();
-    setCustomExamName(suggestions[0]);
-    setNameModalVisible(true);
+    requireLink(() => {
+      const suggestions = getSuggestions();
+      setCustomExamName(suggestions[0]);
+      setNameModalVisible(true);
+    });
   };
 
   // Xác nhận đặt tên đề thi và tiến hành gọi hàm khởi tạo đề thi mới
@@ -162,7 +175,12 @@ export const useCustomExam = () => {
   const handleDeleteExam = async () => {
     try {
       setIsDeleting(true);
-      await examApi.deleteCustomExam();
+      try {
+        await examApi.deleteCustomExam();
+      } catch (apiErr) {
+        // Bỏ qua lỗi gọi API xóa trên máy chủ để luôn dọn dẹp bộ nhớ đệm cục bộ
+        console.error("Lỗi khi gọi API xóa đề thi:", apiErr);
+      }
       storage.removeItem(CURRENT_CUSTOM_EXAM_KEY);
       setLocalExam(null);
       setConflictModalVisible(false);
@@ -179,7 +197,12 @@ export const useCustomExam = () => {
     try {
       setActionMessage(t("exams.actionMsg_deleteOld"));
       setIsActionLoading(true);
-      await examApi.deleteCustomExam();
+      try {
+        await examApi.deleteCustomExam();
+      } catch (deleteErr) {
+        // Bỏ qua lỗi gọi API xóa cũ nếu đề không tồn tại trên máy chủ
+        console.error("Lỗi khi xóa đề thi cũ:", deleteErr);
+      }
       storage.removeItem(CURRENT_CUSTOM_EXAM_KEY);
       setLocalExam(null);
 
@@ -188,6 +211,13 @@ export const useCustomExam = () => {
       setError(err.message || t("errors.generic"));
       setIsActionLoading(false);
     }
+  };
+
+  // Xóa bộ nhớ lưu trữ tạm thời của đề thi tự luyện trên thiết bị để khắc phục lỗi đồng bộ
+  const handleClearCache = () => {
+    storage.removeItem(CURRENT_CUSTOM_EXAM_KEY);
+    setLocalExam(null);
+    setError(null);
   };
 
   return {
@@ -215,5 +245,11 @@ export const useCustomExam = () => {
     handleConfirmCreateName,
     handleDeleteExam,
     handleResolveConflict,
+    handleClearCache,
+    showLinkModal,
+    isLinking,
+    cancelLink,
+    handleLinkConfirm,
+    isFullyLinked,
   };
 };
