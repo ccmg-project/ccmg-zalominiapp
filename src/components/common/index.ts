@@ -19,7 +19,6 @@ export { default as DesignedBy } from "./ui/DesignedBy";
 export { default as ZoomableImage } from "./ui/ZoomableImage";
 export { default as SmoothImageViewer } from "./ui/SmoothImageViewer";
 export { default as CustomButton } from "./ui/CustomButton";
-
 // --- EXPORT NAMED & WILD-CARD ---
 export { ChatbotToggle } from "./chatbot/ChatbotToggle";
 export { ChatMessageItem } from "./chatbot/ChatMessageItem";
@@ -28,6 +27,7 @@ export { AskAIButton } from "./chatbot/AskAIButton";
 export { QuestionReviewSheet } from "./quiz/QuestionReviewSheet";
 export { NavigateActions } from "./quiz/NavigateActions";
 export { QuizQuestionSlide } from "./quiz/QuizQuestionSlide";
+export { UserRankInfo, getTierColor } from "./ui/UserRankInfo";
 export * from "./ui/ScrollTopFAB";
 export * from "./modals/useDevModal";
 export * from "./ui/AdBanner";

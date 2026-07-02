@@ -49,6 +49,7 @@ import PracticeQuizPage from "@/pages/wrongAnswers/PracticeWrongAnswerPage";
 import BookmarkedQuestionsPage from "@/pages/bookmarks/BookmarkedQuestionsPage";
 import PraticeBookmarkQuizPage from "@/pages/bookmarks/PraticeBookmarkQuizPage";
 import CourseHubPage from "@/pages/courses/CourseHubPage";
+import LeaderboardPage from "@/pages/ranking/LeaderboardPage";
 // import { initSocket } from "@/services/socket";
 // import { SocketListener } from "@/components/layout";
 
@@ -162,6 +163,9 @@ const AppContent = () => {
           path="/courses/:courseIndex/practice"
           element={<TopicQuizPage />}
         />
+        
+        {/* === LEADERBOARD === */}
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
 
         {/* === COMMINGSOON PAGE === */}
         <Route path="/flashcard" element={<CommingSoonPage />} />
