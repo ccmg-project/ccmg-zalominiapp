@@ -302,10 +302,8 @@ export const ResultPage: React.FC = () => {
       </Box>
 
       <LevelUpModal
-        visible={true}
-        tierName={"Đồng 2"}
-        // visible={levelUpInfo.visible}
-        // tierName={levelUpInfo.tier}
+        visible={levelUpInfo.visible}
+        tierName={levelUpInfo.tier}
         onClose={() => setLevelUpInfo({ visible: false, tier: "" })}
       />
     </Page>

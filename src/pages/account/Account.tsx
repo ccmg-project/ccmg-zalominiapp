@@ -1,12 +1,13 @@
 import { Page, Box, Text } from "zmp-ui";
 import PageHeader from "@/components/common/ui/PageHeader";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { TourService } from "@/services/TourService";
 import { t } from "@/i18n";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
 import { designSystem } from "@/constants/designSystem";
 import { isRealName } from "@/utils/checkRealName";
+import { rankingApi, MyRankResponse } from "@/api/rankingApi";
 
 import { useZaloUser } from "@/hooks/useZaloUser";
 import { serviceContainer } from "@/services/ServiceContainer";
@@ -35,10 +36,28 @@ import { useNavigate } from "react-router-dom";
 const Account = () => {
   const { zaloUser, updateProfile } = useZaloUser();
   const navigate = useNavigate();
+  const [myRank, setMyRank] = useState<MyRankResponse | null>(null);
 
   useEffect(() => {
     TourService.start("account");
   }, []);
+
+  const isLoggedIn = serviceContainer.authService.isAuthenticated();
+
+  // Gọi API lấy thông tin cấp bậc xếp hạng của tài khoản hiện tại
+  useEffect(() => {
+    const fetchRank = async () => {
+      try {
+        const rankData = await rankingApi.getMyRank();
+        setMyRank(rankData);
+      } catch (error) {
+        console.error("Lỗi khi tải thông tin cấp bậc:", error);
+      }
+    };
+    if (isLoggedIn) {
+      fetchRank();
+    }
+  }, [isLoggedIn]);
 
   // Secret: tap title 5 times to reset & replay all tours (for testing on device)
   // const [tapCount, setTapCount] = useState(0);
@@ -53,9 +72,6 @@ const Account = () => {
   //     return next;
   //   });
   // }, []);
-
-  const isLoggedIn = serviceContainer.authService.isAuthenticated();
-
   const menuItems: MenuItem[] = [
     {
       label: t("account.language"),
@@ -126,6 +142,7 @@ const Account = () => {
             isLoggedIn={isLoggedIn}
             hasProfile={hasProfile}
             onUpdateInfo={updateProfile}
+            myRank={myRank}
           />
         </Box>
 

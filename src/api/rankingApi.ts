@@ -64,6 +64,7 @@ const KEY_USER_POINTS = "ccmg_user_points";
 const KEY_DAILY_POINTS = "ccmg_daily_points";
 const KEY_DAILY_DATE = "ccmg_daily_date";
 
+
 // Cờ bật tắt sử dụng dữ liệu giả lập Mock API
 const USE_MOCK = true;
 
@@ -121,7 +122,7 @@ export const getNextTierInfo = (points: number) => {
 // Khởi tạo danh sách 100 người dùng giả lập trong bảng xếp hạng
 const initMockLeaderboard = (): LeaderboardItem[] => {
   const stored = storage.getItem<LeaderboardItem[]>(KEY_LEADERBOARD);
-  if (stored) {
+  if (stored && Array.isArray(stored) && stored.length > 0) {
     return stored;
   }
 
@@ -207,7 +208,12 @@ const initMockLeaderboard = (): LeaderboardItem[] => {
 // Lấy tổng số điểm hiện tại của người dùng đang đăng nhập
 export const getUserPoints = (): number => {
   const points = storage.getItem<number | string>(KEY_USER_POINTS);
-  return points ? (typeof points === "number" ? points : parseInt(points, 10)) : 5250;
+  const parsed = points
+    ? typeof points === "number"
+      ? points
+      : parseInt(points, 10)
+    : 5250;
+  return isNaN(parsed) ? 5250 : parsed;
 };
 
 // Thiết lập điểm số mới cho người dùng
@@ -225,7 +231,12 @@ export const getDailyPoints = (): number => {
     return 0;
   }
   const points = storage.getItem<number | string>(KEY_DAILY_POINTS);
-  return points ? (typeof points === "number" ? points : parseInt(points, 10)) : 2950;
+  const parsed = points
+    ? typeof points === "number"
+      ? points
+      : parseInt(points, 10)
+    : 2950;
+  return isNaN(parsed) ? 2950 : parsed;
 };
 
 // Cộng thêm điểm cho người dùng hiện tại và cập nhật lại bảng xếp hạng giả lập

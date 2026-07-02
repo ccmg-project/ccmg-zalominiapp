@@ -12,6 +12,7 @@ import {
 import { BOTTOM_NAV_HEIGHT } from "@/constants/navConfig";
 import { Loading } from "@/components/common";
 import { UserRankInfo, getTierColor } from "@/components/common";
+import { TierBadge } from "@/components/common/ui/TierBadge";
 
 import {
   RiTrophyFill,
@@ -161,11 +162,16 @@ const LeaderboardPage: React.FC = () => {
                   </Box>
 
                   {/* Cột Avatar */}
-                  <Avatar
-                    src={item.avatar || DEFAULT_AVATAR_URL}
-                    size={38}
-                    className="flex-shrink-0 border border-slate-100"
-                  />
+                  <Box className="relative flex-shrink-0">
+                    <Avatar
+                      src={item.avatar || DEFAULT_AVATAR_URL}
+                      size={44}
+                      className="border border-slate-100"
+                    />
+                    <Box className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow flex items-center justify-center border border-slate-100">
+                      <TierBadge tierName={item.tier} size={20} />
+                    </Box>
+                  </Box>
 
                   {/* Cột Thông tin tên & cấp bậc */}
                   <Box className="flex-1 min-w-0">

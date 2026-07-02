@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Text, Modal } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
-import { RiVipCrown2Fill } from "@remixicon/react";
+import { TierBadge } from "@/components/common/ui/TierBadge";
 
 interface LevelUpModalProps {
   visible: boolean;
@@ -28,8 +28,8 @@ const LevelUpModal: React.FC<LevelUpModalProps> = ({
     >
       <Box className="flex flex-col items-center text-center p-4">
         {/* Biểu tượng vinh danh cấp bậc mới */}
-        <Box className="w-20 h-20 rounded-full bg-amber-100 flex items-center justify-center mb-4 animate-bounce">
-          <RiVipCrown2Fill size={44} className="text-amber-500" />
+        <Box className="w-20 h-20 flex items-center justify-center mb-4 animate-bounce">
+          <TierBadge tierName={tierName} size={80} />
         </Box>
 
         {/* Tiêu đề chúc mừng */}
