@@ -10,7 +10,6 @@ import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { designSystem } from "@/constants/designSystem";
 import { TourService } from "@/services/TourService";
 
-// Import cả Hook và Component để đảm bảo tính năng hoạt động
 import {
   useDevModal,
   DevModalComponent,
@@ -18,37 +17,38 @@ import {
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { DesignedBy } from "@/components/common";
 import { useBanners } from "@/hooks/useBanners";
-import { rankingApi, MyRankResponse } from "@/api/rankingApi";
 import { UserRankInfo } from "@/components/common";
+import { useMyRank } from "@/hooks/useMyRank";
+import LevelUpModal from "@/components/common/modals/LevelUpModal";
+import { storage, STORAGE_KEYS } from "@/utils/storage";
 
 const HomePage = () => {
   const navigate = useNavigate();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const { announcements } = useAnnouncements();
   const { scrollContainerRef, handleScroll } = useScrollToTop(300);
-  const [myRank, setMyRank] = useState<MyRankResponse | null>(null);
+  const { myRank } = useMyRank();
+  const [levelUpInfo, setLevelUpInfo] = useState<{
+    visible: boolean;
+    tier: string;
+  }>({
+    visible: false,
+    tier: "",
+  });
 
-  // Tải thông tin cấp bậc của người dùng từ API giả lập
+  // So sánh cấp bậc lưu trong máy với cấp bậc mới nhận từ máy chủ để hiển thị thông báo thăng cấp nếu có thay đổi
   useEffect(() => {
-    const fetchRank = async () => {
-      try {
-        const data = await rankingApi.getMyRank();
-        setMyRank(data);
-      } catch (error) {
-        console.error("Lỗi khi tải thông tin cấp bậc:", error);
+    if (myRank && myRank.tier) {
+      const oldTier = storage.getItem<string>(STORAGE_KEYS.LAST_KNOWN_TIER);
+      if (oldTier && oldTier !== myRank.tier) {
+        setLevelUpInfo({
+          visible: true,
+          tier: myRank.tier,
+        });
       }
-    };
-    fetchRank();
-
-    // Đăng ký lắng nghe sự kiện điểm số thay đổi để cập nhật giao diện
-    const handlePointsUpdate = () => {
-      fetchRank();
-    };
-    window.addEventListener("userPointsUpdated", handlePointsUpdate);
-    return () => {
-      window.removeEventListener("userPointsUpdated", handlePointsUpdate);
-    };
-  }, []);
+      storage.setItem(STORAGE_KEYS.LAST_KNOWN_TIER, myRank.tier);
+    }
+  }, [myRank]);
 
   // Tải động danh sách banner từ MongoDB
   const { banners, loading: bannersLoading } = useBanners("HOME");
@@ -124,6 +124,12 @@ const HomePage = () => {
 
       {/* QUAN TRỌNG: Phải thêm Component này để Modal có thể hiển thị trên màn hình */}
       <DevModalComponent visible={visible} onClose={hideDevModal} />
+
+      <LevelUpModal
+        visible={levelUpInfo.visible}
+        tierName={levelUpInfo.tier}
+        onClose={() => setLevelUpInfo({ visible: false, tier: "" })}
+      />
     </Page>
   );
 };

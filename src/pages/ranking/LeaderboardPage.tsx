@@ -3,7 +3,7 @@ import { Page, Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { designSystem } from "@/constants/designSystem";
 import PageHeader from "@/components/common/ui/PageHeader";
-import { rankingApi, LeaderboardItem, MyRankResponse } from "@/api/rankingApi";
+import { rankingApi, LeaderboardItem } from "@/api/rankingApi";
 import { Loading } from "@/components/common";
 import { UserRankInfo } from "@/components/common";
 import { RiVipCrown2Fill } from "@remixicon/react";
@@ -12,12 +12,13 @@ import {
   LeaderboardList,
   LeaderboardStickyBar,
 } from "@/components/ranking";
+import { useMyRank } from "@/hooks/useMyRank";
 
 // Component trang bảng xếp hạng chính của ứng dụng
 const LeaderboardPage: React.FC = () => {
   const navigate = useNavigate();
   const [leaderboard, setLeaderboard] = useState<LeaderboardItem[]>([]);
-  const [myRank, setMyRank] = useState<MyRankResponse | null>(null);
+  const { myRank } = useMyRank();
   const [loading, setLoading] = useState<boolean>(true);
   const [showSticky, setShowSticky] = useState<boolean>(false);
 
@@ -31,24 +32,27 @@ const LeaderboardPage: React.FC = () => {
     }
   };
 
+  // Tách fetchData ra ngoài để có thể gọi lại từ event listener
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const leaderboardData = await rankingApi.getLeaderboard();
+      setLeaderboard(leaderboardData);
+    } catch (error) {
+      console.error("Lỗi khi tải dữ liệu bảng xếp hạng:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Gọi API lấy dữ liệu bảng xếp hạng và thứ hạng của tôi khi mount component
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [leaderboardData, myRankData] = await Promise.all([
-          rankingApi.getLeaderboard(),
-          rankingApi.getMyRank(),
-        ]);
-        setLeaderboard(leaderboardData);
-        setMyRank(myRankData);
-      } catch (error) {
-        console.error("Lỗi khi tải dữ liệu bảng xếp hạng:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchData();
+
+    window.addEventListener("userPointsUpdated", fetchData);
+    return () => {
+      window.removeEventListener("userPointsUpdated", fetchData);
+    };
   }, []);
 
   if (loading) {

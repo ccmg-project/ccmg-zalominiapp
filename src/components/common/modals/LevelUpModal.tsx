@@ -24,40 +24,43 @@ const LevelUpModal: React.FC<LevelUpModalProps> = ({
       visible={visible}
       onClose={onClose}
       maskClosable={false}
-      className="p-0 overflow-hidden"
+      className="p-0 overflow-hidden rounded-3xl"
     >
-      <Box className="flex flex-col items-center text-center p-4">
-        {/* Biểu tượng vinh danh cấp bậc mới */}
-        <Box className="w-20 h-20 flex items-center justify-center mb-4 animate-bounce">
-          <TierBadge tierName={tierName} size={80} />
+      <Box className="relative flex flex-col items-center text-center p-6 bg-gradient-to-b from-amber-50/40 via-white to-white overflow-hidden">
+        
+        {/* Khung tròn bọc huy hiệu tạo điểm nhấn huy chương trang trọng */}
+        <Box className="relative w-24 h-24 rounded-full bg-white shadow-md flex items-center justify-center border border-amber-100/50 mb-5">
+          <TierBadge tierName={tierName} size={76} />
         </Box>
 
-        {/* Tiêu đề chúc mừng */}
-        <Text className="text-xl font-extrabold text-amber-600 uppercase tracking-wide mb-1">
+        {/* Tiêu đề chúc mừng căn chỉnh thẳng hàng gọn gàng */}
+        <Text className="text-[17px] font-black text-amber-500 uppercase tracking-wider mb-2 select-none">
           Chúc Mừng Thăng Cấp!
         </Text>
-        
-        {/* Nội dung chúc mừng và bậc xếp hạng mới */}
-        <Text className="text-sm text-slate-500 mb-6 px-2 leading-relaxed">
-          Bạn đã chính thức thăng cấp và đạt danh hiệu <br />
-          <span className="font-extrabold text-slate-800 text-base">{tierName}</span>
+
+        {/* Nội dung chi tiết danh hiệu mới */}
+        <Text className="text-[13px] text-slate-400 leading-relaxed mb-6 max-w-[240px] select-none">
+          Bạn đã xuất sắc vượt qua các thử thách và chính thức đạt danh hiệu:
+          <span className="block mt-2 font-black text-slate-800 text-lg uppercase tracking-wide">
+            {tierName}
+          </span>
         </Text>
 
-        {/* Nút hành động */}
-        <Box className="flex flex-col gap-2 w-full mt-2">
+        {/* Cụm nút hành động được thiết kế bo tròn tinh tế */}
+        <Box className="flex flex-col gap-2.5 w-full">
           <button
             onClick={onClose}
-            className="w-full py-3 rounded-2xl bg-amber-500 text-white font-extrabold text-sm active:scale-[0.98] transition-transform duration-150 shadow-md"
+            className="w-full py-3.5 rounded-2xl bg-amber-500 text-white font-black text-sm active:scale-[0.97] transition-all duration-150 shadow-md shadow-amber-500/10"
           >
             Tuyệt vời!
           </button>
-          
+
           <button
             onClick={() => {
               onClose();
               navigate("/leaderboard");
             }}
-            className="w-full py-2.5 rounded-2xl bg-slate-50 text-slate-600 font-bold text-sm active:scale-[0.98] transition-transform duration-150 border border-slate-200"
+            className="w-full py-3 rounded-2xl bg-white text-slate-500 font-extrabold text-sm active:scale-[0.97] transition-all duration-150 border border-slate-100"
           >
             Xem bảng xếp hạng
           </button>

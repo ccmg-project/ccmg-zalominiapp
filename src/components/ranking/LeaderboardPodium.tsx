@@ -9,7 +9,9 @@ interface LeaderboardPodiumProps {
 }
 
 // component bục vinh danh
-export const LeaderboardPodium: React.FC<LeaderboardPodiumProps> = ({ top3 }) => {
+export const LeaderboardPodium: React.FC<LeaderboardPodiumProps> = ({
+  top3,
+}) => {
   if (top3.length < 3) return null;
 
   return (
@@ -23,7 +25,11 @@ export const LeaderboardPodium: React.FC<LeaderboardPodiumProps> = ({ top3 }) =>
               size={52}
               className="border-2 border-slate-350 shadow-sm"
             />
-            <TierBadge tierName={top3[1].tier} size={20} className="absolute -bottom-1 -right-1 z-10" />
+            <TierBadge
+              tierName={top3[1].tier}
+              size={20}
+              className="absolute -bottom-1 -right-1 z-10"
+            />
           </Box>
         </Box>
         <Text className="text-[11px] font-bold text-slate-850 truncate w-full text-center">
@@ -56,7 +62,11 @@ export const LeaderboardPodium: React.FC<LeaderboardPodiumProps> = ({ top3 }) =>
               size={64}
               className="border-2 border-amber-400 shadow-md"
             />
-            <TierBadge tierName={top3[0].tier} size={24} className="absolute -bottom-1 -right-1 z-10" />
+            <TierBadge
+              tierName={top3[0].tier}
+              size={24}
+              className="absolute -bottom-1 -right-1 z-10"
+            />
           </Box>
         </Box>
         <Text className="text-[11px] font-bold text-slate-850 truncate w-full text-center">
@@ -89,7 +99,11 @@ export const LeaderboardPodium: React.FC<LeaderboardPodiumProps> = ({ top3 }) =>
               size={52}
               className="border-2 border-amber-600 shadow-sm"
             />
-            <TierBadge tierName={top3[2].tier} size={20} className="absolute -bottom-1 -right-1 z-10" />
+            <TierBadge
+              tierName={top3[2].tier}
+              size={20}
+              className="absolute -bottom-1 -right-1 z-10"
+            />
           </Box>
         </Box>
         <Text className="text-[11px] font-bold text-slate-850 truncate w-full text-center">

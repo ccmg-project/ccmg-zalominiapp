@@ -20,6 +20,7 @@ interface ShareCardProps {
   qrCodeUrl?: string;
   isPreview?: boolean;
   scale?: number;
+  userTier?: string;
 }
 
 export const ShareCard: React.FC<ShareCardProps> = ({
@@ -35,6 +36,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
   isPreview = false,
   scale = 0.7,
   timeString,
+  userTier = "Đồng I",
 }) => {
   const isPassed = percentage >= 70;
 
@@ -163,7 +165,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
               className="font-semibold text-[11px] mt-0.5 opacity-80 uppercase tracking-widest whitespace-nowrap"
               style={{ color: designSystem.colors.brand.secondary }}
             >
-              Level: Bronze
+              Level: {userTier}
             </Text>
           </Box>
 

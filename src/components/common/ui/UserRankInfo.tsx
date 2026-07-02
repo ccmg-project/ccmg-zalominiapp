@@ -8,13 +8,21 @@ import { TierBadge } from "./TierBadge";
 
 // Định nghĩa màu sắc hiển thị cho từng loại nhóm bậc xếp hạng
 export const getTierColor = (tier: string) => {
-  if (tier.includes("Đồng")) return { text: "#9A3412", bg: "#FFEDD5" }; // Màu Đồng/Nâu lá cây (Bronze)
-  if (tier.includes("Bạch Kim")) return { text: "#1D4ED8", bg: "#DBEAFE" }; // Màu Xanh dương ngọc (Blue Platinum)
-  if (tier.includes("Bạc")) return { text: "#475569", bg: "#F1F5F9" }; // Màu Bạc/Xám khiên (Silver)
-  if (tier.includes("Vàng")) return { text: "#CA8A04", bg: "#FEF9C3" }; // Màu Vàng kim (Gold)
-  if (tier.includes("Kim Cương")) return { text: "#6D28D9", bg: "#EDE9FE" }; // Màu Tím đậm ngọc (Dark Purple Diamond)
-  if (tier.includes("Cao Thủ")) return { text: "#E11D48", bg: "#FFE4E6" }; // Màu Đỏ hồng kim/Cao Thủ (Crimson Master)
-  if (tier.includes("Huyền Thoại")) return { text: "#0891B2", bg: "#ECFEFF" }; // Màu Bạc sáng/Huyền Thoại (Silver-Cyan Legend)
+  const clean = (tier || "").toLowerCase();
+  if (clean.includes("đồng") || clean.includes("dong"))
+    return { text: "#9A3412", bg: "#FFEDD5" }; // Màu Đồng/Nâu lá cây (Bronze)
+  if (clean.includes("bạch kim") || clean.includes("bach kim"))
+    return { text: "#1D4ED8", bg: "#DBEAFE" }; // Màu Xanh dương ngọc (Blue Platinum)
+  if (clean.includes("bạc") || clean.includes("bac"))
+    return { text: "#475569", bg: "#F1F5F9" }; // Màu Bạc/Xám khiên (Silver)
+  if (clean.includes("vàng") || clean.includes("vang"))
+    return { text: "#CA8A04", bg: "#FEF9C3" }; // Màu Vàng kim (Gold)
+  if (clean.includes("kim cương") || clean.includes("kim cuong"))
+    return { text: "#6D28D9", bg: "#EDE9FE" }; // Màu Tím đậm ngọc (Dark Purple Diamond)
+  if (clean.includes("cao thủ") || clean.includes("cao thu"))
+    return { text: "#E11D48", bg: "#FFE4E6" }; // Màu Đỏ hồng kim/Cao Thủ (Crimson Master)
+  if (clean.includes("huyền thoại") || clean.includes("huyen thoai"))
+    return { text: "#0891B2", bg: "#ECFEFF" }; // Màu Bạc sáng/Huyền Thoại (Silver-Cyan Legend)
   return { text: "#1E293B", bg: "#F8FAFC" };
 };
 
@@ -46,7 +54,11 @@ export const UserRankInfo: React.FC<UserRankInfoProps> = ({
             size={48}
             className={`border ${isDark ? "border-slate-700" : "border-slate-100"}`}
           />
-          <TierBadge tierName={myRank.tier} size={22} className="absolute -bottom-1 -right-1" />
+          <TierBadge
+            tierName={myRank.tier}
+            size={22}
+            className="absolute -bottom-1 -right-1"
+          />
         </Box>
         <Box className="flex-1 min-w-0">
           <Box className="flex items-center gap-1.5">
@@ -102,7 +114,7 @@ export const UserRankInfo: React.FC<UserRankInfoProps> = ({
       </Box>
 
       {/* Thanh tiến trình phần trăm thăng cấp */}
-      {showProgress && myRank.nextRankPoint > 0 && (
+      {showProgress && myRank.pointsNeeded > 0 && (
         <Box className="mt-1 border-t border-slate-50 pt-2.5">
           <Text className="text-[12px] text-slate-500 mb-1.5 text-center">
             Còn{" "}
