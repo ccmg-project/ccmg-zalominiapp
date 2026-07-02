@@ -9,9 +9,9 @@ import { TierBadge } from "./TierBadge";
 // Định nghĩa màu sắc hiển thị cho từng loại nhóm bậc xếp hạng
 export const getTierColor = (tier: string) => {
   if (tier.includes("Đồng")) return { text: "#9A3412", bg: "#FFEDD5" }; // Màu Đồng/Nâu lá cây (Bronze)
+  if (tier.includes("Bạch Kim")) return { text: "#1D4ED8", bg: "#DBEAFE" }; // Màu Xanh dương ngọc (Blue Platinum)
   if (tier.includes("Bạc")) return { text: "#475569", bg: "#F1F5F9" }; // Màu Bạc/Xám khiên (Silver)
   if (tier.includes("Vàng")) return { text: "#CA8A04", bg: "#FEF9C3" }; // Màu Vàng kim (Gold)
-  if (tier.includes("Bạch Kim")) return { text: "#1D4ED8", bg: "#DBEAFE" }; // Màu Xanh dương ngọc (Blue Platinum)
   if (tier.includes("Kim Cương")) return { text: "#6D28D9", bg: "#EDE9FE" }; // Màu Tím đậm ngọc (Dark Purple Diamond)
   if (tier.includes("Cao Thủ")) return { text: "#E11D48", bg: "#FFE4E6" }; // Màu Đỏ hồng kim/Cao Thủ (Crimson Master)
   if (tier.includes("Huyền Thoại")) return { text: "#0891B2", bg: "#ECFEFF" }; // Màu Bạc sáng/Huyền Thoại (Silver-Cyan Legend)
@@ -46,9 +46,7 @@ export const UserRankInfo: React.FC<UserRankInfoProps> = ({
             size={48}
             className={`border ${isDark ? "border-slate-700" : "border-slate-100"}`}
           />
-          <Box className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-md flex items-center justify-center border border-slate-100">
-            <TierBadge tierName={myRank.tier} size={22} />
-          </Box>
+          <TierBadge tierName={myRank.tier} size={22} className="absolute -bottom-1 -right-1" />
         </Box>
         <Box className="flex-1 min-w-0">
           <Box className="flex items-center gap-1.5">
@@ -60,10 +58,8 @@ export const UserRankInfo: React.FC<UserRankInfoProps> = ({
             <Box
               className="px-1.5 py-0.5 rounded font-bold text-[9px]"
               style={{
-                backgroundColor: isDark
-                  ? "rgba(255, 255, 255, 0.15)"
-                  : colors.bg,
-                color: isDark ? "white" : colors.text,
+                backgroundColor: colors.bg,
+                color: colors.text,
               }}
             >
               {myRank.tier}

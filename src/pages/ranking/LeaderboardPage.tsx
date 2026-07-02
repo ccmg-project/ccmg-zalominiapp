@@ -13,9 +13,7 @@ import { BOTTOM_NAV_HEIGHT } from "@/constants/navConfig";
 import { Loading } from "@/components/common";
 import { UserRankInfo, getTierColor } from "@/components/common";
 import { TierBadge } from "@/components/common/ui/TierBadge";
-
 import {
-  RiTrophyFill,
   RiStarFill,
   RiVipCrown2Fill,
   RiArrowRightSLine,
@@ -61,27 +59,6 @@ const LeaderboardPage: React.FC = () => {
 
   // Render huy chương hoặc số thứ hạng cho Top 3
   const renderRankBadge = (rank: number) => {
-    if (rank === 1) {
-      return (
-        <Box className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-yellow-500 flex items-center justify-center shadow-md">
-          <RiTrophyFill size={18} color="white" />
-        </Box>
-      );
-    }
-    if (rank === 2) {
-      return (
-        <Box className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-200 via-slate-300 to-slate-400 flex items-center justify-center shadow-md">
-          <RiTrophyFill size={18} color="white" />
-        </Box>
-      );
-    }
-    if (rank === 3) {
-      return (
-        <Box className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 via-orange-500 to-amber-600 flex items-center justify-center shadow-md">
-          <RiTrophyFill size={18} color="white" />
-        </Box>
-      );
-    }
     return (
       <Text className="w-8 text-center font-bold text-sm text-slate-500">
         #{rank}
@@ -99,6 +76,10 @@ const LeaderboardPage: React.FC = () => {
       </Page>
     );
   }
+
+  // Tách biệt Top 3 học viên đứng trên bục vinh quang và danh sách còn lại
+  const top3 = leaderboard.slice(0, 3);
+  const remainingLeaderboard = leaderboard.slice(3);
 
   return (
     <Page
@@ -145,8 +126,119 @@ const LeaderboardPage: React.FC = () => {
             </Box>
           </Box>
 
+          {/* Bục Vinh Quang cho Top 3 */}
+          {top3.length >= 3 && (
+            <Box className="bg-gradient-to-b from-slate-50/70 to-white px-4 pt-6 pb-3 border-b border-slate-100 flex items-end justify-center gap-2">
+              {/* Hạng 2 */}
+              <Box className="flex flex-col items-center flex-1 min-w-0">
+                <Box className="relative flex flex-col items-center mb-2">
+                  <Box className="relative w-fit">
+                    <Avatar
+                      src={top3[1].avatar || DEFAULT_AVATAR_URL}
+                      size={52}
+                      className="border-2 border-slate-350 shadow-sm"
+                    />
+                    <TierBadge tierName={top3[1].tier} size={20} className="absolute -bottom-1 -right-1 z-10" />
+                  </Box>
+                </Box>
+                <Text className="text-[11px] font-bold text-slate-850 truncate w-full text-center">
+                  {top3[1].displayName}
+                </Text>
+                <Box className="flex items-center gap-0.5 mt-0.5">
+                  <RiStarFill size={9} className="text-slate-400" />
+                  <Text className="text-[10px] font-black text-slate-500">
+                    {top3[1].point.toLocaleString()}
+                  </Text>
+                </Box>
+                <Box
+                  className="w-full mt-3 rounded-t-xl flex flex-col items-center justify-center py-1.5 shadow-inner"
+                  style={{
+                    height: "55px",
+                    background:
+                      "linear-gradient(180deg, #F1F5F9 0%, #CBD5E1 100%)",
+                    border: "1px solid #94A3B8",
+                  }}
+                >
+                  <Text className="text-xl font-extrabold text-slate-500">
+                    2
+                  </Text>
+                </Box>
+              </Box>
+
+              {/* Hạng 1 */}
+              <Box className="flex flex-col items-center flex-1 min-w-0 z-10 -translate-y-2">
+                <Box className="relative flex flex-col items-center mb-2">
+                  <Box className="relative w-fit">
+                    <Avatar
+                      src={top3[0].avatar || DEFAULT_AVATAR_URL}
+                      size={64}
+                      className="border-2 border-amber-400 shadow-md"
+                    />
+                    <TierBadge tierName={top3[0].tier} size={24} className="absolute -bottom-1 -right-1 z-10" />
+                  </Box>
+                </Box>
+                <Text className="text-[11px] font-bold text-slate-850 truncate w-full text-center">
+                  {top3[0].displayName}
+                </Text>
+                <Box className="flex items-center gap-0.5 mt-0.5">
+                  <RiStarFill size={10} className="text-amber-500" />
+                  <Text className="text-[11px] font-black text-amber-600">
+                    {top3[0].point.toLocaleString()}
+                  </Text>
+                </Box>
+                <Box
+                  className="w-full mt-3 rounded-t-2xl flex flex-col items-center justify-center py-2 shadow-md"
+                  style={{
+                    height: "75px",
+                    background:
+                      "linear-gradient(180deg, #FEF08A 0%, #EAB308 100%)",
+                    border: "1px solid #CA8A04",
+                  }}
+                >
+                  <Text className="text-2xl font-black text-yellow-900">1</Text>
+                </Box>
+              </Box>
+
+              {/* Hạng 3 */}
+              <Box className="flex flex-col items-center flex-1 min-w-0">
+                <Box className="relative flex flex-col items-center mb-2">
+                  <Box className="relative w-fit">
+                    <Avatar
+                      src={top3[2].avatar || DEFAULT_AVATAR_URL}
+                      size={52}
+                      className="border-2 border-amber-600 shadow-sm"
+                    />
+                    <TierBadge tierName={top3[2].tier} size={20} className="absolute -bottom-1 -right-1 z-10" />
+                  </Box>
+                </Box>
+                <Text className="text-[11px] font-bold text-slate-850 truncate w-full text-center">
+                  {top3[2].displayName}
+                </Text>
+                <Box className="flex items-center gap-0.5 mt-0.5">
+                  <RiStarFill size={9} className="text-orange-400" />
+                  <Text className="text-[10px] font-black text-orange-600">
+                    {top3[2].point.toLocaleString()}
+                  </Text>
+                </Box>
+                <Box
+                  className="w-full mt-3 rounded-t-xl flex flex-col items-center justify-center py-1.5 shadow-inner"
+                  style={{
+                    height: "42px",
+                    background:
+                      "linear-gradient(180deg, #FFEDD5 0%, #D97706 100%)",
+                    border: "1px solid #B45309",
+                  }}
+                >
+                  <Text className="text-xl font-extrabold text-amber-900">
+                    3
+                  </Text>
+                </Box>
+              </Box>
+            </Box>
+          )}
+
           <Box className="flex flex-col">
-            {leaderboard.map((item, index) => {
+            {remainingLeaderboard.map((item, index) => {
               const colors = getTierColor(item.tier);
               const isMe = item.isCurrentUser || item.displayName === "Bạn";
               return (
@@ -168,9 +260,7 @@ const LeaderboardPage: React.FC = () => {
                       size={44}
                       className="border border-slate-100"
                     />
-                    <Box className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow flex items-center justify-center border border-slate-100">
-                      <TierBadge tierName={item.tier} size={20} />
-                    </Box>
+                    <TierBadge tierName={item.tier} size={20} className="absolute -bottom-1 -right-1" />
                   </Box>
 
                   {/* Cột Thông tin tên & cấp bậc */}

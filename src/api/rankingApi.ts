@@ -122,7 +122,8 @@ export const getNextTierInfo = (points: number) => {
 // Khởi tạo danh sách 100 người dùng giả lập trong bảng xếp hạng
 const initMockLeaderboard = (): LeaderboardItem[] => {
   const stored = storage.getItem<LeaderboardItem[]>(KEY_LEADERBOARD);
-  if (stored && Array.isArray(stored) && stored.length > 0) {
+  const hasLegend = stored && Array.isArray(stored) && stored.some(item => item.tier === "Huyền Thoại");
+  if (stored && Array.isArray(stored) && stored.length > 0 && hasLegend) {
     return stored;
   }
 
@@ -180,10 +181,52 @@ const initMockLeaderboard = (): LeaderboardItem[] => {
     "Phạm Văn Thịnh",
   ];
 
-  let basePoints = 85000;
+  // Danh sách các dải điểm tương ứng với 19 bậc rank hiện có để phân bổ đều vào Top 100
+  const tierRanges = [
+    { min: 1200000, max: 1500000 }, // Huyền Thoại (rank 1-3)
+    { min: 800000, max: 950000 },   // Cao Thủ III (rank 4-8)
+    { min: 650000, max: 740000 },   // Cao Thủ II (rank 9-13)
+    { min: 520000, max: 590000 },   // Cao Thủ I (rank 14-18)
+    { min: 380000, max: 480000 },   // Kim Cương III (rank 19-23)
+    { min: 270000, max: 330000 },   // Kim Cương II (rank 24-28)
+    { min: 210000, max: 240000 },   // Kim Cương I (rank 29-33)
+    { min: 120000, max: 180000 },   // Bạch Kim III (rank 34-38)
+    { min: 85000, max: 98000 },     // Bạch Kim II (rank 39-43)
+    { min: 65000, max: 78000 },     // Bạch Kim I (rank 44-48)
+    { min: 35000, max: 55000 },     // Vàng III (rank 49-53)
+    { min: 25000, max: 29000 },     // Vàng II (rank 54-58)
+    { min: 19000, max: 23000 },     // Vàng I (rank 59-63)
+    { min: 11000, max: 16000 },     // Bạc III (rank 64-68)
+    { min: 7000, max: 9500 },       // Bạc II (rank 69-73)
+    { min: 3500, max: 5500 },       // Bạc I (rank 74-78)
+    { min: 1200, max: 2800 },       // Đồng III (rank 79-83)
+    { min: 600, max: 950 },         // Đồng II (rank 84-88)
+    { min: 100, max: 450 },         // Đồng I (rank 89-100)
+  ];
+
   for (let i = 1; i <= 100; i++) {
-    basePoints -= Math.floor(Math.random() * 800) + 150;
-    if (basePoints < 100) basePoints = 100;
+    // Xác định dải điểm tương ứng với thứ hạng rank
+    const rangeIndex = Math.min(
+      tierRanges.length - 1,
+      i <= 3 ? 0 : Math.floor((i - 4) / 5) + 1
+    );
+    const range = tierRanges[rangeIndex];
+    
+    // Đảm bảo điểm số giảm dần theo thứ hạng rank trong nhóm
+    let slotsInGroup = 5;
+    let indexInGroup = 0;
+    if (i <= 3) {
+      slotsInGroup = 3;
+      indexInGroup = i - 1;
+    } else if (rangeIndex === 18) {
+      slotsInGroup = 12;
+      indexInGroup = i - 89;
+    } else {
+      indexInGroup = (i - 4) % 5;
+    }
+    
+    const step = (range.max - range.min) / Math.max(1, slotsInGroup - 1);
+    const point = Math.round(range.max - indexInGroup * step);
 
     const nameIndex = (i - 1) % vietnameseNames.length;
     const nameSuffix = Math.floor((i - 1) / vietnameseNames.length);
@@ -196,8 +239,8 @@ const initMockLeaderboard = (): LeaderboardItem[] => {
       rank: i,
       displayName,
       avatar: DEFAULT_AVATAR_URL,
-      tier: getTierFromPoints(basePoints),
-      point: basePoints,
+      tier: getTierFromPoints(point),
+      point,
     });
   }
 
