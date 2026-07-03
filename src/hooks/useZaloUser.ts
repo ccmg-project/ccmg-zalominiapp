@@ -61,6 +61,8 @@ export const useZaloUser = () => {
         });
         sessionStorage.setItem("hasLoggedTokens", "true");
         console.log("✅ [useZaloUser] Login successful");
+        // Phát sự kiện cập nhật điểm số để đồng bộ thứ hạng của người dùng
+        window.dispatchEvent(new CustomEvent("userPointsUpdated"));
       }
     } catch (err: any) {
       console.error("❌ [useZaloUser] Login failed:", err);
@@ -126,6 +128,8 @@ export const useZaloUser = () => {
         });
 
         console.log("✅ [useZaloUser] Profile and phone updated successfully");
+        // Phát sự kiện cập nhật điểm số để đồng bộ thứ hạng của người dùng
+        window.dispatchEvent(new CustomEvent("userPointsUpdated"));
         openSnackbar({
           text: t("zaloLink.success"),
           type: "success",
@@ -183,6 +187,8 @@ export const useZaloUser = () => {
           });
           setBackendUser(finalUser);
           console.log("✅ [useZaloUser] Phone number linked successfully");
+          // Phát sự kiện cập nhật điểm số để đồng bộ thứ hạng của người dùng
+          window.dispatchEvent(new CustomEvent("userPointsUpdated"));
           return true;
         }
       }

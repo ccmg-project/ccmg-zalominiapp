@@ -125,6 +125,13 @@ export const API_ENDPOINTS = {
   STORAGE: {
     PRESIGN_UPLOAD: "/v1/storage/presign-upload",
   },
+
+  // Bảng xếp hạng và cấp bậc
+  RANKING: {
+    ME: "/v1/ranking/me",
+    LEADERBOARD: "/v1/ranking/leaderboard",
+    TRANSACTIONS: "/v1/ranking/transactions",
+  },
 } as const;
 
 export default API_ENDPOINTS;
