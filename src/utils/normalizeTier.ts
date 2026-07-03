@@ -1,28 +1,31 @@
-import Bronze1Image from "@/assets/images/1.png";
-import Bronze2Image from "@/assets/images/2.png";
-import Bronze3Image from "@/assets/images/3.png";
+const S3_CDN_URL = import.meta.env.VITE_AWS_S3_CDN_URL;
+const BASE_S3_URL = `${S3_CDN_URL}/common-images`;
 
-import Silver1Image from "@/assets/images/4.png";
-import Silver2Image from "@/assets/images/5.png";
-import Silver3Image from "@/assets/images/6.png";
+const Bronze1Image = `${BASE_S3_URL}/1.png`;
+const Bronze2Image = `${BASE_S3_URL}/2.png`;
+const Bronze3Image = `${BASE_S3_URL}/3.png`;
 
-import Gold1Image from "@/assets/images/7.png";
-import Gold2Image from "@/assets/images/8.png";
-import Gold3Image from "@/assets/images/9.png";
+const Silver1Image = `${BASE_S3_URL}/4.png`;
+const Silver2Image = `${BASE_S3_URL}/5.png`;
+const Silver3Image = `${BASE_S3_URL}/6.png`;
 
-import Platinum1Image from "@/assets/images/13.png";
-import Platinum2Image from "@/assets/images/14.png";
-import Platinum3Image from "@/assets/images/15.png";
+const Gold1Image = `${BASE_S3_URL}/7.png`;
+const Gold2Image = `${BASE_S3_URL}/8.png`;
+const Gold3Image = `${BASE_S3_URL}/9.png`;
 
-import Diamond1Image from "@/assets/images/25.png";
-import Diamond2Image from "@/assets/images/26.png";
-import Diamond3Image from "@/assets/images/27.png";
+const Platinum1Image = `${BASE_S3_URL}/13.png`;
+const Platinum2Image = `${BASE_S3_URL}/14.png`;
+const Platinum3Image = `${BASE_S3_URL}/15.png`;
 
-import Master1Image from "@/assets/images/31.png";
-import Master2Image from "@/assets/images/32.png";
-import Master3Image from "@/assets/images/33.png";
+const Diamond1Image = `${BASE_S3_URL}/25.png`;
+const Diamond2Image = `${BASE_S3_URL}/26.png`;
+const Diamond3Image = `${BASE_S3_URL}/27.png`;
 
-import LegendImage from "@/assets/images/36.png";
+const Master1Image = `${BASE_S3_URL}/31.png`;
+const Master2Image = `${BASE_S3_URL}/32.png`;
+const Master3Image = `${BASE_S3_URL}/33.png`;
+
+const LegendImage = `${BASE_S3_URL}/36.png`;
 
 // Chuẩn hóa tên cấp bậc sang dạng tiếng Việt có dấu nhất quán
 export const normalizeTierName = (tier: string): string => {
