@@ -1,30 +1,24 @@
 import React, { useEffect, useState } from "react";
-import { Page, Box, Text, Avatar } from "zmp-ui";
+import { Page, Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { designSystem } from "@/constants/designSystem";
 import PageHeader from "@/components/common/ui/PageHeader";
-import {
-  rankingApi,
-  LeaderboardItem,
-  MyRankResponse,
-  DEFAULT_AVATAR_URL,
-} from "@/api/rankingApi";
-import { BOTTOM_NAV_HEIGHT } from "@/constants/navConfig";
+import { rankingApi, LeaderboardItem } from "@/api/rankingApi";
 import { Loading } from "@/components/common";
-import { UserRankInfo, getTierColor } from "@/components/common";
-
+import { UserRankInfo } from "@/components/common";
+import { RiVipCrown2Fill } from "@remixicon/react";
 import {
-  RiTrophyFill,
-  RiStarFill,
-  RiVipCrown2Fill,
-  RiArrowRightSLine,
-} from "@remixicon/react";
+  LeaderboardPodium,
+  LeaderboardList,
+  LeaderboardStickyBar,
+} from "@/components/ranking";
+import { useMyRank } from "@/hooks/useMyRank";
 
 // Component trang bảng xếp hạng chính của ứng dụng
 const LeaderboardPage: React.FC = () => {
   const navigate = useNavigate();
   const [leaderboard, setLeaderboard] = useState<LeaderboardItem[]>([]);
-  const [myRank, setMyRank] = useState<MyRankResponse | null>(null);
+  const { myRank } = useMyRank();
   const [loading, setLoading] = useState<boolean>(true);
   const [showSticky, setShowSticky] = useState<boolean>(false);
 
@@ -38,55 +32,28 @@ const LeaderboardPage: React.FC = () => {
     }
   };
 
+  // Tách fetchData ra ngoài để có thể gọi lại từ event listener
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const leaderboardData = await rankingApi.getLeaderboard();
+      setLeaderboard(leaderboardData);
+    } catch (error) {
+      console.error("Lỗi khi tải dữ liệu bảng xếp hạng:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Gọi API lấy dữ liệu bảng xếp hạng và thứ hạng của tôi khi mount component
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [leaderboardData, myRankData] = await Promise.all([
-          rankingApi.getLeaderboard(),
-          rankingApi.getMyRank(),
-        ]);
-        setLeaderboard(leaderboardData);
-        setMyRank(myRankData);
-      } catch (error) {
-        console.error("Lỗi khi tải dữ liệu bảng xếp hạng:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchData();
-  }, []);
 
-  // Render huy chương hoặc số thứ hạng cho Top 3
-  const renderRankBadge = (rank: number) => {
-    if (rank === 1) {
-      return (
-        <Box className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-yellow-500 flex items-center justify-center shadow-md">
-          <RiTrophyFill size={18} color="white" />
-        </Box>
-      );
-    }
-    if (rank === 2) {
-      return (
-        <Box className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-200 via-slate-300 to-slate-400 flex items-center justify-center shadow-md">
-          <RiTrophyFill size={18} color="white" />
-        </Box>
-      );
-    }
-    if (rank === 3) {
-      return (
-        <Box className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 via-orange-500 to-amber-600 flex items-center justify-center shadow-md">
-          <RiTrophyFill size={18} color="white" />
-        </Box>
-      );
-    }
-    return (
-      <Text className="w-8 text-center font-bold text-sm text-slate-500">
-        #{rank}
-      </Text>
-    );
-  };
+    window.addEventListener("userPointsUpdated", fetchData);
+    return () => {
+      window.removeEventListener("userPointsUpdated", fetchData);
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -98,6 +65,10 @@ const LeaderboardPage: React.FC = () => {
       </Page>
     );
   }
+
+  // Tách biệt Top 3 học viên đứng trên bục vinh quang và danh sách còn lại
+  const top3 = leaderboard.slice(0, 3);
+  const remainingLeaderboard = leaderboard.slice(3);
 
   return (
     <Page
@@ -144,59 +115,19 @@ const LeaderboardPage: React.FC = () => {
             </Box>
           </Box>
 
+          {/* Bục Vinh Quang cho Top 3 */}
+          <LeaderboardPodium top3={top3} />
+
+          {/* Danh sách cuộn từ Hạng #4 */}
           <Box className="flex flex-col">
-            {leaderboard.map((item, index) => {
-              const colors = getTierColor(item.tier);
+            {remainingLeaderboard.map((item, index) => {
               const isMe = item.isCurrentUser || item.displayName === "Bạn";
               return (
-                <Box
+                <LeaderboardList
                   key={`${item.displayName}-${index}`}
-                  className={`flex items-center gap-3 px-4 py-3 border-b border-slate-50 transition-colors duration-200 ${
-                    isMe ? "bg-blue-50/70" : "active:bg-slate-50"
-                  }`}
-                >
-                  {/* Cột Thứ hạng */}
-                  <Box className="w-8 flex justify-center flex-shrink-0">
-                    {renderRankBadge(item.rank)}
-                  </Box>
-
-                  {/* Cột Avatar */}
-                  <Avatar
-                    src={item.avatar || DEFAULT_AVATAR_URL}
-                    size={38}
-                    className="flex-shrink-0 border border-slate-100"
-                  />
-
-                  {/* Cột Thông tin tên & cấp bậc */}
-                  <Box className="flex-1 min-w-0">
-                    <Text
-                      className={`font-bold text-sm truncate leading-tight ${isMe ? "text-blue-900" : "text-slate-850"}`}
-                    >
-                      {item.displayName} {isMe && "(Bạn)"}
-                    </Text>
-                    <Box className="flex items-center gap-1.5 mt-1">
-                      <Box
-                        className="px-1.5 py-0.2 rounded text-[9px] font-bold"
-                        style={{
-                          backgroundColor: colors.bg,
-                          color: colors.text,
-                        }}
-                      >
-                        {item.tier}
-                      </Box>
-                    </Box>
-                  </Box>
-
-                  {/* Cột Điểm */}
-                  <Box className="text-right flex-shrink-0">
-                    <Box className="flex items-center gap-0.5 justify-end">
-                      <RiStarFill size={12} className="text-amber-500" />
-                      <Text className="font-black text-sm text-slate-800 leading-tight">
-                        {item.point.toLocaleString()}
-                      </Text>
-                    </Box>
-                  </Box>
-                </Box>
+                  item={item}
+                  isMe={isMe}
+                />
               );
             })}
           </Box>
@@ -205,29 +136,7 @@ const LeaderboardPage: React.FC = () => {
 
       {/* Sticky Bottom Bar cho tài khoản của tôi khi xếp hạng ngoài Top 100 */}
       {myRank && myRank.rank > 100 && (
-        <Box
-          className={`fixed left-0 right-0 p-4 text-white flex flex-col gap-1.5 shadow-lg border-t border-slate-800 z-50 transition-all duration-300 transform ${
-            showSticky
-              ? "translate-y-0 opacity-100"
-              : "translate-y-full opacity-0 pointer-events-none"
-          }`}
-          style={{
-            bottom: `calc(${BOTTOM_NAV_HEIGHT}px + var(--zaui-safe-area-inset-bottom, 0px))`,
-            background: "linear-gradient(135deg, #0F172A 0%, #1E293B 100%)",
-            borderTopLeftRadius: "16px",
-            borderTopRightRadius: "16px",
-          }}
-        >
-          <UserRankInfo myRank={myRank} variant="dark" />
-          <Box className="border-t border-slate-800 my-1" />
-          <Box className="flex items-center justify-between text-xs text-amber-300 font-semibold px-1">
-            <Text>
-              Cần thêm {myRank.nextRankPoint} Point để vượt hạng #
-              {myRank.rank - 1}
-            </Text>
-            <RiArrowRightSLine size={16} />
-          </Box>
-        </Box>
+        <LeaderboardStickyBar myRank={myRank} showSticky={showSticky} />
       )}
     </Page>
   );

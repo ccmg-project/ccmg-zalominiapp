@@ -15,8 +15,9 @@ import { BOTTOM_NAV_HEIGHT } from "@/constants/navConfig";
 import { requestAppRating } from "@/utils/rating";
 import VarsLogoUrl from "@/assets/images/Logo_VARS_KVMN.png";
 import WatermarkUrl from "@/assets/images/Q-BROKER.png";
-import { addPointsSimulate } from "@/api/rankingApi";
+import { rankingApi } from "@/api/rankingApi";
 import LevelUpModal from "@/components/common/modals/LevelUpModal";
+import { storage, STORAGE_KEYS } from "@/utils/storage";
 
 // Tải trước các tài nguyên ảnh tĩnh để tăng tốc độ vẽ ShareCard
 const logoPreload = new Image();
@@ -39,10 +40,7 @@ const getInitialScale = () => {
   const availableWidth = screenWidth - 40;
   const scaleByHeight = availableHeight / SHARE_CARD_HEIGHT;
   const scaleByWidth = availableWidth / SHARE_CARD_WIDTH;
-  return Math.min(
-    Math.max(Math.min(scaleByHeight, scaleByWidth), 0.4),
-    0.65,
-  );
+  return Math.min(Math.max(Math.min(scaleByHeight, scaleByWidth), 0.4), 0.65);
 };
 
 export const ResultPage: React.FC = () => {
@@ -56,10 +54,16 @@ export const ResultPage: React.FC = () => {
 
   // Khởi tạo scale chuẩn ngay lập tức để render khớp với kích thước màn hình
   const [previewScale, setPreviewScale] = useState(getInitialScale);
-  const [levelUpInfo, setLevelUpInfo] = useState<{ visible: boolean; tier: string }>({
+  const [levelUpInfo, setLevelUpInfo] = useState<{
+    visible: boolean;
+    tier: string;
+  }>({
     visible: false,
     tier: "",
   });
+  const [userTier, setUserTier] = useState<string>(
+    () => storage.getItem<string>(STORAGE_KEYS.LAST_KNOWN_TIER) || "Đồng I",
+  );
 
   // Lắng nghe sự kiện đổi kích thước màn hình để tự động điều chỉnh scale
   useEffect(() => {
@@ -129,43 +133,44 @@ export const ResultPage: React.FC = () => {
     }
   }, [passed]);
 
-  // Cộng điểm thành tích và hiển thị thông báo thăng cấp/đạt giới hạn ngày
+  // Đồng bộ điểm thành tích từ máy chủ sau khi hoàn thành bài thi và kiểm tra thăng cấp
   useEffect(() => {
     if (!result || !result.historyId) return;
 
-    const simulated = JSON.parse(localStorage.getItem("ccmg_simulated_exams") || "[]");
-    if (simulated.includes(result.historyId)) return;
+    const syncUserPoints = async () => {
+      try {
+        // Đọc thông tin cấp bậc được lưu trữ trước khi làm bài thi
+        const oldTier = storage.getItem<string>(STORAGE_KEYS.LAST_KNOWN_TIER);
 
-    const pointsFromCorrect = correctCount * 10;
-    const pointsFromPass = passed ? 1000 : 0;
-    const totalPointsEarned = pointsFromCorrect + pointsFromPass;
+        // Gọi API tải lại thông tin rank và cấp bậc mới nhất từ server
+        const newRank = await rankingApi.getMyRank();
 
-    if (totalPointsEarned > 0) {
-      const res = addPointsSimulate(totalPointsEarned);
-      window.dispatchEvent(new CustomEvent("userPointsUpdated"));
+        // Phát sự kiện yêu cầu các màn hình khác tải lại điểm số
+        window.dispatchEvent(new CustomEvent("userPointsUpdated"));
 
-      simulated.push(result.historyId);
-      localStorage.setItem("ccmg_simulated_exams", JSON.stringify(simulated));
-
-      if (res.isLevelUp) {
-        setLevelUpInfo({
-          visible: true,
-          tier: res.currentTier,
+        // Hiển thị modal thông báo thăng cấp nếu cấp bậc mới khác cấp bậc cũ
+        if (oldTier && newRank.tier && oldTier !== newRank.tier) {
+          setLevelUpInfo({
+            visible: true,
+            tier: newRank.tier,
+          });
+        }
+        if (newRank && newRank.tier) {
+          setUserTier(newRank.tier);
+        }
+        console.log("So sánh cấp bậc:", {
+          oldTier,
+          newRankTier: newRank.tier,
         });
-      } else if (res.isDailyLimitReached) {
-        openSnackbar({
-          text: "Bạn đã đạt giới hạn tích lũy 3.000 điểm trong ngày hôm nay!",
-          type: "warning",
-          duration: 3000,
-        });
-      } else if (res.pointAdded > 0) {
-        openSnackbar({
-          text: `Hoàn thành bài thi! Bạn được cộng +${res.pointAdded} điểm thành tích.`,
-          type: "success",
-          duration: 3000,
-        });
+
+        // Lưu cấp bậc mới làm mốc so sánh cho lần sau
+        storage.setItem(STORAGE_KEYS.LAST_KNOWN_TIER, newRank.tier);
+      } catch (err) {
+        console.error("Lỗi khi đồng bộ điểm xếp hạng sau thi:", err);
       }
-    }
+    };
+
+    syncUserPoints();
   }, [result]);
 
   const timeSpent = result.timeSpent || result.timeTakenSeconds || 0;
@@ -199,6 +204,7 @@ export const ResultPage: React.FC = () => {
           resultLabel: t("share_card.result_label"),
           qrTitleLine1: t("share_card.qr_title"),
           qrTitleLine2: t("share_card.qr_desc"),
+          userTier,
         },
       );
 
@@ -283,16 +289,13 @@ export const ResultPage: React.FC = () => {
             qrCodeUrl={appInfo?.qrCodeUrl}
             isPreview={true}
             scale={previewScale}
+            userTier={userTier}
           />
         </Box>
         <ResultActions
           onViewHistory={() => navigate(`/history/${result.historyId}`)}
           onRetry={() => {
-            if (result.examId === "custom") {
-              navigate("/exam", { replace: true });
-            } else {
-              navigate(`/exams/${result.examId}/quiz`, { replace: true });
-            }
+            navigate("/exam");
           }}
           passed={passed}
           onShareFeed={handleCustomShare}
@@ -301,10 +304,8 @@ export const ResultPage: React.FC = () => {
       </Box>
 
       <LevelUpModal
-        visible={true}
-        tierName={"Đồng 2"}
-        // visible={levelUpInfo.visible}
-        // tierName={levelUpInfo.tier}
+        visible={levelUpInfo.visible}
+        tierName={levelUpInfo.tier}
         onClose={() => setLevelUpInfo({ visible: false, tier: "" })}
       />
     </Page>

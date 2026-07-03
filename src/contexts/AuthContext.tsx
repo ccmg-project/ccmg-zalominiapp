@@ -108,6 +108,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             followedOA,
           });
           console.log("✅ [AuthProvider] Silent auth thành công:", user.userName);
+          // Phát sự kiện cập nhật điểm số để đồng bộ lại thứ hạng của người dùng khi khởi chạy ứng dụng
+          window.dispatchEvent(new CustomEvent("userPointsUpdated"));
         }
       } catch (err: any) {
         console.warn(`ℹ️ [AuthProvider] Silent auth thất bại: ${err?.message}`);

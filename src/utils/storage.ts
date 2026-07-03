@@ -55,8 +55,8 @@ export const storage = {
   setItem: (key: string, value: any) => {
     if (value === undefined || value === null) return;
     const stringValue = JSON.stringify(value);
-    // Không mã hóa cache từ điển và đề thi tự luyện vì dung lượng lớn và chứa ký tự Unicode tiếng Việt
-    const noEncryptKeys = ["ccmg_dictionary_cache", "ccmg_current_custom_exam"];
+    // Không mã hóa cache từ điển, đề thi tự luyện và cấp bậc vì dung lượng lớn hoặc chứa ký tự Unicode tiếng Việt
+    const noEncryptKeys = ["ccmg_dictionary_cache", "ccmg_current_custom_exam", "ccmg_last_known_tier"];
     const finalValue = noEncryptKeys.includes(key) ? stringValue : encrypt(stringValue);
     nativeStorage.setItem(key, finalValue);
   },
@@ -65,8 +65,8 @@ export const storage = {
     const value = nativeStorage.getItem(key);
     if (!value) return null;
 
-    // Không giải mã nếu là cache từ điển hoặc đề thi tự luyện
-    const noEncryptKeys = ["ccmg_dictionary_cache", "ccmg_current_custom_exam"];
+    // Không giải mã nếu là cache từ điển, đề thi tự luyện hoặc cấp bậc
+    const noEncryptKeys = ["ccmg_dictionary_cache", "ccmg_current_custom_exam", "ccmg_last_known_tier"];
     if (noEncryptKeys.includes(key)) {
       try {
         return JSON.parse(value) as T;
@@ -150,4 +150,5 @@ export const STORAGE_KEYS = {
   // Đề thi tự luyện
   CURRENT_CUSTOM_EXAM: "ccmg_current_custom_exam",
   CUSTOM_EXAMS_COUNT_PREFIX: "ccmg_custom_exams_count_",
+  LAST_KNOWN_TIER: "ccmg_last_known_tier",
 } as const;

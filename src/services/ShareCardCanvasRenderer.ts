@@ -34,6 +34,7 @@ export interface ShareCardCanvasData {
   resultLabel: string;
   qrTitleLine1: string;
   qrTitleLine2: string;
+  userTier?: string;
 }
 
 // Hàm chính render ảnh giống hệt ShareCard.tsx
@@ -61,6 +62,7 @@ export const renderShareCard = async (
     resultLabel,
     qrTitleLine1,
     qrTitleLine2,
+    userTier = "Đồng I",
   } = data;
 
   const isPassed = percentage >= 70;
@@ -198,7 +200,7 @@ export const renderShareCard = async (
   ctx.fillStyle = C.secondary;
   ctx.globalAlpha = 0.8;
   ctx.textAlign = "center";
-  ctx.fillText("LEVEL: BRONZE", CARD_W / 2, startNameY + NAME_H + 10);
+  ctx.fillText(`LEVEL: ${userTier.toUpperCase()}`, CARD_W / 2, startNameY + NAME_H + 10);
   ctx.globalAlpha = 1;
 
   curY += ITEM1_H + gap;
