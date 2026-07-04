@@ -129,6 +129,7 @@ export const API_ENDPOINTS = {
   // Bảng xếp hạng và cấp bậc
   RANKING: {
     ME: "/v1/ranking/me",
+    LEARNING_STREAK: "/v1/ranking/me/learning-streak", // API lấy thông tin chuỗi ngày học liên tục của người dùng
     LEADERBOARD: "/v1/ranking/leaderboard",
     TRANSACTIONS: "/v1/ranking/transactions",
   },
