@@ -20,6 +20,16 @@ export interface MyRankResponse {
   percentage: number;
 }
 
+// Cấu trúc dữ liệu thông tin chuỗi ngày học chuyên cần của học viên
+export interface LearningStreakOverview {
+  currentStreakDays: number;
+  longestStreakDays: number;
+  lastActivityDateKey: string | null;
+  todayCompleted: boolean;
+  awardedMilestones: number[];
+  nextMilestone: number | null;
+}
+
 export const DEFAULT_AVATAR_URL =
   "https://d1ag5lbwvw0u26.cloudfront.net/common-images/user-default.svg";
 
@@ -101,6 +111,35 @@ export const rankingApi = {
     } catch (error) {
       console.error("❌ Lỗi khi lấy thông tin xếp hạng cá nhân từ API:", error);
       throw error;
+    }
+  },
+
+  // Gọi API lấy thông tin chuỗi học tập liên tiếp (streak) của học viên
+  getLearningStreak: async (): Promise<LearningStreakOverview> => {
+    try {
+      const responseData = await apiRequest<any>({
+        url: API_ENDPOINTS.RANKING.LEARNING_STREAK,
+        method: "GET",
+        cache: false,
+      } as any);
+      return responseData?.data || {
+        currentStreakDays: 0,
+        longestStreakDays: 0,
+        lastActivityDateKey: null,
+        todayCompleted: false,
+        awardedMilestones: [],
+        nextMilestone: 3,
+      };
+    } catch (error) {
+      console.error("❌ Lỗi khi lấy thông tin chuỗi chuyên cần học tập:", error);
+      return {
+        currentStreakDays: 0,
+        longestStreakDays: 0,
+        lastActivityDateKey: null,
+        todayCompleted: false,
+        awardedMilestones: [],
+        nextMilestone: 3,
+      };
     }
   },
 };
