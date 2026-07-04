@@ -2,7 +2,12 @@ import { useState, useEffect } from "react";
 import { Page, Box } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { NavigationDrawer } from "@/components/drawer";
-import { HomeHeader, AnnouncementBar, QuickActions } from "@/components/home";
+import {
+  HomeHeader,
+  AnnouncementBar,
+  QuickActions,
+  DailyStreakBoard,
+} from "@/components/home";
 import { BannerSection, CourseSection } from "@/components/sections";
 // import { mockBanners } from "@/mock/data";
 import { useAnnouncements } from "@/hooks/useAnnouncements";
@@ -107,6 +112,8 @@ const HomePage = () => {
             <UserRankInfo myRank={myRank} showProgress showArrow />
           </Box>
         )}
+        {/* Hiển thị bảng chuyên cần học tập chuyên nghiệp */}
+        <DailyStreakBoard />
         {/* SỬA TẠI ĐÂY: Dùng showDevModal thay cho showComingSoon */}
         {/* <TopicSection onTopicClick={showDevModal} /> */}
         <CourseSection
