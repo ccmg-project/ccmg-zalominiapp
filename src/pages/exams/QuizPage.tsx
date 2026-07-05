@@ -226,8 +226,7 @@ const QuizPage: React.FC = () => {
     }
   }, [timeLeft, isFinished, isLoading, exam]);
 
-  const handleExit = () => setModalType("exit");
-  const confirmExit = () => navigate(-1);
+  const handleExit = () => navigate(-1);
 
   // Format thời gian
   const minutes = Math.floor(timeLeft / 60);
@@ -393,7 +392,7 @@ const QuizPage: React.FC = () => {
         modalType={modalType}
         onClose={() => setModalType("none")}
         onSubmit={handleSubmit}
-        onConfirmExit={confirmExit}
+        onConfirmExit={handleExit}
         isSubmitting={isSubmitting || showLoadingOverlay}
       />
     </Page>

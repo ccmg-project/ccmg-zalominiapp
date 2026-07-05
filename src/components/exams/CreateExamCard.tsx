@@ -7,12 +7,18 @@ import CustomButton from "@/components/common/ui/CustomButton";
 interface CreateExamCardProps {
   activeTab: "CO_SO" | "CHUYEN_MON" | string;
   onCreate: () => void;
+  value: string;
+  onChange: (val: string) => void;
+  suggestions: string[];
 }
 
 // Thẻ hiển thị thông tin và bắt đầu tạo đề thi tự luyện mới
 export const CreateExamCard: React.FC<CreateExamCardProps> = ({
   activeTab,
   onCreate,
+  value,
+  onChange,
+  suggestions,
 }) => {
   const { t } = useTranslation();
 
@@ -168,6 +174,37 @@ export const CreateExamCard: React.FC<CreateExamCardProps> = ({
               ? t("exams.scopeValue_CO_SO")
               : t("exams.scopeValue_CHUYEN_MON")}
           </Text>
+        </Box>
+      </Box>
+
+      {/* Thiết lập tên đề thi tự luyện trực tiếp trên card */}
+      <Box className="w-full mb-6 text-left">
+        <Text className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">
+          {t("exams.modalNameTitle")}
+        </Text>
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={t("exams.modalNamePlaceholder")}
+          className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:border-blue-500 text-sm font-medium text-gray-800 bg-gray-50 mb-3"
+          style={{ fontFamily: "Lexend" }}
+        />
+        <Box className="flex flex-wrap gap-2">
+          {suggestions.map((suggestion) => (
+            <button
+              key={suggestion}
+              onClick={() => onChange(suggestion)}
+              className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
+                value === suggestion
+                  ? "bg-[#202244] text-white border-[#202244]"
+                  : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
+              }`}
+              style={{ fontFamily: "Lexend" }}
+            >
+              {suggestion}
+            </button>
+          ))}
         </Box>
       </Box>
 
