@@ -4,7 +4,6 @@ import {
   ExamTabBar,
   ResumeExamCard,
   CreateExamCard,
-  NameModal,
 } from "@/components/exams";
 import { Loading, DesignedBy, ZaloLinkModal } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
@@ -35,7 +34,7 @@ const ExamsPage = () => {
     setConflictModalVisible,
     getSuggestions,
     triggerCreateExamFlow,
-    handleConfirmCreateName,
+    // handleConfirmCreateName,
     handleDeleteExam,
     handleResolveConflict,
     showLinkModal,
@@ -125,20 +124,14 @@ const ExamsPage = () => {
           <CreateExamCard
             activeTab={activeTab}
             onCreate={triggerCreateExamFlow}
+            value={customExamName}
+            onChange={setCustomExamName}
+            suggestions={getSuggestions()}
           />
         )}
 
         <DesignedBy />
       </Box>
-
-      <NameModal
-        visible={nameModalVisible}
-        onClose={() => setNameModalVisible(false)}
-        value={customExamName}
-        onChange={setCustomExamName}
-        suggestions={getSuggestions()}
-        onConfirm={handleConfirmCreateName}
-      />
 
       <CustomModal
         visible={conflictModalVisible}

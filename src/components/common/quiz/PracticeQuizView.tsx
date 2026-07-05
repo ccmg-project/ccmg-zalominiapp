@@ -50,7 +50,6 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
   rightHeaderContent,
 }) => {
   const { isMuted, toggleMute } = useAudioMode();
-  const [showQuitModal, setShowQuitModal] = useState(false);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
 
   const {
@@ -276,7 +275,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
             </Box>
           }
           showBackIcon
-          onBackClick={() => setShowQuitModal(true)}
+          onBackClick={onQuit}
           backgroundColor={designSystem.colors.background.primary}
           style={{ borderBottom: "none" }}
           right={
@@ -384,26 +383,7 @@ const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({
         viewedIds={viewedIds}
       />
 
-      {/* Quit Modal */}
-      <CustomModal
-        visible={showQuitModal}
-        title={quitTitle || t("quiz.quitTitle") || "Thoát luyện tập"}
-        message={
-          quitDesc ||
-          t("quiz.quitConfirm") ||
-          "Bạn có chắc chắn muốn thoát phiên luyện tập này?"
-        }
-        onClose={() => setShowQuitModal(false)}
-        actions={[
-          { text: t("common.cancel"), onClick: () => setShowQuitModal(false) },
-          {
-            text: t("common.confirm"),
-            highLight: true,
-            danger: true,
-            onClick: onQuit,
-          },
-        ]}
-      />
+
 
       {/* Completion Modal */}
       <CustomModal

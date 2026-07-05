@@ -59,6 +59,7 @@ export const useQuiz = (
             );
             if (localData) {
               localData.userAnswers = userAnswersList;
+              localData.timeLeft = currentTime;
               storage.setItem(STORAGE_KEYS.CURRENT_CUSTOM_EXAM, localData);
             }
           } catch (e) {
@@ -225,15 +226,13 @@ export const useQuiz = (
           }
           setAnswers(initialAnswers);
 
-          // Tính toán thời gian đếm ngược dựa trên startedAt
-          const elapsedMs = Date.now() - new Date(parsed.startedAt).getTime();
-          const durationMs = 120 * 60 * 1000;
-          const remainingMs = Math.max(0, durationMs - elapsedMs);
-          const remainingSec = Math.ceil(remainingMs / 1000);
+          // Khôi phục chính xác thời gian còn lại đã lưu khi người dùng thoát ra
+          const durationSeconds = 120 * 60;
+          const remainingSec = parsed.timeLeft !== undefined ? parsed.timeLeft : durationSeconds;
 
           setStartTime(new Date(parsed.startedAt));
           setTimeLeft(remainingSec);
-          setEndTime(Date.now() + remainingMs);
+          setEndTime(Date.now() + remainingSec * 1000);
           setIsResumed(true);
           setIsLoading(false);
           return;

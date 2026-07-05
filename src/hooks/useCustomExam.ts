@@ -84,6 +84,14 @@ export const useCustomExam = () => {
     initData();
   }, []);
 
+  // Tự động cập nhật tên đề thi gợi ý mặc định mỗi khi người dùng chuyển đổi tab chuyên đề hoặc dữ liệu tải xong
+  useEffect(() => {
+    if (!isLoading && !localExam) {
+      const suggestions = getSuggestions();
+      setCustomExamName(suggestions[0] || "");
+    }
+  }, [activeTab, isLoading, localExam]);
+
   // Khởi động Tour hướng dẫn thi tự luyện sau khi hoàn thành tải dữ liệu ban đầu
   useEffect(() => {
     if (!isLoading) {
@@ -154,21 +162,11 @@ export const useCustomExam = () => {
     ];
   };
 
-  // Mở modal cấu hình đặt tên đề thi mới và thiết lập tên gợi ý mặc định ban đầu
+  // Khởi chạy luồng tạo đề thi bằng cách kiểm tra liên kết tài khoản và gọi API khởi tạo
   const triggerCreateExamFlow = () => {
     requireLink(() => {
-      const suggestions = getSuggestions();
-      setCustomExamName(suggestions[0]);
-      setNameModalVisible(true);
+      handleCreateExam(activeTab, customExamName.trim());
     });
-  };
-
-  // Xác nhận đặt tên đề thi và tiến hành gọi hàm khởi tạo đề thi mới
-  const handleConfirmCreateName = () => {
-    setActionMessage(t("exams.actionMsg_create"));
-    setIsActionLoading(true);
-    setNameModalVisible(false);
-    handleCreateExam(activeTab, customExamName.trim());
   };
 
   // Gửi yêu cầu xóa đề thi tự luyện hiện tại lên server và dọn dẹp bộ nhớ đệm
@@ -242,7 +240,7 @@ export const useCustomExam = () => {
     setConflictModalVisible,
     getSuggestions,
     triggerCreateExamFlow,
-    handleConfirmCreateName,
+    // handleConfirmCreateName,
     handleDeleteExam,
     handleResolveConflict,
     handleClearCache,
