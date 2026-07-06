@@ -407,6 +407,8 @@
     "submitNow": "Submit Now",
     "submit": "Submit",
     "viewReview": "Review",
+    "prev": "Prev",
+    "next": "Next",
     "modals": {
       "incomplete": {
         "title": "Incomplete",

@@ -405,6 +405,8 @@
     "submitNow": "Nộp bài ngay",
     "submit": "Nộp bài",
     "viewReview": "Xem lại",
+    "prev": "Trước",
+    "next": "Tiếp",
     "modals": {
       "incomplete": {
         "title": "Chưa hoàn thành",
