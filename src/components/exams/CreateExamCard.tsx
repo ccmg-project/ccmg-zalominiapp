@@ -9,7 +9,6 @@ interface CreateExamCardProps {
   onCreate: () => void;
   value: string;
   onChange: (val: string) => void;
-  suggestions: string[];
 }
 
 // Thẻ hiển thị thông tin và bắt đầu tạo đề thi tự luyện mới
@@ -18,7 +17,6 @@ export const CreateExamCard: React.FC<CreateExamCardProps> = ({
   onCreate,
   value,
   onChange,
-  suggestions,
 }) => {
   const { t } = useTranslation();
 
@@ -61,14 +59,7 @@ export const CreateExamCard: React.FC<CreateExamCardProps> = ({
             fill="none"
           />
           {/* Dòng tiêu đề */}
-          <rect
-            x="9"
-            y="8"
-            width="14"
-            height="2"
-            rx="1"
-            fill={colors.text}
-          />
+          <rect x="9" y="8" width="14" height="2" rx="1" fill={colors.text} />
           {/* Câu 1: checkbox + dòng kẻ */}
           <rect
             x="9"
@@ -151,29 +142,37 @@ export const CreateExamCard: React.FC<CreateExamCardProps> = ({
       </Text>
 
       {/* Hiển thị chi tiết cấu trúc chuyên đề cho sinh động */}
-      <Box className="w-full bg-gray-50 rounded-2xl p-4 mb-6 text-left border border-gray-100">
-        <Text className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+      <Box className="w-full mb-6 text-left">
+        <Text className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">
           {t("exams.structureTitle")}
         </Text>
-        <Box className="flex justify-between items-center py-1.5 border-b border-gray-100">
-          <Text className="text-sm text-gray-600">{t("exams.totalQuestions")}</Text>
-          <Text className="text-sm font-semibold text-gray-800">
-            {t("exams.questionsCount")}
-          </Text>
-        </Box>
-        <Box className="flex justify-between items-center py-1.5 border-b border-gray-100">
-          <Text className="text-sm text-gray-600">{t("exams.durationLabel")}</Text>
-          <Text className="text-sm font-semibold text-gray-800">
-            {t("exams.durationValue")}
-          </Text>
-        </Box>
-        <Box className="flex justify-between items-center py-1.5">
-          <Text className="text-sm text-gray-600">{t("exams.scopeLabel")}</Text>
-          <Text className="text-sm font-semibold text-gray-800">
-            {activeTab === "CO_SO"
-              ? t("exams.scopeValue_CO_SO")
-              : t("exams.scopeValue_CHUYEN_MON")}
-          </Text>
+        <Box className="w-full bg-gray-50 rounded-2xl p-4 border border-gray-100">
+          <Box className="flex justify-between items-center py-1.5 border-b border-gray-100">
+            <Text className="text-sm text-gray-600">
+              {t("exams.totalQuestions")}
+            </Text>
+            <Text className="text-sm font-semibold text-gray-800">
+              {t("exams.questionsCount")}
+            </Text>
+          </Box>
+          <Box className="flex justify-between items-center py-1.5 border-b border-gray-100">
+            <Text className="text-sm text-gray-600">
+              {t("exams.durationLabel")}
+            </Text>
+            <Text className="text-sm font-semibold text-gray-800">
+              {t("exams.durationValue")}
+            </Text>
+          </Box>
+          <Box className="flex justify-between items-center py-1.5">
+            <Text className="text-sm text-gray-600">
+              {t("exams.scopeLabel")}
+            </Text>
+            <Text className="text-sm font-semibold text-gray-800">
+              {activeTab === "CO_SO"
+                ? t("exams.scopeValue_CO_SO")
+                : t("exams.scopeValue_CHUYEN_MON")}
+            </Text>
+          </Box>
         </Box>
       </Box>
 
@@ -182,29 +181,44 @@ export const CreateExamCard: React.FC<CreateExamCardProps> = ({
         <Text className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">
           {t("exams.modalNameTitle")}
         </Text>
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={t("exams.modalNamePlaceholder")}
-          className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:border-blue-500 text-sm font-medium text-gray-800 bg-gray-50 mb-3"
-          style={{ fontFamily: "Lexend" }}
-        />
-        <Box className="flex flex-wrap gap-2">
-          {suggestions.map((suggestion) => (
+        <Box className="relative mb-3">
+          <input
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            // Tự động cuộn ô nhập liệu vào giữa màn hình khi mở bàn phím
+            onFocus={(e) => {
+              const target = e.target;
+              setTimeout(() => {
+                target.scrollIntoView({ behavior: "smooth", block: "center" });
+              }, 300);
+            }}
+            placeholder={t("exams.modalNamePlaceholder")}
+            className="w-full pl-4 pr-10 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:border-blue-500 text-sm font-medium text-gray-800 bg-gray-50"
+            style={{ fontFamily: "Lexend" }}
+          />
+          {value && (
             <button
-              key={suggestion}
-              onClick={() => onChange(suggestion)}
-              className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
-                value === suggestion
-                  ? "bg-[#202244] text-white border-[#202244]"
-                  : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
-              }`}
-              style={{ fontFamily: "Lexend" }}
+              onClick={() => onChange("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-5 h-5 rounded-full bg-gray-200 text-gray-500 hover:bg-gray-300 focus:outline-none"
             >
-              {suggestion}
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 10 10"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M1 1L9 9M9 1L1 9"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </button>
-          ))}
+          )}
         </Box>
       </Box>
 

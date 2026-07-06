@@ -24,15 +24,12 @@ const ExamsPage = () => {
     actionMessage,
     error,
     localExam,
-    nameModalVisible,
-    setNameModalVisible,
     customExamName,
     setCustomExamName,
     activeTab,
     setActiveTab,
     conflictModalVisible,
     setConflictModalVisible,
-    getSuggestions,
     triggerCreateExamFlow,
     // handleConfirmCreateName,
     handleDeleteExam,
@@ -126,7 +123,6 @@ const ExamsPage = () => {
             onCreate={triggerCreateExamFlow}
             value={customExamName}
             onChange={setCustomExamName}
-            suggestions={getSuggestions()}
           />
         )}
 
