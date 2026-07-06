@@ -1,7 +1,7 @@
 import React from "react";
 import { Box } from "zmp-ui";
 
-import { t } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { designSystem } from "@/constants/designSystem";
 import {
   RiBookmarkLine,
@@ -29,6 +29,7 @@ interface NavigateActionsProps {
   onToggleMute?: () => void;
 }
 
+// Component thanh điều hướng dưới chân trang cho giao diện thi trắc nghiệm bao gồm các nút trước, sau và các tiện ích khác
 export const NavigateActions: React.FC<NavigateActionsProps> = ({
   onPrev,
   onNext,
@@ -42,6 +43,7 @@ export const NavigateActions: React.FC<NavigateActionsProps> = ({
   isMuted = false,
   onToggleMute,
 }) => {
+  const { t } = useTranslation();
   const showReview = !hideReview && !!onReview;
   const showBookmark = !hideBookmark && !!onBookmark;
   const showMute = !!onToggleMute;
@@ -78,7 +80,7 @@ export const NavigateActions: React.FC<NavigateActionsProps> = ({
             className="text-sm font-bold"
             style={{ color: isFirst ? designSystem.colors.gray[400] : designSystem.colors.brand.primary }}
           >
-            Prev
+            {t("quiz.prev")}
           </span>
         </button>
       </div>
@@ -150,7 +152,7 @@ export const NavigateActions: React.FC<NavigateActionsProps> = ({
             className="text-sm font-bold"
             style={{ color: isLast ? designSystem.colors.gray[400] : designSystem.colors.brand.primary }}
           >
-            Next
+            {t("quiz.next")}
           </span>
           <RiArrowRightSLine
             size={20}
