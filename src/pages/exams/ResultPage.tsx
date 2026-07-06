@@ -249,13 +249,7 @@ export const ResultPage: React.FC = () => {
       <PageHeader
         title={t("quiz.result.title")}
         showBackIcon
-        onBackClick={() => {
-          if (result.examId === "custom") {
-            navigate("/exam", { replace: true });
-          } else {
-            navigate(`/exams/${result.examId}/info`, { replace: true });
-          }
-        }}
+        onBackClick={() => navigate("/exam")}
         textColor={designSystem.colors.text.primary}
       />
 
