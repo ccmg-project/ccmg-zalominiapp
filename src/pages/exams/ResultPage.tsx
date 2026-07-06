@@ -39,10 +39,7 @@ const getInitialScale = () => {
   const availableWidth = screenWidth - 40;
   const scaleByHeight = availableHeight / SHARE_CARD_HEIGHT;
   const scaleByWidth = availableWidth / SHARE_CARD_WIDTH;
-  return Math.min(
-    Math.max(Math.min(scaleByHeight, scaleByWidth), 0.4),
-    0.65,
-  );
+  return Math.min(Math.max(Math.min(scaleByHeight, scaleByWidth), 0.4), 0.65);
 };
 
 export const ResultPage: React.FC = () => {
@@ -56,7 +53,10 @@ export const ResultPage: React.FC = () => {
 
   // Khởi tạo scale chuẩn ngay lập tức để render khớp với kích thước màn hình
   const [previewScale, setPreviewScale] = useState(getInitialScale);
-  const [levelUpInfo, setLevelUpInfo] = useState<{ visible: boolean; tier: string }>({
+  const [levelUpInfo, setLevelUpInfo] = useState<{
+    visible: boolean;
+    tier: string;
+  }>({
     visible: false,
     tier: "",
   });
@@ -133,7 +133,9 @@ export const ResultPage: React.FC = () => {
   useEffect(() => {
     if (!result || !result.historyId) return;
 
-    const simulated = JSON.parse(localStorage.getItem("ccmg_simulated_exams") || "[]");
+    const simulated = JSON.parse(
+      localStorage.getItem("ccmg_simulated_exams") || "[]",
+    );
     if (simulated.includes(result.historyId)) return;
 
     const pointsFromCorrect = correctCount * 10;
@@ -243,13 +245,7 @@ export const ResultPage: React.FC = () => {
       <PageHeader
         title={t("quiz.result.title")}
         showBackIcon
-        onBackClick={() => {
-          if (result.examId === "custom") {
-            navigate("/exam", { replace: true });
-          } else {
-            navigate(`/exams/${result.examId}/info`, { replace: true });
-          }
-        }}
+        onBackClick={() => navigate("/exam")}
         textColor={designSystem.colors.text.primary}
       />
 
@@ -287,26 +283,20 @@ export const ResultPage: React.FC = () => {
         </Box>
         <ResultActions
           onViewHistory={() => navigate(`/history/${result.historyId}`)}
-          onRetry={() => {
-            if (result.examId === "custom") {
-              navigate("/exam", { replace: true });
-            } else {
-              navigate(`/exams/${result.examId}/quiz`, { replace: true });
-            }
-          }}
+          onRetry={() => navigate("/exam")}
           passed={passed}
           onShareFeed={handleCustomShare}
           loading={isSharing}
         />
       </Box>
 
-      <LevelUpModal
+      {/* <LevelUpModal
         visible={true}
         tierName={"Đồng 2"}
         // visible={levelUpInfo.visible}
         // tierName={levelUpInfo.tier}
         onClose={() => setLevelUpInfo({ visible: false, tier: "" })}
-      />
+      /> */}
     </Page>
   );
 };
