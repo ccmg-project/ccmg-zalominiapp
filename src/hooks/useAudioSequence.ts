@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { questionApi } from "@/api/questionApi";
 import { base64Labels } from "@/assets/sounds/base64Labels";
+import { resolveQuestionData } from "@/utils/quizHelpers";
 
 // Thực hiện preconnect tới domain để giảm thời gian thiết lập kết nối (DNS, TCP, TLS)
 const preconnectToDomain = (url: string) => {
@@ -59,9 +60,13 @@ export const useAudioSequence = ({
   const transitionTimerRef = useRef<any>(null);
   const isUnmountedRef = useRef(false);
 
+  // Lấy chi tiết câu hỏi từ API và giải quyết đa ngôn ngữ để lấy đúng audioPresignedUrl từ translations
   const getQuestionDetail = (qId: string): Promise<any> => {
     if (!fetchPromisesRef.current[qId]) {
-      fetchPromisesRef.current[qId] = questionApi.getById(qId).then((detail) => {
+      fetchPromisesRef.current[qId] = questionApi.getById(qId).then((rawDetail) => {
+        if (!rawDetail) return null;
+        const detail = resolveQuestionData(rawDetail);
+        console.log("detail", detail);
         if (detail?.audioPresignedUrl) {
           preconnectToDomain(detail.audioPresignedUrl);
         } else if (detail?.options) {
