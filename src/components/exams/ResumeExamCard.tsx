@@ -29,18 +29,23 @@ export const ResumeExamCard: React.FC<ResumeExamCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const amberColors = designSystem.colors.brand.info.amber;
-  
+
   // Tính toán phần trăm tiến độ làm bài thi tự luyện
-  const progressPercent = totalQuestions && totalQuestions > 0
-    ? Math.round((answeredQuestions || 0) / totalQuestions * 100)
-    : 0;
+  const progressPercent =
+    totalQuestions && totalQuestions > 0
+      ? Math.round(((answeredQuestions || 0) / totalQuestions) * 100)
+      : 0;
 
   // Tính số phút và giây còn lại để hiển thị chuỗi thời gian thân thiện bằng chữ
   const minutesLeft = Math.floor((timeLeft ?? 120 * 60) / 60);
   const secondsLeft = (timeLeft ?? 120 * 60) % 60;
-  const timeFormatted = secondsLeft > 0
-    ? t("exams.resumeTimeFormat", { minutes: minutesLeft, seconds: secondsLeft })
-    : t("exams.resumeTimeFormatOnlyMin", { minutes: minutesLeft });
+  const timeFormatted =
+    secondsLeft > 0
+      ? t("exams.resumeTimeFormat", {
+          minutes: minutesLeft,
+          seconds: secondsLeft,
+        })
+      : t("exams.resumeTimeFormatOnlyMin", { minutes: minutesLeft });
 
   return (
     <Box className="bg-white rounded-3xl p-6 shadow-md border border-gray-100 flex flex-col items-center text-center mt-4">
@@ -108,12 +113,7 @@ export const ResumeExamCard: React.FC<ResumeExamCardProps> = ({
           />
 
           {/* Biểu tượng đồng hồ đè lên góc dưới bên phải */}
-          <circle
-            cx="22"
-            cy="22"
-            r="6.5"
-            fill="#FFFFFF"
-          />
+          <circle cx="22" cy="22" r="6.5" fill="#FFFFFF" />
           <circle
             cx="22"
             cy="22"
@@ -143,18 +143,25 @@ export const ResumeExamCard: React.FC<ResumeExamCardProps> = ({
       {startedAt && (
         <Box className="w-full bg-gray-50 rounded-2xl p-4 mb-6 flex flex-col gap-3 text-left border border-gray-100/50">
           <Box className="flex justify-between items-center text-sm">
-            <span className="text-gray-500">{t("exams.resumeCreatedTime")}</span>
-            <span className="font-semibold text-gray-700">{formatDateTime(startedAt)}</span>
+            <span className="text-gray-500">
+              {t("exams.resumeCreatedTime")}
+            </span>
+            <span className="font-semibold text-gray-700">
+              {formatDateTime(startedAt)}
+            </span>
           </Box>
           <Box className="flex justify-between items-center text-sm">
             <span className="text-gray-500">{t("exams.resumeProgress")}</span>
             <span className="font-semibold text-gray-700">
-              {answeredQuestions}/{totalQuestions} {t("exams.resumeQuestionSuffix")} ({progressPercent}%)
+              {answeredQuestions}/{totalQuestions}{" "}
+              {t("exams.resumeQuestionSuffix")} ({progressPercent}%)
             </span>
           </Box>
           <Box className="flex justify-between items-center text-sm">
             <span className="text-gray-500">{t("exams.resumeTimeLeft")}</span>
-            <span className="font-semibold text-amber-600">{timeFormatted}</span>
+            <span className="font-semibold text-amber-600">
+              {timeFormatted}
+            </span>
           </Box>
         </Box>
       )}

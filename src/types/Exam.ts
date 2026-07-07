@@ -4,6 +4,7 @@ export interface IExam {
   courseId: string;
   questions: Record<string, IQuestion>;
   durationSeconds: number;
+  category?: string;
 }
 
 export interface IQuestion {
