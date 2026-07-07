@@ -18,37 +18,11 @@ import {
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { DesignedBy } from "@/components/common";
 import { useBanners } from "@/hooks/useBanners";
-import { rankingApi, MyRankResponse } from "@/api/rankingApi";
-import { UserRankInfo } from "@/components/common";
 
 const HomePage = () => {
-  const navigate = useNavigate();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const { announcements } = useAnnouncements();
   const { scrollContainerRef, handleScroll } = useScrollToTop(300);
-  const [myRank, setMyRank] = useState<MyRankResponse | null>(null);
-
-  // Tải thông tin cấp bậc của người dùng từ API giả lập
-  useEffect(() => {
-    const fetchRank = async () => {
-      try {
-        const data = await rankingApi.getMyRank();
-        setMyRank(data);
-      } catch (error) {
-        console.error("Lỗi khi tải thông tin cấp bậc:", error);
-      }
-    };
-    fetchRank();
-
-    // Đăng ký lắng nghe sự kiện điểm số thay đổi để cập nhật giao diện
-    const handlePointsUpdate = () => {
-      fetchRank();
-    };
-    window.addEventListener("userPointsUpdated", handlePointsUpdate);
-    return () => {
-      window.removeEventListener("userPointsUpdated", handlePointsUpdate);
-    };
-  }, []);
 
   // Tải động danh sách banner từ MongoDB
   const { banners, loading: bannersLoading } = useBanners("HOME");
@@ -99,14 +73,6 @@ const HomePage = () => {
         <BannerSection data={banners as any} loading={bannersLoading} />
 
         <QuickActions />
-        {myRank && (
-          <Box
-            onClick={() => navigate("/leaderboard")}
-            className="mx-4 my-3 p-4 rounded-2xl bg-white shadow-sm active:scale-[0.99] transition-transform duration-150 cursor-pointer"
-          >
-            <UserRankInfo myRank={myRank} showProgress showArrow />
-          </Box>
-        )}
         {/* SỬA TẠI ĐÂY: Dùng showDevModal thay cho showComingSoon */}
         {/* <TopicSection onTopicClick={showDevModal} /> */}
         <CourseSection

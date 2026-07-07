@@ -27,7 +27,6 @@ export { AskAIButton } from "./chatbot/AskAIButton";
 export { QuestionReviewSheet } from "./quiz/QuestionReviewSheet";
 export { NavigateActions } from "./quiz/NavigateActions";
 export { QuizQuestionSlide } from "./quiz/QuizQuestionSlide";
-export { UserRankInfo, getTierColor } from "./ui/UserRankInfo";
 export * from "./ui/ScrollTopFAB";
 export * from "./modals/useDevModal";
 export * from "./ui/AdBanner";

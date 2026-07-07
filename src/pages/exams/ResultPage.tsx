@@ -15,8 +15,6 @@ import { BOTTOM_NAV_HEIGHT } from "@/constants/navConfig";
 import { requestAppRating } from "@/utils/rating";
 import VarsLogoUrl from "@/assets/images/Logo_VARS_KVMN.png";
 import WatermarkUrl from "@/assets/images/Q-BROKER.png";
-import { addPointsSimulate } from "@/api/rankingApi";
-import LevelUpModal from "@/components/common/modals/LevelUpModal";
 
 // Tải trước các tài nguyên ảnh tĩnh để tăng tốc độ vẽ ShareCard
 const logoPreload = new Image();
@@ -53,13 +51,7 @@ export const ResultPage: React.FC = () => {
 
   // Khởi tạo scale chuẩn ngay lập tức để render khớp với kích thước màn hình
   const [previewScale, setPreviewScale] = useState(getInitialScale);
-  const [levelUpInfo, setLevelUpInfo] = useState<{
-    visible: boolean;
-    tier: string;
-  }>({
-    visible: false,
-    tier: "",
-  });
+  
 
   // Lắng nghe sự kiện đổi kích thước màn hình để tự động điều chỉnh scale
   useEffect(() => {
@@ -129,46 +121,6 @@ export const ResultPage: React.FC = () => {
     }
   }, [passed]);
 
-  // Cộng điểm thành tích và hiển thị thông báo thăng cấp/đạt giới hạn ngày
-  useEffect(() => {
-    if (!result || !result.historyId) return;
-
-    const simulated = JSON.parse(
-      localStorage.getItem("ccmg_simulated_exams") || "[]",
-    );
-    if (simulated.includes(result.historyId)) return;
-
-    const pointsFromCorrect = correctCount * 10;
-    const pointsFromPass = passed ? 1000 : 0;
-    const totalPointsEarned = pointsFromCorrect + pointsFromPass;
-
-    if (totalPointsEarned > 0) {
-      const res = addPointsSimulate(totalPointsEarned);
-      window.dispatchEvent(new CustomEvent("userPointsUpdated"));
-
-      simulated.push(result.historyId);
-      localStorage.setItem("ccmg_simulated_exams", JSON.stringify(simulated));
-
-      if (res.isLevelUp) {
-        setLevelUpInfo({
-          visible: true,
-          tier: res.currentTier,
-        });
-      } else if (res.isDailyLimitReached) {
-        openSnackbar({
-          text: "Bạn đã đạt giới hạn tích lũy 3.000 điểm trong ngày hôm nay!",
-          type: "warning",
-          duration: 3000,
-        });
-      } else if (res.pointAdded > 0) {
-        openSnackbar({
-          text: `Hoàn thành bài thi! Bạn được cộng +${res.pointAdded} điểm thành tích.`,
-          type: "success",
-          duration: 3000,
-        });
-      }
-    }
-  }, [result]);
 
   const timeSpent = result.timeSpent || result.timeTakenSeconds || 0;
   const minutes = Math.floor(timeSpent / 60);
@@ -290,13 +242,6 @@ export const ResultPage: React.FC = () => {
         />
       </Box>
 
-      {/* <LevelUpModal
-        visible={true}
-        tierName={"Đồng 2"}
-        // visible={levelUpInfo.visible}
-        // tierName={levelUpInfo.tier}
-        onClose={() => setLevelUpInfo({ visible: false, tier: "" })}
-      /> */}
     </Page>
   );
 };
