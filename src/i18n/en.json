@@ -84,6 +84,10 @@
     "examSchedule": {
       "announcement": "Notice: Official exam schedule (Mar 20)",
       "action": "View details"
+    },
+    "contact": {
+      "announcement": "📞 Contact for Ads: 0947.820.427",
+      "action": "Contact now"
     }
   },
   "auth": {
