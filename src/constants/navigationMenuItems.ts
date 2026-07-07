@@ -17,11 +17,6 @@ export const getNavigationMenuItems = (): MenuItem[] => [
     path: "/flashcard",
   },
   {
-    icon: "zi-note",
-    title: t("navigation.dictionary"),
-    path: "/dictionary",
-  },
-  {
     icon: "zi-clock-1",
     title: t("navigation.history"),
     path: "/history",

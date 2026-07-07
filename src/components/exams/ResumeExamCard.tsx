@@ -30,12 +30,6 @@ export const ResumeExamCard: React.FC<ResumeExamCardProps> = ({
   const { t } = useTranslation();
   const amberColors = designSystem.colors.brand.info.amber;
 
-  // Tính toán phần trăm tiến độ làm bài thi tự luyện
-  const progressPercent =
-    totalQuestions && totalQuestions > 0
-      ? Math.round(((answeredQuestions || 0) / totalQuestions) * 100)
-      : 0;
-
   // Tính số phút và giây còn lại để hiển thị chuỗi thời gian thân thiện bằng chữ
   const minutesLeft = Math.floor((timeLeft ?? 120 * 60) / 60);
   const secondsLeft = (timeLeft ?? 120 * 60) % 60;
@@ -153,8 +147,7 @@ export const ResumeExamCard: React.FC<ResumeExamCardProps> = ({
           <Box className="flex justify-between items-center text-sm">
             <span className="text-gray-500">{t("exams.resumeProgress")}</span>
             <span className="font-semibold text-gray-700">
-              {answeredQuestions}/{totalQuestions}{" "}
-              {t("exams.resumeQuestionSuffix")} ({progressPercent}%)
+              {answeredQuestions}/{totalQuestions}
             </span>
           </Box>
           <Box className="flex justify-between items-center text-sm">
