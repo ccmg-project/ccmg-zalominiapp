@@ -109,6 +109,16 @@ const ExamsPage = () => {
         {localExam && localExam.category === activeTab ? (
           <ResumeExamCard
             examName={localExam.name}
+            startedAt={localExam.startedAt}
+            timeLeft={localExam.timeLeft}
+            totalQuestions={localExam.questions?.length || 0}
+            answeredQuestions={
+              localExam.userAnswers
+                ? localExam.userAnswers.filter(
+                    (ans: any) => ans.chosenOption && ans.chosenOption !== "",
+                  ).length
+                : 0
+            }
             onContinue={() =>
               navigate("/exams/custom/quiz", {
                 state: { category: activeTab },
