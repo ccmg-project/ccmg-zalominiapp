@@ -336,10 +336,11 @@ export const examApi = {
   },
 
   // Hủy đề thi tự luyện đang thực hiện dở của người dùng hiện tại
-  deleteCustomExam: async (): Promise<any> => {
+  deleteCustomExam: async (category?: string): Promise<any> => {
     const responseData = await apiRequest<any>({
       url: API_ENDPOINTS.CUSTOM_EXAMS.BASE,
       method: "DELETE",
+      params: category ? { category } : undefined,
     });
     return responseData?.data;
   },

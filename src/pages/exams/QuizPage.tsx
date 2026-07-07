@@ -16,7 +16,7 @@ import { t } from "@/i18n";
 import { useAuth } from "@/contexts";
 import { useAudioMode } from "@/hooks/useAudioMode";
 import { useSwiperNavigation } from "@/hooks/useSwiperNavigation";
-import { storage } from "@/utils/storage";
+import { storage, STORAGE_KEYS } from "@/utils/storage";
 
 /**
  * QuizPage Component
@@ -29,6 +29,9 @@ const QuizPage: React.FC = () => {
   const courseId = location.state?.courseId || "";
 
   const isResume = location.state?.isResume || false;
+  // Lấy category từ state hoặc từ search params của URL để tránh mất dữ liệu khi F5 trang
+  const queryParams = new URLSearchParams(location.search);
+  const category = location.state?.category || queryParams.get("category") || undefined;
   const { user } = useAuth();
   const { isMuted, toggleMute } = useAudioMode();
   const [showLoadingOverlay, setShowLoadingOverlay] = useState(false);
@@ -46,7 +49,7 @@ const QuizPage: React.FC = () => {
     submitQuiz,
     progress,
     saveSession,
-  } = useQuiz(examId || "", courseId, isResume);
+  } = useQuiz(examId || "", courseId, isResume, category);
 
   const {
     currentIndex: currentQuestionIndex,
@@ -61,10 +64,19 @@ const QuizPage: React.FC = () => {
   } = useSwiperNavigation(questions ? questions.length : 0, undefined, () => {
     if (isResume) {
       try {
-        const STORAGE_KEY = `exam_session_${user?.id || "guest"}_${examId}`;
-        const sessionData = storage.getItem<any>(STORAGE_KEY);
-        if (sessionData) {
-          return sessionData.lastQuestionIndex ?? 0;
+        if (examId === "custom") {
+          const activeCategory = category || "CO_SO";
+          const storageKey = `${STORAGE_KEYS.CURRENT_CUSTOM_EXAM}_${activeCategory}`;
+          const sessionData = storage.getItem<any>(storageKey);
+          if (sessionData) {
+            return sessionData.lastQuestionIndex ?? 0;
+          }
+        } else {
+          const STORAGE_KEY = `exam_session_${user?.id || "guest"}_${examId}`;
+          const sessionData = storage.getItem<any>(STORAGE_KEY);
+          if (sessionData) {
+            return sessionData.lastQuestionIndex ?? 0;
+          }
         }
       } catch (e) {
         console.error("Failed to read lastIndex synchronously:", e);
@@ -218,7 +230,7 @@ const QuizPage: React.FC = () => {
       });
     }
   };
-
+ 
   // Hiển thị modal thông báo hết giờ khi timeLeft về 0
   useEffect(() => {
     if (timeLeft === 0 && !isFinished && !isLoading && exam) {

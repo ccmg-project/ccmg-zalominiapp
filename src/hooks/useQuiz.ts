@@ -15,6 +15,7 @@ export const useQuiz = (
   examId: string,
   courseId: string = "course1",
   isResume: boolean = false,
+  customCategory?: string,
 ) => {
   const { user } = useAuth();
   const [, setCompletedIds] = useAtom(completedExamIdsAtom);
@@ -54,13 +55,16 @@ export const useQuiz = (
         }));
         setTimeout(() => {
           try {
-            const localData = storage.getItem<any>(
-              STORAGE_KEYS.CURRENT_CUSTOM_EXAM,
-            );
+            const category = exam.category || customCategory || "CO_SO";
+            const storageKey = `${STORAGE_KEYS.CURRENT_CUSTOM_EXAM}_${category}`;
+            const localData = storage.getItem<any>(storageKey);
             if (localData) {
               localData.userAnswers = userAnswersList;
               localData.timeLeft = currentTime;
-              storage.setItem(STORAGE_KEYS.CURRENT_CUSTOM_EXAM, localData);
+              if (lastQuestionIndex !== undefined) {
+                localData.lastQuestionIndex = lastQuestionIndex;
+              }
+              storage.setItem(storageKey, localData);
             }
           } catch (e) {
             console.error("Failed to save custom quiz session:", e);
@@ -104,6 +108,7 @@ export const useQuiz = (
       questions,
       hasSavedSession,
       isResumed,
+      customCategory,
     ],
   );
 
@@ -192,9 +197,35 @@ export const useQuiz = (
         console.log("📚 Loading exam:", examId, "from course:", courseId);
 
         if (examId === "custom") {
-          const parsed = storage.getItem<any>(STORAGE_KEYS.CURRENT_CUSTOM_EXAM);
+          let parsed = null;
+          console.log("customCategory", customCategory);
+
+          let activeCategory = customCategory;
+          if (activeCategory) {
+            parsed = storage.getItem<any>(
+              `${STORAGE_KEYS.CURRENT_CUSTOM_EXAM}_${activeCategory}`,
+            );
+          } else {
+            // Thử tự động phát hiện đề thi đang làm dở từ các khóa hiện có
+            parsed = storage.getItem<any>(
+              `${STORAGE_KEYS.CURRENT_CUSTOM_EXAM}_CO_SO`,
+            );
+            if (parsed) {
+              activeCategory = "CO_SO";
+            } else {
+              parsed = storage.getItem<any>(
+                `${STORAGE_KEYS.CURRENT_CUSTOM_EXAM}_CHUYEN_MON`,
+              );
+              if (parsed) {
+                activeCategory = "CHUYEN_MON";
+              }
+            }
+          }
+
           if (!parsed || !Array.isArray(parsed.questions)) {
-            storage.removeItem(STORAGE_KEYS.CURRENT_CUSTOM_EXAM);
+            if (activeCategory) {
+              storage.removeItem(`${STORAGE_KEYS.CURRENT_CUSTOM_EXAM}_${activeCategory}`);
+            }
             setError(
               "Không tìm thấy đề thi tự luyện hợp lệ hoặc dữ liệu lưu trữ bị lỗi.",
             );
@@ -211,6 +242,7 @@ export const useQuiz = (
             courseId: "custom-exam",
             questions: questionsRecord,
             durationSeconds: 120 * 60, // 120 phút đổi thành giây
+            category: activeCategory || parsed.category || "CO_SO",
           };
           setExam(customExamData);
           setQuestions(parsed.questions);
@@ -246,7 +278,7 @@ export const useQuiz = (
     };
 
     loadExam();
-  }, [examId, courseId, STORAGE_KEY, isResume]);
+  }, [examId, courseId, STORAGE_KEY, isResume, customCategory]);
 
   /**
    * Chọn một đáp án cho câu hỏi
@@ -302,17 +334,17 @@ export const useQuiz = (
 
       let result;
       if (examId === "custom") {
-        const parsed = storage.getItem<any>(
-          STORAGE_KEYS.CURRENT_CUSTOM_EXAM,
-        ) || { category: "CO_SO" };
+        const category = exam.category || customCategory || "CO_SO";
+        const storageKey = `${STORAGE_KEYS.CURRENT_CUSTOM_EXAM}_${category}`;
+        const parsed = storage.getItem<any>(storageKey) || { category };
         result = await examApi.submitCustomExam({
-          category: parsed.category,
+          category: parsed.category || category,
           timeTakenSeconds,
           questionOrder,
           userAnswers,
           startedAt: startTime?.toISOString() || new Date().toISOString(),
         });
-        storage.removeItem(STORAGE_KEYS.CURRENT_CUSTOM_EXAM);
+        storage.removeItem(storageKey);
       } else {
         result = await examApi.submit(
           {
