@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useHybridMarquee } from "@/hooks/useHybridMarquee";
 import { Box, Text } from "zmp-ui";
 import { Announcement } from "@/types/Announcement";
@@ -8,17 +8,20 @@ import { RiNotification3Fill } from "@remixicon/react";
 import { copyToClipboard } from "@/utils";
 import DonationModal from "./DonationModal";
 
+import { useZaloOA } from "@/hooks/useZaloOA";
+
 interface AnnouncementBarProps {
   data: Announcement[];
 }
 
 const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
   const [modalVisible, setModalVisible] = useState(false);
+  const { handleChatOA } = useZaloOA();
 
   if (data.length === 0 && !t("home.donate.announcement")) return null;
 
   // Cấu hình donation mặc định
-  const donationAnnouncement = React.useMemo<Announcement>(
+  const donationAnnouncement = useMemo<Announcement>(
     () => ({
       id: "donation-slide",
       title: t("home.donate.announcement"),
@@ -33,22 +36,39 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
     [],
   );
 
-  // Tạo mảng xen kẽ tin tức và donation
-  const baseData = React.useMemo<Announcement[]>(() => {
+  // Cấu hình thông báo liên hệ quảng cáo
+  const contactAnnouncement = useMemo<Announcement>(
+    () => ({
+      id: "contact-slide",
+      title: t("home.contact.announcement"),
+      actionText: t("home.contact.action"),
+      isActive: true,
+      priority: 998,
+      targetUrl: "internal://contact-oa",
+      type: "news",
+      startDate: new Date(),
+      endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    }),
+    [],
+  );
+
+  // Đặt tin nhắn quyên góp và liên hệ quảng cáo ở đầu danh sách thông báo để tránh lặp lại nhiều lần
+  const baseData = useMemo<Announcement[]>(() => {
     const base: Announcement[] = [];
-    if (data.length > 0) {
-      data.forEach((item, index) => {
-        base.push({ ...donationAnnouncement, id: `donation-slide-${index}` });
-        base.push(item);
-      });
-    } else {
+    if (donationAnnouncement.title) {
       base.push(donationAnnouncement);
     }
+    if (contactAnnouncement.title) {
+      base.push(contactAnnouncement);
+    }
+    if (data.length > 0) {
+      base.push(...data);
+    }
     return base;
-  }, [data, donationAnnouncement]);
+  }, [data, donationAnnouncement, contactAnnouncement]);
 
   // Đảm bảo độ rộng dải chữ tràn màn hình cho vòng lặp
-  const slides = React.useMemo(() => {
+  const slides = useMemo(() => {
     const multiplyCount = Math.max(1, Math.ceil(12 / baseData.length));
     return Array(multiplyCount).fill(baseData).flat();
   }, [baseData]);
@@ -66,6 +86,11 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
   const handleAction = (item: Announcement) => {
     if (item.targetUrl === "internal://donate") {
       setModalVisible(true);
+      return;
+    }
+
+    if (item.targetUrl === "internal://contact-oa") {
+      handleChatOA("Tôi muốn liên hệ quảng cáo");
       return;
     }
 

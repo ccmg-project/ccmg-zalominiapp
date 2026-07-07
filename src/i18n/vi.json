@@ -83,6 +83,10 @@
     "examSchedule": {
       "announcement": "Thông báo: Lịch thi của sở (20/3)",
       "action": "Xem chi tiết"
+    },
+    "contact": {
+      "announcement": "📞 Liên hệ quảng cáo: 0947.820.427",
+      "action": "Liên hệ ngay"
     }
   },
   "auth": {

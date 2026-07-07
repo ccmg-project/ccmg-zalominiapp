@@ -4,6 +4,7 @@ import { useSetAtom } from "jotai";
 import { openShareSheet, openPostFeed } from "zmp-sdk";
 import { t } from "@/i18n";
 import { userAtom } from "@/state/userState";
+import { openPhone } from "zmp-sdk/apis";
 
 export const useZaloOA = () => {
   const { openSnackbar } = useSnackbar();
@@ -71,13 +72,19 @@ export const useZaloOA = () => {
   };
 
   // share to feed
-  const handleShareToFeed = async (examName: string, score: string, thumb?: string) => {
+  const handleShareToFeed = async (
+    examName: string,
+    score: string,
+    thumb?: string,
+  ) => {
     try {
       // Use image type exclusively as requested for maximum visibility on wall
       await openPostFeed({
         type: "image",
         data: {
-          imageUrl: thumb || "https://res.cloudinary.com/djmeybzjk/image/upload/v1773824192/hero-background_ctgxi7.jpg",
+          imageUrl:
+            thumb ||
+            "https://res.cloudinary.com/djmeybzjk/image/upload/v1773824192/hero-background_ctgxi7.jpg",
         },
       });
     } catch (error) {
@@ -85,6 +92,21 @@ export const useZaloOA = () => {
     }
   };
 
+  // call phone
+  const handleCallPhone = async (phoneNumber: string) => {
+    try {
+      await openPhone({ phoneNumber: phoneNumber });
+    } catch (error) {
+      console.error("Lỗi gọi điện thoại:", error);
+      openSnackbar({
+        icon: true,
+        text: t("invite_friend.call_phone_error"),
+        type: "error",
+        duration: 3000,
+      });
+    }
+  };
+  
   return {
     handleChatOA,
     handleFollowOA,
