@@ -120,8 +120,8 @@ const ExamsPage = () => {
                 : 0
             }
             onContinue={() =>
-              navigate("/exams/custom/quiz", {
-                state: { category: activeTab },
+              navigate(`/exams/custom/quiz?category=${activeTab}`, {
+                state: { category: activeTab, isResume: true },
               })
             }
             onDelete={handleDeleteExam}

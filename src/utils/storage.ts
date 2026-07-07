@@ -55,9 +55,9 @@ export const storage = {
   setItem: (key: string, value: any) => {
     if (value === undefined || value === null) return;
     const stringValue = JSON.stringify(value);
-    // Không mã hóa cache từ điển và đề thi tự luyện vì dung lượng lớn và chứa ký tự Unicode tiếng Việt
-    const noEncryptKeys = ["ccmg_dictionary_cache", "ccmg_current_custom_exam"];
-    const finalValue = noEncryptKeys.includes(key) ? stringValue : encrypt(stringValue);
+    // Không mã hóa cache từ điển và các đề thi tự luyện (do dung lượng lớn và chứa ký tự Unicode tiếng Việt)
+    const isNoEncrypt = key === "ccmg_dictionary_cache" || key.startsWith("ccmg_current_custom_exam");
+    const finalValue = isNoEncrypt ? stringValue : encrypt(stringValue);
     nativeStorage.setItem(key, finalValue);
   },
 
@@ -66,8 +66,8 @@ export const storage = {
     if (!value) return null;
 
     // Không giải mã nếu là cache từ điển hoặc đề thi tự luyện
-    const noEncryptKeys = ["ccmg_dictionary_cache", "ccmg_current_custom_exam"];
-    if (noEncryptKeys.includes(key)) {
+    const isNoEncrypt = key === "ccmg_dictionary_cache" || key.startsWith("ccmg_current_custom_exam");
+    if (isNoEncrypt) {
       try {
         return JSON.parse(value) as T;
       } catch (e) {

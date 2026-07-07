@@ -19,9 +19,11 @@ export interface ILocalCustomExam {
   startedAt: string;
   userAnswers: any[];
   timeLeft?: number;
+  lastQuestionIndex?: number;
 }
 
-const CURRENT_CUSTOM_EXAM_KEY = `${STORAGE_KEYS.CURRENT_CUSTOM_EXAM}`;
+const CURRENT_CUSTOM_EXAM_KEY = (category: string) =>
+  `${STORAGE_KEYS.CURRENT_CUSTOM_EXAM}_${category}`;
 const COUNT_CUSTOM_EXAMS_KEY = (category: string) =>
   `${STORAGE_KEYS.CUSTOM_EXAMS_COUNT_PREFIX}${category}`;
 
@@ -44,8 +46,23 @@ export const useCustomExam = () => {
 
   const [examPageState, setExamPageState] = useAtom(examPageStateAtom);
   const activeTab = examPageState.activeTab;
-  const setActiveTab = (tab: ExamCategory) =>
+
+  // Cập nhật tab chuyên đề hoạt động và nạp ngay dữ liệu đề thi tự luyện tương ứng để tránh lệch pha render
+  const setActiveTab = (tab: ExamCategory) => {
     setExamPageState((prev) => ({ ...prev, activeTab: tab }));
+    try {
+      const key = CURRENT_CUSTOM_EXAM_KEY(tab);
+      const localData = storage.getItem<ILocalCustomExam>(key);
+      if (localData && localData.questions && Array.isArray(localData.questions)) {
+        setLocalExam(localData);
+      } else {
+        setLocalExam(null);
+      }
+    } catch (err) {
+      console.error("Lỗi khi chuyển tab và đọc dữ liệu đề thi:", err);
+      setLocalExam(null);
+    }
+  };
 
   const [conflictModalVisible, setConflictModalVisible] = useState(false);
 
@@ -59,30 +76,27 @@ export const useCustomExam = () => {
     isFullyLinked,
   } = useZaloGatekeeper();
 
-  // Đọc thông tin đề thi tự luyện đang làm dở từ bộ nhớ lưu trữ khi khởi tạo màn hình
+  // Đọc thông tin đề thi tự luyện của tab mặc định từ bộ nhớ khi khởi tạo trang
   useEffect(() => {
-    const initData = async () => {
-      try {
-        setIsLoading(true);
-        const localData = storage.getItem<ILocalCustomExam>(
-          CURRENT_CUSTOM_EXAM_KEY,
-        );
+    try {
+      const key = CURRENT_CUSTOM_EXAM_KEY(activeTab);
+      const localData = storage.getItem<ILocalCustomExam>(key);
 
-        if (localData) {
-          if (localData.questions && Array.isArray(localData.questions)) {
-            setLocalExam(localData);
-          } else {
-            storage.removeItem(CURRENT_CUSTOM_EXAM_KEY);
-          }
+      if (localData) {
+        if (localData.questions && Array.isArray(localData.questions)) {
+          setLocalExam(localData);
+        } else {
+          storage.removeItem(key);
+          setLocalExam(null);
         }
-      } catch (err: any) {
-        setError(err.message || t("exams.fetchError"));
-      } finally {
-        setIsLoading(false);
+      } else {
+        setLocalExam(null);
       }
-    };
-
-    initData();
+    } catch (err: any) {
+      setError(err.message || t("exams.fetchError"));
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
   // Tự động cập nhật tên đề thi gợi ý mặc định mỗi khi người dùng chuyển đổi tab chuyên đề hoặc dữ liệu tải xong
@@ -116,14 +130,14 @@ export const useCustomExam = () => {
         startedAt: new Date().toISOString(),
         userAnswers: [],
       };
-      storage.setItem(CURRENT_CUSTOM_EXAM_KEY, localData);
+      storage.setItem(CURRENT_CUSTOM_EXAM_KEY(category), localData);
       setLocalExam(localData);
 
       const countKey = COUNT_CUSTOM_EXAMS_KEY(category);
       const currentCount = storage.getItem<number>(countKey) || 0;
       storage.setItem(countKey, currentCount + 1);
 
-      navigate("/exams/custom/quiz", { state: { category } });
+      navigate(`/exams/custom/quiz?category=${category}`, { state: { category } });
     } catch (err: any) {
       const errMsg = err.response?.data?.message || err.message || "";
       if (errMsg.includes("Ban da co de thi tuy chinh")) {
@@ -175,12 +189,12 @@ export const useCustomExam = () => {
     try {
       setIsDeleting(true);
       try {
-        await examApi.deleteCustomExam();
+        await examApi.deleteCustomExam(activeTab);
       } catch (apiErr) {
         // Bỏ qua lỗi gọi API xóa trên máy chủ để luôn dọn dẹp bộ nhớ đệm cục bộ
         console.error("Lỗi khi gọi API xóa đề thi:", apiErr);
       }
-      storage.removeItem(CURRENT_CUSTOM_EXAM_KEY);
+      storage.removeItem(CURRENT_CUSTOM_EXAM_KEY(activeTab));
       setLocalExam(null);
       setConflictModalVisible(false);
     } catch (err: any) {
@@ -197,12 +211,12 @@ export const useCustomExam = () => {
       setActionMessage(t("exams.actionMsg_deleteOld"));
       setIsActionLoading(true);
       try {
-        await examApi.deleteCustomExam();
+        await examApi.deleteCustomExam(activeTab);
       } catch (deleteErr) {
         // Bỏ qua lỗi gọi API xóa cũ nếu đề không tồn tại trên máy chủ
         console.error("Lỗi khi xóa đề thi cũ:", deleteErr);
       }
-      storage.removeItem(CURRENT_CUSTOM_EXAM_KEY);
+      storage.removeItem(CURRENT_CUSTOM_EXAM_KEY(activeTab));
       setLocalExam(null);
 
       await handleCreateExam(activeTab, customExamName.trim());
@@ -214,7 +228,7 @@ export const useCustomExam = () => {
 
   // Xóa bộ nhớ lưu trữ tạm thời của đề thi tự luyện trên thiết bị để khắc phục lỗi đồng bộ
   const handleClearCache = () => {
-    storage.removeItem(CURRENT_CUSTOM_EXAM_KEY);
+    storage.removeItem(CURRENT_CUSTOM_EXAM_KEY(activeTab));
     setLocalExam(null);
     setError(null);
   };
