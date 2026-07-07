@@ -18,6 +18,7 @@ export interface ILocalCustomExam {
   questionOrder: string[];
   startedAt: string;
   userAnswers: any[];
+  timeLeft?: number;
 }
 
 const CURRENT_CUSTOM_EXAM_KEY = `${STORAGE_KEYS.CURRENT_CUSTOM_EXAM}`;

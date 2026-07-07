@@ -226,7 +226,11 @@ const QuizPage: React.FC = () => {
     }
   }, [timeLeft, isFinished, isLoading, exam]);
 
-  const handleExit = () => navigate(-1);
+  // Lưu lại timeLeft hiện tại vào storage trước khi thoát để đảm bảo ResumeExamCard hiển thị đúng
+  const handleExit = () => {
+    saveSession(answers, timeLeft, currentQuestionIndex, []);
+    navigate(-1);
+  };
 
   // Format thời gian
   const minutes = Math.floor(timeLeft / 60);
