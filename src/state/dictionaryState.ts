@@ -1,7 +1,12 @@
 import { atom } from "jotai";
-import type { DictSelection } from "@/components/common/modals/DictionaryModal";
 import { IDictionaryTerm } from "@/api/dictionaryApi";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
+
+// Định nghĩa giao diện cho thông tin thuật ngữ được chọn
+export interface DictSelection {
+  term: string;
+  definition: string;
+}
 
 // Kiểu dữ liệu bộ đệm từ điển
 interface DictionaryCache {

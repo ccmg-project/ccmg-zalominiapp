@@ -19,7 +19,6 @@ export * from "./ui/AdBanner";
 export { default as PhoneRequestModal } from "./modals/PhoneRequestModal";
 export { default as PhoneRequestModal2 } from "./modals/PhoneRequestModal2";
 export { default as ZaloLinkModal } from "./modals/ZaloLinkModal";
-export { default as DictionaryModal } from "./modals/DictionaryModal";
 export { default as CustomModal } from "./modals/Modal";
 export * from "./modals/useDevModal";
 
