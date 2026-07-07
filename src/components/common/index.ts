@@ -9,7 +9,6 @@ export { default as ZaloLinkModal } from "./modals/ZaloLinkModal";
 export { default as FilterSection } from "./ui/FilterSection";
 export { default as Loading } from "./ui/Loading";
 export { default as TabBar } from "./ui/TabBar";
-export { default as DictionaryModal } from "./modals/DictionaryModal";
 export { default as QuestionCard } from "./quiz/QuestionCard";
 export { default as AnswerOptions } from "./quiz/AnswerOptions";
 export { default as Explanation } from "./quiz/Exaplanation";
