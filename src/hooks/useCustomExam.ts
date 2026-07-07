@@ -133,9 +133,12 @@ export const useCustomExam = () => {
       storage.setItem(CURRENT_CUSTOM_EXAM_KEY(category), localData);
       setLocalExam(localData);
 
-      const countKey = COUNT_CUSTOM_EXAMS_KEY(category);
-      const currentCount = storage.getItem<number>(countKey) || 0;
-      storage.setItem(countKey, currentCount + 1);
+      // Chỉ tăng số thứ tự gợi ý nếu tên đề thi không trống
+      if (name && name.trim() !== "") {
+        const countKey = COUNT_CUSTOM_EXAMS_KEY(category);
+        const currentCount = storage.getItem<number>(countKey) || 0;
+        storage.setItem(countKey, currentCount + 1);
+      }
 
       navigate(`/exams/custom/quiz?category=${category}`, { state: { category } });
     } catch (err: any) {
