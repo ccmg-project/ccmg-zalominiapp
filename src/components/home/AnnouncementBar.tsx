@@ -36,36 +36,17 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ data = [] }) => {
     [],
   );
 
-  // Cấu hình thông báo liên hệ quảng cáo
-  const contactAnnouncement = useMemo<Announcement>(
-    () => ({
-      id: "contact-slide",
-      title: t("home.contact.announcement"),
-      actionText: t("home.contact.action"),
-      isActive: true,
-      priority: 998,
-      targetUrl: "internal://contact-oa",
-      type: "news",
-      startDate: new Date(),
-      endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-    }),
-    [],
-  );
-
   // Đặt tin nhắn quyên góp và liên hệ quảng cáo ở đầu danh sách thông báo để tránh lặp lại nhiều lần
   const baseData = useMemo<Announcement[]>(() => {
     const base: Announcement[] = [];
     if (donationAnnouncement.title) {
       base.push(donationAnnouncement);
     }
-    if (contactAnnouncement.title) {
-      base.push(contactAnnouncement);
-    }
     if (data.length > 0) {
       base.push(...data);
     }
     return base;
-  }, [data, donationAnnouncement, contactAnnouncement]);
+  }, [data, donationAnnouncement]);
 
   // Đảm bảo độ rộng dải chữ tràn màn hình cho vòng lặp
   const slides = useMemo(() => {
