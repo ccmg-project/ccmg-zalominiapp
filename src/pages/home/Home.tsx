@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Page, Box } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { NavigationDrawer } from "@/components/drawer";
@@ -41,18 +41,29 @@ const HomePage = () => {
     tier: "",
   });
 
-  // So sánh cấp bậc lưu trong máy với cấp bậc mới nhận từ máy chủ để hiển thị thông báo thăng cấp nếu có thay đổi
+  // Cờ theo dõi: chỉ kích hoạt kiểm tra thăng cấp sau khi sự kiện userPointsUpdated được gửi ít nhất 1 lần
+  const isPointsUpdatedRef = useRef(false);
+
+  // Lắng nghe sự kiện cập nhật điểm để đánh dấu sẵn sàng kiểm tra thăng cấp
   useEffect(() => {
-    if (myRank && myRank.tier) {
-      const oldTier = storage.getItem<string>(STORAGE_KEYS.LAST_KNOWN_TIER);
-      if (oldTier && oldTier !== myRank.tier) {
-        setLevelUpInfo({
-          visible: true,
-          tier: myRank.tier,
-        });
-      }
-      storage.setItem(STORAGE_KEYS.LAST_KNOWN_TIER, myRank.tier);
+    const handlePointsUpdated = () => {
+      isPointsUpdatedRef.current = true;
+    };
+    window.addEventListener("userPointsUpdated", handlePointsUpdated);
+    return () => window.removeEventListener("userPointsUpdated", handlePointsUpdated);
+  }, []);
+
+  // So sánh cấp bậc để hiển thị modal thăng cấp, chỉ chạy sau khi điểm đã được cập nhật qua login
+  useEffect(() => {
+    if (!myRank || !myRank.tier) return;
+
+    const oldTier = storage.getItem<string>(STORAGE_KEYS.LAST_KNOWN_TIER);
+
+    if (isPointsUpdatedRef.current && oldTier && oldTier !== myRank.tier) {
+      setLevelUpInfo({ visible: true, tier: myRank.tier });
     }
+
+    storage.setItem(STORAGE_KEYS.LAST_KNOWN_TIER, myRank.tier);
   }, [myRank]);
 
   // Tải động danh sách banner từ MongoDB

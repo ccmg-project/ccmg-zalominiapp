@@ -55,8 +55,11 @@ export const storage = {
   setItem: (key: string, value: any) => {
     if (value === undefined || value === null) return;
     const stringValue = JSON.stringify(value);
-    // Không mã hóa cache từ điển và các đề thi tự luyện (do dung lượng lớn và chứa ký tự Unicode tiếng Việt)
-    const isNoEncrypt = key === "ccmg_dictionary_cache" || key.startsWith("ccmg_current_custom_exam");
+    // Không mã hóa cache từ điển, đề thi tự luyện và mốc cấp bậc gần nhất (chứa ký tự Unicode tiếng Việt)
+    const isNoEncrypt =
+      key === "ccmg_dictionary_cache" ||
+      key === "ccmg_last_known_tier" ||
+      key.startsWith("ccmg_current_custom_exam");
     const finalValue = isNoEncrypt ? stringValue : encrypt(stringValue);
     nativeStorage.setItem(key, finalValue);
   },
@@ -65,12 +68,17 @@ export const storage = {
     const value = nativeStorage.getItem(key);
     if (!value) return null;
 
-    // Không giải mã nếu là cache từ điển hoặc đề thi tự luyện
-    const isNoEncrypt = key === "ccmg_dictionary_cache" || key.startsWith("ccmg_current_custom_exam");
+    // Không giải mã nếu là cache từ điển, đề thi tự luyện hoặc mốc cấp bậc gần nhất
+    const isNoEncrypt =
+      key === "ccmg_dictionary_cache" ||
+      key === "ccmg_last_known_tier" ||
+      key.startsWith("ccmg_current_custom_exam");
     if (isNoEncrypt) {
       try {
         return JSON.parse(value) as T;
       } catch (e) {
+        // Trả về null đối với cấp bậc cũ đã bị mã hóa lỗi trước đó để hệ thống thiết lập lại mốc cơ sở
+        if (key === "ccmg_last_known_tier") return null;
         return value as unknown as T;
       }
     }

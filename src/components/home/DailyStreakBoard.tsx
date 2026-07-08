@@ -33,14 +33,15 @@ const StreakDayCard: React.FC<StreakDayCardProps> = ({
   currentStreak,
   isTodayDone,
 }) => {
-  const isCompleted = day < currentStreak || (day === currentStreak && isTodayDone);
+  const isCompleted =
+    day < currentStreak || (day === currentStreak && isTodayDone);
   const isCurrent = day === currentStreak && !isTodayDone;
   const isMilestone = day === 3 || day === 7 || day === 15 || day === 30;
   const rewardPoints = getDayReward(day);
 
   return (
     <Box
-      className={`flex-1 flex flex-col items-center py-2 px-1 rounded-xl border transition-all duration-300 ${
+      className={`flex-1 flex-shrink-0 min-w-[50px] flex flex-col items-center py-2 px-1 rounded-xl border transition-all duration-300 ${
         isCompleted
           ? "bg-orange-50/20 border-orange-100/50 text-orange-600"
           : isCurrent
@@ -51,7 +52,11 @@ const StreakDayCard: React.FC<StreakDayCardProps> = ({
       {/* Tiêu đề ngày học */}
       <Text
         className={`text-[9px] font-bold uppercase tracking-wider mb-1.5 ${
-          isCurrent ? "text-amber-650 font-extrabold" : isCompleted ? "text-orange-500" : "text-slate-400"
+          isCurrent
+            ? "text-amber-650 font-extrabold"
+            : isCompleted
+              ? "text-orange-500"
+              : "text-slate-400"
         }`}
       >
         N.{day}
@@ -69,11 +74,16 @@ const StreakDayCard: React.FC<StreakDayCardProps> = ({
           }`}
         >
           {isCompleted ? (
-            <RiFireFill size={16} className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.1)]" />
+            <RiFireFill
+              size={16}
+              className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.1)]"
+            />
           ) : isMilestone ? (
             <RiGift2Fill
               size={16}
-              className={isCurrent ? "text-amber-500 animate-bounce" : "text-slate-400"}
+              className={
+                isCurrent ? "text-amber-500 animate-bounce" : "text-slate-400"
+              }
             />
           ) : (
             <RiFireFill
@@ -129,7 +139,7 @@ const MilestoneNode: React.FC<MilestoneNodeProps> = ({
       >
         {isMilestoneReached ? "✓" : milestone}
       </Box>
-      
+
       {/* Số điểm thưởng của mốc */}
       <Text
         className={`text-[9px] font-black mt-1.5 leading-none ${
@@ -206,15 +216,10 @@ export const DailyStreakBoard: React.FC = () => {
             Chuyên Cần Mỗi Ngày
           </Text>
         </Box>
-        <Box className="bg-orange-50 px-2 py-0.5 rounded-full border border-orange-100 flex items-center gap-0.5">
-          <Text className="text-[10px] font-black text-orange-600">
-            CHUỖI: {currentStreak} NGÀY
-          </Text>
-        </Box>
       </Box>
 
       {/* Lưới hiển thị 7 ngày chuyên cần của chu kỳ */}
-      <Box className="flex justify-between gap-1.5">
+      <Box className="flex justify-between gap-1.5 overflow-x-auto pb-1 scrollbar-none">
         {days.map((day) => (
           <StreakDayCard
             key={day}
@@ -233,11 +238,13 @@ export const DailyStreakBoard: React.FC = () => {
         <Box className="relative flex items-center justify-between px-2.5">
           {/* Đường thanh tiến trình xám làm nền */}
           <Box className="absolute left-5 right-5 top-[14px] h-[3px] -z-10 bg-slate-100 rounded-full" />
-          
+
           {/* Đường thanh tiến trình cam sáng biểu thị tiến độ thực tế */}
-          <Box 
-            className="absolute left-5 top-[14px] h-[3px] -z-10 bg-orange-400 rounded-full transition-all duration-500" 
-            style={{ width: `calc(${getProgressPercent()}% - ${getProgressPercent() > 0 ? 10 : 0}px)` }}
+          <Box
+            className="absolute left-5 top-[14px] h-[3px] -z-10 bg-orange-400 rounded-full transition-all duration-500"
+            style={{
+              width: `calc(${getProgressPercent()}% - ${getProgressPercent() > 0 ? 10 : 0}px)`,
+            }}
           />
 
           {/* Render các mốc */}
@@ -256,7 +263,10 @@ export const DailyStreakBoard: React.FC = () => {
       {streak.longestStreakDays > 0 && (
         <Box className="mt-4 pt-3 border-t border-slate-50 flex items-center justify-center">
           <Text className="text-[10px] text-slate-400 font-bold">
-            🏆 Kỷ lục chuỗi tốt nhất: <span className="text-orange-500 font-black">{streak.longestStreakDays} ngày liên tiếp</span>
+            🏆 Kỷ lục chuỗi tốt nhất:{" "}
+            <span className="text-orange-500 font-black">
+              {streak.longestStreakDays} ngày liên tiếp
+            </span>
           </Text>
         </Box>
       )}
