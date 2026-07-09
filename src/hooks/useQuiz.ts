@@ -65,6 +65,7 @@ export const useQuiz = (
                 localData.lastQuestionIndex = lastQuestionIndex;
               }
               storage.setItem(storageKey, localData);
+              window.dispatchEvent(new Event("examSessionUpdated"));
             }
           } catch (e) {
             console.error("Failed to save custom quiz session:", e);
@@ -95,6 +96,7 @@ export const useQuiz = (
       setTimeout(() => {
         try {
           storage.setItem(STORAGE_KEY, sessionData);
+          window.dispatchEvent(new Event("examSessionUpdated"));
         } catch (e) {
           console.error("Failed to save quiz session:", e);
         }
@@ -119,6 +121,7 @@ export const useQuiz = (
     storage.removeItem(STORAGE_KEY);
     setHasSavedSession(false);
     setIsResumed(true); // Allow fresh auto-saving
+    window.dispatchEvent(new Event("examSessionUpdated"));
   }, [STORAGE_KEY]);
 
   const resumeSession = useCallback((): {
@@ -345,6 +348,7 @@ export const useQuiz = (
           startedAt: startTime?.toISOString() || new Date().toISOString(),
         });
         storage.removeItem(storageKey);
+        window.dispatchEvent(new Event("examSessionUpdated"));
       } else {
         result = await examApi.submit(
           {

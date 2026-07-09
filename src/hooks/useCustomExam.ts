@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAtom } from "jotai";
 import { useNavigate } from "react-router-dom";
 import { examApi } from "@/api/examApi";
@@ -76,8 +76,8 @@ export const useCustomExam = () => {
     isFullyLinked,
   } = useZaloGatekeeper();
 
-  // Đọc thông tin đề thi tự luyện của tab mặc định từ bộ nhớ khi khởi tạo trang
-  useEffect(() => {
+  // Đọc thông tin đề thi từ bộ nhớ tạm dựa trên tab hiện tại đang chọn
+  const loadLocalExam = useCallback(() => {
     try {
       const key = CURRENT_CUSTOM_EXAM_KEY(activeTab);
       const localData = storage.getItem<ILocalCustomExam>(key);
@@ -97,7 +97,24 @@ export const useCustomExam = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [activeTab, t]);
+
+  // Đọc thông tin đề thi tự luyện khi khởi tạo trang hoặc khi chuyển tab
+  useEffect(() => {
+    loadLocalExam();
+  }, [loadLocalExam]);
+
+  // Lắng nghe sự kiện lưu/cập nhật phiên thi để đồng bộ dữ liệu thời gian thực
+  useEffect(() => {
+    const handleSessionUpdate = () => {
+      loadLocalExam();
+    };
+
+    window.addEventListener("examSessionUpdated", handleSessionUpdate);
+    return () => {
+      window.removeEventListener("examSessionUpdated", handleSessionUpdate);
+    };
+  }, [loadLocalExam]);
 
   // Tự động cập nhật tên đề thi gợi ý mặc định mỗi khi người dùng chuyển đổi tab chuyên đề hoặc dữ liệu tải xong
   useEffect(() => {
