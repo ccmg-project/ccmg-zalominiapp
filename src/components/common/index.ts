@@ -18,6 +18,8 @@ export { default as DesignedBy } from "./ui/DesignedBy";
 export { default as ZoomableImage } from "./ui/ZoomableImage";
 export { default as SmoothImageViewer } from "./ui/SmoothImageViewer";
 export { default as CustomButton } from "./ui/CustomButton";
+export { default as DictionaryModal } from "./modals/DictionaryModal";
+
 // --- EXPORT NAMED & WILD-CARD ---
 export { ChatbotToggle } from "./chatbot/ChatbotToggle";
 export { ChatMessageItem } from "./chatbot/ChatMessageItem";
