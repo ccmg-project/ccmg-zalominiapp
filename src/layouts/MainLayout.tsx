@@ -8,6 +8,7 @@ import {
   ScrollTopFAB,
   ChatbotToggle,
   ChatbotPanel,
+  DictionaryModal,
 } from "@/components/common";
 import { shouldShowBottomNav } from "@/constants/navConfig";
 import { AuthProvider } from "@/contexts";
@@ -179,7 +180,8 @@ const AppContent = () => {
       <ScrollTopFAB />
       <ChatbotToggle />
       <ChatbotPanel />
-
+      <DictionaryModal />
+      
       {/* Socket notification listener - DISABLED */}
       {/* {zaloUser && <SocketListener userId={zaloUser.id} />} */}
     </>
