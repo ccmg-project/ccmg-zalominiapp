@@ -1,12 +1,7 @@
 import { atom } from "jotai";
 import { IDictionaryTerm } from "@/api/dictionaryApi";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
-
-// Định nghĩa giao diện cho thông tin thuật ngữ được chọn
-export interface DictSelection {
-  term: string;
-  definition: string;
-}
+import type { DictSelection } from "@/components/common/modals/DictionaryModal";
 
 // Kiểu dữ liệu bộ đệm từ điển
 interface DictionaryCache {
@@ -55,4 +50,6 @@ const getInitialRecentSearches = (): string[] => {
   }
   return [];
 };
-export const dictionaryRecentSearchesAtom = atom<string[]>(getInitialRecentSearches());
+export const dictionaryRecentSearchesAtom = atom<string[]>(
+  getInitialRecentSearches(),
+);

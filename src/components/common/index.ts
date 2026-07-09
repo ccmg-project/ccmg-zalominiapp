@@ -20,6 +20,7 @@ export { default as PhoneRequestModal } from "./modals/PhoneRequestModal";
 export { default as PhoneRequestModal2 } from "./modals/PhoneRequestModal2";
 export { default as ZaloLinkModal } from "./modals/ZaloLinkModal";
 export { default as CustomModal } from "./modals/Modal";
+export { default as DictionaryModal } from "./modals/DictionaryModal";
 export * from "./modals/useDevModal";
 
 // --- QUIZ & PRACTICE ---
@@ -31,7 +32,8 @@ export { QuestionReviewSheet } from "./quiz/QuestionReviewSheet";
 export { NavigateActions } from "./quiz/NavigateActions";
 export { QuizQuestionSlide } from "./quiz/QuizQuestionSlide";
 
-// --- CHATBOT ---
+
+// --- EXPORT NAMED & WILD-CARD ---
 export { ChatbotToggle } from "./chatbot/ChatbotToggle";
 export { ChatMessageItem } from "./chatbot/ChatMessageItem";
 export { ChatbotPanel } from "./chatbot/ChatbotPanel";
