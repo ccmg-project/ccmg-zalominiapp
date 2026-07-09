@@ -4,6 +4,10 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import { useImageViewer } from "@/hooks/useImageViewer";
 import { SmoothImageViewer } from "@/components/common";
+import { useNavigate } from "react-router-dom";
+import { LeaderboardItem } from "@/api/rankingApi";
+import { LeaderboardSlide } from "@/components/home";
+import { useLeaderboard } from "@/hooks/useLeaderboard";
 import "swiper/css";
 import "swiper/css/pagination";
 
@@ -19,28 +23,33 @@ export interface Banner {
 
 interface BannerSectionProps {
   data: Banner[];
+  topRankings?: LeaderboardItem[];
   loading?: boolean; // Thêm cờ quản lý trạng thái đang tải
   onActionClick?: (banner: Banner) => void;
 }
-
 /**
  * Component hiển thị danh sách banner/poster ở trang chủ
  * Sử dụng SmoothImageViewer cao cấp cho trải nghiệm zoom tối đa.
  */
 const BannerSection: React.FC<BannerSectionProps> = ({
   data = [],
+  topRankings,
   loading = false,
   onActionClick,
 }) => {
+  const navigate = useNavigate();
+
   const [loadedImages, setLoadedImages] = useState<
     Record<string | number, boolean>
   >({});
   const { openViewer, viewerProps } = useImageViewer();
 
+  // Ghi nhận sự kiện khi ảnh banner tải xong
   const handleImageLoad = (id: string) => {
     setLoadedImages((prev) => ({ ...prev, [id]: true }));
   };
 
+  // Click vào banner tĩnh để xem ảnh phóng to hoặc chạy hành động tương ứng
   const handleBannerClick = (index: number, banner: Banner) => {
     if (onActionClick) {
       onActionClick(banner);
@@ -48,14 +57,28 @@ const BannerSection: React.FC<BannerSectionProps> = ({
     openViewer(index);
   };
 
+  const { leaderboard, loading: rankingsLoading } = useLeaderboard();
+
   if (!data || data.length === 0) {
     return null;
   }
+
+  // Sử dụng dữ liệu thực tế được truyền vào hoặc bộ dữ liệu lấy từ hook
+  const rankingsToShow =
+    topRankings && topRankings.length > 0 ? topRankings : leaderboard.slice(0, 5);
 
   const viewerImages = data.map((item) => ({
     src: item.imageUrl,
     alt: item.title || "Banner Image",
   }));
+
+  const hasRankings = true; // Luôn giữ slide bảng xếp hạng để tránh hiển thị slide banner trước khi call API
+  const totalSlides = data.length + 1;
+
+  // Điều hướng người dùng sang trang bảng xếp hạng chi tiết khi click
+  const handleRedirect = () => {
+    navigate("/leaderboard");
+  };
 
   return (
     <Box className="mt-4 mx-4 rounded-[20px] overflow-hidden shadow-lg shadow-gray-200">
@@ -63,14 +86,26 @@ const BannerSection: React.FC<BannerSectionProps> = ({
         modules={[Autoplay, Pagination]}
         spaceBetween={0}
         slidesPerView={1}
-        loop={data.length > 1}
-        autoplay={{
-          delay: 4000,
-          disableOnInteraction: false,
-        }}
+        loop={totalSlides > 1}
+        // autoplay={{
+        //   delay: 5000,
+        //   disableOnInteraction: false,
+        // }}
         pagination={{ clickable: true }}
         className="w-full aspect-video h-auto banner-swiper-container"
       >
+        {/* Slide 1: Bảng Xếp Hạng Top 5 */}
+        {hasRankings && (
+          <SwiperSlide key="leaderboard-ranking-slide">
+            <LeaderboardSlide
+              rankings={rankingsToShow}
+              onRedirect={handleRedirect}
+              loading={rankingsLoading}
+            />
+          </SwiperSlide>
+        )}
+
+        {/* Các Slide Banner Tĩnh thông thường */}
         {data.map((banner, index) => {
           // Phòng thủ an toàn: Nếu banner._id bị trống thì dùng chỉ số index để làm key, tránh trùng 'undefined'
           const itemId = banner._id || String(index);
@@ -89,7 +124,7 @@ const BannerSection: React.FC<BannerSectionProps> = ({
                   src={banner.imageUrl}
                   alt={banner.title || "Banner"}
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 active:scale-95"
-                  loading={index === 0 ? "eager" : "lazy"}
+                  loading={index === 0 && !hasRankings ? "eager" : "lazy"}
                   onLoad={() => handleImageLoad(itemId)}
                 />
               </div>
