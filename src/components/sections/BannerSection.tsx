@@ -87,10 +87,10 @@ const BannerSection: React.FC<BannerSectionProps> = ({
         spaceBetween={0}
         slidesPerView={1}
         loop={totalSlides > 1}
-        // autoplay={{
-        //   delay: 5000,
-        //   disableOnInteraction: false,
-        // }}
+        autoplay={{
+          delay: 5000,
+          disableOnInteraction: false,
+        }}
         pagination={{ clickable: true }}
         className="w-full aspect-video h-auto banner-swiper-container"
       >
