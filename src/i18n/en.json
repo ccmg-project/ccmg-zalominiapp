@@ -549,7 +549,7 @@
   },
   "phone_request2": {
     "title": "Unlock Detailed Explanations",
-    "description": "Please link your phone number to view this question's explanation and support us developing more features.",
+    "description": "Please link your Zalo account to view this question's explanation and support us developing more features.",
     "reasons": {
       "unlock": {
         "title": "View Detailed Explanations",
@@ -560,7 +560,7 @@
         "desc": "Receive official announcements about exam schedules and locations directly via Zalo."
       }
     },
-    "submit": "Link Phone Number",
+    "submit": "Link Zalo Account",
     "later": "Not now"
   },
   "share_card": {

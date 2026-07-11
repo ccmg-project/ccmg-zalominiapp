@@ -5,7 +5,7 @@ import {
   ResumeExamCard,
   CreateExamCard,
 } from "@/components/exams";
-import { Loading, DesignedBy, ZaloLinkModal } from "@/components/common";
+import { Loading, DesignedBy } from "@/components/common";
 import { designSystem } from "@/constants/designSystem";
 import CustomButton from "@/components/common/ui/CustomButton";
 import CustomModal from "@/components/common/modals/Modal";
@@ -34,10 +34,6 @@ const ExamsPage = () => {
     // handleConfirmCreateName,
     handleDeleteExam,
     handleResolveConflict,
-    showLinkModal,
-    isLinking,
-    cancelLink,
-    handleLinkConfirm,
   } = useCustomExam();
 
   // Màn hình hiển thị trạng thái đang tải dữ liệu ban đầu khi khởi tạo
@@ -169,14 +165,6 @@ const ExamsPage = () => {
           </Text>
         </Box>
       </Modal>
-
-      {/* Modal Cấp Quyền Zalo */}
-      <ZaloLinkModal
-        visible={showLinkModal}
-        onClose={cancelLink}
-        onLink={handleLinkConfirm}
-        loading={isLinking}
-      />
     </Page>
   );
 };
