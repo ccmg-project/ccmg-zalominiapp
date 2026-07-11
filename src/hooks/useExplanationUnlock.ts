@@ -16,7 +16,7 @@ export const useExplanationUnlock = () => {
   const [isRequestingPhone, setIsRequestingPhone] = useState(false);
 
   // Re-using existing hooks
-  const { hasPhone, requestPhoneNumber } = useZaloUser();
+  const { hasPhone, updateProfile } = useZaloUser();
   const { shouldShowAd, recordAdShown, incrementViewCount } = usePageAdRateLimit();
   const { videoUrl: adVideoUrl, refreshAd } = useAdVideo();
   const [explanationClickCount, setExplanationClickCount] = useAtom(explanationClickCountAtom);
@@ -64,7 +64,7 @@ export const useExplanationUnlock = () => {
   const handlePhoneRequest = async (questionId: string) => {
     setIsRequestingPhone(true);
     try {
-      const success = await requestPhoneNumber();
+      const success = await updateProfile();
       if (success) {
         setShowPhoneModal(false);
         unlock(questionId);

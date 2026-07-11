@@ -8,7 +8,6 @@ import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { examPageStateAtom } from "@/state/scrollState";
 import type { ExamCategory } from "@/components/exams";
 import { TourService } from "@/services/TourService";
-import { useZaloGatekeeper } from "@/hooks/useZaloGatekeeper";
 
 export interface ILocalCustomExam {
   id: string;
@@ -65,16 +64,6 @@ export const useCustomExam = () => {
   };
 
   const [conflictModalVisible, setConflictModalVisible] = useState(false);
-
-  // Khởi tạo Gatekeeper kiểm tra tài khoản liên kết Zalo
-  const {
-    showLinkModal,
-    isLinking,
-    requireLink,
-    cancelLink,
-    handleLinkConfirm,
-    isFullyLinked,
-  } = useZaloGatekeeper();
 
   // Đọc thông tin đề thi từ bộ nhớ tạm dựa trên tab hiện tại đang chọn
   const loadLocalExam = useCallback(() => {
@@ -197,11 +186,9 @@ export const useCustomExam = () => {
     ];
   };
 
-  // Khởi chạy luồng tạo đề thi bằng cách kiểm tra liên kết tài khoản và gọi API khởi tạo
+  // Khởi chạy luồng tạo đề thi trực tiếp không qua kiểm tra tài khoản liên kết Zalo
   const triggerCreateExamFlow = () => {
-    requireLink(() => {
-      handleCreateExam(activeTab, customExamName.trim());
-    });
+    handleCreateExam(activeTab, customExamName.trim());
   };
 
   // Gửi yêu cầu xóa đề thi tự luyện hiện tại lên server và dọn dẹp bộ nhớ đệm
@@ -275,14 +262,8 @@ export const useCustomExam = () => {
     setConflictModalVisible,
     getSuggestions,
     triggerCreateExamFlow,
-    // handleConfirmCreateName,
     handleDeleteExam,
     handleResolveConflict,
     handleClearCache,
-    showLinkModal,
-    isLinking,
-    cancelLink,
-    handleLinkConfirm,
-    isFullyLinked,
   };
 };
