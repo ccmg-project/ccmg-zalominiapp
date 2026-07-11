@@ -547,7 +547,7 @@
   },
   "phone_request2": {
     "title": "Mở khoá Giải thích chi tiết",
-    "description": "Vui lòng liên kết Số điện thoại để xem ngay giải thích cho câu hỏi này và ủng hộ đội ngũ phát triển.",
+    "description": "Vui lòng liên kết tài khoản Zalo để xem ngay giải thích cho câu hỏi này và ủng hộ đội ngũ phát triển.",
     "reasons": {
       "unlock": {
         "title": "Xem giải thích chi tiết",
@@ -558,7 +558,7 @@
         "desc": "Hệ thống sẽ gửi thông tin ngày thi, địa điểm thi chính thức qua tin nhắn Zalo."
       }
     },
-    "submit": "Liên kết Số điện thoại",
+    "submit": "Liên kết tài khoản Zalo",
     "later": "Để sau"
   },
   "share_card": {
