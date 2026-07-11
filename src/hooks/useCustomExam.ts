@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAtom } from "jotai";
 import { useNavigate } from "react-router-dom";
 import { examApi } from "@/api/examApi";
@@ -8,7 +8,6 @@ import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { examPageStateAtom } from "@/state/scrollState";
 import type { ExamCategory } from "@/components/exams";
 import { TourService } from "@/services/TourService";
-import { useZaloGatekeeper } from "@/hooks/useZaloGatekeeper";
 
 export interface ILocalCustomExam {
   id: string;
@@ -66,18 +65,8 @@ export const useCustomExam = () => {
 
   const [conflictModalVisible, setConflictModalVisible] = useState(false);
 
-  // Khởi tạo Gatekeeper kiểm tra tài khoản liên kết Zalo
-  const {
-    showLinkModal,
-    isLinking,
-    requireLink,
-    cancelLink,
-    handleLinkConfirm,
-    isFullyLinked,
-  } = useZaloGatekeeper();
-
-  // Đọc thông tin đề thi tự luyện của tab mặc định từ bộ nhớ khi khởi tạo trang
-  useEffect(() => {
+  // Đọc thông tin đề thi từ bộ nhớ tạm dựa trên tab hiện tại đang chọn
+  const loadLocalExam = useCallback(() => {
     try {
       const key = CURRENT_CUSTOM_EXAM_KEY(activeTab);
       const localData = storage.getItem<ILocalCustomExam>(key);
@@ -97,7 +86,24 @@ export const useCustomExam = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [activeTab, t]);
+
+  // Đọc thông tin đề thi tự luyện khi khởi tạo trang hoặc khi chuyển tab
+  useEffect(() => {
+    loadLocalExam();
+  }, [loadLocalExam]);
+
+  // Lắng nghe sự kiện lưu/cập nhật phiên thi để đồng bộ dữ liệu thời gian thực
+  useEffect(() => {
+    const handleSessionUpdate = () => {
+      loadLocalExam();
+    };
+
+    window.addEventListener("examSessionUpdated", handleSessionUpdate);
+    return () => {
+      window.removeEventListener("examSessionUpdated", handleSessionUpdate);
+    };
+  }, [loadLocalExam]);
 
   // Tự động cập nhật tên đề thi gợi ý mặc định mỗi khi người dùng chuyển đổi tab chuyên đề hoặc dữ liệu tải xong
   useEffect(() => {
@@ -180,11 +186,9 @@ export const useCustomExam = () => {
     ];
   };
 
-  // Khởi chạy luồng tạo đề thi bằng cách kiểm tra liên kết tài khoản và gọi API khởi tạo
+  // Khởi chạy luồng tạo đề thi trực tiếp không qua kiểm tra tài khoản liên kết Zalo
   const triggerCreateExamFlow = () => {
-    requireLink(() => {
-      handleCreateExam(activeTab, customExamName.trim());
-    });
+    handleCreateExam(activeTab, customExamName.trim());
   };
 
   // Gửi yêu cầu xóa đề thi tự luyện hiện tại lên server và dọn dẹp bộ nhớ đệm
@@ -258,14 +262,8 @@ export const useCustomExam = () => {
     setConflictModalVisible,
     getSuggestions,
     triggerCreateExamFlow,
-    // handleConfirmCreateName,
     handleDeleteExam,
     handleResolveConflict,
     handleClearCache,
-    showLinkModal,
-    isLinking,
-    cancelLink,
-    handleLinkConfirm,
-    isFullyLinked,
   };
 };
