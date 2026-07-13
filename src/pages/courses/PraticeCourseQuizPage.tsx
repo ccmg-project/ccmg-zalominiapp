@@ -10,6 +10,7 @@ import { Page, Box, Text } from "zmp-ui";
 import { RiInboxArchiveLine } from "@remixicon/react";
 import { designSystem } from "@/constants/designSystem";
 import { PracticeQuestion } from "@/types/Practice";
+import { resolveQuestionData } from "@/utils/quizHelpers";
 
 // trang luyện tập thi thử theo từng Chuyên đề đào tạo
 const PraticeCourseQuizPage = () => {
@@ -39,20 +40,18 @@ const PraticeCourseQuizPage = () => {
         if (apiQuestions && apiQuestions.length > 0) {
           // 2. Định dạng danh sách câu hỏi để truyền vào view luyện tập
           const mappedQuestions: PracticeQuestion[] = apiQuestions.map(
-            (q: any) => ({
-              questionId: q._id,
-              content: q.content,
-              options: q.options.map((opt: any) => ({
-                key: opt.key,
-                text: opt.text,
-                isCorrect: opt.isCorrect,
-                audioKey: opt.audioKey || opt.audio_key || opt.audioUrl,
-                audioPresignedUrl: opt.audioPresignedUrl,
-              })),
-              explanation: q.explanation,
-              audioKey: q.audioKey || q.audio_key || q.audioUrl,
-              audioPresignedUrl: q.audioPresignedUrl,
-            }),
+            (q: any) => {
+              const resolved = resolveQuestionData(q);
+              return {
+                questionId: q._id,
+                originalQuestionId: q._id,
+                content: resolved.content,
+                options: resolved.options,
+                explanation: resolved.explanation,
+                audioKey: resolved.audioKey,
+                audioPresignedUrl: resolved.audioPresignedUrl,
+              };
+            },
           );
           setQuestions(mappedQuestions);
         } else {
