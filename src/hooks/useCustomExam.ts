@@ -149,7 +149,14 @@ export const useCustomExam = () => {
       navigate(`/exams/custom/quiz?category=${category}`, { state: { category } });
     } catch (err: any) {
       const errMsg = err.response?.data?.message || err.message || "";
-      if (errMsg.includes("Ban da co de thi tuy chinh")) {
+      const normalizedMsg = errMsg
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+      if (
+        normalizedMsg.includes("ban da co de thi tuy chinh") ||
+        errMsg.includes("Bạn đã có đề thi tùy chỉnh")
+      ) {
         setConflictModalVisible(true);
       } else {
         setError(errMsg || t("errors.generic"));
