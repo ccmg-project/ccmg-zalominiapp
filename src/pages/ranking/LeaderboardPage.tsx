@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Page, Box, Text } from "zmp-ui";
 import { useNavigate } from "react-router-dom";
 import { designSystem } from "@/constants/designSystem";
 import PageHeader from "@/components/common/ui/PageHeader";
-import { rankingApi, LeaderboardItem } from "@/api/rankingApi";
 import { Loading } from "@/components/common";
 import { UserRankInfo } from "@/components/common";
 import { RiVipCrown2Fill } from "@remixicon/react";
@@ -13,13 +12,13 @@ import {
   LeaderboardStickyBar,
 } from "@/components/ranking";
 import { useMyRank } from "@/hooks/useMyRank";
+import { useLeaderboard } from "@/hooks/useLeaderboard";
 
 // Component trang bảng xếp hạng chính của ứng dụng
 const LeaderboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const [leaderboard, setLeaderboard] = useState<LeaderboardItem[]>([]);
+  const { leaderboard, loading } = useLeaderboard();
   const { myRank } = useMyRank();
-  const [loading, setLoading] = useState<boolean>(true);
   const [showSticky, setShowSticky] = useState<boolean>(false);
 
   // Xử lý sự kiện cuộn để ẩn/hiển thị Sticky Bottom Bar khi thẻ tóm tắt trên cùng khuất khỏi màn hình
@@ -31,29 +30,6 @@ const LeaderboardPage: React.FC = () => {
       setShowSticky(false);
     }
   };
-
-  // Tách fetchData ra ngoài để có thể gọi lại từ event listener
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      const leaderboardData = await rankingApi.getLeaderboard();
-      setLeaderboard(leaderboardData);
-    } catch (error) {
-      console.error("Lỗi khi tải dữ liệu bảng xếp hạng:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Gọi API lấy dữ liệu bảng xếp hạng và thứ hạng của tôi khi mount component
-  useEffect(() => {
-    fetchData();
-
-    window.addEventListener("userPointsUpdated", fetchData);
-    return () => {
-      window.removeEventListener("userPointsUpdated", fetchData);
-    };
-  }, []);
 
   if (loading) {
     return (
