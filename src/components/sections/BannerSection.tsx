@@ -59,9 +59,9 @@ const BannerSection: React.FC<BannerSectionProps> = ({
 
   const { leaderboard, loading: rankingsLoading } = useLeaderboard();
 
-  if (!data || data.length === 0) {
-    return null;
-  }
+  // if (!data || data.length === 0) {
+  //   return null;
+  // }
 
   // Sử dụng dữ liệu thực tế được truyền vào hoặc bộ dữ liệu lấy từ hook
   const rankingsToShow =
