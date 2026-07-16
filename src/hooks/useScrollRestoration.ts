@@ -40,11 +40,12 @@ export const useScrollRestoration = (
 
   // Khôi phục vị trí ngay lập tức khi mount
   useLayoutEffect(() => {
-    if (ready && ref.current && initialScrollRef.current !== undefined) {
-      const targetScroll = initialScrollRef.current;
+    if (ready && ref.current) {
+      // Nếu có vị trí đã lưu thì khôi phục, ngược lại ép về 0 để tránh trình duyệt tự khôi phục vị trí cuộn
+      const targetScroll = initialScrollRef.current !== undefined ? initialScrollRef.current : 0;
       ref.current.scrollTop = targetScroll;
 
-      // Chạy thêm một vài frame nữa để "đấu" lại Layout Shift (nếu có)
+      // Chạy thêm một vài frame nữa để tránh bị ghi đè bởi Layout Shift hoặc trình duyệt tự cuộn
       let rafId: number;
       let count = 0;
       const adaptiveScroll = () => {
@@ -57,6 +58,7 @@ export const useScrollRestoration = (
       rafId = requestAnimationFrame(adaptiveScroll);
       return () => cancelAnimationFrame(rafId);
     }
+    return undefined;
   }, [ready, key, ref]); // Không phụ thuộc vào 'positions' để tránh re-run
 
   // Lưu lại vị trí khi unmount

@@ -26,13 +26,13 @@ import { UserRankInfo } from "@/components/common";
 import { useMyRank } from "@/hooks/useMyRank";
 import LevelUpModal from "@/components/common/modals/LevelUpModal";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
-
+// Trang chủ hiển thị thông tin học tập, bảng xếp hạng và các khóa học của người dùng
 const HomePage = () => {
   const navigate = useNavigate();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const { announcements } = useAnnouncements();
   const { scrollContainerRef, handleScroll } = useScrollToTop(300);
-  const { myRank } = useMyRank();
+  const { myRank,loading:myRankLoading } = useMyRank();
   const [levelUpInfo, setLevelUpInfo] = useState<{
     visible: boolean;
     tier: string;
@@ -50,7 +50,8 @@ const HomePage = () => {
       isPointsUpdatedRef.current = true;
     };
     window.addEventListener("userPointsUpdated", handlePointsUpdated);
-    return () => window.removeEventListener("userPointsUpdated", handlePointsUpdated);
+    return () =>
+      window.removeEventListener("userPointsUpdated", handlePointsUpdated);
   }, []);
 
   // So sánh cấp bậc để hiển thị modal thăng cấp, chỉ chạy sau khi điểm đã được cập nhật qua login
@@ -87,9 +88,12 @@ const HomePage = () => {
   // SỬA TẠI ĐÂY: Lấy đúng các thuộc tính mà Hook trả về
   const { visible, showDevModal, hideDevModal } = useDevModal();
 
+  const isReady = !bannersLoading && !myRankLoading;
+
   const { savePosition } = useScrollRestoration(
     "home_page_scroll",
     scrollContainerRef as React.RefObject<HTMLElement>,
+    isReady,
   );
 
   const onScroll = (e: any) => {
